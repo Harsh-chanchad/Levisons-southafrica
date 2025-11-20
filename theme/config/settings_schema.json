@@ -47,6 +47,13 @@
       "info": "t:resource.settings_schema.common.mobile_logo_header_info"
     },
     {
+      "type": "text",
+      "id": "announcement_text",
+      "default": "Free Delivery | Free Returns | Secure Payments",
+      "label": "Announcement Text",
+      "info": "The text to display in the announcement bar"
+    },
+    {
       "type": "select",
       "id": "header_layout",
       "default": "single",

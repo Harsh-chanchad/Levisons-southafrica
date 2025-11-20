@@ -181,9 +181,8 @@ const FyImage = ({
 
   return (
     <div
-      className={`${styles.imageWrapper} ${
-        globalConfig?.img_fill || isImageCover ? styles.fill : ""
-      } ${customClass}`}
+      className={`${styles.imageWrapper} ${globalConfig?.img_fill || isImageCover ? styles.fill : ""
+        } ${isImageCover ? styles.fillCenter : ""} ${customClass}`}
       style={dynamicStyles}
       ref={imgWrapperRef}
     >

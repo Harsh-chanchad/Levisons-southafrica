@@ -1,0 +1,332 @@
+@import "../../styles/main.less";
+
+// Desktop Container - visible from 769px onwards
+.showOnDesktop {
+  display: none;
+
+  @media @desktop {
+    display: block;
+  }
+}
+
+// Mobile Container - visible till 768px
+.showOnMobile {
+  display: block;
+
+  @media @desktop {
+    display: none;
+  }
+}
+
+.heroImageSliderContainer {
+  width: 100%;
+  position: relative;
+  height: 650px;
+  overflow: hidden;
+}
+
+.heroImageSliderContainerMobile {
+  width: 100%;
+  position: relative;
+  height: 650px;
+  overflow: hidden;
+}
+
+.heroImageSlider {
+  height: 100%;
+
+  :global {
+    .slick-slide > div {
+      display: flex;
+      height: 100%;
+    }
+
+    .slick-dots {
+      font-size: 0;
+      position: absolute;
+      bottom: 24px;
+      inset-inline-start: auto;
+      inset-inline-end: 24px;
+      transform: none;
+      width: auto;
+      padding: 0;
+      z-index: 10;
+      right: 43px;
+      bottom: 43px;
+      padding: 13px 18px;
+      background-color: #424242;
+      border-radius: 20px;
+      opacity: 50%;
+
+      @media @mobile {
+        bottom: 16px;
+        inset-inline-end: 16px;
+      }
+
+      li {
+        cursor: pointer;
+        display: inline-block;
+        margin: 0 4px;
+        font-size: 0;
+        width: auto;
+        height: auto;
+
+        @media @mobile {
+          margin: 0 2px;
+        }
+
+        button {
+          width: 3px;
+          height: 3px;
+          border-radius: 1.5px;
+          background-color: rgba(255, 255, 255, 0.5);
+          border: none;
+          font-size: 0;
+          padding: 0;
+          transition: all 300ms ease-in-out;
+          box-shadow: 0 0.25em 0.5em 0 rgba(0, 0, 0, 0.1);
+
+          &::before {
+            content: none;
+          }
+
+          &:hover,
+          &:focus {
+            background-color: rgba(255, 255, 255, 0.8);
+            border: none;
+          }
+        }
+
+        &.slick-active {
+          button {
+            background-color: #fff;
+            width: 3px;
+            height: 3px;
+          }
+        }
+      }
+    }
+
+    .slick-list {
+      overflow: hidden;
+      height: 100%;
+    }
+
+    .slick-track {
+      height: 100%;
+    }
+
+    .slick-slider {
+      position: relative;
+      height: 100%;
+    }
+
+    .slick-slide {
+      outline: none;
+      height: 100%;
+    }
+  }
+}
+
+.slideItem {
+  width: 100%;
+  height: 100%;
+}
+
+.heroImageContainer {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+
+  @media @tablet {
+    isolation: unset;
+  }
+
+  .heroImage {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  :global {
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+}
+
+.overlayItems {
+  position: absolute;
+  bottom: 83px;
+  left: 63px;
+  right: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  // align-items: flex-start;
+  // justify-content: center;
+  text-align: center;
+  width: fit-content;
+
+  @media @tablet {
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 48px 32px 0 32px;
+  }
+
+  ::v-deep a {
+    z-index: 10;
+  }
+
+  .subtitleDesktop {
+    display: none;
+    font-size: 18px;
+    line-height: 24px;
+    color: #fff;
+    margin: 0 0 16px 0;
+
+    @media @desktop {
+      display: block;
+    }
+  }
+
+  .subtitleMobile {
+    display: block;
+    font-size: 27px;
+    line-height: 33px;
+    color: #fff;
+    margin-bottom: 21px;
+    font-family: "Tenor Sans";
+    text-align: left;
+
+    @media @desktop {
+      display: none;
+    }
+  }
+
+  .cta_button {
+    margin-top: 0;
+    padding: 21px 50px;
+    cursor: pointer;
+    font-weight: 500;
+    background-color: white;
+    color: black;
+    font-family: Poppins;
+    font-size: 12px;
+    line-height: 12px;
+    letter-spacing: 1.08px;
+
+    &:disabled {
+      cursor: not-allowed;
+    }
+
+    @media @tablet {
+      font-size: 12px;
+      padding: 18px 48px;
+      line-height: 14px;
+    }
+  }
+}
+
+.nextArrowStyles {
+  right: 20px;
+  inset-inline-start: "unset";
+  z-index: 10;
+}
+
+.prevArrowStyles {
+  left: 20px;
+  z-index: 10;
+}
+
+// Mobile Slider Styles
+.heroImageSliderMobile {
+  height: 100%;
+
+  :global {
+    .slick-slide > div {
+      display: flex;
+      height: 100%;
+    }
+
+    .slick-dots {
+      font-size: 0;
+      position: absolute;
+      bottom: 16px;
+      inset-inline-start: auto;
+      inset-inline-end: 16px;
+      transform: none;
+      width: auto;
+      padding: 0;
+      z-index: 10;
+      padding: 13px 18px;
+      background-color: #424242;
+      border-radius: 20px;
+      opacity: 50%;
+
+      li {
+        cursor: pointer;
+        display: inline-block;
+        margin: 0 2px;
+        font-size: 0;
+        width: auto;
+        height: auto;
+
+        button {
+          width: 3px;
+          height: 3px;
+          border-radius: 1.5px;
+          background-color: rgba(255, 255, 255, 0.5);
+          border: none;
+          font-size: 0;
+          padding: 0;
+          transition: all 300ms ease-in-out;
+          box-shadow: 0 0.25em 0.5em 0 rgba(0, 0, 0, 0.1);
+
+          &::before {
+            content: none;
+          }
+
+          &:hover,
+          &:focus {
+            background-color: rgba(255, 255, 255, 0.8);
+            border: none;
+          }
+        }
+
+        &.slick-active {
+          button {
+            background-color: #fff;
+            width: 3px;
+            height: 3px;
+          }
+        }
+      }
+    }
+
+    .slick-list {
+      overflow: hidden;
+      height: 100%;
+    }
+
+    .slick-track {
+      height: 100%;
+    }
+
+    .slick-slider {
+      position: relative;
+      height: 100%;
+    }
+
+    .slick-slide {
+      outline: none;
+      height: 100%;
+    }
+  }
+}

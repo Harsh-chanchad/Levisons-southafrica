@@ -64,6 +64,7 @@ const ProductCard = ({
   isSaleBadge = true,
   isWishlistIcon = true,
   isImageFill = false,
+  mobileAspectRatio = 0.8,
   showImageOnHover = false,
   customImageContainerClass = "",
   imageBackgroundColor = "",
@@ -290,6 +291,7 @@ const ProductCard = ({
           src={imageData.url}
           alt={imageData.alt}
           aspectRatio={aspectRatio}
+          mobileAspectRatio={mobileAspectRatio}
           isImageFill={isImageFill}
           backgroundColor={imageBackgroundColor}
           isFixedAspectRatio={true}
@@ -354,21 +356,21 @@ const ProductCard = ({
             >
               {product?.price?.effective && (
                 <span
-                  className={`${styles["productPrice--sale"]} ${styles.h4}`}
+                  className={`${styles["productPrice--sale"]}`}
                 >
                   <ForcedLtr text={getListingPrice("effective")} />
                 </span>
               )}
               {hasDiscount && (
                 <span
-                  className={`${styles["productPrice--regular"]} ${styles.captionNormal}`}
+                  className={`${styles["productPrice--regular"]}`}
                 >
                   <ForcedLtr text={getListingPrice("marked")} />
                 </span>
               )}
               {product.discount && (
                 <span
-                  className={`${styles["productPrice--discount"]} ${styles.captionNormal}   ${centerAlign ? styles["productPrice--textCenter"] : ""}`}
+                  className={`${styles["productPrice--discount"]}   ${centerAlign ? styles["productPrice--textCenter"] : ""}`}
                 >
                   ({product.discount})
                 </span>

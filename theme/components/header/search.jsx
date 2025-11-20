@@ -141,7 +141,7 @@ function Search({
           }));
         setCollectionsData(filteredCollections || []);
       })
-      .finally(() => {});
+      .finally(() => { });
   };
   const groupedCollections = collectionsData.reduce((acc, item) => {
     if (!acc[item.type]) acc[item.type] = [];
@@ -215,7 +215,7 @@ function Search({
       }
     >
       <button
-        className={styles.searchIcon}
+        // className={styles.searchIcon}
         onClick={openSearch}
         aria-label="search"
         type="button"
@@ -273,9 +273,8 @@ function Search({
               <label
                 htmlFor="searchInput"
                 id="search-input-label"
-                className={`${styles["search__input--label"]} b1 ${
-                  styles.fontBody
-                } ${isSearchFocused || hasInputValue ? styles.active : ""}`}
+                className={`${styles["search__input--label"]} b1 ${styles.fontBody
+                  } ${isSearchFocused || hasInputValue ? styles.active : ""}`}
                 style={{ display: !isDoubleRowHeader ? "block" : "none" }}
               >
                 {t("resource.facets.search")}
@@ -352,7 +351,7 @@ function Search({
                                   onClick={() =>
                                     redirectToProduct(
                                       product.action?.path ||
-                                        `/product/${product.slug}`
+                                      `/product/${product.slug}`
                                     )
                                   }
                                   className={

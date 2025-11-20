@@ -65,6 +65,7 @@ function Header({ fpi }) {
     disable_cart = false,
     button_options = "all",
     show_quantity_control = false,
+    announcement_text = "",
   } = globalConfig || {};
 
   const { openLogin } = useAccounts({ fpi });
@@ -222,7 +223,7 @@ function Header({ fpi }) {
 
   useEffect(() => {
     if (isRunningOnClient()) {
-      setTimeout(() => {}, 1000);
+      setTimeout(() => { }, 1000);
       const cssVariables = {
         "--headerHeight": `${headerHeight}px`,
       };
@@ -302,31 +303,31 @@ function Header({ fpi }) {
     <>
       {!isHeaderHidden && !shouldHide && (
         <div
-          className={`${styles.ctHeaderWrapper} fontBody ${isListingPage ? styles.listing : ""} ${
-            transparent_header && isValidSection && !sticky_header
-              ? styles.transparentHeader
-              : ""
-          } ${transparent_header && isValidSection && sticky_header ? styles.stickyTransparentHeader : ""}`}
+          className={`${styles.ctHeaderWrapper} fontBody ${isListingPage ? styles.listing : ""} ${transparent_header && isValidSection && !sticky_header
+            ? styles.transparentHeader
+            : ""
+            } ${transparent_header && isValidSection && sticky_header ? styles.stickyTransparentHeader : ""}`}
           ref={headerRef}
         >
+
           <header
-            className={`${styles.header} ${header_border ? styles.seperator : ""} ${
-              transparent_header && isValidSection
-                ? styles.transparentBackground
-                : ""
-            } ${scrolled ? styles.scrolled : ""}`}
+            className={`${styles.header} ${header_border ? styles.seperator : ""} ${transparent_header && isValidSection
+              ? styles.transparentBackground
+              : ""
+              } ${scrolled ? styles.scrolled : ""}`}
           >
+            <div className={styles.announcementBar}>
+              <span className={styles.announcementText}>{announcement_text || "Free Delivery | Free Returns | Secure Payments"}</span>
+            </div>
             <div
-              className={`${styles.headerContainer} ${
-                transparent_header && isValidSection ? styles.paddingMobile : ""
-              } basePageContainer margin0auto `}
+              className={`${styles.headerContainer} ${transparent_header && isValidSection ? styles.paddingMobile : ""
+                } basePageContainer margin0auto `}
             >
               <div
-                className={`${styles.desktop}  ${
-                  transparent_header && isValidSection
-                    ? styles.transparent_desktop
-                    : ""
-                }`}
+                className={`${styles.desktop}  ${transparent_header && isValidSection
+                  ? styles.transparent_desktop
+                  : ""
+                  }`}
               >
                 <HeaderDesktop
                   checkLogin={checkLogin}
@@ -348,21 +349,19 @@ function Header({ fpi }) {
                 />
               </div>
               <div
-                className={`${styles.mobile}  ${
-                  transparent_header && isValidSection
-                    ? styles.transparent_mobile
-                    : ""
-                }`}
+                className={`${styles.mobile}  ${transparent_header && isValidSection
+                  ? styles.transparent_mobile
+                  : ""
+                  }`}
               >
                 <div
-                  className={`${styles.mobileTop} ${styles[header_layout]} ${styles[logo_menu_alignment]}  ${
-                    hideNavList &&
+                  className={`${styles.mobileTop} ${styles[header_layout]} ${styles[logo_menu_alignment]}  ${hideNavList &&
                     defaultHeaderName === "My Cart" &&
                     !cartBackNavigationList[currentStep] &&
                     logo_menu_alignment !== "layout_4"
-                      ? styles.leftLogo
-                      : ""
-                  }  ${transparent_header && isValidSection ? styles.transparent_mobile : ""}`}
+                    ? styles.leftLogo
+                    : ""
+                    }  ${transparent_header && isValidSection ? styles.transparent_mobile : ""}`}
                 >
                   {!hideNavList ? (
                     <Navigation
@@ -416,14 +415,13 @@ function Header({ fpi }) {
 
                   <FDKLink
                     to="/"
-                    className={`${styles.middle} ${styles.flexAlignCenter} ${
-                      hideNavList &&
+                    className={`${styles.middle} ${styles.flexAlignCenter} ${hideNavList &&
                       !checkoutId &&
                       logo_menu_alignment === "layout_4" &&
                       hideNavList
-                        ? styles.paddingRight
-                        : ""
-                    } ${hideNavList && checkoutId ? styles.visibilityNone : ""}`}
+                      ? styles.paddingRight
+                      : ""
+                      } ${hideNavList && checkoutId ? styles.visibilityNone : ""}`}
                   >
                     <img
                       style={{
@@ -436,11 +434,11 @@ function Header({ fpi }) {
                   </FDKLink>
                   {!hideNavList && (
                     <div className={styles.right}>
-                      <div
+                      {/* <div
                         className={`${styles.icon} ${styles["right__icons--search"]}`}
                       >
                         <Search globalConfig={globalConfig} fpi={fpi} />
-                      </div>
+                      </div> */}
                       {!disable_cart && button_options !== "none" && (
                         <div>
                           <button

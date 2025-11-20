@@ -106,8 +106,8 @@
             "menu_layout_desktop": "layout_3",
             "logo": "",
             "logo_width": 774,
-            "logo_menu_alignment": "layout_4",
-            "header_layout": "double",
+            "logo_menu_alignment": "layout_1",
+            "header_layout": "single",
             "font_header": {
               "variants": {
                 "light": {
@@ -165,7 +165,7 @@
             "img_container_bg": "#FFFFFF",
             "payments_logo": "",
             "button_options": "addtocart_buynow",
-            "sticky_header": true,
+            "sticky_header": false,
             "show_secondary_header_on_checkout": false,
             "show_price": true,
             "show_color_variants": false,
@@ -177,7 +177,12 @@
             "footer_description": "Rooted in care, grown with purpose. Bloom is more than a brand — it’s a reminder that meaningful growth starts with connection. Whether it's people, products, or planet — we nurture what matters.",
             "footer_image": true,
             "footer_image_desktop": "https://cdn.pixelbin.io/v2/plain-salad-939443/original/desktop-footer-image.jpg",
-            "footer_image_mobile": "https://cdn.pixelbin.io/v2/plain-salad-939443/original/mobile-footer-image.jpg"
+            "footer_image_mobile": "https://cdn.pixelbin.io/v2/plain-salad-939443/original/mobile-footer-image.jpg",
+            "desktop_logo_max_height": 25,
+            "mobile_logo_max_height": 23,
+            "mobile_logo_max_height_header": 23,
+            "always_on_search": false,
+            "header_mega_menu": "default"
           }
         }
       },

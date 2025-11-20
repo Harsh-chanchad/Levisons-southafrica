@@ -245,64 +245,64 @@ export const FEATURED_COLLECTION_PLACEHOLDER_PRODUCTS = [
       },
     },
   },
-  // {
-  //   uid: 5,
-  //   slug: "",
-  //   media: [
-  //     {
-  //       alt: "The Hanging planter",
-  //       type: "image",
-  //       url: featureCollection5,
-  //     },
-  //   ],
-  //   teaser_tag: null,
-  //   sellable: true,
-  //   discount: "",
-  //   name: "The Hanging planter",
-  //   price: {
-  //     effective: {
-  //       currency_code: "INR",
-  //       currency_symbol: "₹",
-  //       max: 20.12,
-  //       min: 20.12,
-  //     },
-  //     marked: {
-  //       currency_code: "INR",
-  //       currency_symbol: "₹",
-  //       max: 20.12,
-  //       min: 20.12,
-  //     },
-  //   },
-  // },
-  // {
-  //   uid: 6,
-  //   slug: "",
-  //   media: [
-  //     {
-  //       alt: "The Watering Can",
-  //       type: "image",
-  //       url: featureCollection6,
-  //     },
-  //   ],
-  //   teaser_tag: null,
-  //   sellable: true,
-  //   discount: "",
-  //   name: "The Watering Can",
-  //   price: {
-  //     effective: {
-  //       currency_code: "INR",
-  //       currency_symbol: "₹",
-  //       max: 20.12,
-  //       min: 20.12,
-  //     },
-  //     marked: {
-  //       currency_code: "INR",
-  //       currency_symbol: "₹",
-  //       max: 20.12,
-  //       min: 20.12,
-  //     },
-  //   },
-  // },
+  {
+    uid: 5,
+    slug: "",
+    media: [
+      {
+        alt: "The Hanging planter",
+        type: "image",
+        url: featureCollection5,
+      },
+    ],
+    teaser_tag: null,
+    sellable: true,
+    discount: "",
+    name: "The Hanging planter",
+    price: {
+      effective: {
+        currency_code: "INR",
+        currency_symbol: "₹",
+        max: 20.12,
+        min: 20.12,
+      },
+      marked: {
+        currency_code: "INR",
+        currency_symbol: "₹",
+        max: 20.12,
+        min: 20.12,
+      },
+    },
+  },
+  {
+    uid: 6,
+    slug: "",
+    media: [
+      {
+        alt: "The Watering Can",
+        type: "image",
+        url: featureCollection6,
+      },
+    ],
+    teaser_tag: null,
+    sellable: true,
+    discount: "",
+    name: "The Watering Can",
+    price: {
+      effective: {
+        currency_code: "INR",
+        currency_symbol: "₹",
+        max: 20.12,
+        min: 20.12,
+      },
+      marked: {
+        currency_code: "INR",
+        currency_symbol: "₹",
+        max: 20.12,
+        min: 20.12,
+      },
+    },
+  },
 ];
 
 export const MEDIA_WITH_TEXT_HOTSPOT_PLACEHOLDER_PRODUCT = {

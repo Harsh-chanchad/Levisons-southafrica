@@ -14,6 +14,7 @@ import { useGlobalTranslation } from "fdk-core/utils";
 import { useParams } from "react-router-dom";
 import I18Dropdown from "./i18n-dropdown";
 import MegaMenuLarge from "./mega-menu-large";
+import SvgWrapper from "../core/svgWrapper/SvgWrapper";
 
 function Navigation({
   fallbackLogo,
@@ -318,7 +319,7 @@ function Navigation({
         aria-label="open navigation"
       >
         <HamburgerIcon
-          className={`${styles.hamburgerIcon} ${styles.menuIcon}`}
+          className={`${styles.hamburgerIcon}`}
         />
       </button>
       {/* Sidebar If */}
@@ -339,6 +340,7 @@ function Navigation({
             top: 0,
             insetInlineStart: 0,
             height: "100%",
+            width: "100%",
           }}
         >
           <div
@@ -348,15 +350,7 @@ function Navigation({
             }}
           >
             <FDKLink link="/">
-              <img
-                style={{
-                  maxHeight: `${globalConfig?.mobile_logo_max_height || 24}px`,
-                }}
-                className={styles.logo}
-                src={getShopLogoMobile()}
-                loading="lazy"
-                alt={t("resource.header.shop_logo_mobile_alt_text")}
-              />
+              <SvgWrapper svgSrc="profile-black" />
             </FDKLink>
             <button
               type="button"
@@ -435,11 +429,9 @@ function Navigation({
               <ul key="l2_Nav">
                 <li
                   onClick={() => goBack("l1")}
-                  className={`${styles["sidebar__navigation--item"]} ${
-                    styles.title
-                  } ${styles.flexAlignCenter} ${styles.justifyStart} ${
-                    styles.fontBody
-                  } b1`}
+                  className={`${styles["sidebar__navigation--item"]} ${styles.title
+                    } ${styles.flexAlignCenter} ${styles.justifyStart} ${styles.fontBody
+                    } b1`}
                   style={{ display: sidebarl2Nav.title ? "flex" : "none" }}
                 >
                   <ArrowDownIcon
@@ -452,9 +444,8 @@ function Navigation({
                 {sidebarl2Nav.navigation.map((nav, index) => (
                   <li
                     key={index}
-                    className={`${styles["sidebar__navigation--item"]} ${
-                      styles.flexAlignCenter
-                    } ${styles.justifyBetween} ${styles.fontBody} h5`}
+                    className={`${styles["sidebar__navigation--item"]} ${styles.flexAlignCenter
+                      } ${styles.justifyBetween} ${styles.fontBody} h5`}
                   >
                     {convertActionToUrl(nav?.action) ? (
                       <FDKLink
@@ -500,11 +491,9 @@ function Navigation({
               <ul key="l3_Nav">
                 <li
                   onClick={() => goBack("l2")}
-                  className={`${styles["sidebar__navigation--item"]} ${
-                    styles.title
-                  } ${styles.flexAlignCenter} ${styles.justifyStart} ${
-                    styles.fontBody
-                  } b1`}
+                  className={`${styles["sidebar__navigation--item"]} ${styles.title
+                    } ${styles.flexAlignCenter} ${styles.justifyStart} ${styles.fontBody
+                    } b1`}
                   style={{ display: sidebarl3Nav.title ? "flex" : "none" }}
                 >
                   <ArrowDownIcon
@@ -521,9 +510,8 @@ function Navigation({
                 {sidebarl3Nav.navigation.map((nav, index) => (
                   <li
                     key={index}
-                    className={`${styles["sidebar__navigation--item"]} ${
-                      styles.flexAlignCenter
-                    } ${styles.justifyBetween} ${styles.fontBody} h5`}
+                    className={`${styles["sidebar__navigation--item"]} ${styles.flexAlignCenter
+                      } ${styles.justifyBetween} ${styles.fontBody} h5`}
                   >
                     {convertActionToUrl(nav?.action) ? (
                       <FDKLink
@@ -554,7 +542,7 @@ function Navigation({
             )}
           </nav>
 
-          <div className={styles.sidebar__footer}>
+          {/* <div className={styles.sidebar__footer}>
             <button
               type="button"
               className={`${styles["sidebar__footer--item"]} ${styles.account} ${styles.flexAlignCenter} ${styles.fontBody} h5`}
@@ -571,9 +559,8 @@ function Navigation({
             </button>
             <button
               type="button"
-              className={`${styles["sidebar__footer--item"]} ${
-                styles.wishlist
-              } ${styles.flexAlignCenter} ${styles.fontBody} h5`}
+              className={`${styles["sidebar__footer--item"]} ${styles.wishlist
+                } ${styles.flexAlignCenter} ${styles.fontBody} h5`}
               onClick={() => {
                 checkLogin("wishlist");
                 setShowSidebar(false);
@@ -592,7 +579,7 @@ function Navigation({
                 languageIscCode={languageIscCode}
               ></I18Dropdown>
             </div>
-          </div>
+          </div> */}
         </motion.div>
       </div>
       {/* eslint-disable jsx-a11y/no-static-element-interactions */}

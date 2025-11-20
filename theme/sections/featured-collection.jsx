@@ -3,7 +3,7 @@ import { FDKLink } from "fdk-core/components";
 import { useGlobalStore, useFPI, useGlobalTranslation } from "fdk-core/utils";
 import { FEATURED_COLLECTION_PLACEHOLDER_PRODUCTS } from "../helper/constant";
 import Slider from "react-slick";
-import ProductCard from "@gofynd/theme-template/components/product-card/product-card";
+import ProductCard from "../components/product-card/product-card";
 import styles from "../styles/sections/featured-collection.less";
 import FyImage from "@gofynd/theme-template/components/core/fy-image/fy-image";
 import "@gofynd/theme-template/components/core/fy-image/fy-image.css";
@@ -11,7 +11,6 @@ import SliderRightIcon from "../assets/images/glide-arrow-right.svg";
 import SliderLeftIcon from "../assets/images/glide-arrow-left.svg";
 import ArrowRightIcon from "../assets/images/arrow-right.svg";
 import { FEATURED_COLLECTION } from "../queries/collectionsQuery";
-import "@gofynd/theme-template/components/product-card/product-card.css";
 import placeholderBanner from "../assets/images/placeholder/featured-collection-banner.png";
 import placeholderProduct from "../assets/images/placeholder/featured-collection-product.png";
 import useAddToCartModal from "../page-layouts/plp/useAddToCartModal";
@@ -83,13 +82,13 @@ export function Component({ props, globalConfig }) {
     desktop_layout,
     img_fill,
     img_container_bg,
-    button_text,
-    button_position,
+    // button_text,
+    // button_position,
     collection,
     show_add_to_cart,
     card_cta_text,
     item_count_mobile,
-    show_view_all,
+    // show_view_all,
     max_count,
     text_alignment,
     img_resize,
@@ -122,50 +121,78 @@ export function Component({ props, globalConfig }) {
   const locationDetails = useGlobalStore(fpi?.getters?.LOCATION_DETAILS);
   const i18nDetails = useGlobalStore(fpi.getters.i18N_DETAILS);
   const [isClient, setIsClient] = useState(false);
+  const [currentSlide, setCurrentSlide] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
+  const sliderRef = useRef(null);
+
 
   const imagesForScrollView = useMemo(() => {
     if (!getGallery) return [];
     return getGallery.slice(0, max_count?.value);
   }, [getGallery, max_count?.value]);
   const { isRTL } = useLocaleDirection();
+
+  // Swipe handlers
+  const handleSwipe = () => {
+    setIsDragging(true);
+  };
+
+  const handleBeforeChange = () => {
+    setIsDragging(true);
+  };
+
+  const handleAfterChange = (index) => {
+    setCurrentSlide(index);
+    setTimeout(() => {
+      setIsDragging(false);
+    }, 100);
+  };
+
   const config = useMemo(() => {
     const itemCount = Number(item_count?.value ?? 4);
     const itemLength = imagesForScrollView?.length;
     return {
-      dots: false,
-      arrows: itemLength > itemCount,
-      infinite: itemLength > itemCount,
+      dots: false, // Disabled for desktop/tablet
+      arrows: false, // We'll use custom arrows with conditional visibility
+      infinite: false,
       speed: 300,
       slidesToShow: itemCount,
-      slidesToScroll: itemCount,
+      slidesToScroll: 1,
       swipeToSlide: true,
       autoplay: false,
       cssEase: "linear",
-      nextArrow: <SliderNextArrow nextArrowStyles={styles.nextArrowStyles} />,
-      prevArrow: <SliderPrevArrow prevArrowStyles={styles.prevArrowStyles} />,
+      nextArrow: <SliderRightIcon />,
+      prevArrow: <SliderLeftIcon />,
+      beforeChange: (oldIndex, newIndex) => {
+        handleBeforeChange();
+      },
+      afterChange: (index) => {
+        handleAfterChange(index);
+      },
+      onSwipe: handleSwipe,
       responsive: [
         {
           breakpoint: 780,
           settings: {
             arrows: false,
             slidesToShow: 3,
-            slidesToScroll: 3,
+            slidesToScroll: 1,
             dots: false,
             swipe: true,
-            swipeToSlide: false,
-            touchThreshold: 80,
-            draggable: false,
+            swipeToSlide: true,
+            touchThreshold: 5,
+            draggable: true,
             touchMove: true,
           },
         },
       ],
       rtl: isRTL,
     };
-  }, [item_count?.value, imagesForScrollView?.length]);
+  }, [item_count?.value, imagesForScrollView?.length, isRTL]);
 
   const configMobile = useMemo(() => {
     return {
-      dots: false,
+      dots: true, // Enabled only for mobile (< 768px)
       arrows: false,
       speed: 300,
       slidesToShow: itemCountMobile,
@@ -173,25 +200,32 @@ export function Component({ props, globalConfig }) {
       swipeToSlide: true,
       swipe: true,
       autoplay: false,
-      infinite: imagesForScrollView?.length > itemCountMobile,
+      infinite: false,
       cssEase: "linear",
-      nextArrow: <SliderNextArrow nextArrowStyles={styles.nextArrowStyles} />,
-      prevArrow: <SliderPrevArrow prevArrowStyles={styles.prevArrowStyles} />,
+      nextArrow: <SliderRightIcon />,
+      prevArrow: <SliderLeftIcon />,
       centerMode: imagesForScrollView?.length > itemCountMobile,
-      centerPadding: "25px",
+      centerPadding: "0px",
       touchThreshold: 5,
       draggable: true,
       touchMove: true,
+      beforeChange: () => {
+        handleBeforeChange();
+      },
+      afterChange: (index) => {
+        handleAfterChange(index);
+      },
+      onSwipe: handleSwipe,
       rtl: isRTL,
     };
-  }, [itemCountMobile, imagesForScrollView?.length]);
+  }, [itemCountMobile, imagesForScrollView?.length, isRTL]);
 
   const bannerConfig = useMemo(
     () => ({
       dots: false,
       speed: 500,
       slidesToShow: 2.5,
-      slidesToScroll: 2,
+      slidesToScroll: 1,
       infinite: false,
       cssEase: "linear",
       arrows: false,
@@ -203,7 +237,7 @@ export function Component({ props, globalConfig }) {
             arrows: false,
             dots: false,
             slidesToShow: 3,
-            slidesToScroll: 3,
+            slidesToScroll: 1,
           },
         },
         {
@@ -215,7 +249,7 @@ export function Component({ props, globalConfig }) {
             slidesToScroll: 1,
             infinite: imagesForScrollView?.length > 1,
             centerMode: imagesForScrollView?.length > 1,
-            centerPadding: "25px",
+            centerPadding: "0px",
           },
         },
       ],
@@ -234,6 +268,7 @@ export function Component({ props, globalConfig }) {
       };
       fpi.executeGQL(FEATURED_COLLECTION, payload).then((res) => {
         setIsLoading(false);
+        setCurrentSlide(0); // Reset current slide when collection changes
         return fpi.custom.setValue(
           `featuredCollectionData-${collection?.value}`,
           res
@@ -328,8 +363,8 @@ export function Component({ props, globalConfig }) {
   const titleSizeTablet = "28px";
 
   const dynamicStyles = {
-    paddingTop: `${padding_top?.value ?? 16}px`,
-    paddingBottom: `${padding_bottom?.value ?? 16}px`,
+    // paddingTop: `${padding_top?.value ?? 16}px`,
+    // paddingBottom: `${padding_bottom?.value ?? 16}px`,
     "--bg-color": `${img_container_bg?.value || "#00000000"}`,
   };
 
@@ -348,17 +383,28 @@ export function Component({ props, globalConfig }) {
           }}
         >
           {heading?.value?.length > 0 && (
-            <h2
-              className={`fx-title ${styles.sectionHeading} fontHeader`}
-              style={{
-                textAlign: text_alignment?.value,
-                fontSize:
-                  windowWidth > 768 ? titleSizeDesktop : titleSizeTablet,
-              }}
-            >
-              {heading?.value}
-            </h2>
+            <div className={styles.headingContainer}>
+              <h2
+                className={`fx-title ${styles.sectionHeading} fontHeader`}
+              // style={{
+              //   textAlign: text_alignment?.value,
+              //   fontSize:
+              //     windowWidth > 768 ? titleSizeDesktop : titleSizeTablet,
+              // }}
+              >
+                {heading?.value}
+              </h2>
+              <div className={styles.headingStrip}></div>
+            </div>
           )}
+          {
+            collection?.value?.length > 0 && (
+              <FDKLink to={`/collection/${slug}`} className={styles.collectionName}>
+                {collection?.value}
+              </FDKLink>
+            )
+          }
+
           {description?.value?.length > 0 && (
             <p
               className={`fx-description ${styles.description} b2`}
@@ -367,7 +413,7 @@ export function Component({ props, globalConfig }) {
               {description?.value}
             </p>
           )}
-          {show_view_all?.value &&
+          {/* {show_view_all?.value &&
             button_position?.value !== "below_products" && (
               <div
                 className={`${styles["gap-above-button"]} ${styles.visibleOnDesktop}`}
@@ -383,19 +429,17 @@ export function Component({ props, globalConfig }) {
                   </button>
                 </FDKLink>
               </div>
-            )}
+            )} */}
         </div>
         {getGallery?.length > 0 && (
           <div
-            className={`${styles.bannerImageSliderWrap} ${
-              desktop_layout?.value === "banner_horizontal_scroll"
-                ? styles.desktopVisibleFlex
-                : styles.desktopHiddenFlex
-            } ${
-              mobile_layout?.value === "banner_horizontal_scroll"
+            className={`${styles.bannerImageSliderWrap} ${desktop_layout?.value === "banner_horizontal_scroll"
+              ? styles.desktopVisibleFlex
+              : styles.desktopHiddenFlex
+              } ${mobile_layout?.value === "banner_horizontal_scroll"
                 ? styles.mobileVisible
                 : styles.mobileHidden
-            }`}
+              }`}
           >
             <FDKLink to={`/collection/${slug}`} className={styles.bannerImage}>
               <FyImage
@@ -439,7 +483,7 @@ export function Component({ props, globalConfig }) {
                     {description?.value}
                   </p>
                 )}
-                {show_view_all?.value &&
+                {/* {show_view_all?.value &&
                   button_position?.value !== "below_products" && (
                     <div
                       className={`${styles["gap-above-button"]} ${styles.visibleOnDesktop}`}
@@ -455,7 +499,7 @@ export function Component({ props, globalConfig }) {
                         </button>
                       </FDKLink>
                     </div>
-                  )}
+                  )} */}
               </div>
               <div
                 className={`${styles.productSlider} ${styles.bannerSlider} ${imagesForScrollView?.length <= 1 ? styles.lessItem : ""}`}
@@ -476,27 +520,12 @@ export function Component({ props, globalConfig }) {
                       isSlider={true}
                       handleWishlistToggle={handleWishlistToggle}
                       handleAddToCart={handleAddToCart}
+                      isDragging={isDragging}
                     />
                   ))}
                 </Slider>
-                {getGallery?.length > 1 && (
-                  <>
-                    <span
-                      className={styles.customPrevBtn}
-                      onClick={() => bannerRef.current.slickPrev()}
-                    >
-                      <ArrowRightIcon />
-                    </span>
-                    <span
-                      className={styles.customNextBtn}
-                      onClick={() => bannerRef.current.slickNext()}
-                    >
-                      <ArrowRightIcon />
-                    </span>
-                  </>
-                )}
               </div>
-              {show_view_all?.value && (
+              {/* {show_view_all?.value && (
                 <div
                   className={`${styles["flex-justify-center"]} ${styles["gap-above-button"]} ${button_position?.value === "below_products" ? "" : styles.visibleOnMobile}`}
                 >
@@ -511,77 +540,121 @@ export function Component({ props, globalConfig }) {
                     </button>
                   </FDKLink>
                 </div>
-              )}
+              )} */}
             </div>
           </div>
         )}
         {getGallery.length > 0 && (
-          <div
-            className={`${styles.productSlider} ${imagesForScrollView?.length <= itemCountMobile ? styles.lessItem : ""} ${
-              desktop_layout?.value === "horizontal"
+          <>
+            <div
+              className={`${styles.productSlider} ${imagesForScrollView?.length <= itemCountMobile ? styles.lessItem : ""} ${desktop_layout?.value === "horizontal"
                 ? styles.desktopVisible
                 : styles.desktopHidden
-            } ${
-              mobile_layout?.value === "horizontal"
-                ? styles.mobileVisible
-                : styles.mobileHidden
-            }`}
-            style={{
-              "--slick-dots": `${Math.ceil(imagesForScrollView?.length / item_count?.value) * 22 + 10}px`,
-            }}
-          >
-            <Slider className={`${styles.hideOnMobile}`} {...config}>
-              {imagesForScrollView?.map((product, index) => (
-                <ProductCardItem
-                  key={`${product.uid}_${index}`}
-                  className={styles.sliderItem}
-                  product={product}
-                  imgSrcSet={imgSrcSet}
-                  listingPrice={listingPrice}
-                  props={props}
-                  globalConfig={globalConfig}
-                  showAddToCart={showAddToCart}
-                  actionButtonText={card_cta_text?.value}
-                  followedIdList={followedIdList}
-                  isSlider={true}
-                  handleWishlistToggle={handleWishlistToggle}
-                  handleAddToCart={handleAddToCart}
-                />
-              ))}
-            </Slider>
-            <Slider className={`${styles.hideOnTablet}`} {...configMobile}>
-              {imagesForScrollView?.map((product, index) => (
-                <ProductCardItem
-                  key={`${product.uid}_${index}`}
-                  className={styles.sliderItem}
-                  product={product}
-                  imgSrcSet={imgSrcSet}
-                  listingPrice={listingPrice}
-                  props={props}
-                  globalConfig={globalConfig}
-                  showAddToCart={showAddToCart}
-                  actionButtonText={card_cta_text?.value}
-                  followedIdList={followedIdList}
-                  isSlider={true}
-                  handleWishlistToggle={handleWishlistToggle}
-                  handleAddToCart={handleAddToCart}
-                />
-              ))}
-            </Slider>
-          </div>
+                } ${mobile_layout?.value === "horizontal"
+                  ? styles.mobileVisible
+                  : styles.mobileHidden
+                }`}
+            // style={{
+            //   "--slick-dots": `${Math.ceil(imagesForScrollView?.length / item_count?.value) * 22 + 10}px`,
+            // }}
+            >
+              <Slider
+                className={`${styles.hideOnMobile}`}
+                {...config}
+                ref={sliderRef}
+              >
+                {imagesForScrollView?.map((product, index) => (
+                  <ProductCardItem
+                    key={`${product.uid}_${index}`}
+                    className={styles.sliderItem}
+                    product={product}
+                    imgSrcSet={imgSrcSet}
+                    listingPrice={listingPrice}
+                    props={props}
+                    globalConfig={globalConfig}
+                    showAddToCart={showAddToCart}
+                    actionButtonText={card_cta_text?.value}
+                    followedIdList={followedIdList}
+                    isSlider={true}
+                    handleWishlistToggle={handleWishlistToggle}
+                    handleAddToCart={handleAddToCart}
+                    isDragging={isDragging}
+                  />
+                ))}
+              </Slider>
+              {/* Conditional arrows based on currentSlide position */}
+              {imagesForScrollView?.length > item_count?.value && (
+                <div className={styles.sliderArrowsContainer}>
+                  {currentSlide > 0 && (
+                    <button
+                      className={styles.customPrevBtn}
+                      onClick={() => sliderRef.current?.slickPrev()}
+                      aria-label="Previous"
+                    >
+                      <SliderLeftIcon />
+                    </button>
+                  )}
+                  {currentSlide < imagesForScrollView?.length - item_count?.value && (
+                    <button
+                      className={styles.customNextBtn}
+                      onClick={() => sliderRef.current?.slickNext()}
+                      aria-label="Next"
+                    >
+                      <SliderRightIcon />
+                    </button>
+                  )}
+                </div>
+              )}
+
+              <Slider
+                className={`${styles.hideOnTablet}`}
+                {...configMobile}
+              >
+                {imagesForScrollView?.map((product, index) => (
+                  <ProductCardItem
+                    key={`${product.uid}_${index}`}
+                    className={styles.sliderItem}
+                    product={product}
+                    imgSrcSet={imgSrcSet}
+                    listingPrice={listingPrice}
+                    props={props}
+                    globalConfig={globalConfig}
+                    showAddToCart={showAddToCart}
+                    actionButtonText={card_cta_text?.value}
+                    followedIdList={followedIdList}
+                    isSlider={true}
+                    handleWishlistToggle={handleWishlistToggle}
+                    handleAddToCart={handleAddToCart}
+                    isDragging={isDragging}
+                  />
+                ))}
+              </Slider>
+
+              {/* <div className={styles.sliderDotsContainer} style={{ marginTop: "50px" }}>
+                <div className={styles.sliderDots}>
+                  {imagesForScrollView?.map((product, index) => (
+                    <div key={`${product.uid}_${index}`} className={styles.sliderDot}></div>
+                  ))}
+                </div>
+              </div> */}
+
+
+            </div>
+
+          </>
+
+
         )}
         {getGallery.length > 0 && (
           <div
-            className={`${
-              desktop_layout?.value === "grid"
-                ? styles.desktopVisible
-                : styles.desktopHidden
-            } ${
-              mobile_layout?.value === "grid" ||
-              mobile_layout?.value === "banner_stacked"
+            className={`${desktop_layout?.value === "grid"
+              ? styles.desktopVisible
+              : styles.desktopHidden
+              } ${mobile_layout?.value === "grid" ||
+                mobile_layout?.value === "banner_stacked"
                 ? styles.mobileVisible
                 : styles.mobileHidden
-            }`}
+              }`}
           >
             {mobile_layout?.value === "banner_stacked" && (
               <FDKLink
@@ -600,9 +673,8 @@ export function Component({ props, globalConfig }) {
               </FDKLink>
             )}
             <div
-              className={`${styles.imageGrid} ${
-                imagesForStackedView().length === 1 && styles.singleItem
-              }`}
+              className={`${styles.imageGrid} ${imagesForStackedView().length === 1 && styles.singleItem
+                }`}
               style={{
                 "--per-row": item_count?.value,
                 "--per-row-mobile": itemCountMobile,
@@ -629,15 +701,13 @@ export function Component({ props, globalConfig }) {
         )}
         {!getGallery.length && !isLoading && (
           <div
-            className={`${styles.bannerImageSliderWrap} ${styles.slideWrap}  ${
-              desktop_layout?.value === "banner_horizontal_scroll"
-                ? styles.desktopVisibleFlex
-                : styles.desktopHiddenFlex
-            } ${
-              mobile_layout?.value === "banner_horizontal_scroll"
+            className={`${styles.bannerImageSliderWrap} ${styles.slideWrap}  ${desktop_layout?.value === "banner_horizontal_scroll"
+              ? styles.desktopVisibleFlex
+              : styles.desktopHiddenFlex
+              } ${mobile_layout?.value === "banner_horizontal_scroll"
                 ? styles.mobileVisible
                 : styles.mobileHidden
-            } `}
+              } `}
           >
             <div className={styles.bannerImage}>
               <FyImage
@@ -683,13 +753,13 @@ export function Component({ props, globalConfig }) {
                       showAddToCart={showAddToCart}
                       actionButtonText={card_cta_text?.value}
                       followedIdList={[]}
-                      handleWishlistToggle={() => {}}
-                      handleAddToCart={() => {}}
+                      handleWishlistToggle={() => { }}
+                      handleAddToCart={() => { }}
                     />
                   )
                 )}
               </div>
-              {show_view_all?.value && (
+              {/* {show_view_all?.value && (
                 <div
                   className={`${styles["flex-justify-center"]} ${styles["gap-above-button"]}`}
                 >
@@ -704,24 +774,22 @@ export function Component({ props, globalConfig }) {
                     </button>
                   </FDKLink>
                 </div>
-              )}
+              )} */}
             </div>
           </div>
         )}
         {!getGallery.length && !isLoading && (
           <div
-            className={`${
-              desktop_layout?.value === "grid" ||
+            className={`${desktop_layout?.value === "grid" ||
               desktop_layout?.value === "horizontal"
-                ? styles.desktopVisible
-                : styles.desktopHidden
-            } ${
-              mobile_layout?.value === "grid" ||
-              mobile_layout?.value === "banner_stacked" ||
-              mobile_layout?.value === "horizontal"
+              ? styles.desktopVisible
+              : styles.desktopHidden
+              } ${mobile_layout?.value === "grid" ||
+                mobile_layout?.value === "banner_stacked" ||
+                mobile_layout?.value === "horizontal"
                 ? styles.mobileVisible
                 : styles.mobileHidden
-            }`}
+              }`}
           >
             {mobile_layout?.value === "banner_stacked" && (
               <FyImage
@@ -758,8 +826,8 @@ export function Component({ props, globalConfig }) {
                       showAddToCart={showAddToCart}
                       actionButtonText={card_cta_text?.value}
                       followedIdList={[]}
-                      handleWishlistToggle={() => {}}
-                      handleAddToCart={() => {}}
+                      handleWishlistToggle={() => { }}
+                      handleAddToCart={() => { }}
                     />
                   )
                 )}
@@ -767,13 +835,12 @@ export function Component({ props, globalConfig }) {
             </div>
           </div>
         )}
-        {show_view_all?.value &&
+        {/* {show_view_all?.value &&
           !showBannerScrollView() &&
           getGallery?.length > 0 && (
             <div
-              className={`${styles["flex-justify-center"]} ${
-                imagesForScrollView?.length <= 3 ? styles.lessGap : ""
-              } ${showScrollView() && isClient ? styles["gap-above-button-horizontal"] : styles["gap-above-button"]} ${button_position?.value === "below_products" ? "" : styles.visibleOnMobile}`}
+              className={`${styles["flex-justify-center"]} ${imagesForScrollView?.length <= 3 ? styles.lessGap : ""
+                } ${showScrollView() && isClient ? styles["gap-above-button-horizontal"] : styles["gap-above-button"]} ${button_position?.value === "below_products" ? "" : styles.visibleOnMobile}`}
             >
               <FDKLink to={`/collection/${slug}`}>
                 <button
@@ -786,7 +853,7 @@ export function Component({ props, globalConfig }) {
                 </button>
               </FDKLink>
             </div>
-          )}
+          )} */}
       </section>
       {showAddToCart && (
         <>
@@ -839,6 +906,7 @@ const ProductCardItem = ({
   followedIdList,
   handleWishlistToggle,
   handleAddToCart,
+  isDragging = false,
 }) => {
   const { t } = useGlobalTranslation("translation");
   const {
@@ -854,6 +922,14 @@ const ProductCardItem = ({
     desktop: item_count?.value > 3 ? 4 : 2,
     tablet: item_count?.value > 2 ? 3 : 2,
     mobile: item_count_mobile?.value,
+  };
+
+  const handleCardClick = (e) => {
+    if (isDragging) {
+      e.preventDefault();
+      e.stopPropagation();
+      return;
+    }
   };
 
   return (
@@ -875,6 +951,8 @@ const ProductCardItem = ({
             sizes: { sellable: product?.sellable, sizes: product?.sizes },
           },
         }}
+        className={styles.productCardLink}
+        onClick={handleCardClick}
       >
         <ProductCard
           product={product}
@@ -891,6 +969,7 @@ const ProductCardItem = ({
           aspectRatio={getProductImgAspectRatio(globalConfig)}
           imagePlaceholder={placeholderProduct}
           showAddToCart={showAddToCart}
+          mobileAspectRatio={0.79}
           actionButtonText={
             actionButtonText
               ? actionButtonText
@@ -1107,35 +1186,35 @@ export const settings = {
     //   label: "t:resource.sections.featured_collection.title_size",
     //   info: "t:resource.sections.featured_collection.select_title_size",
     // },
-    {
-      type: "text",
-      id: "button_text",
-      default: "t:resource.default_values.view_all",
-      label: "t:resource.common.button_text",
-    },
-    {
-      id: "button_position",
-      type: "select",
-      options: [
-        {
-          value: "below_description",
-          text: "Below description",
-        },
-        {
-          value: "below_products",
-          text: "Below products",
-        },
-      ],
-      default: "below_description",
-      label: "Button Position",
-      info: "Applicable for only desktop view",
-    },
+    // {
+    //   type: "text",
+    //   id: "button_text",
+    //   default: "t:resource.default_values.view_all",
+    //   label: "t:resource.common.button_text",
+    // },
+    // {
+    //   id: "button_position",
+    //   type: "select",
+    //   options: [
+    //     {
+    //       value: "below_description",
+    //       text: "Below description",
+    //     },
+    //     {
+    //       value: "below_products",
+    //       text: "Below products",
+    //     },
+    //   ],
+    //   default: "below_description",
+    //   label: "Button Position",
+    //   info: "Applicable for only desktop view",
+    // },
     {
       type: "range",
       id: "item_count",
       min: 3,
       max: 6,
-      step: 1,
+      step: 0.01,
       unit: "",
       label: "t:resource.sections.featured_collection.products_per_row_desktop",
       default: 4,
@@ -1146,7 +1225,7 @@ export const settings = {
       id: "item_count_mobile",
       min: 1,
       max: 2,
-      step: 1,
+      step: 0.01,
       unit: "",
       label: "t:resource.sections.featured_collection.products_per_row_mobile",
       default: 1,
@@ -1189,12 +1268,12 @@ export const settings = {
       label: "t:resource.sections.featured_collection.show_badge",
       default: true,
     },
-    {
-      type: "checkbox",
-      id: "show_view_all",
-      label: "t:resource.sections.featured_collection.show_view_all_button",
-      default: true,
-    },
+    // {
+    //   type: "checkbox",
+    //   id: "show_view_all",
+    //   label: "t:resource.sections.featured_collection.show_view_all_button",
+    //   default: true,
+    // },
     {
       type: "checkbox",
       id: "mandatory_pincode",

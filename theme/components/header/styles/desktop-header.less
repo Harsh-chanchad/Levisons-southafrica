@@ -25,13 +25,10 @@
 
     .right__icons {
       justify-content: flex-end;
-      .column-gap(16px);
+      // .column-gap(16px);
 
       .icon {
-        width: 24px;
-        height: 24px;
-        display: flex;
-        color: @HeaderIcon;
+        padding: 42px 16px;
         // justify-content: center;
       }
 
@@ -43,23 +40,6 @@
           position: relative;
 
           .count {
-            min-width: 16px;
-            min-height: 16px;
-            padding: 0 2px;
-            background-color: @HeaderIcon;
-            color: @HeaderBackground;
-            border-radius: 50%;
-            font-weight: 700;
-            font-size: 10px;
-            .flex-center();
-            position: absolute;
-            inset-inline-end: 0;
-            top: 0;
-            transform: translate(50%, -50%);
-
-            [dir="rtl"] & {
-              transform: translate(-50%, -50%);
-            }
           }
         }
       }
@@ -97,7 +77,6 @@
 
       .right {
         flex: 0 1 auto;
-        padding: 0 8px;
       }
     }
   }
@@ -135,28 +114,21 @@
     }
 
     .firstRow {
-      @media @desktop {
-        padding: 15px 0;
-      }
+      // @media @desktop {
+      //   // padding: 15px 0;
+      // }
 
       .right__icons {
-        .column-gap(16px);
+        // .column-gap(16px);
 
         &--bag,
         &--wishlist {
           & > div .count {
-            width: 14px;
-            height: 14px;
           }
         }
 
         &--bag {
           & > div .count {
-            transform: translate(4px, 0px);
-
-            [dir="rtl"] & {
-              transform: translate(-4px, 0px);
-            }
           }
         }
 
@@ -188,13 +160,18 @@
   }
 }
 
-.headerIcon {
-  width: 24px;
-  height: 24px;
-  cursor: pointer;
-  fill: @HeaderIcon;
-}
+// .headerIcon {
+//   width: 24px;
+//   height: 24px;
+//   cursor: pointer;
+//   fill: @HeaderIcon;
+// }
 
+.iconWrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
 .singleRowIcon g > path {
   fill: @HeaderIcon;
 }

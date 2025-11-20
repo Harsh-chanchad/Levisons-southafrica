@@ -15,6 +15,7 @@ import CartIcon from "../../assets/images/single-row-cart.svg";
 import { FDKLink } from "fdk-core/components";
 import TruckIcon from "../../assets/images/truck.svg";
 import Shimmer from "../shimmer/shimmer";
+import SvgWrapper from "../core/svgWrapper/SvgWrapper";
 
 function HeaderDesktop({
   checkLogin,
@@ -30,7 +31,7 @@ function HeaderDesktop({
   isPromiseLoading = false,
   deliveryAddress = "",
   deliveryPromise = "",
-  onServiceabilityClick = () => {},
+  onServiceabilityClick = () => { },
   languageIscCode,
   hideNavList,
 }) {
@@ -64,23 +65,20 @@ function HeaderDesktop({
 
   return (
     <div
-      className={`${styles.headerDesktop}  ${
-        styles[globalConfig.header_layout]
-      } ${styles[globalConfig.logo_menu_alignment]}`}
+      className={`${styles.headerDesktop}  ${styles[globalConfig.header_layout]
+        } ${styles[globalConfig.logo_menu_alignment]}`}
     >
       <div
-        className={`${styles.firstRow} ${
-          isDoubleRowHeader && globalConfig?.always_on_search && hideNavList
-            ? styles.increasePadding
-            : ""
-        }`}
+        className={`${styles.firstRow} ${isDoubleRowHeader && globalConfig?.always_on_search && hideNavList
+          ? styles.increasePadding
+          : ""
+          }`}
       >
         <div className={`${styles.left}`}>
           {!isDoubleRowHeader && !hideNavList && (
             <Navigation
-              customClass={`${styles.firstRowNav} ${
-                styles[globalConfig?.header_layout]
-              }`}
+              customClass={`${styles.firstRowNav} ${styles[globalConfig?.header_layout]
+                }`}
               maxMenuLength={getMenuMaxLength()}
               fallbackLogo={fallbackLogo}
               navigationList={navigation}
@@ -157,6 +155,16 @@ function HeaderDesktop({
                 }}
               />
             )}
+          {!hideNavList && (
+            <button
+              type="button"
+              className={`${styles.icon} ${styles["right__icons--profile"]}`}
+              aria-label={t("resource.profile.profile")}
+              onClick={() => checkLogin("profile")}
+            >
+              <SvgWrapper svgSrc="profile-black" />
+            </button>
+          )}
           {(!isDoubleRowHeader || !globalConfig?.always_on_search) &&
             !hideNavList && (
               <div
@@ -170,19 +178,8 @@ function HeaderDesktop({
                 />
               </div>
             )}
-          {!hideNavList && (
-            <button
-              type="button"
-              className={`${styles.icon} ${styles["right__icons--profile"]}`}
-              aria-label={t("resource.profile.profile")}
-              onClick={() => checkLogin("profile")}
-            >
-              <UserIcon
-                className={`${styles.user} ${styles.headerIcon} ${styles.singleRowIcon}`}
-              />
-            </button>
-          )}
-          {!hideNavList && (
+
+          {/* {!hideNavList && (
             <button
               type="button"
               className={` ${styles["right__icons--wishlist"]}`}
@@ -198,7 +195,7 @@ function HeaderDesktop({
                 )}
               </div>
             </button>
-          )}
+          )} */}
           {!globalConfig?.disable_cart &&
             globalConfig?.button_options !== "none" && (
               <button
@@ -207,7 +204,7 @@ function HeaderDesktop({
                 aria-label={`${cartItemCount ?? 0} item in cart`}
                 onClick={() => checkLogin("cart")}
               >
-                <div>
+                <div className={styles.iconWrapper}>
                   <CartIcon
                     className={`${styles.cart} ${styles.singleRowIcon}`}
                   />
@@ -245,7 +242,7 @@ const ServiceabilityButton = ({
   isPromiseLoading = false,
   deliveryAddress = "",
   deliveryPromise = "",
-  onServiceabilityClick = () => {},
+  onServiceabilityClick = () => { },
 }) => {
   const { t } = useGlobalTranslation("translation");
   return (
