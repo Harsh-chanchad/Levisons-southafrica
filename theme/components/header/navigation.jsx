@@ -97,8 +97,7 @@ function Navigation({
     globalConfig?.header_mega_menu === "header_mega_menu" &&
     globalConfig?.header_layout === "double";
   const isFullWidthMegamenu =
-    globalConfig?.header_mega_menu === "header_mega_menu_fullwidth" &&
-    globalConfig?.header_layout === "double";
+    globalConfig?.header_mega_menu === "header_mega_menu_fullwidth" && isHorizontalNav;
   const getNavigation = navigationList?.slice(0, maxMenuLength);
 
   const getShopLogoMobile = () =>
@@ -156,6 +155,10 @@ function Navigation({
       setShowSidebarNav(true);
     }
   };
+
+  console.log("isFullWidthMegamenu", isFullWidthMegamenu);
+  console.log("isMegaMenu", isMegaMenu);
+  console.log("isHorizontalNav", isHorizontalNav);
 
   return (
     <div className={customClass}>

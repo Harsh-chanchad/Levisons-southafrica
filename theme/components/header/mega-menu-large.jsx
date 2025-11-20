@@ -23,11 +23,11 @@ function MegaMenuLarge({
             <h5 className={`${styles.l1CategoryHeading}`}>
               <FDKLink action={menu?.action}>{menu.display}</FDKLink>
             </h5>
-            {!!menu?.sub_navigation?.length && (
+            {/* {!!menu?.sub_navigation?.length && (
               <ArrowDownIcon
                 className={`${styles.menuIcon} ${styles.dropdownIcon}`}
               />
-            )}
+            )} */}
           </div>
           <Megamenu navigation={menu} staticHeight={staticHeight} />
         </div>
