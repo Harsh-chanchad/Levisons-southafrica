@@ -1,0 +1,363 @@
+@import "../main.less";
+
+.fashionCollectionSection {
+  // padding: 40px 0;
+  width: 100%;
+
+  .fashionCollectionContainer {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+
+    .titleContainer {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      width: 100%;
+      padding: 40px 0;
+      align-items: center;
+      justify-content: center;
+
+      @media @tablet {
+        padding: 71px 16px 57px 16px;
+        gap: 23px;
+      }
+
+      .title {
+        font-family: Inter, sans-serif;
+        font-weight: 400;
+        font-style: normal;
+        font-size: 30.9px;
+        line-height: 40px;
+        letter-spacing: 0%;
+        text-align: center;
+        color: #424242;
+        margin: 0;
+
+        @media @tablet {
+          font-size: 28px;
+          line-height: 36px;
+        }
+
+        @media @mobile {
+          font-size: 20px;
+          line-height: 32px;
+        }
+      }
+
+      .description {
+        font-family: Inter, sans-serif;
+        font-weight: 400;
+        font-style: normal;
+        font-size: 14px;
+        line-height: 21.75px;
+        letter-spacing: 0%;
+        text-align: center;
+        color: #424242;
+        margin: 0;
+
+        @media @mobile {
+          font-size: 12px;
+          line-height: 18px;
+        }
+      }
+    }
+
+    .bannerContainer {
+      display: flex;
+      gap: 24px;
+      width: 100%;
+      padding: 36px 31px 10px 43px;
+
+      @media @tablet {
+        flex-direction: column;
+        padding: 21px 0px 6px 0px;
+        gap: 24px;
+      }
+
+      // Banner Image - Left Side
+      .bannerImageContainer {
+        position: relative;
+        width: 48.8%;
+        flex-shrink: 0;
+
+        @media @tablet {
+          width: 100%;
+        }
+
+        @media @mobile {
+          width: 100%;
+          order: 1;
+        }
+
+        .bannerContent {
+          position: absolute;
+          bottom: 50%;
+          left: 50%;
+          transform: translate(-50%, 50%);
+          display: flex;
+          flex-direction: column;
+          gap: 10px;
+          align-items: center;
+          justify-content: center;
+          width: 100%;
+          height: 100%;
+
+          .collectionTitle {
+            font-family: Inter;
+            font-weight: 500;
+            font-style: Medium;
+            font-size: 14.5px;
+            leading-trim: NONE;
+            line-height: 21.75px;
+            letter-spacing: 1.3px;
+            text-align: center;
+            vertical-align: middle;
+            text-transform: uppercase;
+            color: #ffffff;
+          }
+
+          .brandName {
+            font-family: Inter;
+            font-weight: 400;
+            font-style: Regular;
+            font-size: 38.2px;
+            leading-trim: NONE;
+            line-height: 48.75px;
+            letter-spacing: 0%;
+            text-align: center;
+            vertical-align: middle;
+            color: #ffffff;
+          }
+
+          .buttonText {
+            padding: 9.5px 24px;
+            font-family: Poppins;
+            font-weight: 500;
+            font-style: Medium;
+            font-size: 13px;
+            leading-trim: NONE;
+            line-height: 13px;
+            letter-spacing: 1.17px;
+            text-align: center;
+            vertical-align: middle;
+            text-transform: uppercase;
+            background-color: #ffffff;
+            color: #000000;
+          }
+        }
+
+        .bannerImage {
+          width: 100%;
+          height: 100%;
+          object-fit: contain;
+          display: block;
+        }
+
+        // Desktop Banner Image - visible above 768px
+        .desktopBannerImage {
+          display: block;
+
+          @media @mobile {
+            display: none;
+          }
+        }
+
+        // Mobile Banner Image - visible below 768px
+        .mobileBannerImage {
+          display: none;
+
+          @media @mobile {
+            display: block;
+          }
+        }
+      }
+
+      // Products Container - Right Side (takes remaining space)
+      .productsContainer {
+        flex: 1;
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        // background-color: #f8f8f8;
+        // min-height: 600px;
+
+        @media @tablet {
+          // min-height: 500px;
+          padding: 0 0 20px 16px;
+          order: 2;
+        }
+
+        @media @mobile {
+          // min-height: auto;
+          width: 100%;
+          padding: 0 0 20px 16px;
+          order: 2;
+        }
+
+        .loadingState,
+        .emptyState {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-family: Inter, sans-serif;
+          font-size: 16px;
+          color: @TextBody;
+        }
+
+        // Mobile Slider Container - Hidden on desktop (768px+)
+        .mobileSliderContainer {
+          display: none;
+
+          @media @tablet {
+            display: block;
+            width: 100%;
+            position: relative;
+          }
+        }
+
+        // Desktop Grid Container - Hidden on mobile (below 768px)
+        .desktopGridContainer {
+          display: block;
+          width: 100%;
+          height: 100%;
+
+          @media @tablet {
+            display: none;
+          }
+        }
+
+        // Mobile Slider Styles
+        .productSliderMobile {
+          width: 100%;
+          position: relative;
+
+          .sliderItemMobile {
+            padding: 0 8px;
+            background-color: transparent;
+            outline: none;
+          }
+        }
+
+        // Desktop Grid Styles - 2x2 layout
+        .productGrid {
+          display: grid;
+          grid-template-columns: repeat(2, 1fr);
+          gap: 20px;
+          width: 100%;
+          max-width: 600px;
+          margin: 0 auto;
+
+          @media @tablet {
+            gap: 16px;
+          }
+
+          .gridItem {
+            width: 100%;
+            background-color: #ffffff;
+            outline: none;
+          }
+        }
+      }
+    }
+  }
+}
+
+// Style default slick dots for mobile carousel
+:global {
+  .fashionCollectionSection {
+    .slick-dots {
+      bottom: -40px;
+      text-align: center;
+      padding: 0;
+      list-style: none;
+      width: 100%;
+
+      li {
+        margin: 0 4px;
+        display: inline-block;
+
+        button {
+          width: 8px;
+          height: 8px;
+          padding: 0;
+          border-radius: 50%;
+          background-color: #d4d1d1;
+          border: none;
+          cursor: pointer;
+          transition: all 0.3s ease;
+          outline: none;
+          font-size: 0;
+          line-height: 0;
+
+          &::before {
+            display: none;
+          }
+
+          &:hover {
+            background-color: #b0b0b0;
+          }
+        }
+
+        &.slick-active {
+          button {
+            width: 24px;
+            height: 4px;
+            border-radius: 2px;
+            background-color: #424242;
+
+            @media @mobile {
+              width: 18px;
+              height: 3px;
+            }
+          }
+        }
+      }
+    }
+
+    // Mobile carousel center mode styles
+    .slick-center {
+      .sliderItemMobile {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    .slick-slide:not(.slick-center) {
+      .sliderItemMobile {
+        opacity: 0.6;
+      }
+    }
+  }
+}
+
+// Product card styling
+:global {
+  .fashionCollectionSection {
+    .productCard {
+      width: 100%;
+      max-width: 100%;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: 0;
+      padding: 0;
+
+      .imageContainer {
+        background: #ffffff;
+      }
+    }
+
+    .productCardLink {
+      display: block;
+      text-decoration: none;
+      color: inherit;
+      width: 100%;
+
+      &:hover {
+        text-decoration: none;
+      }
+    }
+  }
+}

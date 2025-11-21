@@ -9,6 +9,8 @@ const BrandListingSectionChunk = loadable(() => import(/* webpackChunkName:"Bran
 
 const BrandsLandingSectionChunk = loadable(() => import(/* webpackChunkName:"BrandsLandingSectionChunk" */ './brands-landing.jsx'));
 
+const BrandsMarqueeSectionChunk = loadable(() => import(/* webpackChunkName:"BrandsMarqueeSectionChunk" */ './brandsMarquee.jsx'));
+
 const CartLandingSectionChunk = loadable(() => import(/* webpackChunkName:"CartLandingSectionChunk" */ './cart-landing.jsx'));
 
 const CategoriesListingSectionChunk = loadable(() => import(/* webpackChunkName:"CategoriesListingSectionChunk" */ './categories-listing.jsx'));
@@ -25,6 +27,8 @@ const CollectionsSectionChunk = loadable(() => import(/* webpackChunkName:"Colle
 
 const ContactUsSectionChunk = loadable(() => import(/* webpackChunkName:"ContactUsSectionChunk" */ './contact-us.jsx'));
 
+const FashionCollectionSectionChunk = loadable(() => import(/* webpackChunkName:"FashionCollectionSectionChunk" */ './fashion-collection.jsx'));
+
 const FeatureBlogSectionChunk = loadable(() => import(/* webpackChunkName:"FeatureBlogSectionChunk" */ './feature-blog.jsx'));
 
 const FeaturedCollectionSectionChunk = loadable(() => import(/* webpackChunkName:"FeaturedCollectionSectionChunk" */ './featured-collection.jsx'));
@@ -38,6 +42,8 @@ const HeroVideoSectionChunk = loadable(() => import(/* webpackChunkName:"HeroVid
 const ImageGallerySectionChunk = loadable(() => import(/* webpackChunkName:"ImageGallerySectionChunk" */ './image-gallery.jsx'));
 
 const ImageSlideshowSectionChunk = loadable(() => import(/* webpackChunkName:"ImageSlideshowSectionChunk" */ './image-slideshow.jsx'));
+
+const LifestyleBannerSectionChunk = loadable(() => import(/* webpackChunkName:"LifestyleBannerSectionChunk" */ './lifestyleBanner.jsx'));
 
 const LinkSectionChunk = loadable(() => import(/* webpackChunkName:"LinkSectionChunk" */ './link.jsx'));
 
@@ -72,6 +78,8 @@ const getbundle = (type) => {
             return (props) => <BrandListingSectionChunk {...props}/>;
         case 'brands-landing':
             return (props) => <BrandsLandingSectionChunk {...props}/>;
+        case 'brandsMarquee':
+            return (props) => <BrandsMarqueeSectionChunk {...props}/>;
         case 'cart-landing':
             return (props) => <CartLandingSectionChunk {...props}/>;
         case 'categories-listing':
@@ -88,6 +96,8 @@ const getbundle = (type) => {
             return (props) => <CollectionsSectionChunk {...props}/>;
         case 'contact-us':
             return (props) => <ContactUsSectionChunk {...props}/>;
+        case 'fashion-collection':
+            return (props) => <FashionCollectionSectionChunk {...props}/>;
         case 'feature-blog':
             return (props) => <FeatureBlogSectionChunk {...props}/>;
         case 'featured-collection':
@@ -102,6 +112,8 @@ const getbundle = (type) => {
             return (props) => <ImageGallerySectionChunk {...props}/>;
         case 'image-slideshow':
             return (props) => <ImageSlideshowSectionChunk {...props}/>;
+        case 'lifestyleBanner':
+            return (props) => <LifestyleBannerSectionChunk {...props}/>;
         case 'link':
             return (props) => <LinkSectionChunk {...props}/>;
         case 'login':
@@ -135,6 +147,7 @@ export default {
         'blog': { ...BlogSectionChunk, Component: getbundle('blog') },
         'brand-listing': { ...BrandListingSectionChunk, Component: getbundle('brand-listing') },
         'brands-landing': { ...BrandsLandingSectionChunk, Component: getbundle('brands-landing') },
+        'brandsMarquee': { ...BrandsMarqueeSectionChunk, Component: getbundle('brandsMarquee') },
         'cart-landing': { ...CartLandingSectionChunk, Component: getbundle('cart-landing') },
         'categories-listing': { ...CategoriesListingSectionChunk, Component: getbundle('categories-listing') },
         'categories': { ...CategoriesSectionChunk, Component: getbundle('categories') },
@@ -143,6 +156,7 @@ export default {
         'collections-listing': { ...CollectionsListingSectionChunk, Component: getbundle('collections-listing') },
         'collections': { ...CollectionsSectionChunk, Component: getbundle('collections') },
         'contact-us': { ...ContactUsSectionChunk, Component: getbundle('contact-us') },
+        'fashion-collection': { ...FashionCollectionSectionChunk, Component: getbundle('fashion-collection') },
         'feature-blog': { ...FeatureBlogSectionChunk, Component: getbundle('feature-blog') },
         'featured-collection': { ...FeaturedCollectionSectionChunk, Component: getbundle('featured-collection') },
         'hero-image-slider': { ...HeroImageSliderSectionChunk, Component: getbundle('hero-image-slider') },
@@ -150,6 +164,7 @@ export default {
         'hero-video': { ...HeroVideoSectionChunk, Component: getbundle('hero-video') },
         'image-gallery': { ...ImageGallerySectionChunk, Component: getbundle('image-gallery') },
         'image-slideshow': { ...ImageSlideshowSectionChunk, Component: getbundle('image-slideshow') },
+        'lifestyleBanner': { ...LifestyleBannerSectionChunk, Component: getbundle('lifestyleBanner') },
         'link': { ...LinkSectionChunk, Component: getbundle('link') },
         'login': { ...LoginSectionChunk, Component: getbundle('login') },
         'media-with-text': { ...MediaWithTextSectionChunk, Component: getbundle('media-with-text') },

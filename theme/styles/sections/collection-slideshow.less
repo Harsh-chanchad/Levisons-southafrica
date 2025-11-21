@@ -1,12 +1,7 @@
 @import "../main.less";
 
 .collectionSlideshowSection {
-  padding: 40px 0;
   width: 100%;
-
-  @media @mobile {
-    padding: 24px 0;
-  }
 
   .collectionSlideshowContainer {
     display: flex;
@@ -113,21 +108,21 @@
         flex-direction: column;
         gap: 43px;
         flex: 1;
-        background-color: #f8f8f8;
+        background-color: #f7f7f7;
         padding: 60px 40px;
         // min-height: 600px;
         justify-content: flex-start;
         align-items: center;
 
         @media @tablet {
-          padding: 40px 32px;
+          padding: 16px 0px 20px 16px;
           // min-height: 500px;
           gap: 32px;
           width: 100%;
         }
 
         @media @mobile {
-          padding: 32px 24px;
+          padding: 16px 0px 20px 16px;
           // min-height: auto;
           gap: 24px;
           width: 100%;
@@ -243,7 +238,7 @@
 
             .sliderItemMobile {
               padding: 0 8px;
-              background-color: #ffffff;
+              // background-color: #ffffff;
               outline: none;
 
               @media @mobile {
@@ -395,15 +390,15 @@
       .bannerImageContainer {
         flex: 1;
         position: relative;
-        min-height: 600px;
+        // min-height: 600px;
 
         @media @tablet {
-          min-height: 500px;
+          // min-height: 500px;
           width: 100%;
         }
 
         @media @mobile {
-          min-height: 400px;
+          // min-height: 400px;
           width: 100%;
           order: 1;
         }
@@ -413,6 +408,24 @@
           height: 100%;
           object-fit: contain;
           display: block;
+        }
+
+        // Desktop Banner Image - visible above 768px
+        .desktopBannerImage {
+          display: block;
+
+          @media @mobile {
+            display: none;
+          }
+        }
+
+        // Mobile Banner Image - visible below 768px
+        .mobileBannerImage {
+          display: none;
+
+          @media @mobile {
+            display: block;
+          }
         }
       }
     }
@@ -426,12 +439,12 @@
       width: 100%;
       max-width: 100%;
       margin: 0 auto;
-      background: #ffffff;
+      // background: #ffffff;
       border-radius: 0;
       padding: 0;
 
       .imageContainer {
-        background: #ffffff;
+        // background: #ffffff;
       }
     }
   }

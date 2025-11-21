@@ -1,0 +1,46 @@
+@import "../main.less";
+
+.lifestyleBannerSection {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+
+  .titleContainer {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    align-items: center;
+    justify-content: center;
+    padding: 50px 0 36px 0;
+
+    @media @tablet {
+      gap: 12px;
+      padding: 58px 0 31px 0;
+    }
+
+    @media @mobile {
+      gap: 12px;
+      padding: 58px 0 31px 0;
+    }
+  }
+
+  .title {
+    font-family: Inter;
+    font-weight: 500;
+    font-style: Medium;
+    font-size: 14.3px;
+    leading-trim: NONE;
+    line-height: 21.75px;
+    letter-spacing: 1.3px;
+    text-align: center;
+    vertical-align: middle;
+    text-transform: uppercase;
+  }
+
+  .lifestyleBannerImage {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}

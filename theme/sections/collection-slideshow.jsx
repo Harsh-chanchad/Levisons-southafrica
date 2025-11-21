@@ -29,7 +29,7 @@ export function Component({ props, globalConfig }) {
     const buttonLinkValue = props?.button_link?.value ?? "";
     const sliderTextValue = props?.slider_text?.value ?? "";
 
-    // Handle image_picker - could be string URL or object with url property
+    // Handle image_picker - could be string URL or object with url property (Desktop)
     const bannerImageProp = props?.banner_image;
     const bannerValue = useMemo(() => {
         if (!bannerImageProp) return "";
@@ -47,6 +47,25 @@ export function Component({ props, globalConfig }) {
         }
         return "";
     }, [bannerImageProp]);
+
+    // Handle mobile image_picker - could be string URL or object with url property (Mobile)
+    const mobileBannerImageProp = props?.mobile_image;
+    const mobileBannerValue = useMemo(() => {
+        if (!mobileBannerImageProp) return "";
+        if (typeof mobileBannerImageProp?.value === "string" && mobileBannerImageProp.value) {
+            return mobileBannerImageProp.value;
+        }
+        if (mobileBannerImageProp?.value && typeof mobileBannerImageProp.value === "object") {
+            return (
+                mobileBannerImageProp.value?.url ||
+                mobileBannerImageProp.value?.secure_url ||
+                mobileBannerImageProp.value?.src ||
+                mobileBannerImageProp.value?.original ||
+                ""
+            );
+        }
+        return "";
+    }, [mobileBannerImageProp]);
 
     const collectionValue = props?.collection?.value ?? "";
     const maxCountValue = Number(props?.max_count?.value ?? 10);
@@ -155,17 +174,43 @@ export function Component({ props, globalConfig }) {
                 handleAfterChange(index);
             },
             rtl: isRTL,
+            responsive: [
+                {
+                    breakpoint: 768,
+                    settings: {
+                        slidesToShow: 3,
+                        slidesToScroll: 1,
+                        infinite: false,
+                    },
+                },
+                {
+                    breakpoint: 600,
+                    settings: {
+                        slidesToShow: 2,
+                        slidesToScroll: 1,
+                        infinite: false,
+                    },
+                },
+                {
+                    breakpoint: 480,
+                    settings: {
+                        slidesToShow: 1,
+                        slidesToScroll: 1,
+                        infinite: false,
+                    },
+                },
+            ],
         }),
-        [isRTL]
+        [isRTL, productsToShow?.length]
     );
 
-    // Mobile slider configuration - carousel type with centerMode
+    // Mobile slider configuration - carousel type with centerMode and responsive breakpoints
     const sliderConfigMobile = useMemo(
         () => ({
             speed: 500,
             slidesToShow: 1.2,
             slidesToScroll: 1,
-            infinite: productsToShow?.length > 1,
+            infinite: false,
             swipeToSlide: true,
             swipe: true,
             draggable: true,
@@ -174,12 +219,35 @@ export function Component({ props, globalConfig }) {
             pauseOnHover: false,
             cssEase: "linear",
             arrows: false,
-            dots: productsToShow?.length > 1,
-            centerMode: productsToShow?.length > 1,
+            dots: false,
+            centerMode: false,
             centerPadding: "20px",
             adaptiveHeight: false,
             afterChange: handleAfterChangeMobile,
             rtl: isRTL,
+            responsive: [
+                {
+                    breakpoint: 768,
+                    settings: {
+                        arrows: false,
+                        dots: false,
+                        slidesToShow: 3,
+                        slidesToScroll: 1,
+                    },
+                },
+                {
+                    breakpoint: 500,
+                    settings: {
+                        dots: false,
+                        arrows: false,
+                        slidesToShow: 1.2,
+                        slidesToScroll: 1,
+                        infinite: false,
+                        centerMode: false,
+                        centerPadding: "0px",
+                    },
+                },
+            ],
         }),
         [productsToShow?.length, isRTL, handleAfterChangeMobile]
     );
@@ -341,14 +409,23 @@ export function Component({ props, globalConfig }) {
                         </div>
                     </div>
                     <div className={styles.bannerImageContainer}>
+                        {/* Desktop Banner Image - hidden on mobile */}
                         <FyImage
-                            src={bannerValue}
+                            src={bannerValue || placeholderBanner}
                             sources={getBannerImgSrcSet()}
                             aspectRatio={0.97}
                             mobileAspectRatio={1.06}
-                            // alt={imgAlt}
                             globalConfig={globalConfig}
-                            customClass={styles.bannerImage}
+                            customClass={`${styles.bannerImage} ${styles.desktopBannerImage}`}
+                        />
+                        {/* Mobile Banner Image - hidden on desktop */}
+                        <FyImage
+                            src={mobileBannerValue || bannerValue || placeholderBanner}
+                            sources={getBannerImgSrcSet()}
+                            aspectRatio={0.97}
+                            mobileAspectRatio={1.06}
+                            globalConfig={globalConfig}
+                            customClass={`${styles.bannerImage} ${styles.mobileBannerImage}`}
                         />
                     </div>
                 </div>
@@ -394,9 +471,19 @@ export const settings = {
         {
             type: "image_picker",
             id: "banner_image",
-            label: "Banner Image Poster",
+            label: "Banner Image Poster (Desktop)",
             default: "",
-            info: "Upload an image",
+            info: "Upload an image for desktop screens",
+            options: {
+                aspect_ratio: "7:10",
+            },
+        },
+        {
+            type: "image_picker",
+            id: "mobile_image",
+            label: "Banner Image Poster (Mobile)",
+            default: "",
+            info: "Upload an image for mobile screens (below 768px)",
             options: {
                 aspect_ratio: "7:10",
             },
@@ -420,4 +507,5 @@ export const settings = {
 };
 
 export default Component;
+
 
