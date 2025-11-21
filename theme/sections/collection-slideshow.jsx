@@ -1,0 +1,423 @@
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { FDKLink } from "fdk-core/components";
+import { useGlobalStore, useFPI, useGlobalTranslation } from "fdk-core/utils";
+import Slider from "react-slick";
+import ProductCard from "../components/product-card/product-card";
+import styles from "../styles/sections/collection-slideshow.less";
+import FyImage from "../components/core/fy-image/fy-image";
+import { FEATURED_COLLECTION } from "../queries/collectionsQuery";
+import placeholderBanner from "../assets/images/placeholder/featured-collection-banner.png";
+import placeholderProduct from "../assets/images/placeholder/featured-collection-product.png";
+import { getProductImgAspectRatio } from "../helper/utils";
+import useLocaleDirection from "../helper/hooks/useLocaleDirection";
+import Strip from "../components/Strip/strip";
+import SvgWrapper from "../components/core/svgWrapper/SvgWrapper";
+import SliderRightIcon from "../assets/images/glide-arrow-right.svg";
+import SliderLeftIcon from "../assets/images/glide-arrow-left.svg";
+
+export function Component({ props, globalConfig }) {
+    const fpi = useFPI();
+    const { t } = useGlobalTranslation("translation");
+    const CONFIGURATION = useGlobalStore(fpi.getters.CONFIGURATION);
+    const listingPrice =
+        CONFIGURATION?.app_features?.common?.listing_price?.value || "range";
+
+    // Extract values from props
+    const titleValue = props?.title?.value ?? "";
+    const subtitleValue = props?.subtitle?.value ?? "";
+    const buttonTextValue = props?.button_text?.value ?? "";
+    const buttonLinkValue = props?.button_link?.value ?? "";
+    const sliderTextValue = props?.slider_text?.value ?? "";
+
+    // Handle image_picker - could be string URL or object with url property
+    const bannerImageProp = props?.banner_image;
+    const bannerValue = useMemo(() => {
+        if (!bannerImageProp) return "";
+        if (typeof bannerImageProp?.value === "string" && bannerImageProp.value) {
+            return bannerImageProp.value;
+        }
+        if (bannerImageProp?.value && typeof bannerImageProp.value === "object") {
+            return (
+                bannerImageProp.value?.url ||
+                bannerImageProp.value?.secure_url ||
+                bannerImageProp.value?.src ||
+                bannerImageProp.value?.original ||
+                ""
+            );
+        }
+        return "";
+    }, [bannerImageProp]);
+
+    const collectionValue = props?.collection?.value ?? "";
+    const maxCountValue = Number(props?.max_count?.value ?? 10);
+
+    const [isLoading, setIsLoading] = useState(!!collectionValue);
+    const [currentSlide, setCurrentSlide] = useState(0);
+    const [currentSlideMobile, setCurrentSlideMobile] = useState(0);
+    const sliderRef = useRef(null);
+    const sliderRefMobile = useRef(null);
+    const { isRTL } = useLocaleDirection();
+    const customValues = useGlobalStore(fpi?.getters?.CUSTOM_VALUE);
+
+    // Get collection data
+    const getGallery =
+        customValues?.[`collectionSlideshowData-${collectionValue}`]?.data
+            ?.collection?.products?.items ?? [];
+
+    const slug =
+        customValues?.[`collectionSlideshowData-${collectionValue}`]?.data
+            ?.collection?.slug ?? collectionValue ?? "";
+
+    // Slice products based on max_count
+    const productsToShow = useMemo(() => {
+        if (!getGallery || getGallery.length === 0) return [];
+        return getGallery.slice(0, maxCountValue);
+    }, [getGallery, maxCountValue]);
+
+    // Fetch collection data
+    useEffect(() => {
+        if (collectionValue) {
+            setIsLoading(true);
+            setCurrentSlide(0); // Reset slide when collection changes
+            setCurrentSlideMobile(0); // Reset mobile slide when collection changes
+            const payload = {
+                slug: collectionValue,
+                first: 20,
+                pageNo: 1,
+            };
+            fpi.executeGQL(FEATURED_COLLECTION, payload)
+                .then((res) => {
+                    setIsLoading(false);
+                    return fpi.custom.setValue(
+                        `collectionSlideshowData-${collectionValue}`,
+                        res
+                    );
+                })
+                .catch(() => {
+                    setIsLoading(false);
+                });
+        }
+    }, [collectionValue, fpi]);
+
+    // Handler for after change
+    const handleAfterChange = (index) => {
+        setCurrentSlide(index);
+    };
+
+    // Handler for mobile slider after change
+    const handleAfterChangeMobile = React.useCallback((index) => {
+        setCurrentSlideMobile(index);
+    }, []);
+
+    // Image sources for banner
+    function getBannerImgSrcSet() {
+        if (globalConfig?.img_hd) {
+            return [];
+        }
+        return [
+            { breakpoint: { min: 1728 }, width: 1691 },
+            { breakpoint: { min: 1512 }, width: 1487 },
+            { breakpoint: { min: 1296 }, width: 1282 },
+            { breakpoint: { min: 1080 }, width: 1069 },
+            { breakpoint: { min: 900 }, width: 897 },
+            { breakpoint: { min: 720 }, width: 720 },
+            { breakpoint: { min: 540 }, width: 540 },
+            { breakpoint: { min: 360 }, width: 360 },
+            { breakpoint: { min: 180 }, width: 360 },
+        ];
+    }
+
+    // Product image sources
+    const productImgSrcSet = useMemo(() => {
+        if (globalConfig?.img_hd) {
+            return [];
+        }
+        return [
+            { breakpoint: { min: 481 }, width: 300 },
+            { breakpoint: { max: 480 }, width: 300 },
+        ];
+    }, [globalConfig?.img_hd]);
+
+    // Desktop slider configuration - using custom arrows with conditional visibility
+    const sliderConfig = useMemo(
+        () => ({
+            speed: 500,
+            slidesToShow: 1,
+            slidesToScroll: 1,
+            infinite: false,
+            swipeToSlide: true,
+            pauseOnHover: true,
+            cssEase: "linear",
+            arrows: false, // We'll use custom arrows with conditional visibility
+            dots: false, // Hidden on desktop, using custom arrows
+            adaptiveHeight: true,
+            afterChange: (index) => {
+                handleAfterChange(index);
+            },
+            rtl: isRTL,
+        }),
+        [isRTL]
+    );
+
+    // Mobile slider configuration - carousel type with centerMode
+    const sliderConfigMobile = useMemo(
+        () => ({
+            speed: 500,
+            slidesToShow: 1.2,
+            slidesToScroll: 1,
+            infinite: productsToShow?.length > 1,
+            swipeToSlide: true,
+            swipe: true,
+            draggable: true,
+            touchMove: true,
+            touchThreshold: 5,
+            pauseOnHover: false,
+            cssEase: "linear",
+            arrows: false,
+            dots: productsToShow?.length > 1,
+            centerMode: productsToShow?.length > 1,
+            centerPadding: "20px",
+            adaptiveHeight: false,
+            afterChange: handleAfterChangeMobile,
+            rtl: isRTL,
+        }),
+        [productsToShow?.length, isRTL, handleAfterChangeMobile]
+    );
+
+    const collectionLink = slug ? `/collection/${slug}` : buttonLinkValue || "#";
+    return (
+        <section className={styles.collectionSlideshowSection}>
+            <div className={styles.collectionSlideshowContainer}>
+                <div className={styles.subContainer}>
+                    <h1 className={styles.title}> {titleValue}</h1>
+                    <h2 className={styles.subtitle}>{subtitleValue}</h2>
+                    <FDKLink to={collectionLink} className={styles.buttonLink}>
+                        {buttonTextValue}
+                    </FDKLink>
+                </div>
+
+                <div className={styles.bannerContainer}>
+                    <div className={styles.collectionItemContainer}>
+                        <div className={styles.collectionItemContent}>
+
+                            <h2 className={styles.aboveSliderText}>{sliderTextValue}</h2>
+                            <Strip />
+                        </div>
+
+                        <div className={styles.productSliderWrapper}>
+                            {isLoading ? (
+                                <div className={styles.loadingState}>
+                                    {t("resource.common.loading") || "Loading..."}
+                                </div>
+                            ) : productsToShow?.length > 0 ? (
+                                <>
+                                    {/* Desktop Slider - hidden on mobile */}
+                                    <div className={styles.desktopSliderContainer}>
+                                        <div className={styles.productSliderContainer}>
+                                            {productsToShow.length > 1 && (
+                                                <button
+                                                    className={styles.customPrevBtn}
+                                                    onClick={() => sliderRef.current?.slickPrev()}
+                                                    aria-label="Previous"
+                                                >
+                                                    <SliderLeftIcon />
+                                                </button>
+                                            )}
+                                            <Slider {...sliderConfig} ref={sliderRef} className={styles.productSlider}>
+                                                {productsToShow.map((product, index) => (
+                                                    <div key={product?.uid || index} className={styles.sliderItem}>
+                                                        <FDKLink
+                                                            action={{
+                                                                ...(product?.action || {}),
+                                                                page: {
+                                                                    ...(product?.action?.page || {}),
+                                                                    query: {
+                                                                        ...(product?.action?.page?.query || {}),
+                                                                        ...(product?.sizes && { size: product?.sizes[0] }),
+                                                                    },
+                                                                },
+                                                            }}
+                                                            state={{
+                                                                product: {
+                                                                    ...product,
+                                                                    sizes: { sellable: product?.sellable, sizes: product?.sizes },
+                                                                },
+                                                            }}
+                                                            className={styles.productCardLink}
+                                                        >
+                                                            <ProductCard
+                                                                product={product}
+                                                                listingPrice={listingPrice}
+                                                                isSaleBadge={false}
+                                                                showBadge={false}
+                                                                columnCount={{
+                                                                    desktop: 1,
+                                                                    tablet: 1,
+                                                                    mobile: 1,
+                                                                }}
+                                                                isWishlistIcon={false}
+                                                                isPrice={globalConfig?.show_price}
+                                                                aspectRatio={getProductImgAspectRatio(globalConfig)}
+                                                                imagePlaceholder={placeholderProduct}
+                                                                showAddToCart={false}
+                                                                mobileAspectRatio={1.0}
+                                                                imgSrcSet={productImgSrcSet}
+                                                                isSlider={true}
+                                                                customClass={[]}
+                                                            />
+                                                        </FDKLink>
+                                                    </div>
+                                                ))}
+                                            </Slider>
+                                            {/* Conditional arrows based on currentSlide position */}
+                                            {productsToShow.length > 1 && (
+                                                <button
+                                                    className={styles.customNextBtn}
+                                                    onClick={() => sliderRef.current?.slickNext()}
+                                                    aria-label="Next"
+                                                >
+                                                    <SliderRightIcon />
+                                                </button>
+                                            )}
+                                        </div>
+                                    </div>
+
+                                    {/* Mobile Slider - carousel type, hidden on desktop */}
+                                    <div className={styles.mobileSliderContainer}>
+                                        <Slider {...sliderConfigMobile} ref={sliderRefMobile} className={styles.productSliderMobile}>
+                                            {productsToShow.map((product, index) => (
+                                                <div key={product?.uid || index} className={styles.sliderItemMobile}>
+                                                    <FDKLink
+                                                        action={{
+                                                            ...(product?.action || {}),
+                                                            page: {
+                                                                ...(product?.action?.page || {}),
+                                                                query: {
+                                                                    ...(product?.action?.page?.query || {}),
+                                                                    ...(product?.sizes && { size: product?.sizes[0] }),
+                                                                },
+                                                            },
+                                                        }}
+                                                        state={{
+                                                            product: {
+                                                                ...product,
+                                                                sizes: { sellable: product?.sellable, sizes: product?.sizes },
+                                                            },
+                                                        }}
+                                                        className={styles.productCardLink}
+                                                    >
+                                                        <ProductCard
+                                                            product={product}
+                                                            listingPrice={listingPrice}
+                                                            isSaleBadge={false}
+                                                            showBadge={false}
+                                                            columnCount={{
+                                                                desktop: 1,
+                                                                tablet: 1,
+                                                                mobile: 1,
+                                                            }}
+                                                            isWishlistIcon={false}
+                                                            isPrice={globalConfig?.show_price}
+                                                            aspectRatio={getProductImgAspectRatio(globalConfig)}
+                                                            imagePlaceholder={placeholderProduct}
+                                                            showAddToCart={false}
+                                                            mobileAspectRatio={0.8}
+                                                            imgSrcSet={productImgSrcSet}
+                                                            isSlider={true}
+                                                            customClass={[]}
+
+                                                        />
+                                                    </FDKLink>
+                                                </div>
+                                            ))}
+                                        </Slider>
+                                    </div>
+                                </>
+                            ) : (
+                                <div className={styles.emptyState}>
+                                    {t("resource.common.no_products") || "No products available"}
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                    <div className={styles.bannerImageContainer}>
+                        <FyImage
+                            src={bannerValue}
+                            sources={getBannerImgSrcSet()}
+                            aspectRatio={0.97}
+                            mobileAspectRatio={1.06}
+                            // alt={imgAlt}
+                            globalConfig={globalConfig}
+                            customClass={styles.bannerImage}
+                        />
+                    </div>
+                </div>
+
+            </div>
+        </section>
+    );
+}
+
+export const settings = {
+    label: "Collection Slideshow",
+    props: [
+        {
+            type: "text",
+            id: "title",
+            label: "Title",
+            default: "",
+        },
+        {
+            type: "text",
+            id: "subtitle",
+            label: "Subtitle",
+            default: "",
+        },
+        {
+            type: "text",
+            id: "button_text",
+            label: "Button Text",
+            default: "SHOP ALL",
+        },
+        {
+            type: "url",
+            id: "button_link",
+            label: "Button Link",
+            default: "",
+        },
+        {
+            type: "text",
+            id: "slider_text",
+            label: "Slider Text",
+            default: "SHOP THE LOOK",
+        },
+        {
+            type: "image_picker",
+            id: "banner_image",
+            label: "Banner Image Poster",
+            default: "",
+            info: "Upload an image",
+            options: {
+                aspect_ratio: "7:10",
+            },
+        },
+        {
+            type: "collection",
+            id: "collection",
+            label: "Collection",
+            default: "",
+        },
+        {
+            type: "range",
+            id: "max_count",
+            label: "Max Products",
+            default: 10,
+            min: 1,
+            max: 20,
+        },
+    ],
+    blocks: [],
+};
+
+export default Component;
+

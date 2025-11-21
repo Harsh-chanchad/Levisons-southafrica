@@ -17,6 +17,8 @@ const CategoriesSectionChunk = loadable(() => import(/* webpackChunkName:"Catego
 
 const CollectionListingSectionChunk = loadable(() => import(/* webpackChunkName:"CollectionListingSectionChunk" */ './collection-listing.jsx'));
 
+const CollectionSlideshowSectionChunk = loadable(() => import(/* webpackChunkName:"CollectionSlideshowSectionChunk" */ './collection-slideshow.jsx'));
+
 const CollectionsListingSectionChunk = loadable(() => import(/* webpackChunkName:"CollectionsListingSectionChunk" */ './collections-listing.jsx'));
 
 const CollectionsSectionChunk = loadable(() => import(/* webpackChunkName:"CollectionsSectionChunk" */ './collections.jsx'));
@@ -78,6 +80,8 @@ const getbundle = (type) => {
             return (props) => <CategoriesSectionChunk {...props}/>;
         case 'collection-listing':
             return (props) => <CollectionListingSectionChunk {...props}/>;
+        case 'collection-slideshow':
+            return (props) => <CollectionSlideshowSectionChunk {...props}/>;
         case 'collections-listing':
             return (props) => <CollectionsListingSectionChunk {...props}/>;
         case 'collections':
@@ -135,6 +139,7 @@ export default {
         'categories-listing': { ...CategoriesListingSectionChunk, Component: getbundle('categories-listing') },
         'categories': { ...CategoriesSectionChunk, Component: getbundle('categories') },
         'collection-listing': { ...CollectionListingSectionChunk, Component: getbundle('collection-listing') },
+        'collection-slideshow': { ...CollectionSlideshowSectionChunk, Component: getbundle('collection-slideshow') },
         'collections-listing': { ...CollectionsListingSectionChunk, Component: getbundle('collections-listing') },
         'collections': { ...CollectionsSectionChunk, Component: getbundle('collections') },
         'contact-us': { ...ContactUsSectionChunk, Component: getbundle('contact-us') },

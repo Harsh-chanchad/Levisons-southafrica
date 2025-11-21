@@ -1,0 +1,438 @@
+@import "../main.less";
+
+.collectionSlideshowSection {
+  padding: 40px 0;
+  width: 100%;
+
+  @media @mobile {
+    padding: 24px 0;
+  }
+
+  .collectionSlideshowContainer {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+
+    .subContainer {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      width: 100%;
+      padding: 80px 0;
+      align-items: center;
+      justify-content: center;
+
+      @media @tablet {
+        padding: 60px 0;
+      }
+
+      @media @mobile {
+        padding: 48px 0;
+        gap: 15px;
+      }
+
+      .title {
+        font-family: Inter, sans-serif;
+        font-weight: 400;
+        font-style: normal;
+        font-size: 30.9px;
+        line-height: 40px;
+        letter-spacing: 0%;
+        text-align: center;
+        color: #424242;
+        margin: 0;
+
+        @media @tablet {
+          font-size: 28px;
+          line-height: 36px;
+        }
+
+        @media @mobile {
+          font-size: 22px;
+          line-height: 32px;
+        }
+      }
+
+      .subtitle {
+        font-family: Inter, sans-serif;
+        font-weight: 400;
+        font-style: normal;
+        font-size: 14px;
+        line-height: 21.75px;
+        letter-spacing: 0%;
+        text-align: center;
+        color: #424242;
+        margin: 0 0 20px 0;
+
+        @media @mobile {
+          font-size: 12px;
+          line-height: 18px;
+          margin-bottom: 17px;
+        }
+      }
+
+      .buttonLink {
+        font-family: Poppins, sans-serif;
+        font-weight: 500;
+        font-style: normal;
+        font-size: 13px;
+        line-height: 13px;
+        letter-spacing: 1.17px;
+        text-align: center;
+        text-transform: uppercase;
+        color: #424242;
+        text-decoration: none;
+
+        transition: opacity 0.3s ease;
+
+        &:hover {
+          opacity: 0.7;
+        }
+
+        @media @mobile {
+          font-size: 12px;
+          letter-spacing: 1px;
+        }
+      }
+    }
+
+    .bannerContainer {
+      display: flex;
+
+      @media @tablet {
+        flex-direction: column;
+        flex-wrap: column-reverse;
+      }
+
+      @media @mobile {
+        flex-direction: column;
+      }
+
+      .collectionItemContainer {
+        display: flex;
+        flex-direction: column;
+        gap: 43px;
+        flex: 1;
+        background-color: #f8f8f8;
+        padding: 60px 40px;
+        // min-height: 600px;
+        justify-content: flex-start;
+        align-items: center;
+
+        @media @tablet {
+          padding: 40px 32px;
+          // min-height: 500px;
+          gap: 32px;
+          width: 100%;
+        }
+
+        @media @mobile {
+          padding: 32px 24px;
+          // min-height: auto;
+          gap: 24px;
+          width: 100%;
+          order: 2;
+        }
+
+        .collectionItemContent {
+          display: flex;
+          flex-direction: column;
+          gap: 20px;
+          justify-content: center;
+          align-items: center;
+          width: 100%;
+
+          @media @mobile {
+            gap: 16px;
+          }
+
+          .aboveSliderText {
+            font-family: Inter, sans-serif;
+            font-weight: 500;
+            font-style: normal;
+            font-size: 14px;
+            line-height: 21.75px;
+            letter-spacing: 1.3px;
+            text-align: center;
+            text-transform: uppercase;
+            color: #424242;
+            margin: 0;
+
+            @media @mobile {
+              font-size: 12px;
+              line-height: 18px;
+              letter-spacing: 1px;
+            }
+          }
+        }
+
+        .productSliderWrapper {
+          position: relative;
+          width: 100%;
+          max-width: 500px;
+          margin: 0 auto;
+
+          @media @tablet {
+            max-width: unset;
+            width: 100%;
+          }
+          .desktopSliderContainer {
+            display: block;
+
+            @media @tablet {
+              display: none;
+            }
+          }
+
+          .mobileSliderContainer {
+            display: none;
+
+            @media @tablet {
+              display: block;
+              width: 100%;
+              position: relative;
+            }
+          }
+
+          .productSliderContainer {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+
+            @media @tablet {
+              max-width: unset;
+              width: 100%;
+            }
+          }
+
+          .loadingState,
+          .emptyState {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            // min-height: 300px;
+            font-family: Inter, sans-serif;
+            font-size: 16px;
+            color: @TextBody;
+          }
+
+          .productSlider {
+            width: 100%;
+            position: relative;
+            max-width: 350px;
+
+            .sliderItem {
+              padding: 20px;
+              background-color: #ffffff;
+              outline: none;
+
+              @media @mobile {
+                padding: 0 4px;
+              }
+            }
+          }
+
+          .productSliderMobile {
+            width: 100%;
+            position: relative;
+
+            .sliderItemMobile {
+              padding: 0 8px;
+              background-color: #ffffff;
+              outline: none;
+
+              @media @mobile {
+                padding: 0 8px;
+              }
+            }
+          }
+
+          // Slider arrows container - positioned above the slider
+          .sliderArrowsContainer {
+            position: absolute;
+            top: -50px;
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 10;
+            pointer-events: none;
+            padding: 0 31px;
+
+            @media @tablet {
+              display: none;
+            }
+
+            @media @mobile {
+              display: none;
+            }
+          }
+
+          .customNextBtn,
+          .customPrevBtn {
+            width: 48px;
+            height: 48px;
+            position: relative;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #ffffff;
+            color: @fontColor;
+            border-radius: 50%;
+            border: none;
+            pointer-events: all;
+            transition: all 0.3s ease;
+            padding: 0;
+            outline: none;
+
+            &:hover {
+              background-color: @TextHeading;
+              svg {
+                path {
+                  stroke: @PageBackground;
+                }
+              }
+            }
+            @media @tablet {
+              display: none;
+            }
+          }
+
+          .customPrevBtn {
+            transform: rotate(0deg);
+          }
+
+          // Style default slick dots for mobile carousel
+          :global {
+            .slick-dots {
+              bottom: -40px;
+              text-align: center;
+              padding: 0;
+              list-style: none;
+              width: 100%;
+
+              li {
+                margin: 0 4px;
+                display: inline-block;
+
+                button {
+                  width: 8px;
+                  height: 8px;
+                  padding: 0;
+                  border-radius: 50%;
+                  background-color: #d4d1d1;
+                  border: none;
+                  cursor: pointer;
+                  transition: all 0.3s ease;
+                  outline: none;
+                  font-size: 0;
+                  line-height: 0;
+
+                  &::before {
+                    display: none;
+                  }
+
+                  &:hover {
+                    background-color: #b0b0b0;
+                  }
+                }
+
+                &.slick-active {
+                  button {
+                    width: 24px;
+                    height: 4px;
+                    border-radius: 2px;
+                    background-color: #424242;
+
+                    @media @mobile {
+                      width: 18px;
+                      height: 3px;
+                    }
+                  }
+                }
+              }
+            }
+
+            // Mobile carousel center mode styles
+            .slick-center {
+              @media @mobile {
+                .sliderItemMobile {
+                  opacity: 1;
+                  transform: scale(1);
+                }
+              }
+            }
+
+            .slick-slide:not(.slick-center) {
+              @media @mobile {
+                .sliderItemMobile {
+                  opacity: 0.6;
+                }
+              }
+            }
+          }
+        }
+
+        .productCardLink {
+          display: block;
+          text-decoration: none;
+          color: inherit;
+          width: 100%;
+
+          &:hover {
+            text-decoration: none;
+          }
+        }
+      }
+
+      .bannerImageContainer {
+        flex: 1;
+        position: relative;
+        min-height: 600px;
+
+        @media @tablet {
+          min-height: 500px;
+          width: 100%;
+        }
+
+        @media @mobile {
+          min-height: 400px;
+          width: 100%;
+          order: 1;
+        }
+
+        .bannerImage {
+          width: 100%;
+          height: 100%;
+          object-fit: contain;
+          display: block;
+        }
+      }
+    }
+  }
+}
+
+// Product card styling within slider
+:global {
+  .collectionSlideshowSection {
+    .productCard {
+      width: 100%;
+      max-width: 100%;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: 0;
+      padding: 0;
+
+      .imageContainer {
+        background: #ffffff;
+      }
+    }
+  }
+}

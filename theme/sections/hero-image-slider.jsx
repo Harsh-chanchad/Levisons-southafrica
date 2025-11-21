@@ -42,7 +42,7 @@ function getImgSrcSet(block, globalConfig) {
 
 export function Component({ props, blocks, globalConfig, preset }) {
     const { isRTL } = useLocaleDirection();
-    const blocksData = blocks.length === 0 ? preset?.blocks : blocks;
+    const blocksData = blocks?.length === 0 ? preset?.blocks : blocks;
     const {
         autoplay_timing,
     } = props;
@@ -52,13 +52,13 @@ export function Component({ props, blocks, globalConfig, preset }) {
             speed: 500,
             slidesToShow: 1,
             slidesToScroll: 1,
-            infinite: blocksData.length > 1,
+            infinite: blocksData?.length > 1,
             swipeToSlide: true,
             // autoplay: !!autoplay_timing?.value && autoplay_timing.value > 0,
             autoplaySpeed: (autoplay_timing?.value ?? 3) * 1000,
             pauseOnHover: true,
             cssEase: "linear",
-            arrows: blocksData.length > 1,
+            arrows: blocksData?.length > 1,
             dots: blocksData.length > 1,
             // nextArrow: <SliderNextArrow nextArrowStyles={styles.nextArrowStyles} />,
             // prevArrow: <SliderPrevArrow prevArrowStyles={styles.prevArrowStyles} />,
@@ -68,7 +68,7 @@ export function Component({ props, blocks, globalConfig, preset }) {
                     settings: {
                         arrows: false,
                         pauseOnHover: false,
-                        swipe: blocksData.length > 1,
+                        swipe: blocksData?.length > 1,
                         swipeToSlide: false,
                         touchThreshold: 80,
                         draggable: false,
@@ -78,7 +78,7 @@ export function Component({ props, blocks, globalConfig, preset }) {
             ],
             rtl: isRTL,
         }),
-        [autoplay_timing?.value, blocksData.length, isRTL]
+        [autoplay_timing?.value, blocksData?.length, isRTL]
     );
 
     return (
@@ -86,7 +86,7 @@ export function Component({ props, blocks, globalConfig, preset }) {
             {/* Desktop Version - visible from 769px onwards */}
             <div className={`${styles.heroImageSliderContainer} ${styles.showOnDesktop}`}>
                 <Slider {...sliderConfig} className={styles.heroImageSlider}>
-                    {blocksData?.map((block, index) => (
+                    {blocksData?.length > 0 && blocksData?.map((block, index) => (
                         <div key={index} className={styles.slideItem}>
                             <div className={styles.heroImageContainer}>
                                 <FDKLink
@@ -184,7 +184,7 @@ export function Component({ props, blocks, globalConfig, preset }) {
                     ))}
                 </Slider>
             </div>
-            
+
         </section>
     );
 }

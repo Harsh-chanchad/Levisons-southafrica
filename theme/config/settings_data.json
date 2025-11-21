@@ -178,11 +178,12 @@
             "footer_image": true,
             "footer_image_desktop": "https://cdn.pixelbin.io/v2/plain-salad-939443/original/desktop-footer-image.jpg",
             "footer_image_mobile": "https://cdn.pixelbin.io/v2/plain-salad-939443/original/mobile-footer-image.jpg",
-            "desktop_logo_max_height": 25,
-            "mobile_logo_max_height": 23,
+            "desktop_logo_max_height": 23,
+            "mobile_logo_max_height": 24,
             "mobile_logo_max_height_header": 23,
             "always_on_search": false,
-            "header_mega_menu": "default"
+            "header_mega_menu": "header_mega_menu_fullwidth",
+            "announcement_text": "Free Delivery | Free Returns"
           }
         }
       },
