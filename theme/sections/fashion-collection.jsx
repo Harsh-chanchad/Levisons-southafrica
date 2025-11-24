@@ -5,6 +5,7 @@ import Slider from "react-slick";
 import ProductCard from "../components/product-card/product-card";
 import styles from "../styles/sections/fashion-collection.less";
 import FyImage from "../components/core/fy-image/fy-image";
+
 import { FEATURED_COLLECTION } from "../queries/collectionsQuery";
 import placeholderBanner from "../assets/images/placeholder/featured-collection-banner.png";
 import placeholderProduct from "../assets/images/placeholder/featured-collection-product.png";
@@ -210,23 +211,27 @@ export function Component({ props, globalConfig }) {
                     {/* Banner Image - Left Side */}
                     <div className={styles.bannerImageContainer}>
                         {/* Desktop Banner Image - hidden on mobile */}
-                        <FyImage
-                            src={bannerValue || placeholderBanner}
-                            sources={getBannerImgSrcSet()}
-                            aspectRatio={0.74}
-                            mobileAspectRatio={1}
-                            globalConfig={globalConfig}
-                            customClass={`${styles.bannerImage} ${styles.desktopBannerImage}`}
-                        />
+                        <FDKLink to={buttonLinkValue} className={styles.bannerImageLink}>
+                            <FyImage
+                                src={bannerValue || placeholderBanner}
+                                sources={getBannerImgSrcSet()}
+                                aspectRatio={0.74}
+                                mobileAspectRatio={1}
+                                globalConfig={globalConfig}
+                                customClass={`${styles.bannerImage} ${styles.desktopBannerImage}`}
+                            />
+                        </FDKLink>
                         {/* Mobile Banner Image - hidden on desktop */}
-                        <FyImage
-                            src={mobileBannerValue || bannerValue || placeholderBanner}
-                            sources={getBannerImgSrcSet()}
-                            aspectRatio={0.74}
-                            mobileAspectRatio={1}
-                            globalConfig={globalConfig}
-                            customClass={`${styles.bannerImage} ${styles.mobileBannerImage}`}
-                        />
+                        <FDKLink to={buttonLinkValue} className={styles.bannerImageLink}>
+                            <FyImage
+                                src={mobileBannerValue || bannerValue || placeholderBanner}
+                                sources={getBannerImgSrcSet()}
+                                aspectRatio={0.74}
+                                mobileAspectRatio={1}
+                                globalConfig={globalConfig}
+                                customClass={`${styles.bannerImage} ${styles.mobileBannerImage}`}
+                            />
+                        </FDKLink>
 
                         <div className={styles.bannerContent}>
                             {collectionNameValue && (

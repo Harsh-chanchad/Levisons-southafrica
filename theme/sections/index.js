@@ -5,6 +5,8 @@ const ApplicationBannerSectionChunk = loadable(() => import(/* webpackChunkName:
 
 const BlogSectionChunk = loadable(() => import(/* webpackChunkName:"BlogSectionChunk" */ './blog.jsx'));
 
+const BrandAssurancesSectionChunk = loadable(() => import(/* webpackChunkName:"BrandAssurancesSectionChunk" */ './brand-assurances.jsx'));
+
 const BrandListingSectionChunk = loadable(() => import(/* webpackChunkName:"BrandListingSectionChunk" */ './brand-listing.jsx'));
 
 const BrandsLandingSectionChunk = loadable(() => import(/* webpackChunkName:"BrandsLandingSectionChunk" */ './brands-landing.jsx'));
@@ -74,6 +76,8 @@ const getbundle = (type) => {
             return (props) => <ApplicationBannerSectionChunk {...props}/>;
         case 'blog':
             return (props) => <BlogSectionChunk {...props}/>;
+        case 'brand-assurances':
+            return (props) => <BrandAssurancesSectionChunk {...props}/>;
         case 'brand-listing':
             return (props) => <BrandListingSectionChunk {...props}/>;
         case 'brands-landing':
@@ -145,6 +149,7 @@ const getbundle = (type) => {
 export default {
             'application-banner': { ...ApplicationBannerSectionChunk, Component: getbundle('application-banner') },
         'blog': { ...BlogSectionChunk, Component: getbundle('blog') },
+        'brand-assurances': { ...BrandAssurancesSectionChunk, Component: getbundle('brand-assurances') },
         'brand-listing': { ...BrandListingSectionChunk, Component: getbundle('brand-listing') },
         'brands-landing': { ...BrandsLandingSectionChunk, Component: getbundle('brands-landing') },
         'brandsMarquee': { ...BrandsMarqueeSectionChunk, Component: getbundle('brandsMarquee') },

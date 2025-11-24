@@ -54,7 +54,7 @@ export function Component({ props, blocks, globalConfig, preset }) {
             slidesToScroll: 1,
             infinite: blocksData?.length > 1,
             swipeToSlide: true,
-            // autoplay: !!autoplay_timing?.value && autoplay_timing.value > 0,
+            autoplay: !!autoplay_timing?.value && autoplay_timing.value > 0,
             autoplaySpeed: (autoplay_timing?.value ?? 3) * 1000,
             pauseOnHover: true,
             cssEase: "linear",
@@ -190,7 +190,7 @@ export function Component({ props, blocks, globalConfig, preset }) {
 }
 
 export const settings = {
-    label: "t:resource.sections.hero_image_slider.hero_image_slider",
+    label: "Hero Image Slider",
     props: [
         {
             type: "range",

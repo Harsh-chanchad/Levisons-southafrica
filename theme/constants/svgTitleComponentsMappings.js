@@ -136,6 +136,7 @@ import friendsFamily from "../assets/images/friends-family.svg";
 import addAddress from "../assets/images/add-address.svg";
 import returnRadioSelected from "../assets/images/reason-radio-selected.svg";
 import profileBlack from "../assets/images/profile_black.svg";
+import rightSubscribe from "../assets/images/right-subscribe.svg";
 
 export const svgTitleComponentsMappings = {
   "accordion-arrow": AccordionArrow,
@@ -276,4 +277,5 @@ export const svgTitleComponentsMappings = {
   addAddress,
   returnRadioSelected,
   "profile-black": profileBlack,
+  "right-subscribe": rightSubscribe,
 };

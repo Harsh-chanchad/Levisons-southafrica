@@ -182,59 +182,31 @@
     },
     {
       "type": "image_picker",
-      "id": "logo",
+      "id": "footer_image",
       "default": "",
-      "category": "t:resource.settings_schema.common.footer",
-      "label": "t:resource.settings_schema.footer.logo"
+      "category": "Footer",
+      "label": "footer image"
     },
     {
       "type": "text",
-      "id": "footer_description",
-      "label": "t:resource.common.description",
-      "category": "t:resource.settings_schema.common.footer"
+      "id": "footer_subscribe_title",
+      "default": "Subscribe to our newsletter",
+      "category": "Footer",
+      "label": "Subscribe to our newsletter title"
+    },
+    {
+      "type": "text",
+      "id": "footer_subscribe_text",
+      "default": "Get the latest updates on new products and upcoming sales",
+      "category": "Footer",
+      "label": "Subscribe to our newsletter text"
     },
     {
       "type": "image_picker",
-      "id": "payments_logo",
-      "default": "",
-      "category": "t:resource.settings_schema.common.footer",
-      "label": "t:resource.settings_schema.footer.bottom_bar_image"
-    },
-    {
-      "type": "checkbox",
-      "id": "footer_image",
-      "default": false,
-      "category": "t:resource.settings_schema.common.footer",
-      "label": "t:resource.settings_schema.footer.enable_footer_image"
-    },
-    {
-      "type": "image_picker",
-      "id": "footer_image_desktop",
+      "id": "footer_payment_image_desktop",
       "default": "",
       "category": "t:resource.settings_schema.common.footer",
       "label": "t:resource.settings_schema.footer.desktop"
-    },
-    {
-      "type": "image_picker",
-      "id": "footer_image_mobile",
-      "default": "",
-      "category": "t:resource.settings_schema.common.footer",
-      "label": "t:resource.settings_schema.footer.mobile_tablet"
-    },
-    {
-      "type": "checkbox",
-      "id": "collapsible_footer_menu",
-      "default": false,
-      "category": "t:resource.settings_schema.common.footer",
-      "label": "t:resource.settings_schema.footer.show_collapsible_footer_menu",
-      "info": "t:resource.settings_schema.footer.collapsible_footer_menu_info"
-    },
-    {
-      "type": "checkbox",
-      "id": "footer_contact_background",
-      "default": true,
-      "category": "t:resource.settings_schema.common.footer",
-      "label": "t:resource.settings_schema.footer.show_footer_contact_details_background"
     },
     {
       "type": "checkbox",
@@ -245,32 +217,46 @@
       "info": "t:resource.settings_schema.footer.open_same_tab_info"
     },
     {
-      "type": "text",
-      "id": "footer_social_text",
-      "default": "Social Media",
+      "type": "url",
+      "id": "footer_about_us_url",
+      "default": "",
       "category": "t:resource.settings_schema.common.footer",
-      "label": "t:resource.settings_schema.footer.social_media_text",
-      "info": "t:resource.settings_schema.footer.social_media_text_info"
+      "label": "Footer About Us URL"
     },
     {
-      "type": "range",
-      "id": "footer_logo_max_height_mobile",
+      "type": "url",
+      "id": "footer_blog_url",
+      "default": "",
       "category": "t:resource.settings_schema.common.footer",
-      "label": "t:resource.settings_schema.footer.footer_logo_max_height_mobile",
-      "min": 25,
-      "max": 100,
-      "unit": "px",
-      "default": 25
+      "label": "Footer Blog URL"
     },
     {
-      "type": "range",
-      "id": "footer_logo_max_height_desktop",
+      "type": "url",
+      "id": "footer_privacy_policy_url",
+      "default": "",
       "category": "t:resource.settings_schema.common.footer",
-      "label": "t:resource.settings_schema.footer.footer_logo_max_height_desktop",
-      "min": 36,
-      "max": 100,
-      "unit": "px",
-      "default": 36
+      "label": "Footer Privacy Policy URL"
+    },
+    {
+      "type": "url",
+      "id": "footer_return_refund_policy_url",
+      "default": "",
+      "category": "t:resource.settings_schema.common.footer",
+      "label": "Footer Return Refund Policy URL"
+    },
+    {
+      "type": "url",
+      "id": "footer_shipping_policy_url",
+      "default": "",
+      "category": "t:resource.settings_schema.common.footer",
+      "label": "Footer Shipping Policy URL"
+    },
+    {
+      "type": "url",
+      "id": "footer_terms_of_service_url",
+      "default": "",
+      "category": "t:resource.settings_schema.common.footer",
+      "label": "Footer Terms of Service URL"
     },
     {
       "type": "header",

@@ -410,23 +410,28 @@ export function Component({ props, globalConfig }) {
                     </div>
                     <div className={styles.bannerImageContainer}>
                         {/* Desktop Banner Image - hidden on mobile */}
-                        <FyImage
-                            src={bannerValue || placeholderBanner}
-                            sources={getBannerImgSrcSet()}
-                            aspectRatio={0.97}
-                            mobileAspectRatio={1.06}
-                            globalConfig={globalConfig}
-                            customClass={`${styles.bannerImage} ${styles.desktopBannerImage}`}
-                        />
+                        <FDKLink to={collectionLink} className={styles.bannerImageLink}>
+                            <FyImage
+                                src={bannerValue || placeholderBanner}
+                                sources={getBannerImgSrcSet()}
+                                aspectRatio={0.97}
+                                mobileAspectRatio={1.06}
+                                globalConfig={globalConfig}
+                                customClass={`${styles.bannerImage} ${styles.desktopBannerImage}`}
+                            />
+                        </FDKLink>
                         {/* Mobile Banner Image - hidden on desktop */}
-                        <FyImage
-                            src={mobileBannerValue || bannerValue || placeholderBanner}
-                            sources={getBannerImgSrcSet()}
-                            aspectRatio={0.97}
-                            mobileAspectRatio={1.06}
-                            globalConfig={globalConfig}
-                            customClass={`${styles.bannerImage} ${styles.mobileBannerImage}`}
-                        />
+                        <FDKLink to={collectionLink} className={styles.bannerImageLink}>
+                            <FyImage
+                                src={mobileBannerValue || bannerValue || placeholderBanner}
+                                sources={getBannerImgSrcSet()}
+                                aspectRatio={0.97}
+                                mobileAspectRatio={1.06}
+                                globalConfig={globalConfig}
+                                customClass={`${styles.bannerImage} ${styles.mobileBannerImage}`}
+                            />
+                        </FDKLink>
+
                     </div>
                 </div>
 
