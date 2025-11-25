@@ -14,6 +14,7 @@ import Strip from "../components/Strip/strip";
 import SvgWrapper from "../components/core/svgWrapper/SvgWrapper";
 import SliderRightIcon from "../assets/images/glide-arrow-right.svg";
 import SliderLeftIcon from "../assets/images/glide-arrow-left.svg";
+import SliderDots from "../components/slider-dots/slider-dots";
 
 export function Component({ props, globalConfig }) {
     const fpi = useFPI();
@@ -73,6 +74,7 @@ export function Component({ props, globalConfig }) {
     const [isLoading, setIsLoading] = useState(!!collectionValue);
     const [currentSlide, setCurrentSlide] = useState(0);
     const [currentSlideMobile, setCurrentSlideMobile] = useState(0);
+    const [isDragging, setIsDragging] = useState(false);
     const sliderRef = useRef(null);
     const sliderRefMobile = useRef(null);
     const { isRTL } = useLocaleDirection();
@@ -123,9 +125,24 @@ export function Component({ props, globalConfig }) {
         setCurrentSlide(index);
     };
 
+    // Handler for mobile slider before change - immediate update
+    const handleBeforeChangeMobile = React.useCallback((oldIndex, newIndex) => {
+        setIsDragging(true);
+        // Update currentSlide immediately for responsive UI
+        if (newIndex !== undefined) {
+            const roundedIndex = Math.round(newIndex);
+            setCurrentSlideMobile(roundedIndex);
+        }
+    }, []);
+
     // Handler for mobile slider after change
     const handleAfterChangeMobile = React.useCallback((index) => {
-        setCurrentSlideMobile(index);
+        // Round to nearest integer to handle fractional indices from swipeToSlide
+        const roundedIndex = Math.round(index);
+        setCurrentSlideMobile(roundedIndex);
+        setTimeout(() => {
+            setIsDragging(false);
+        }, 100);
     }, []);
 
     // Image sources for banner
@@ -223,6 +240,7 @@ export function Component({ props, globalConfig }) {
             centerMode: false,
             centerPadding: "20px",
             adaptiveHeight: false,
+            beforeChange: handleBeforeChangeMobile,
             afterChange: handleAfterChangeMobile,
             rtl: isRTL,
             responsive: [
@@ -249,7 +267,7 @@ export function Component({ props, globalConfig }) {
                 },
             ],
         }),
-        [productsToShow?.length, isRTL, handleAfterChangeMobile]
+        [productsToShow?.length, isRTL, handleBeforeChangeMobile, handleAfterChangeMobile]
     );
 
     const collectionLink = slug ? `/collection/${slug}` : buttonLinkValue || "#";
@@ -399,7 +417,20 @@ export function Component({ props, globalConfig }) {
                                                 </div>
                                             ))}
                                         </Slider>
+
                                     </div>
+                                    {/* Slider Dots - only show when there are more products than can be shown at once */}
+                                    {productsToShow?.length > 1 && (
+                                        <div className={styles.sliderDotsWrapper}>
+                                            <SliderDots
+                                                currentSlide={currentSlideMobile}
+                                                totalSlides={productsToShow.length}
+                                                onDotClick={(index) => {
+                                                    sliderRefMobile.current?.slickGoTo(index);
+                                                }}
+                                            />
+                                        </div>
+                                    )}
                                 </>
                             ) : (
                                 <div className={styles.emptyState}>

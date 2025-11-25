@@ -27,13 +27,14 @@
     display: flex;
     align-items: center;
     position: relative;
-    padding: 4px 16px;
+    margin: 0 88px;
+    // padding: 4px 16px;
 
     @media @desktop {
-      width: 800px;
+      // width: 800px;
       padding: 0;
-      margin-inline-start: auto;
-      margin-inline-end: auto;
+      // margin-inline-start: auto;
+      // margin-inline-end: auto;
     }
   }
 
@@ -47,7 +48,7 @@
       font-size: 12px;
       line-height: 20px;
       border-radius: 4px;
-      border: 1px solid @DividerStokes;
+      // border: 1px solid @DividerStokes;
 
       @media @desktop {
         font-size: 14px;
@@ -79,21 +80,21 @@
         padding: 8px;
       }
     }
-    &--search-icon {
-      width: 20px;
-      height: 20px;
-      cursor: pointer;
-      position: absolute;
-      top: 45%;
-      transform: translateY(-50%);
-      inset-inline-start: 8px;
-      fill: #928b8b;
-      @media @desktop {
-        width: 24px;
-        height: 24px;
-        top: 50%;
-      }
-    }
+    // &--search-icon {
+    //   width: 20px;
+    //   height: 20px;
+    //   cursor: pointer;
+    //   position: absolute;
+    //   top: 45%;
+    //   transform: translateY(-50%);
+    //   inset-inline-start: 8px;
+    //   fill: #928b8b;
+    //   @media @desktop {
+    //     width: 24px;
+    //     height: 24px;
+    //     top: 50%;
+    //   }
+    // }
   }
   &--closeIcon {
     margin-left: 12px;
@@ -204,35 +205,37 @@
     &--closeIcon {
       margin-inline-start: 16px;
       @media @desktop {
-        width: 32px !important;
-        height: 32px !important;
+        width: 24px !important;
+        height: 24px !important;
         margin-inline-start: 32px;
       }
     }
     &__wrapper {
-      padding: 4px 8px;
+      // padding: 4px 8px;
+      height: 100%;
       @media @mobile-up {
-        padding: 8px 24px;
+        // padding: 8px 24px;
       }
       @media @desktop {
-        padding: 11px 0 0;
-        width: 884px;
+        // padding: 11px 0 0;
+        // width: 884px;
       }
     }
     &__input {
-      padding: 4px 16px;
-      height: 42px;
-      border: 1px solid @TextLabel;
-      border-radius: 4px;
+      padding: 10px;
+      // padding: 4px 16px;
+      // height: 42px;
+      // border: 1px solid @TextLabel;
+      // border-radius: 4px;
       background: @ThemeAccentL5;
       @media @desktop {
-        padding: 6px 16px;
-        height: 48px;
+        // padding: 6px 16px;
+        // height: 48px;
       }
       &--text {
         background: transparent;
         border: none;
-        padding: 0;
+        padding: 10px;
         height: calc(100% - 19px);
         border-radius: unset;
         position: absolute;
@@ -312,7 +315,7 @@
 
 .noResult {
   color: black;
-  .noResultLink{
+  .noResultLink {
     margin-top: 1rem;
     display: inline-block;
     text-align: center;

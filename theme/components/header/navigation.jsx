@@ -15,6 +15,9 @@ import { useParams } from "react-router-dom";
 import I18Dropdown from "./i18n-dropdown";
 import MegaMenuLarge from "./mega-menu-large";
 import SvgWrapper from "../core/svgWrapper/SvgWrapper";
+import ProfileBlackIcon from "../../assets/images/profile_black.svg";
+import SearchIcon from "../../assets/images/search.svg";
+import Search from "./search";
 
 function Navigation({
   fallbackLogo,
@@ -39,6 +42,7 @@ function Navigation({
   const [activeItem, setActiveItem] = useState(null);
   const [hoveredL2Index, setHoveredL2Index] = useState(null);
   const [isClient, setIsClient] = useState(false);
+  const [showSearchModal, setShowSearchModal] = useState(false);
 
   const handleMouseEnter = (index) => {
     setActiveItem(index);
@@ -84,6 +88,7 @@ function Navigation({
         document.body.classList.add("remove-scroll");
       } else {
         document.body.classList.remove("remove-scroll");
+        setShowSearchModal(false); // Close search modal when sidebar closes
       }
       return () => {
         document.body.classList.remove("remove-scroll");
@@ -156,9 +161,6 @@ function Navigation({
     }
   };
 
-  console.log("isFullWidthMegamenu", isFullWidthMegamenu);
-  console.log("isMegaMenu", isMegaMenu);
-  console.log("isHorizontalNav", isHorizontalNav);
 
   return (
     <div className={customClass}>
@@ -353,7 +355,9 @@ function Navigation({
             }}
           >
             <FDKLink link="/">
-              <SvgWrapper svgSrc="profile-black" />
+              <ProfileBlackIcon
+                className={`${styles.profileBlackIcon}`}
+              />
             </FDKLink>
             <button
               type="button"
@@ -366,7 +370,37 @@ function Navigation({
               />
             </button>
           </div>
+
           <nav className={styles.sidebar__navigation}>
+
+            {/* search bar here on all l1, l2, l3 */}
+            <div
+              className={styles.searchBar}
+              onClick={() => setShowSearchModal(true)}
+            >
+              <input
+                type="text"
+                placeholder="Search"
+                className={styles.searchInput}
+                readOnly
+                value=""
+              />
+              <button
+                type="button"
+                className={styles.searchButton}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setShowSearchModal(true);
+                }}
+                aria-label="Open search"
+              >
+                <SearchIcon
+                  className={`${styles.menuIcon} ${styles.sidebarIcon}`}
+                />
+              </button>
+            </div>
+
+
             <ul
               key="l1_Nav"
               style={{ display: showSidebarNav ? "block" : "none" }}
@@ -416,7 +450,9 @@ function Navigation({
                     </span>
                   )}
                   {nav?.sub_navigation?.length > 0 && (
-                    <div onClick={() => redirectToMenu(nav, "l2")}>
+                    <div onClick={() => redirectToMenu(nav, "l2")}
+                      className={styles.arrowIconContainer}
+                    >
                       <ArrowDownIcon
                         className={`${styles.arrowRightIcon} ${styles.sidebarIcon} ${styles.menuIcon}`}
                         style={{
@@ -433,14 +469,14 @@ function Navigation({
                 <li
                   onClick={() => goBack("l1")}
                   className={`${styles["sidebar__navigation--item"]} ${styles.title
-                    } ${styles.flexAlignCenter} ${styles.justifyStart} ${styles.fontBody
-                    } b1`}
+                    } ${styles.flexAlignCenter} ${styles.fontBody
+                    } b1 ${styles.flexCenter}`}
                   style={{ display: sidebarl2Nav.title ? "flex" : "none" }}
                 >
                   <ArrowDownIcon
                     className={`${styles.arrowLeftIcon} ${styles.sidebarIcon} ${styles.menuIcon}`}
                   />
-                  <span className={styles.textEllipsis}>
+                  <span className={`${styles.textEllipsis} ${styles.flexCenter}`}>
                     {sidebarl2Nav.title}
                   </span>
                 </li>
@@ -448,11 +484,11 @@ function Navigation({
                   <li
                     key={index}
                     className={`${styles["sidebar__navigation--item"]} ${styles.flexAlignCenter
-                      } ${styles.justifyBetween} ${styles.fontBody} h5`}
+                      } ${styles.flexAlignCenter} ${styles.fontBody} h5 ${styles.flexCenter}`}
                   >
                     {convertActionToUrl(nav?.action) ? (
                       <FDKLink
-                        className={`${styles.navLink} ${styles.textEllipsis}`}
+                        className={`${styles.navLink} ${styles.textEllipsis}${styles.flexCenter}`}
                         action={nav?.action}
                         onClick={() => {
                           goBack("l1");
@@ -471,13 +507,13 @@ function Navigation({
                             closeSidebarNav();
                           }
                         }}
-                        className={styles.textEllipsis}
+                        className={`${styles.textEllipsis} ${styles.flexCenter}`}
                       >
                         {nav.display}
                       </span>
                     )}
                     {nav?.sub_navigation?.length > 0 && (
-                      <div onClick={() => redirectToMenu(nav, "l3")}>
+                      <div onClick={() => redirectToMenu(nav, "l3")} className={styles.arrowIconContainer}>
                         <ArrowDownIcon
                           className={`${styles.arrowRightIcon} ${styles.sidebarIcon} ${styles.menuIcon}`}
                           style={{
@@ -496,7 +532,7 @@ function Navigation({
                   onClick={() => goBack("l2")}
                   className={`${styles["sidebar__navigation--item"]} ${styles.title
                     } ${styles.flexAlignCenter} ${styles.justifyStart} ${styles.fontBody
-                    } b1`}
+                    } b1 ${styles.flexCenter}`}
                   style={{ display: sidebarl3Nav.title ? "flex" : "none" }}
                 >
                   <ArrowDownIcon
@@ -506,7 +542,7 @@ function Navigation({
                     }}
                   />
 
-                  <span className={styles.textEllipsis}>
+                  <span className={`${styles.textEllipsis} ${styles.flexCenter}`}>
                     {sidebarl3Nav.title}
                   </span>
                 </li>
@@ -514,12 +550,12 @@ function Navigation({
                   <li
                     key={index}
                     className={`${styles["sidebar__navigation--item"]} ${styles.flexAlignCenter
-                      } ${styles.justifyBetween} ${styles.fontBody} h5`}
+                      } ${styles.flexCenter} ${styles.fontBody} h5`}
                   >
                     {convertActionToUrl(nav?.action) ? (
                       <FDKLink
                         action={nav?.action}
-                        className={styles.navLink}
+                        className={`${styles.navLink} ${styles.flexCenter}`}
                         onClick={() => {
                           goBack("l2");
                           closeSidebarNav();
@@ -534,7 +570,7 @@ function Navigation({
                           goBack("l2");
                           closeSidebarNav();
                         }}
-                        className={styles.textEllipsis}
+                        className={`${styles.textEllipsis} ${styles.flexCenter}`}
                       >
                         {nav.display}
                       </button>

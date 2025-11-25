@@ -37,6 +37,8 @@ function MegaMenuLarge({
 }
 
 const Megamenu = ({ navigation, staticHeight }) => {
+
+
   const fpi = useFPI();
   const { themeHeaderHeight = 0 } = useGlobalStore(fpi.getters.CUSTOM_VALUE);
   const groupedNav = useMemo(() => {

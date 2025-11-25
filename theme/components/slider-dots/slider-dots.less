@@ -1,0 +1,43 @@
+@import "../../styles/main.less";
+
+.sliderDots {
+  display: flex;
+  width: 100%;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  background-color: #f7f5f4;
+  height: 4px;
+  border-radius: 0;
+  overflow: hidden;
+
+  .dot {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    cursor: pointer;
+    position: relative;
+    transition: all 0.3s ease;
+    flex: 1 1 0;
+    min-width: 0;
+
+    .dotInner {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background-color: transparent;
+      transition: all 0.3s ease;
+    }
+
+    &.active {
+      // flex: 0 0 74px;
+      // min-width: 74px;
+      // max-width: 74px;
+      width: 100%;
+      .dotInner {
+        width: 100%;
+        background-color: #42424233;
+      }
+    }
+  }
+}

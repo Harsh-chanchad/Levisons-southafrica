@@ -29,6 +29,7 @@ import {
   SliderNextArrow,
   SliderPrevArrow,
 } from "../components/slider-arrow/slider-arrow";
+import SliderDots from "../components/slider-dots/slider-dots";
 
 const Modal = React.lazy(
   () => import("@gofynd/theme-template/components/core/modal/modal")
@@ -124,6 +125,7 @@ export function Component({ props, globalConfig }) {
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
   const sliderRef = useRef(null);
+  const mobileSliderRef = useRef(null);
 
 
   const imagesForScrollView = useMemo(() => {
@@ -137,12 +139,19 @@ export function Component({ props, globalConfig }) {
     setIsDragging(true);
   };
 
-  const handleBeforeChange = () => {
+  const handleBeforeChange = (oldIndex, newIndex) => {
     setIsDragging(true);
+    // Update currentSlide immediately for responsive UI
+    if (newIndex !== undefined) {
+      const roundedIndex = Math.round(newIndex);
+      setCurrentSlide(roundedIndex);
+    }
   };
 
   const handleAfterChange = (index) => {
-    setCurrentSlide(index);
+    // Round to nearest integer to handle fractional indices from swipeToSlide
+    const roundedIndex = Math.round(index);
+    setCurrentSlide(roundedIndex);
     setTimeout(() => {
       setIsDragging(false);
     }, 100);
@@ -164,7 +173,7 @@ export function Component({ props, globalConfig }) {
       nextArrow: <SliderRightIcon />,
       prevArrow: <SliderLeftIcon />,
       beforeChange: (oldIndex, newIndex) => {
-        handleBeforeChange();
+        handleBeforeChange(oldIndex, newIndex);
       },
       afterChange: (index) => {
         handleAfterChange(index);
@@ -192,7 +201,7 @@ export function Component({ props, globalConfig }) {
 
   const configMobile = useMemo(() => {
     return {
-      dots: true, // Enabled only for mobile (< 768px)
+      dots: false, // Enabled only for mobile (< 768px)
       arrows: false,
       speed: 300,
       slidesToShow: itemCountMobile,
@@ -209,8 +218,8 @@ export function Component({ props, globalConfig }) {
       touchThreshold: 5,
       draggable: true,
       touchMove: true,
-      beforeChange: () => {
-        handleBeforeChange();
+      beforeChange: (oldIndex, newIndex) => {
+        handleBeforeChange(oldIndex, newIndex);
       },
       afterChange: (index) => {
         handleAfterChange(index);
@@ -609,6 +618,7 @@ export function Component({ props, globalConfig }) {
               <Slider
                 className={`${styles.hideOnTablet}`}
                 {...configMobile}
+                ref={mobileSliderRef}
               >
                 {imagesForScrollView?.map((product, index) => (
                   <ProductCardItem
@@ -628,18 +638,26 @@ export function Component({ props, globalConfig }) {
                     isDragging={isDragging}
                   />
                 ))}
+
               </Slider>
 
-              {/* <div className={styles.sliderDotsContainer} style={{ marginTop: "50px" }}>
-                <div className={styles.sliderDots}>
-                  {imagesForScrollView?.map((product, index) => (
-                    <div key={`${product.uid}_${index}`} className={styles.sliderDot}></div>
-                  ))}
-                </div>
-              </div> */}
+
 
 
             </div>
+
+            {imagesForScrollView?.length > itemCountMobile && (
+              <div className={styles.sliderDotsWrapper}>
+                <SliderDots
+                  currentSlide={currentSlide}
+                  totalSlides={imagesForScrollView.length}
+                  onDotClick={(index) => {
+                    mobileSliderRef.current?.slickGoTo(index);
+                  }}
+                />
+              </div>
+            )}
+
 
           </>
 

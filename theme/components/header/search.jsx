@@ -249,9 +249,10 @@ function Search({
                 id="searchInput"
                 autoComplete="off"
                 defaultValue={searchText}
-                placeholder={
-                  isDoubleRowHeader ? t("resource.facets.search") : ""
-                }
+                // placeholder={
+                //   isDoubleRowHeader ? t("resource.facets.search") : ""
+                // }
+                placeholder="Search"
                 onChange={handleInputChange}
                 onKeyUp={(e) =>
                   e.key === "Enter" &&
@@ -263,14 +264,14 @@ function Search({
                 aria-labelledby="search-input-label"
                 aria-label="search-input-label"
               />
-              {!isSearchFocused && (
+              {/* {!isSearchFocused && (
                 <InputSearchIcon
                   className={styles["search__input--search-icon"]}
                   onClick={() => getEnterSearchData(searchText)}
                 />
-              )}
+              )} */}
               {/* eslint-disable jsx-a11y/label-has-associated-control */}
-              <label
+              {/* <label
                 htmlFor="searchInput"
                 id="search-input-label"
                 className={`${styles["search__input--label"]} b1 ${styles.fontBody
@@ -278,7 +279,7 @@ function Search({
                 style={{ display: !isDoubleRowHeader ? "block" : "none" }}
               >
                 {t("resource.facets.search")}
-              </label>
+              </label> */}
             </div>
             {showCloseButton && (
               <CloseIcon

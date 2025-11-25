@@ -5,15 +5,28 @@
   flex: 1;
   overflow: hidden;
   text-overflow: ellipsis;
+  font-family: Poppins;
+  font-size: 11.3px;
+  line-height: 18px;
+  color: #000000;
+  font-weight: 400;
+  letter-spacing: 1.2px;
 }
 .menuIcon {
   width: 24px;
   height: 24px;
   cursor: pointer;
-  min-width: 24px;
+  // min-width: 24px;
   @media @tablet {
     fill: @TextBody;
+    width: 18px;
+    height: 18px;
   }
+}
+.profileBlackIcon {
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
 }
 .wishlist {
   svg {
@@ -180,7 +193,7 @@
   }
   &__header {
     padding: 12px 16px;
-    border-bottom: 1px solid @DividerStokes;
+    border-bottom: 1px solid #0000001a;
     .logo {
       max-height: 24px;
     }
@@ -192,32 +205,105 @@
   &__navigation {
     flex-grow: 1;
     overflow-y: auto;
-    padding: 16px;
     font-weight: 600;
     padding-bottom: 0;
+
+    .searchBar {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 8px !important;
+      padding: 20px !important;
+      border-bottom: 1px solid #0000001a !important;
+      background-color: #ffffff !important;
+      cursor: pointer !important;
+      transition: background-color 0.2s ease !important;
+
+      &:hover {
+        background-color: #f7f5f4 !important;
+      }
+
+      &:active {
+        background-color: #f0f0f0 !important;
+      }
+    }
+
+    .searchInput {
+      flex: 1 !important;
+      width: 100% !important;
+      font-family: Poppins !important;
+      font-size: 14px !important;
+      line-height: 20px !important;
+      color: #424242 !important;
+      outline: none !important;
+      cursor: pointer !important;
+      transition: all 0.2s ease !important;
+      border: none !important;
+      border-radius: 0 !important;
+
+      &::placeholder {
+        color: #9e9e9e !important;
+        font-weight: 400 !important;
+        font-size: 16px !important;
+        line-height: 22.72px !important;
+        letter-spacing: 0.32px !important;
+      }
+    }
+
+    .searchButton {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      border: none !important;
+      outline: none !important;
+      background: transparent !important;
+      cursor: pointer !important;
+      border-radius: 4px !important;
+      transition: background-color 0.2s ease !important;
+
+      &:hover {
+        background-color: #f0f0f0 !important;
+      }
+
+      &:active {
+        background-color: #e0e0e0 !important;
+      }
+    }
+
     &--item {
-      padding: 8px 0;
-      color: @TextHeading;
-      border-bottom: 1px solid @ThemeAccentL2;
+      color: #000;
+      border-bottom: 1px solid #0000001a;
       line-height: 24px;
       cursor: pointer;
+      position: relative;
+      padding: 20px;
       .navLink {
-        flex: 1;
+        // flex: 1;
         overflow: hidden;
         text-overflow: ellipsis;
         font-family: Poppins;
         font-size: 11.3px;
+        line-height: 18px;
         color: #000000;
         font-weight: 400;
         letter-spacing: 1.2px;
       }
-      &:first-child {
-        padding-top: 4px;
-      }
-      &:last-child {
-        border-color: transparent;
+      // &:first-child {
+      //   padding-top: 4px;
+      // }
+      // &:last-child {
+      //   border-color: transparent;
+      // }
+      .arrowIconContainer {
+        position: absolute;
+        right: 20px;
+        top: 50%;
+        transform: translateY(-50%);
       }
       &.title {
+        .textCenter {
+          text-align: center;
+        }
         .arrowLeftIcon {
           transform: rotate(90deg);
           [dir="rtl"] & {
@@ -257,6 +343,84 @@
   .sidebar {
     top: var(--headerHeight);
     height: calc(100% - var(--headerHeight)) !important;
+    .searchBar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 12px 16px;
+      border-bottom: 1px solid #0000001a;
+      background-color: #ffffff;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+
+      &:hover {
+        background-color: #f7f5f4;
+      }
+
+      &:active {
+        background-color: #f0f0f0;
+      }
+    }
+    .searchInput {
+      flex: 1;
+      width: 100%;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-family: Poppins;
+      font-size: 14px;
+      line-height: 20px;
+      color: #424242;
+      background-color: #f7f5f4;
+      outline: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+
+      &::placeholder {
+        color: #9e9e9e;
+        font-weight: 400;
+      }
+
+      &:focus {
+        border-color: #424242;
+        background-color: #ffffff;
+        cursor: text;
+      }
+    }
+    .searchButton {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: none;
+      outline: none;
+      background: transparent;
+      cursor: pointer;
+      padding: 8px;
+      border-radius: 4px;
+      transition: background-color 0.2s ease;
+
+      &:hover {
+        background-color: #f0f0f0;
+      }
+
+      &:active {
+        background-color: #e0e0e0;
+      }
+    }
+    .searchIcon {
+      width: 20px;
+      height: 20px;
+      fill: #424242;
+    }
+    .sidebarSearchModal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 1000;
+    }
     &__navigation {
       padding: 24px 24px 0;
       &--item {
@@ -273,6 +437,7 @@
           transform: rotate(180deg);
           fill: currentColor;
         }
+
         &.title {
           border-radius: 4px;
           background-color: transparent;
@@ -336,4 +501,9 @@
 
 .fwBold {
   font-weight: 800;
+}
+.flexCenter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
