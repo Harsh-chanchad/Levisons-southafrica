@@ -312,11 +312,13 @@ export function Component({ props, globalConfig }) {
                                                         isPrice={globalConfig?.show_price}
                                                         aspectRatio={getProductImgAspectRatio(globalConfig)}
                                                         imagePlaceholder={placeholderProduct}
-                                                        showAddToCart={false}
+                                                        showAddToCart={true}
                                                         mobileAspectRatio={0.8}
                                                         imgSrcSet={productImgSrcSet}
                                                         isSlider={true}
                                                         customClass={[]}
+                                                        isAutoplay={true}
+                                                        isAutoplaySlider={true}
                                                     />
                                                 </FDKLink>
                                             </div>
@@ -374,11 +376,13 @@ export function Component({ props, globalConfig }) {
                                                         isPrice={globalConfig?.show_price}
                                                         aspectRatio={getProductImgAspectRatio(globalConfig)}
                                                         imagePlaceholder={placeholderProduct}
-                                                        showAddToCart={false}
+                                                        showAddToCart={true}
                                                         mobileAspectRatio={1.0}
                                                         imgSrcSet={productImgSrcSet}
                                                         isSlider={false}
                                                         customClass={[]}
+                                                        isAutoplay={true}
+                                                        isAutoplaySlider={true}
                                                     />
                                                 </FDKLink>
                                             </div>

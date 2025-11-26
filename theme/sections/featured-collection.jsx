@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState, Suspense } from "react";
+import React, { useEffect, useMemo, useRef, useState, Suspense, useCallback } from "react";
 import { FDKLink } from "fdk-core/components";
 import { useGlobalStore, useFPI, useGlobalTranslation } from "fdk-core/utils";
 import { FEATURED_COLLECTION_PLACEHOLDER_PRODUCTS } from "../helper/constant";

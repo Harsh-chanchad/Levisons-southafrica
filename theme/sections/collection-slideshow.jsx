@@ -185,8 +185,8 @@ export function Component({ props, globalConfig }) {
             pauseOnHover: true,
             cssEase: "linear",
             arrows: false, // We'll use custom arrows with conditional visibility
-            dots: false, // Hidden on desktop, using custom arrows
-            adaptiveHeight: true,
+            dots: productsToShow?.length > 1, // Show dots when there are multiple products
+            adaptiveHeight: false, // Disabled to prevent height: 0 issue
             afterChange: (index) => {
                 handleAfterChange(index);
             },
@@ -198,6 +198,8 @@ export function Component({ props, globalConfig }) {
                         slidesToShow: 3,
                         slidesToScroll: 1,
                         infinite: false,
+                        adaptiveHeight: false, // Ensure it's disabled in responsive too
+                        dots: false, // Hide dots on tablet and below
                     },
                 },
                 {
@@ -206,6 +208,8 @@ export function Component({ props, globalConfig }) {
                         slidesToShow: 2,
                         slidesToScroll: 1,
                         infinite: false,
+                        adaptiveHeight: false,
+                        dots: false,
                     },
                 },
                 {
@@ -214,6 +218,8 @@ export function Component({ props, globalConfig }) {
                         slidesToShow: 1,
                         slidesToScroll: 1,
                         infinite: false,
+                        adaptiveHeight: false,
+                        dots: false,
                     },
                 },
             ],
@@ -309,6 +315,7 @@ export function Component({ props, globalConfig }) {
                                                     <SliderLeftIcon />
                                                 </button>
                                             )}
+
                                             <Slider {...sliderConfig} ref={sliderRef} className={styles.productSlider}>
                                                 {productsToShow.map((product, index) => (
                                                     <div key={product?.uid || index} className={styles.sliderItem}>
@@ -345,11 +352,13 @@ export function Component({ props, globalConfig }) {
                                                                 isPrice={globalConfig?.show_price}
                                                                 aspectRatio={getProductImgAspectRatio(globalConfig)}
                                                                 imagePlaceholder={placeholderProduct}
-                                                                showAddToCart={false}
+                                                                showAddToCart={true}
                                                                 mobileAspectRatio={1.0}
                                                                 imgSrcSet={productImgSrcSet}
                                                                 isSlider={true}
                                                                 customClass={[]}
+                                                                isAutoplay={true}
+                                                                isAutoplaySlider={true}
                                                             />
                                                         </FDKLink>
                                                     </div>
@@ -406,12 +415,13 @@ export function Component({ props, globalConfig }) {
                                                             isPrice={globalConfig?.show_price}
                                                             aspectRatio={getProductImgAspectRatio(globalConfig)}
                                                             imagePlaceholder={placeholderProduct}
-                                                            showAddToCart={false}
+                                                            showAddToCart={true}
                                                             mobileAspectRatio={0.8}
                                                             imgSrcSet={productImgSrcSet}
                                                             isSlider={true}
                                                             customClass={[]}
-
+                                                            isAutoplay={true}
+                                                            isAutoplaySlider={true}
                                                         />
                                                     </FDKLink>
                                                 </div>
