@@ -78,6 +78,7 @@
   .footerTopLeftItemListLink {
     font-family: Poppins;
     font-weight: 400;
+    width: fit-content;
     font-style: Regular;
     font-size: 14.5px;
     leading-trim: NONE;
@@ -85,9 +86,29 @@
     letter-spacing: 0%;
     vertical-align: middle;
     color: #ffffff;
+    position: relative;
+    border-bottom: 1px solid transparent;
+    transition: border-bottom-color 300ms ease;
+
+    // Pseudo-element for left-to-right line animation
+    &::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 0;
+      height: 1px;
+      background-color: #ffffff;
+      transition: width 300ms ease;
+    }
 
     &:hover {
       color: #ffffffe5;
+
+      // Animate line from left to right
+      &::after {
+        width: 100%;
+      }
     }
   }
 
@@ -469,7 +490,29 @@
     letter-spacing: 1.17px;
     vertical-align: middle;
     text-transform: uppercase;
-    color: #060606e5;
+    color: #060606e6;
+    position: relative;
+    border-bottom: 1px solid transparent;
+    transition: border-bottom-color 300ms ease;
+    // Pseudo-element for left-to-right line animation
+    &::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 0;
+      height: 1px;
+      background-color: #060606e6;
+      transition: width 300ms ease;
+    }
+    &:hover {
+      color: #060606e6;
+
+      // Animate line from left to right
+      &::after {
+        width: 100%;
+      }
+    }
     @media @tablet {
       font-size: 12px;
       line-height: 18px;

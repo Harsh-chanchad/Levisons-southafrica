@@ -12,7 +12,7 @@
     height: 100%;
 
     .l1Category {
-      padding: 35px 0;
+      padding: 40px 0;
       display: flex;
       align-items: center;
       white-space: nowrap;
@@ -195,10 +195,29 @@
     letter-spacing: 1.03px;
     vertical-align: middle;
     text-transform: uppercase;
+    position: relative;
+    border-bottom: 2px solid transparent;
+
+    // Pseudo-element for left-to-right line animation
+    &::after {
+      content: "";
+      position: absolute;
+      bottom: -2px;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background-color: #000000;
+      transition: width 0.3s ease;
+    }
   }
   &:hover {
     .l1CategoryHeading {
       opacity: 0.5;
+
+      // Animate line from left to right
+      &::after {
+        width: 100%;
+      }
     }
 
     .menuIcon {
