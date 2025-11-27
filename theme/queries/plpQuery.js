@@ -463,3 +463,203 @@ export const CATEGORY_META = `query Category($slug: String!) {
     }
 }
 `;
+
+export const PLP_ADD_TO_CART = `mutation AddItemsToCart($buyNow: Boolean, $addCartRequestInput: AddCartRequestInput) {
+  addItemsToCart(buyNow: $buyNow, addCartRequestInput:$addCartRequestInput) {
+    message
+    partial
+    success
+    cart {
+      buy_now
+      cart_id
+      checkout_mode
+      comment
+      coupon_text
+      delivery_charge_info
+      delivery_promise {
+        formatted {
+          max
+          min
+        }
+        timestamp {
+          max
+          min
+        }
+      }
+      gstin
+      id
+      is_valid
+      last_modified
+      message
+      notification
+      pan_config
+      pan_no
+      restrict_checkout
+      user_cart_items_count
+      staff_user_id
+      success
+      uid
+       items {
+                coupon_message
+                custom_order
+                discount
+                is_set
+                key
+                message
+                moq
+                parent_item_identifiers
+                product_ean_id
+                quantity
+                bulk_offer
+                article {
+                    _custom_json
+                    cart_item_meta
+                    extra_meta
+                    gift_card
+                    identifier
+                    is_gift_visible
+                    meta
+                    mto_quantity
+                    parent_item_identifiers
+                    product_group_tags
+                    quantity
+                    seller_identifier
+                    size
+                    tags
+                    type
+                    uid
+                    price {
+                        base {
+                            currency_code
+                            currency_symbol
+                            effective
+                            marked
+                            selling
+                        }
+                        converted {
+                            currency_code
+                            currency_symbol
+                            effective
+                            marked
+                            selling
+                        }
+                    }
+                    seller {
+                        name
+                        uid
+                    }
+                    store {
+                        name
+                        store_code
+                        uid
+                    }
+                }
+                availability {
+                    deliverable
+                    is_valid
+                    other_store_quantity
+                    out_of_stock
+                    sizes
+                    available_sizes {
+                        display
+                        is_available
+                        value
+                    }
+                }
+                charges {
+                    meta
+                    name
+                    allow_refund
+                    code
+                    type
+                    amount {
+                        currency
+                        value
+                    }
+                }
+                delivery_promise {
+                    formatted {
+                        max
+                        min
+                    }
+                    timestamp {
+                        max
+                        min
+                    }
+                    iso {
+                        max
+                        min
+                    }
+                }
+                identifiers {
+                    identifier
+                }
+                price {
+                    base {
+                        add_on
+                        currency_code
+                        currency_symbol
+                        effective
+                        marked
+                        selling
+                    }
+                    converted {
+                        add_on
+                        currency_code
+                        currency_symbol
+                        effective
+                        marked
+                        selling
+                    }
+                }
+                price_per_unit {
+                    base {
+                        add_on
+                        currency_code
+                        currency_symbol
+                        effective
+                        marked
+                        selling_price
+                    }
+                    converted {
+                        add_on
+                        currency_code
+                        currency_symbol
+                        effective
+                        marked
+                        selling_price
+                    }
+                }
+                product {
+                    _custom_json
+                    attributes
+                    item_code
+                    name
+                    slug
+                    tags
+                    type
+                    uid
+                    brand {
+                        name
+                        uid
+                    }
+                    categories {
+                        name
+                        uid
+                    }
+                    images {
+                        aspect_ratio
+                        secure_url
+                        url
+                    }
+                    teaser_tag {
+                        tags
+                    }
+                }
+                promo_meta {
+                    message
+                }
+            }
+    }
+  }
+}`;

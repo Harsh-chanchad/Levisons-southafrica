@@ -37,15 +37,23 @@
  * Note: Color variants are now clickable and will change the product image using optimized state management.
  */
 
-import React, { useMemo, useState, useCallback } from "react";
+import React, { useMemo, useState, useCallback, useRef, useEffect } from "react";
 import { currencyFormat, formatLocale } from "../../helper/utils";
 import { useMobile } from "../../helper/hooks/useMobile"
 import FyImage from "../core/fy-image/fy-image";
 import SvgWrapper from "../../components/core/svgWrapper/SvgWrapper";
 import styles from "./product-card.less";
 import FyButton from "../core/fy-button/fy-button";
-import { useGlobalStore, useFPI, useGlobalTranslation } from "fdk-core/utils";
+import { useGlobalStore, useFPI, useGlobalTranslation, useNavigate } from "fdk-core/utils";
+import { useThemeConfig } from "../../helper/hooks";
 import ForcedLtr from "../forced-ltr/forced-ltr";
+import Slider from "react-slick";
+import useLocaleDirection from "../../helper/hooks/useLocaleDirection";
+import Modal from "../core/modal/modal";
+import { addToCart } from "../../helper/copilot-utils";
+import { useSnackbar, useViewport } from "../../helper/hooks/hooks";
+import AddToCart from "../../page-layouts/plp/Components/add-to-cart/add-to-cart";
+import useAddToCartModal from "../../page-layouts/plp/useAddToCartModal";
 
 const ProductCard = ({
   product,
@@ -88,13 +96,57 @@ const ProductCard = ({
   showColorVariants = false,
   isSlider = false,
   onClick = () => { },
+  isAutoplay = true,
+  isAutoplaySlider = true,
 }) => {
+
   const { t } = useGlobalTranslation("translation");
   const fpi = useFPI();
+  const navigate = useNavigate();
+  const { showSnackbar } = useSnackbar();
   const i18nDetails = useGlobalStore(fpi?.getters?.i18N_DETAILS) || {};
   const locale = i18nDetails?.language?.locale || "en";
   const countryCode = i18nDetails?.countryCode || "IN";
   const isMobile = useMobile();
+  const locationDetails = useGlobalStore(fpi?.getters?.LOCATION_DETAILS);
+  const pincodeDetails = useGlobalStore(fpi?.getters?.PINCODE_DETAILS);
+  const [isImageHover, setIsImageHover] = useState(false);
+  const [isHoverOnProductCard, setIsHoverOnProductCard] = useState(false);
+  const mediaSliderRef = useRef(null);
+  const { isRTL } = useLocaleDirection();
+  const [currentMediaSlide, setCurrentMediaSlide] = useState(0);
+  const isTablet = useViewport(0, 768);
+  const { globalConfig } = useThemeConfig({ fpi });
+
+
+  const addToCartConfigs = {
+    mandatory_pincode: false,
+    hide_single_size: false,
+    preselect_size: false,
+  };
+
+  const addToCartModalProps = useAddToCartModal({ fpi, pageConfig: addToCartConfigs });
+  const { handleAddToCart: handleAddToCartModal, isOpen: isAddToCartOpen, showSizeGuide, handleCloseSizeGuide, ...restAddToModalProps } = addToCartModalProps;
+
+
+
+  const handleMouseEnterInProductCard = () => {
+    setIsHoverOnProductCard(true);
+  };
+  const handleMouseLeaveInProductCard = () => {
+    setIsHoverOnProductCard(false);
+  };
+
+
+  const handleImageMouseEnter = () => {
+    setIsImageHover(true);
+    setIsHoverOnProductCard(true);
+  };
+
+  const handleImageMouseLeave = () => {
+    setIsImageHover(false);
+    setIsHoverOnProductCard(false);
+  };
 
   const getListingPrice = (key) => {
     if (!product.price) return "";
@@ -143,12 +195,14 @@ const ProductCard = ({
 
   // =================== OPTIMIZED COLOR VARIANT FUNCTIONALITY ===================
 
+
   // Memoized variant processing for better performance
   const colorVariants = useMemo(() => {
     const variants = product.variants?.find(
       (variant) =>
         variant.display_type === "color" || variant.display_type === "image"
     );
+
 
     if (!variants?.items?.length) {
       return { items: [], count: 0, defaultVariant: null, hasVariants: false };
@@ -171,6 +225,17 @@ const ProductCard = ({
 
   // Current active variant with fallback
   const currentShade = selectedVariant || colorVariants.defaultVariant;
+
+  const displayedProduct = useMemo(() => {
+    if (!currentShade) return product;
+    return {
+      ...product,
+      uid: currentShade.uid ?? product.uid,
+      slug: currentShade.slug ?? product.slug,
+      name: currentShade.name ?? product.name,
+      media: currentShade.medias?.length ? currentShade.medias : product.media,
+    };
+  }, [product, currentShade]);
 
   // Optimized image processing with memoization
   const getProductImages = useCallback(
@@ -221,6 +286,119 @@ const ProductCard = ({
 
   // =================== END OPTIMIZED VARIANT FUNCTIONALITY ===================
 
+  // Get all media images for the carousel
+  // Combine images from current shade (if exists) and product media, then deduplicate
+  const allMediaImages = useMemo(() => {
+    // Get images from current shade (if it exists and has medias)
+    const currentShadeImages = currentShade ? getProductImages(currentShade) : [];
+
+    // Get fallback images from product media
+    const productMediaImages = getProductImages(null);
+
+    // Combine all images and remove duplicates by URL
+    const imageMap = new Map();
+
+    // First add product media images (base images)
+    productMediaImages.forEach((img) => {
+      if (img?.url) {
+        imageMap.set(img.url, img);
+      }
+    });
+
+    // Then add current shade images (variant-specific images, will override if same URL)
+    currentShadeImages.forEach((img) => {
+      if (img?.url) {
+        imageMap.set(img.url, img);
+      }
+    });
+
+    // Return array of unique images
+    const uniqueImages = Array.from(imageMap.values());
+
+    // Ensure we have at least one image (fallback to product media)
+    return uniqueImages.length > 0 ? uniqueImages : productMediaImages;
+  }, [currentShade, getProductImages]);
+
+  // Determine if autoplay should be active
+  const shouldAutoplay = useMemo(() => {
+    return isImageHover && isAutoplay && !isMobile && allMediaImages.length > 1;
+  }, [isImageHover, isAutoplay, isMobile, allMediaImages.length]);
+
+  //  media slider config
+  const sliderConfig = useMemo(
+    () => ({
+      speed: 500,
+      slidesToShow: 1,
+      slidesToScroll: 1,
+      infinite: true,
+      swipeToSlide: true,
+      autoplay: shouldAutoplay, // Controlled by flags
+      autoplaySpeed: 2000,
+      pauseOnHover: false,
+      cssEase: "linear",
+      arrows: false,
+      dots: false,
+      centerMode: false,
+      centerPadding: "0px",
+      adaptiveHeight: false,
+
+      // nextArrow: <SliderNextArrow nextArrowStyles={styles.nextArrowStyles} />,
+      // prevArrow: <SliderPrevArrow prevArrowStyles={styles.prevArrowStyles} />,
+      responsive: [
+        {
+          breakpoint: 800,
+          settings: {
+            arrows: false,
+            pauseOnHover: false,
+            swipe: false,
+            swipeToSlide: false,
+            touchThreshold: 80,
+            draggable: false,
+            touchMove: true,
+            autoplay: false, // Disable autoplay on mobile
+          },
+        },
+      ],
+      rtl: isRTL,
+    }),
+    [isRTL, shouldAutoplay]
+  );
+
+  // Control autoplay programmatically when flags change
+  // This ensures autoplay updates even if react-slick doesn't respond to prop changes
+  useEffect(() => {
+    if (!mediaSliderRef.current || allMediaImages.length <= 1) return;
+
+    const timer = setTimeout(() => {
+      try {
+        const slider = mediaSliderRef.current;
+        const innerSlider = slider?.innerSlider;
+
+        if (innerSlider && typeof innerSlider.autoPlay === 'function') {
+          if (shouldAutoplay) {
+            // Start or resume autoplay
+            innerSlider.autoPlay("play");
+          } else {
+            // Pause autoplay
+            innerSlider.autoPlay("pause");
+          }
+        }
+      } catch (error) {
+        // Silently handle - autoplay might not be critical
+      }
+    }, 100);
+
+    return () => clearTimeout(timer);
+  }, [shouldAutoplay, allMediaImages.length]);
+
+  // Reset slider when hover ends
+  useEffect(() => {
+    if (!isImageHover && mediaSliderRef.current) {
+      mediaSliderRef.current.slickGoTo(0);
+      setCurrentMediaSlide(0);
+    }
+  }, [isImageHover]);
+
   const hasDiscount =
     getListingPrice("effective") !== getListingPrice("marked");
 
@@ -249,7 +427,21 @@ const ProductCard = ({
   const handleAddToCartClick = (event) => {
     event?.preventDefault();
     event?.stopPropagation();
-    handleAddToCart(product?.slug);
+    // Use handleAddToCartModal to open the modal (which uses ADD_TO_CART with full product details)
+    // OR use handleAddToCart prop if it's provided (which uses PLP_ADD_TO_CART)
+    if (handleAddToCartModal) {
+      handleAddToCartModal(displayedProduct?.slug || product?.slug);
+    } else if (handleAddToCart) {
+      // Check if product has sizes - if yes, we should open modal, but for now use direct call
+      const hasSizes = (product?.sizes?.sizes?.length > 0) || (product?.sizes?.length > 0);
+      if (hasSizes) {
+        // If sizes exist, open modal
+        handleAddToCartModal(displayedProduct?.slug || product?.slug);
+      } else {
+        // If no sizes, directly add to cart
+        handleAddToCart(displayedProduct);
+      }
+    }
   };
 
   // Optimized variant click handler with useCallback
@@ -266,39 +458,145 @@ const ProductCard = ({
     [currentShade?.uid]
   );
 
+  const handleCardClick = (e) => {
+    // Don't trigger card onClick if modal is open
+    if (isAddToCartOpen) {
+      e?.preventDefault();
+      e?.stopPropagation();
+      return;
+    }
+    onClick(e);
+  };
+
   return (
     <div
       className={`${styles.productCard} ${!product.sellable ? styles.disableCursor : ""
         } ${styles[customClass[0]]} ${styles[customClass[1]]} ${styles[customClass[2]]
         } ${styles.animate} ${gridClass} ${isSlider ? styles.sliderCard : ""}`}
-      onClick={onClick}
+      onClick={handleCardClick}
+      onMouseEnter={handleMouseEnterInProductCard}
+      onMouseLeave={handleMouseLeaveInProductCard}
     >
-      <div className={`${styles.imageContainer} ${customImageContainerClass}`}>
+      <div
+        className={`${styles.imageContainer} ${customImageContainerClass}`}
+        onMouseEnter={handleImageMouseEnter}
+        onMouseLeave={handleImageMouseLeave}
+      >
         {!isMobile && showImageOnHover && imageData.hoverUrl && (
-          <FyImage
-            src={imageData.hoverUrl}
-            alt={imageData.hoverAlt}
-            aspectRatio={aspectRatio}
-            isImageFill={isImageFill}
-            backgroundColor={imageBackgroundColor}
-            isFixedAspectRatio={true}
-            customClass={`${styles.productImage} ${styles.hoverImage}`}
-            sources={imgSrcSet}
-            defer={true}
-          />
+          <div
+          >
+            <FyImage
+              src={imageData.hoverUrl}
+              alt={imageData.hoverAlt}
+              aspectRatio={aspectRatio}
+              isImageFill={isImageFill}
+              backgroundColor={imageBackgroundColor}
+              isFixedAspectRatio={true}
+              customClass={`${styles.productImage} ${styles.hoverImage}`}
+              sources={imgSrcSet}
+              defer={true}
+            />
+
+          </div>
         )}
-        <FyImage
-          src={imageData.url}
-          alt={imageData.alt}
-          aspectRatio={aspectRatio}
-          mobileAspectRatio={mobileAspectRatio}
-          isImageFill={isImageFill}
-          backgroundColor={imageBackgroundColor}
-          isFixedAspectRatio={true}
-          customClass={`${styles.productImage} ${styles.mainImage}`}
-          sources={imgSrcSet}
-          defer={false}
-        />
+        <>
+          <div
+            className={`${styles.imageWrapper} ${isImageHover && allMediaImages.length > 1 ? styles.imageWrapperHover : ""
+              }`}
+          >
+            <div
+            >
+              <FyImage
+                src={imageData.url}
+                alt={imageData.alt}
+                aspectRatio={aspectRatio}
+                mobileAspectRatio={mobileAspectRatio}
+                isImageFill={isImageFill}
+                backgroundColor={imageBackgroundColor}
+                isFixedAspectRatio={true}
+                customClass={`${styles.productImage} ${styles.mainImage}`}
+                sources={imgSrcSet}
+                defer={false}
+              />
+            </div>
+
+
+            {/* Slider Container */}
+            {allMediaImages.length > 1 && (
+              <div
+                className={`${styles.mediaSliderContainer} ${isImageHover && isAutoplaySlider ? styles.mediaSliderContainerHover : ""}`}
+              >
+                <Slider
+                  {...sliderConfig}
+                  ref={mediaSliderRef}
+                >
+                  {allMediaImages.map((media, index) => (
+                    <div key={index} className={styles.mediaSlide}>
+                      <FyImage
+                        src={media.url}
+                        alt={media.alt || `${product?.brand?.name} | ${product?.name}`}
+                        aspectRatio={aspectRatio}
+                        mobileAspectRatio={mobileAspectRatio}
+                        isImageFill={isImageFill}
+                        backgroundColor={imageBackgroundColor}
+                        isFixedAspectRatio={true}
+                        customClass={styles.productImage}
+                        sources={imgSrcSet}
+                        defer={index === 0 ? false : true}
+                      />
+                    </div>
+                  ))}
+                </Slider>
+              </div>
+            )}
+
+            {isAddToCartOpen && (
+              <div
+                className={styles.addToCartModalWrapper}
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                }}
+                onMouseDown={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                }}
+                onMouseUp={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                }}
+              >
+                <Modal
+                  isOpen={isAddToCartOpen}
+                  closeDialog={restAddToModalProps?.handleClose}
+                  containerClassName={styles.addToCartModalContainer}
+                  customClassName={styles.addToCartModalCustomClassName}
+                  hideHeader={true}
+                >
+                  <AddToCart
+                    {...restAddToModalProps}
+                    globalConfig={globalConfig}
+                  />
+                </Modal>
+              </div>
+            )}
+
+          </div>
+          {/* Add to Cart Button */}
+
+          <div className={styles.addToCartContainer}>
+            {showAddToCart && isHoverOnProductCard && (
+              <button
+                className={styles.addToCart}
+                onClick={handleAddToCartClick}
+              >
+                {actionButtonText ?? t("resource.common.add_to_cart")}
+              </button>
+            )}
+          </div>
+        </>
+
+
         {isWishlistIcon && (
           <button
             className={`${styles.wishlistBtn} ${isFollowed ? styles.active : ""}`}
@@ -409,15 +707,6 @@ const ProductCard = ({
           )}
         </div>
 
-        {showAddToCart && (
-          <FyButton
-            variant="outlined"
-            className={styles.addToCart}
-            onClick={handleAddToCartClick}
-          >
-            {actionButtonText ?? t("resource.common.add_to_cart")}
-          </FyButton>
-        )}
       </div>
     </div>
   );

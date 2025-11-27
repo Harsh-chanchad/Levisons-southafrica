@@ -469,7 +469,7 @@ const useProductListing = ({ fpi, props }) => {
     searchParams?.delete("page_no");
     navigate?.(
       location?.pathname +
-        (searchParams?.toString() ? `?${searchParams.toString()}` : "")
+      (searchParams?.toString() ? `?${searchParams.toString()}` : "")
     );
   };
 
@@ -483,7 +483,7 @@ const useProductListing = ({ fpi, props }) => {
     searchParams?.delete("page_no");
     navigate?.(
       location?.pathname +
-        (searchParams?.toString() ? `?${searchParams.toString()}` : "")
+      (searchParams?.toString() ? `?${searchParams.toString()}` : "")
     );
   }
 
@@ -641,6 +641,84 @@ const useProductListing = ({ fpi, props }) => {
     }
   };
 
+  const handleAddToCart = async (product) => {
+    console.log("handleAddToCart called with product:", product); // Debug log
+    if (!product?.sizes?.[0]) {
+      toast.error("Product size information is not available");
+      console.log("product does not have sizes", product);
+      return;
+    }
+
+    let sellerId, storeId;
+
+    if (!product?.seller?.uid || !product?.store?.uid) {
+      try {
+        const productPriceResponse = await fpi.executeGQL(PRODUCT_SIZE_PRICE, {
+          slug: product?.slug,
+          size: product?.sizes?.sizes?.[0]?.value || product?.sizes?.[0],
+          pincode: "",
+        });
+
+        const freshProductPriceData = productPriceResponse?.data?.productPrice;
+
+        if (
+          !freshProductPriceData?.seller?.uid ||
+          !freshProductPriceData?.store?.uid
+        ) {
+          console.error("PLP page exception. " + product?.item_code);
+          toast.error("Unable to add product to cart. Please try again later.");
+          return;
+        }
+
+        sellerId = freshProductPriceData.seller.uid;
+        storeId = freshProductPriceData.store.uid;
+        console.log("Fetched sellerId and storeId:", sellerId, storeId);
+      } catch (error) {
+        toast.error("Unable to fetch product price. Please try again later.");
+        return;
+      }
+    } else {
+      sellerId = product.seller.uid;
+      storeId = product.store.uid;
+    }
+
+    const payload = {
+      addCartRequestInput: {
+        items: [
+          {
+            item_id: product?.uid,
+            item_size: product?.sizes?.sizes?.[0].value || product?.sizes?.[0],
+            quantity: 1,
+            seller_id: sellerId,
+            store_id: storeId,
+          },
+        ],
+      },
+      buyNow: false,
+    };
+
+    try {
+      const { data } = await fpi.executeGQL(PLP_ADD_TO_CART, payload);
+
+      if (data?.addItemsToCart?.success) {
+        toast.success(
+          "Product added successfully" || data?.addItemsToCart?.message
+        );
+
+        setTimeout(() => {
+          fpi.custom.setValue("isCartDrawerOpen", true);
+        }, 2000);
+      } else {
+        throw new Error(
+          data?.addItemsToCart?.message || "Failed to add product to cart"
+        );
+      }
+    } catch (error) {
+      console.error("Failed to add product to cart", error);
+      toast.error("Failed to add product to cart. Please try again.");
+    }
+  };
+
   return {
     breadcrumb,
     isProductCountDisplayed: product_number,
@@ -700,6 +778,7 @@ const useProductListing = ({ fpi, props }) => {
     // New function to handle product navigation
     onProductNavigation: handleProductNavigation,
     showColorVariants: globalConfig?.show_color_variants,
+    handleAddToCart,
   };
 };
 

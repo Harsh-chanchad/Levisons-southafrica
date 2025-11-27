@@ -7,6 +7,7 @@ import FyButton from "../../../../components/core/fy-button/fy-button";
 import DeliveryInfo from "../delivery-info/delivery-info";
 import QuantityControl from "../../../../components/quantity-control/quantity-control";
 import FyDropdown from "../../../../components/core/fy-dropdown/fy-dropdown-lib";
+import CrossIcon from "../../../../assets/images/cross.svg";
 import {
   currencyFormat,
   isEmptyOrNull,
@@ -131,64 +132,72 @@ const AddToCart = ({
       ?.map((size) => size?.value);
   }, [sizes?.sizes]);
 
+  const handleCloseClick = (e) => {
+    e?.preventDefault();
+    e?.stopPropagation();
+    handleClose();
+  };
+
+  const handleShowSizeGuideClick = (e) => {
+    e?.preventDefault();
+    e?.stopPropagation();
+    handleShowSizeGuide();
+  };
+
+  const handleSizeSelection = (e, sizeValue) => {
+    e?.preventDefault();
+    e?.stopPropagation();
+    onSizeSelection(sizeValue);
+  };
+
+  const handleSizeSelectionChange = (sizeValue) => {
+    onSizeSelection(sizeValue);
+  };
+
+  const handleAddProductForCheckout = (event) => {
+    event?.preventDefault();
+    event?.stopPropagation();
+    addProductForCheckout(event, selectedSize, false);
+  };
+
+  const handleModalClick = (e) => {
+    e?.stopPropagation();
+  };
+
   return (
-    <div className={styles.productDescContainer}>
-      <div className={styles.left}>
-        <div className={styles.imgWrap}>
-          <ImageGallery
-            key={slug}
-            images={slug && media?.length ? media : images}
-            product={product}
-            globalConfig={globalConfig}
-            hiddenDots={true}
-            slideTabCentreNone={true}
-            hideImagePreview={true}
-          />
-        </div>
-      </div>
-      <div className={styles.right}>
-        <div className={styles.productInfo}>
-          <div className={styles.product}>
-            <div className={styles.crossIcon} onClick={handleClose}>
-              <SvgWrapper svgSrc="cross-black" />
+    <div
+      className={styles.productDescContainer}
+      onClick={handleModalClick}
+      onMouseDown={handleModalClick}
+      onMouseUp={handleModalClick}
+    >
+
+      <div
+        className={styles.right}
+        onClick={handleModalClick}
+        onMouseDown={handleModalClick}
+      >
+        <div
+          className={styles.productInfo}
+          onClick={handleModalClick}
+          onMouseDown={handleModalClick}
+        >
+          <div
+            className={styles.product}
+            onClick={handleModalClick}
+            onMouseDown={handleModalClick}
+          >
+            <div
+              className={styles.crossIconContainer}
+              onClick={handleCloseClick}
+              onMouseDown={handleModalClick}
+            >
+              <CrossIcon className={styles.crossIcon} />
             </div>
 
-            {/* ---------- Product Name ----------  */}
-            <div className={styles.product__brand}>{brand?.name}</div>
-            <h1 className={styles.product__title}>{slug && name}</h1>
-            {/* ---------- Product Price ---------- */}
-            {show_price && sizes?.sellable && (
-              <div className={styles.product__price}>
-                <h4 className={styles["product__price--effective"]}>
-                  {getProductPrice("effective")}
-                </h4>
-                {getProductPrice("effective") !== getProductPrice("marked") && (
-                  <span className={styles["product__price--marked"]}>
-                    {getProductPrice("marked")}
-                  </span>
-                )}
-                {sizes?.discount && (
-                  <span className={styles["product__price--discount"]}>
-                    ({sizes?.discount})
-                  </span>
-                )}
-              </div>
-            )}
-            {/* ---------- Product Tax Label ---------- */}
-            {pageConfig?.tax_label && show_price && sizes?.sellable && (
-              <div className={styles.taxLabel}>({pageConfig?.tax_label})</div>
-            )}
 
-            {/* ---------- Short Description ----------  */}
-            {short_description?.length > 0 && (
-              <p
-                className={`${styles.b2} ${styles.fontBody} ${styles.shortDescription}`}
-              >
-                {slug && short_description}
-              </p>
-            )}
             {/* ---------- Product Variants ----------  */}
-            {slug && variants?.length > 0 && (
+            {/* {slug && variants?.length > 0 && (
               <ProductVariants
                 product={product}
                 variants={variants}
@@ -197,87 +206,31 @@ const AddToCart = ({
                 preventRedirect
                 setSlug={handleSlugChange}
               />
-            )}
+            )} */}
             {/* ---------- Size Container ---------- */}
-            {isSizeSelectionBlock && !isSizeCollapsed && (
-              <div className={styles.sizeSelection}>
-                <div className={styles.sizeHeaderContainer}>
-                  <p className={`${styles.b2} ${styles.sizeSelection__label}`}>
-                    <span>
-                      {t("resource.product.style")}:{" "}
-                      {Boolean(selectedSize) &&
-                        `${t("resource.common.size")} (${selectedSize})`}
-                    </span>
-                  </p>
-                  {pageConfig?.show_size_guide &&
-                    // isSizeGuideAvailable() &&
-                    sizes?.sellable && (
-                      <FyButton
-                        variant="text"
-                        onClick={handleShowSizeGuide}
-                        className={styles["product__size--guide"]}
-                        endIcon={
-                          <SvgWrapper
-                            svgSrc="scale"
-                            className={styles.scaleIcon}
-                          />
-                        }
-                      >
-                        {t("resource.common.size_guide")}
-                      </FyButton>
-                    )}
-                </div>
-
-                <div className={styles.sizeSelection__wrapper}>
-                  {sizes?.sizes?.map((size) => (
-                    <button
-                      type="button"
-                      key={`${size?.display}`}
-                      className={`${styles.b2} ${styles.sizeSelection__block} ${size.quantity === 0 &&
-                        !isMto &&
-                        styles["sizeSelection__block--disable"]
-                        } ${(size?.quantity !== 0 || isMto) &&
-                        styles["sizeSelection__block--selectable"]
-                        } ${selectedSize === size?.value &&
-                        styles["sizeSelection__block--selected"]
-                        } `}
-                      title={size?.value}
-                      onClick={() => onSizeSelection(size?.value)}
-                    >
-                      {size?.display}
-                      {size?.quantity === 0 && !isMto && (
-                        <svg>
-                          <line x1="0" y1="100%" x2="100%" y2="0" />
-                        </svg>
-                      )}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-            {/* ---------- Size Dropdown And Action Buttons ---------- */}
-            {!isSizeSelectionBlock && !isSizeCollapsed && (
-              <div className={styles.sizeCartContainer}>
-                <FyDropdown
-                  options={sizes?.sizes || []}
-                  value={selectedSize}
-                  onChange={onSizeSelection}
-                  placeholder={t("resource.common.select_size_caps")}
-                  valuePrefix={`${t("resource.common.size")}:`}
-                  dataKey="value"
-                  containerClassName={styles.dropdownContainer}
-                  dropdownListClassName={styles.dropdown}
-                  valueClassName={styles.sizeValue}
-                  disabledOptions={disabledSizeOptions}
-                  disabledOptionClassName={styles.disabledOption}
-                  disableSearch={true}
-                />
+            <div
+              className={styles.sizeSelection}
+              onClick={handleModalClick}
+              onMouseDown={handleModalClick}
+            >
+              <div
+                className={styles.sizeHeaderContainer}
+                onClick={handleModalClick}
+                onMouseDown={handleModalClick}
+              >
+                <p className={`${styles.sizeSelection__label}`}>
+                  <span>
+                    {t("resource.product.style")}:{" "}
+                    {Boolean(selectedSize) &&
+                      `${t("resource.common.size")} (${selectedSize})`}
+                  </span>
+                </p>
                 {pageConfig?.show_size_guide &&
                   // isSizeGuideAvailable() &&
                   sizes?.sellable && (
                     <FyButton
                       variant="text"
-                      onClick={handleShowSizeGuide}
+                      onClick={handleShowSizeGuideClick}
                       className={styles["product__size--guide"]}
                       endIcon={
                         <SvgWrapper
@@ -290,17 +243,53 @@ const AddToCart = ({
                     </FyButton>
                   )}
               </div>
-            )}
+
+              <div
+                className={styles.sizeSelection__wrapper}
+                onClick={handleModalClick}
+                onMouseDown={handleModalClick}
+              >
+                {sizes?.sizes?.map((size) => (
+                  <button
+                    type="button"
+                    key={`${size?.display}`}
+                    className={`${styles.b2} ${styles.sizeSelection__block} ${size.quantity === 0 &&
+                      !isMto &&
+                      styles["sizeSelection__block--disable"]
+                      } ${(size?.quantity !== 0 || isMto) &&
+                      styles["sizeSelection__block--selectable"]
+                      } ${selectedSize === size?.value &&
+                      styles["sizeSelection__block--selected"]
+                      } `}
+                    title={size?.value}
+                    onClick={(e) => handleSizeSelection(e, size?.value)}
+                    onMouseDown={handleModalClick}
+                  >
+                    {size?.display}
+                    {size?.quantity === 0 && !isMto && (
+                      <svg>
+                        <line x1="0" y1="100%" x2="100%" y2="0" />
+                      </svg>
+                    )}
+                  </button>
+                ))}
+              </div>
+            </div>
+
             {sizeError && (
-              <div className={styles.sizeError}>
+              <div
+                className={styles.sizeError}
+                onClick={handleModalClick}
+                onMouseDown={handleModalClick}
+              >
                 {t("resource.product.please_select_size")}
               </div>
             )}
-            {sizes?.sellable && selectedSize && (
+            {/* {sizes?.sellable && selectedSize && (
               <DeliveryInfo {...deliverInfoProps} />
-            )}
+            )} */}
 
-            {selectedSize &&
+            {/* {selectedSize &&
               !!fulfillmentOptions.length &&
               availableFOCount > 1 && (
                 <div className={styles.fulfillmentWrapper}>
@@ -317,64 +306,75 @@ const AddToCart = ({
                     ))}
                   </div>
                 </div>
-              )}
+              )} */}
 
-            <div className={styles.viewMore}>
+            {/* <div className={styles.viewMore}>
               <span onClick={handleViewMore}>
                 {t("resource.product.view_full_details")}
               </span>
-            </div>
+            </div> */}
           </div>
           {/* ---------- Buy Now and Add To Cart ---------- */}
-          <div className={styles.actionButtons}>
+          <div
+            className={styles.actionButtons}
+            onClick={handleModalClick}
+            onMouseDown={handleModalClick}
+          >
             {!disable_cart && sizes?.sellable && (
               <>
                 {button_options?.includes("addtocart") && (
                   <>
                     {selectedItemDetails?.quantity && show_quantity_control ? (
-                      <QuantityControl
-                        isCartUpdating={isCartUpdating}
-                        count={selectedItemDetails?.quantity || 0}
-                        onDecrementClick={(e) =>
-                          cartUpdateHandler(
-                            e,
-                            -incrementDecrementUnit,
-                            "update_item"
-                          )
-                        }
-                        onIncrementClick={(e) =>
-                          cartUpdateHandler(
-                            e,
-                            incrementDecrementUnit,
-                            "update_item"
-                          )
-                        }
-                        onQtyChange={(e, currentNum) =>
-                          cartUpdateHandler(e, currentNum, "edit_item")
-                        }
-                        maxCartQuantity={
-                          selectedItemDetails?.article?.quantity ??
-                          maxCartQuantity
-                        }
-                        minCartQuantity={minCartQuantity}
-                        containerClassName={styles.qtyContainer}
-                        inputClassName={styles.inputContainer}
-                      />
+                      <div onClick={handleModalClick} onMouseDown={handleModalClick}>
+                        <QuantityControl
+                          isCartUpdating={isCartUpdating}
+                          count={selectedItemDetails?.quantity || 0}
+                          onDecrementClick={(e) => {
+                            e?.preventDefault();
+                            e?.stopPropagation();
+                            cartUpdateHandler(
+                              e,
+                              -incrementDecrementUnit,
+                              "update_item"
+                            );
+                          }}
+                          onIncrementClick={(e) => {
+                            e?.preventDefault();
+                            e?.stopPropagation();
+                            cartUpdateHandler(
+                              e,
+                              incrementDecrementUnit,
+                              "update_item"
+                            );
+                          }}
+                          onQtyChange={(e, currentNum) => {
+                            e?.preventDefault();
+                            e?.stopPropagation();
+                            cartUpdateHandler(e, currentNum, "edit_item");
+                          }}
+                          maxCartQuantity={
+                            selectedItemDetails?.article?.quantity ??
+                            maxCartQuantity
+                          }
+                          minCartQuantity={minCartQuantity}
+                          containerClassName={styles.qtyContainer}
+                          inputClassName={styles.inputContainer}
+                        />
+                      </div>
                     ) : (
-                      <FyButton
-                        variant="outlined"
-                        size="medium"
-                        onClick={(event) =>
-                          addProductForCheckout(event, selectedSize, false)
-                        }
-                        startIcon={<CartIcon className={styles.cartIcon} />}
+                      <button
+                        // variant="outlined"
+                        // size="medium"
+                        onClick={handleAddProductForCheckout}
+                        // startIcon={<CartIcon className={styles.cartIcon} />}
+                        className={styles.addToCartButton}
                       >
                         {t("resource.cart.add_to_cart_caps")}
-                      </FyButton>
+                      </button>
                     )}
                   </>
                 )}
-                {button_options?.includes("buynow") && (
+                {/* {button_options?.includes("buynow") && (
                   <FyButton
                     className={styles.buyNow}
                     variant="contained"
@@ -386,13 +386,16 @@ const AddToCart = ({
                   >
                     {t("resource.common.buy_now_caps")}
                   </FyButton>
-                )}
+                )} */}
               </>
             )}
             {!sizes?.sellable && (
-              <FyButton variant="outlined" disabled size="medium">
+              <button
+                disabled
+                className={styles.notAvailableButton}
+              >
                 {t("resource.common.product_not_available")}
-              </FyButton>
+              </button>
             )}
           </div>
         </div>
@@ -401,35 +404,5 @@ const AddToCart = ({
   );
 };
 
-const FullfillmentOption = ({
-  foItem,
-  fulfillmentOptions,
-  currentFO,
-  setCurrentFO,
-  getDeliveryPromise,
-}) => {
-  const formattedPromise = getDeliveryPromise(foItem?.delivery_promise);
-  return (
-    <div
-      className={styles.fulfillmentOption}
-      onClick={() => setCurrentFO(foItem?.fulfillment_option || {})}
-    >
-      {fulfillmentOptions.length === 1 ? (
-        <TruckIcon className={styles.fulfillmentOption} />
-      ) : (
-        <RadioIcon
-          checked={foItem?.fulfillment_option?.slug === currentFO?.slug}
-        />
-      )}
-
-      <div className={styles.foDetails}>
-        {!!formattedPromise && (
-          <p className={styles.promiseLabel}>{formattedPromise}</p>
-        )}
-        <p className={styles.foLabel}>{foItem?.fulfillment_option?.name}</p>
-      </div>
-    </div>
-  );
-};
 
 export default AddToCart;
