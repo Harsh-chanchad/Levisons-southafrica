@@ -2,6 +2,7 @@ import FPIClient from "fdk-store";
 // import FPIClient from "../../../PlatformCoreLibraries/shadowfire-graphql/lib/index";
 import customTemplates from "./custom-templates";
 import "./styles/base.global.less";
+import "./styles/tailwind.global.css";
 import sections from "./sections";
 
 import Header from "./components/header/header";

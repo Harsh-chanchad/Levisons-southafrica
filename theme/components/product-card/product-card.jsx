@@ -551,7 +551,7 @@ const ProductCard = ({
         )}
         <>
           <div
-            className={`${styles.imageWrapper} ${isImageHover && allMediaImages.length > 1 ? styles.imageWrapperHover : ""
+            className={`${styles.imageWrapper} bg-red-600 ${isImageHover && allMediaImages.length > 1 ? styles.imageWrapperHover : ""
               }`}
           >
             <div

@@ -105,6 +105,9 @@ module.exports = (configOptions) => {
                 modules: false,
               },
             },
+            {
+              loader: "postcss-loader",
+            },
           ],
           include: /\.global\.css$/,
         },
