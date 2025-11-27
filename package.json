@@ -32,7 +32,9 @@
   "devDependencies": {
     "@loadable/babel-plugin": "^5.16.1",
     "@loadable/component": "^5.16.4",
-    "@tailwindcss/postcss": "^4.1.17",
+    "@tailwindcss/aspect-ratio": "^0.4.2",
+    "@tailwindcss/forms": "^0.5.10",
+    "@tailwindcss/typography": "^0.5.19",
     "autoprefixer": "^10.4.22",
     "css-loader": "^6.7.3",
     "css-minimizer-webpack-plugin": "^7.0.0",
@@ -52,6 +54,7 @@
     "postcss-loader": "^8.2.0",
     "prettier": "^3.3.3",
     "react-hydration-overlay": "^0.1.2",
+    "tailwindcss": "^3.4.0",
     "webpack": "^5.75.0",
     "webpack-cli": "^4.10.0",
     "webpack-merge": "^5.8.0"
@@ -98,7 +101,6 @@
     "react-slick": "^0.30.2",
     "react-snap-carousel": "^0.3.2",
     "slick-carousel": "^1.8.1",
-    "tailwindcss": "^4.1.17",
     "url": "^0.11.0",
     "values.js": "^2.1.1"
   },
