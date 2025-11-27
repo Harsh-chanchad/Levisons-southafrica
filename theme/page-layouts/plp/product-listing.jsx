@@ -165,8 +165,12 @@ const ProductListing = ({
                             </button>
                         </div>
                     </div>
-                    <div className={styles.breadcrumbWrapper}>
+                    {/* <div className={styles.breadcrumbWrapper}>
                         <Breadcrumb breadcrumb={breadcrumb} />
+                    </div> */}
+
+                    <div>
+
                     </div>
                     <div className={styles.contentWrapper}>
                         {filterList?.length !== 0 && (
@@ -444,7 +448,7 @@ function ProductGridItem({
     isBrand = true,
     isSaleBadge = true,
     isPrice = true,
-    isWishlistIcon = true,
+    isWishlistIcon = false,
     imgSrcSet,
     aspectRatio,
     WishlistIconComponent,
@@ -517,7 +521,7 @@ function ProductGridItem({
                 isPrice={isPrice}
                 isSaleBadge={isSaleBadge}
                 imgSrcSet={imgSrcSet}
-                isWishlistIcon={isWishlistIcon}
+                isWishlistIcon={isWishlistIcon || false}
                 WishlistIconComponent={WishlistIconComponent}
                 followedIdList={followedIdList}
                 showAddToCart={showAddToCart}
@@ -530,6 +534,9 @@ function ProductGridItem({
                 imagePlaceholder={imagePlaceholder}
                 handleAddToCart={handleAddToCart}
                 onClick={onProductNavigation}
+                isSlider={true}
+                isAutoplaySlider={true}
+                isAutoplay={true}
             />
         </FDKLink>
     );

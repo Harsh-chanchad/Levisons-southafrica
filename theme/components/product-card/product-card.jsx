@@ -70,7 +70,7 @@ const ProductCard = ({
   isBrand = true,
   isPrice = true,
   isSaleBadge = true,
-  isWishlistIcon = true,
+  isWishlistIcon = false,
   isImageFill = false,
   mobileAspectRatio = 0.8,
   showImageOnHover = false,
@@ -99,6 +99,8 @@ const ProductCard = ({
   isAutoplay = true,
   isAutoplaySlider = true,
 }) => {
+
+  console.log("isWishlistIcon", isWishlistIcon);
 
   const { t } = useGlobalTranslation("translation");
   const fpi = useFPI();
@@ -324,6 +326,37 @@ const ProductCard = ({
     return isImageHover && isAutoplay && !isMobile && allMediaImages.length > 1;
   }, [isImageHover, isAutoplay, isMobile, allMediaImages.length]);
 
+  // Track slide changes for progress bar animation reset
+  const [progressKey, setProgressKey] = useState(0);
+  const previousSlideRef = useRef(0);
+  const animationCycleRef = useRef(0);
+
+  // Handle slide change to reset progress bar (called after slide has changed)
+  const handleSlideChange = useCallback((currentSlide) => {
+    const normalizedCurrent = ((currentSlide % allMediaImages.length) + allMediaImages.length) % allMediaImages.length;
+    const normalizedPrevious = ((previousSlideRef.current % allMediaImages.length) + allMediaImages.length) % allMediaImages.length;
+
+    // Detect if we looped back (went from last slide to first)
+    const loopedBack = normalizedPrevious > normalizedCurrent && normalizedCurrent === 0;
+
+    previousSlideRef.current = currentSlide;
+
+    // Increment animation cycle for the new active slide to force animation restart
+    // Use requestAnimationFrame to ensure smooth animation without lag
+    if (loopedBack) {
+      // On loop back, reset all progress bars
+      animationCycleRef.current = 0;
+      setProgressKey((prev) => prev + 1);
+    } else {
+      // For normal progression, increment cycle to restart animation for new active slide
+      // Use requestAnimationFrame to sync with browser paint for smooth animation
+      requestAnimationFrame(() => {
+        animationCycleRef.current += 1;
+        setProgressKey((prev) => prev + 1);
+      });
+    }
+  }, [allMediaImages.length]);
+
   //  media slider config
   const sliderConfig = useMemo(
     () => ({
@@ -341,6 +374,11 @@ const ProductCard = ({
       centerMode: false,
       centerPadding: "0px",
       adaptiveHeight: false,
+      beforeChange: (oldIndex, newIndex) => {
+        // Update current slide immediately for UI responsiveness
+        setCurrentMediaSlide(newIndex);
+      },
+      afterChange: handleSlideChange,
 
       // nextArrow: <SliderNextArrow nextArrowStyles={styles.nextArrowStyles} />,
       // prevArrow: <SliderPrevArrow prevArrowStyles={styles.prevArrowStyles} />,
@@ -361,7 +399,7 @@ const ProductCard = ({
       ],
       rtl: isRTL,
     }),
-    [isRTL, shouldAutoplay]
+    [isRTL, shouldAutoplay, handleSlideChange]
   );
 
   // Control autoplay programmatically when flags change
@@ -391,13 +429,25 @@ const ProductCard = ({
     return () => clearTimeout(timer);
   }, [shouldAutoplay, allMediaImages.length]);
 
-  // Reset slider when hover ends
+  // Reset slider when hover ends and initialize when hover starts
   useEffect(() => {
     if (!isImageHover && mediaSliderRef.current) {
       mediaSliderRef.current.slickGoTo(0);
       setCurrentMediaSlide(0);
+      // Reset progress bars when hover ends
+      setProgressKey(0);
+      animationCycleRef.current = 0;
+    } else if (isImageHover && allMediaImages.length > 1) {
+      // Ensure slider starts at slide 0 when hover begins
+      if (mediaSliderRef.current) {
+        mediaSliderRef.current.slickGoTo(0);
+      }
+      setCurrentMediaSlide(0);
+      setProgressKey(1); // Set to 1 to trigger fresh animation start
+      previousSlideRef.current = 0;
+      animationCycleRef.current = 1;
     }
-  }, [isImageHover]);
+  }, [isImageHover, allMediaImages.length]);
 
   const hasDiscount =
     getListingPrice("effective") !== getListingPrice("marked");
@@ -526,6 +576,33 @@ const ProductCard = ({
               <div
                 className={`${styles.mediaSliderContainer} ${isImageHover && isAutoplaySlider ? styles.mediaSliderContainerHover : ""}`}
               >
+                {/* Progress Bars - One for each image */}
+                {shouldAutoplay && (
+                  <div className={styles.progressBarsContainer}>
+                    {allMediaImages.map((media, index) => {
+                      // Handle infinite loop - normalize slide index to 0-based
+                      // Ensure we handle negative values correctly
+                      const normalizedSlide = ((currentMediaSlide % allMediaImages.length) + allMediaImages.length) % allMediaImages.length;
+                      // Only the progress bar matching the current slide should be active
+                      const isActive = index === normalizedSlide;
+                      // Only mark as completed if we're in the same cycle and slide has progressed past this index
+                      const isCompleted = normalizedSlide > index;
+
+                      // Use keys that include animation cycle to force restart when slide becomes active
+                      // This ensures smooth animation restart without lag
+                      const progressBarKey = isActive
+                        ? `active-${index}-${progressKey}-${animationCycleRef.current}`
+                        : `inactive-${index}-${progressKey}`;
+
+                      return (
+                        <div
+                          key={progressBarKey}
+                          className={`${styles.sliderProgressBar} ${isActive ? styles.active : ""} ${isCompleted ? styles.completed : ""}`}
+                        />
+                      );
+                    })}
+                  </div>
+                )}
                 <Slider
                   {...sliderConfig}
                   ref={mediaSliderRef}

@@ -741,7 +741,7 @@ const useProductListing = ({ fpi, props }) => {
     imgSrcSet,
     isResetFilterDisable,
     aspectRatio: getProductImgAspectRatio(globalConfig),
-    isWishlistIcon: true,
+    isWishlistIcon: false,
     followedIdList,
     isProductLoading: apiLoading,
     banner: {

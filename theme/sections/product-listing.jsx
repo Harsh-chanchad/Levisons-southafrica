@@ -4,8 +4,6 @@ import { PLPShimmer } from "../components/core/skeletons";
 // import ProductListing from "@gofynd/theme-template/pages/product-listing/product-listing";
 // import "@gofynd/theme-template/pages/product-listing/index.css";
 import ProductListing from "../page-layouts/plp/product-listing";
-
-
 import useProductListing from "../page-layouts/plp/useProductListing";
 import { isRunningOnClient } from "../helper/utils";
 import { PLP_PRODUCTS, BRAND_META, CATEGORY_META } from "../queries/plpQuery";
