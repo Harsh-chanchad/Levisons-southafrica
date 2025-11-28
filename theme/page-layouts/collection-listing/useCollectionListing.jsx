@@ -43,9 +43,9 @@ const useCollectionListing = ({ fpi, slug, props }) => {
     back_top = true,
     in_new_tab = true,
     hide_brand = false,
-    grid_desktop = 4,
+    grid_desktop = 3,
     grid_tablet = 3,
-    grid_mob = 1,
+    grid_mob = 2,
     show_add_to_cart = true,
     card_cta_text = t("resource.common.add_to_cart"),
     desktop_banner,
@@ -335,7 +335,7 @@ const useCollectionListing = ({ fpi, slug, props }) => {
     searchParams?.delete("page_no");
     navigate?.(
       location?.pathname +
-        (searchParams?.toString() ? `?${searchParams.toString()}` : "")
+      (searchParams?.toString() ? `?${searchParams.toString()}` : "")
     );
   };
 
@@ -351,7 +351,7 @@ const useCollectionListing = ({ fpi, slug, props }) => {
     searchParams?.delete("page_no");
     navigate?.(
       location?.pathname +
-        (searchParams?.toString() ? `?${searchParams.toString()}` : "")
+      (searchParams?.toString() ? `?${searchParams.toString()}` : "")
     );
   };
 
@@ -365,7 +365,7 @@ const useCollectionListing = ({ fpi, slug, props }) => {
     searchParams?.delete("page_no");
     navigate?.(
       location?.pathname +
-        (searchParams?.toString() ? `?${searchParams.toString()}` : "")
+      (searchParams?.toString() ? `?${searchParams.toString()}` : "")
     );
   }
 

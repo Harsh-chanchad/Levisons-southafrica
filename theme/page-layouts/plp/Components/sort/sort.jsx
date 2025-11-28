@@ -4,6 +4,7 @@ import SvgWrapper from "../../../../components/core/svgWrapper/SvgWrapper";
 import styles from "./sort.less";
 import { useLocation } from "react-router-dom";
 import { useGlobalTranslation } from "fdk-core/utils";
+import ArrowDownIcon from "../../../../assets/images/arrow-down.svg";
 
 function Sort({ sortList = [], onSortUpdate = () => { } }) {
   const { t } = useGlobalTranslation("translation");
@@ -35,27 +36,27 @@ function Sort({ sortList = [], onSortUpdate = () => { } }) {
 
   return (
     <OutsideClickHandler onOutsideClick={closeSortOption}>
-      <div className={styles.dropdown}>
-        <span className={styles.sortLabel}>{t("resource.facets.sort_by")}: </span>
+      <div className={`${styles.dropdown} relative`}>
+        <span className="text-[#222222] text-[14.5px] leading-[20.71px] tracking-[0%] font-poppins font-medium">{t("resource.facets.sort_by")}: </span>
         <div
           className={styles.selectedSortWrapper}
           onClick={() => setSortOpen(!sortOpen)}
         >
-          <span className={styles.selectedSort}> {selectedSort} </span>
-          <SvgWrapper
-            className={`${styles.arrowIcon} ${sortOpen ? styles.open : ""}`}
-            svgSrc="arrow-down"
-          ></SvgWrapper>
+          <span className="text-[#222222] text-[14.5px] leading-[20.71px] tracking-[0%] font-poppins font-medium ml-[5px]"> {selectedSort} </span>
+          <ArrowDownIcon className={`${styles.arrowIcon} ${sortOpen ? styles.open : ""}`} />
         </div>
 
         {sortOpen && (
-          <ul className={styles.dropdownList}>
+          <ul className={`${styles.dropdownList} right-0`}>
             {sortList?.map((sortType, index) => (
               <li
                 key={sortType.value + index}
+
                 onClick={(e) => updateSortOption(e, sortType.value)}
+                // hover flow by less css hover rule
+                className={`py-[9px] px-[20px] min-w-[238px] cursor-pointer`}
               >
-                <span>{sortType.name}</span>
+                <span className={`text-[#222222] text-[14px] leading-[21.75px] tracking-[0%] font-poppins font-normal ${sortType.is_selected ? styles.selectedSortItem : ""}`}>{sortType.name}</span>
               </li>
             ))}
           </ul>

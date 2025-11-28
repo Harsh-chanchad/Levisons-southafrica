@@ -12,6 +12,7 @@ import AngleDownIcon from "../../assets/images/header-angle-down.svg";
 import WishlistIcon from "../../assets/images/single-row-wishlist.svg";
 import UserIcon from "../../assets/images/single-row-user.svg";
 import CartIcon from "../../assets/images/single-row-cart.svg";
+import FillCartIcon from "../../assets/images/cart-fillbag.svg";
 import ProfileIcon from "../../assets/images/profile_black.svg";
 import { FDKLink } from "fdk-core/components";
 import TruckIcon from "../../assets/images/truck.svg";
@@ -208,9 +209,18 @@ function HeaderDesktop({
                 onClick={() => checkLogin("cart")}
               >
                 <div className={styles.iconWrapper}>
-                  <CartIcon
-                    className={`${styles.cart} ${styles.singleRowIcon}`}
-                  />
+                  {
+                    cartItemCount > 0 ? (
+                      <FillCartIcon
+                        className={`${styles.cart} ${styles.singleRowIcon}`}
+                      />
+                    ) : (
+                      <CartIcon
+                        className={`${styles.cart} ${styles.singleRowIcon}`}
+                      />
+                    )
+                  }
+
                   {cartItemCount > 0 && (
                     <span className={styles.count}>{cartItemCount}</span>
                   )}

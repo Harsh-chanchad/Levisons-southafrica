@@ -31,22 +31,30 @@
   .pageContainer {
     display: flex;
     align-items: center;
-    column-gap: 8px;
     .pageBtn {
-      width: 32px;
-      height: 32px;
+      width: 40px;
+      height: 40px;
       display: flex;
       justify-content: center;
       align-items: center;
-      color: @ButtonPrimary;
-      border: 1px solid @DividerStokes;
+      font-family: Poppins;
+      font-weight: 500;
+      font-style: Medium;
+      font-size: 14.5px;
+      line-height: 20.71px;
+      line-height: 100%;
+      letter-spacing: 0%;
+      text-align: center;
+      vertical-align: middle;
+      color: #222222;
       border-radius: 50%;
-      .b1();
+      padding: 4px 8px;
+      margin: 0 2px;
       &.active {
-        border-color: @ButtonPrimary;
-        background-color: @ButtonPrimary;
-        color: @ButtonSecondary;
         pointer-events: none;
+      }
+      &.hover {
+        color: #000000;
       }
     }
   }

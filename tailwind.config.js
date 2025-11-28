@@ -25,8 +25,9 @@ module.exports = {
       // Custom font families from fonts.less
       fontFamily: {
         archivo: ["Archivo"],
-        "road-radio": ["RoadRadio"],
+        // "road-radio": ["RoadRadio"],
         tenorsans: ['"Tenor Sans"', "sans-serif"],
+        poppins: ["Poppins"],
       },
 
       // Custom font sizes from variables.less
@@ -55,6 +56,17 @@ module.exports = {
     // Custom utility classes plugin
     function ({ addUtilities, theme }) {
       const newUtilities = {
+        // Typography Group - Mobile and Desktop
+        ".typography-group": {
+          fontSize: "13.5px",
+          color: "#222222",
+          lineHeight: "19.5px",
+          "@media (min-width: 1024px)": {
+            fontSize: "14.5px",
+            lineHeight: "20.71px",
+          },
+        },
+
         // Text utilities matching LESS classes
         ".heading-2": {
           fontSize: theme("fontSize.heading-2"),

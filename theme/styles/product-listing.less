@@ -42,20 +42,24 @@
   }
 
   .contentWrapper {
-    padding: 0 16px;
     isolation: isolate;
-    @media @tablet-strict {
-      padding: 0 40px;
-    }
+    margin: 0 16px;
+    padding: 8px 0 0 0;
+    display: flex;
+    flex-direction: column;
 
     @media @desktop {
       display: flex;
-      padding: 0 40px;
+      align-items: flex-start;
+      margin: 0 112px;
+      padding: 14px 0 0 0;
+      flex-direction: column;
+      gap: 24px;
     }
 
     .left {
       flex: 0 0 259px;
-      margin-inline-end: 16px;
+      // margin-inline-end: 16px;
       z-index: 1;
       max-width: 259px;
       position: sticky;
@@ -68,6 +72,10 @@
         display: none;
       }
 
+      @media @desktop {
+        display: none;
+      }
+
       .filter {
         &:not(:last-child) {
           border-bottom: 1px solid @DividerStokes;
@@ -76,14 +84,28 @@
       }
     }
 
+    &.filterSidebarOpen {
+      .left {
+        @media @desktop {
+          display: block;
+        }
+      }
+    }
+
     .right {
       flex-grow: 1;
       display: flex;
-      flex-direction: column;
       gap: 24px;
+      width: 100%;
 
       @media @tablet {
         gap: 16px;
+        flex-direction: column;
+      }
+
+      @media @desktop {
+        flex: 1;
+        min-width: 0;
       }
 
       .filterTags {
@@ -121,6 +143,7 @@
       }
 
       .plp-container {
+        width: 100%;
         /deep/.list-items {
           background: none;
         }
@@ -184,7 +207,7 @@
     height: 100%;
     display: flex;
     flex-direction: column;
-    z-index: 100;
+
     background-color: @DialogBackground;
 
     &--content {
@@ -376,17 +399,12 @@
   align-items: center;
   justify-content: space-between;
   padding: 13px 16px;
-  box-shadow: 0px 4px 8px 0px #a6a3a524;
-  margin-bottom: 24px;
-  background-color: @PageBackground;
-  z-index: 1;
-  inset-inline-start: 0;
-  inset-inline-end: 0;
-  position: fixed;
-  top: var(--headerHeight);
 
-  @media @desktop {
+  @media (min-width: 1024px) {
     display: none;
+  }
+  @media (max-width: 1024px) {
+    border-bottom: 1px solid #ebebeb;
   }
   .headerLeft {
     display: flex;
@@ -414,11 +432,14 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 4px;
+  padding: 20px 0;
+  width: 100%;
 
-  @media @desktop {
-    padding: 0 8px;
+  @media (max-width: 1024px) {
+    border-bottom: 1px solid #ebebeb;
+    border-top: 1px solid #ebebeb;
   }
+
   .headerLeft {
     display: flex;
     align-items: baseline;
@@ -439,9 +460,6 @@
   .headerRight {
     display: flex;
     align-items: center;
-    @media @tablet {
-      display: none;
-    }
   }
 }
 
@@ -479,15 +497,27 @@
   grid-auto-rows: auto;
   grid-template-rows: 1fr;
   min-height: 300px;
-  gap: 16px;
+  gap: 32px;
   grid-template-columns: repeat(var(--item-count), 1fr);
+
+  @media @tablet {
+    gap: 16px;
+  }
   @media @mobile-up {
     --item-count: var(--tablet-col, 3);
   }
 
-  @media @desktop {
+  // Desktop view: 1024px to 1440px
+  // Column count is dynamically set via CSS variable based on filter sidebar state
+  @media (min-width: 1024px) and (max-width: 1440px) {
     --item-count: var(--desktop-col, 4);
   }
+
+  // Desktop view: above 1440px (can have different behavior if needed)
+  @media (min-width: 1441px) {
+    --item-count: var(--desktop-col, 4);
+  }
+
   & > * {
     min-width: 0;
   }

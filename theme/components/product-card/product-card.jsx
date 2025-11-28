@@ -79,7 +79,7 @@ const ProductCard = ({
   customeProductDescContainerClass = "",
 
   imagePlaceholder = "",
-  columnCount = { desktop: 4, tablet: 3, mobile: 1 },
+  columnCount = { desktop: 3, tablet: 3, mobile: 2 },
   WishlistIconComponent = () => <SvgWrapper svgSrc="wishlist-plp" />,
   isRemoveIcon = false,
   RemoveIconComponent = () => (
