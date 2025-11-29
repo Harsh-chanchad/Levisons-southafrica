@@ -231,7 +231,7 @@ export function Component({ props, globalConfig }) {
     const sliderConfigMobile = useMemo(
         () => ({
             speed: 500,
-            slidesToShow: 1.2,
+            slidesToShow: 1.23,
             slidesToScroll: 1,
             infinite: false,
             swipeToSlide: true,

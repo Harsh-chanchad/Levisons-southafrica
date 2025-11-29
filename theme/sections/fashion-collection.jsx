@@ -325,18 +325,19 @@ export function Component({ props, globalConfig }) {
                                         ))}
                                     </Slider>
                                     {/* Slider Dots - only show when there are more products than can be shown at once */}
-                                    {productsToShow?.length > 1 && (
-                                        <div className={styles.sliderDotsWrapper}>
-                                            <SliderDots
-                                                currentSlide={currentSlideMobile}
-                                                totalSlides={productsToShow.length}
-                                                onDotClick={(index) => {
-                                                    sliderRefMobile.current?.slickGoTo(index);
-                                                }}
-                                            />
-                                        </div>
-                                    )}
+
                                 </div>
+                                {productsToShow?.length > 1 && (
+                                    <div className={styles.sliderDotsWrapper}>
+                                        <SliderDots
+                                            currentSlide={currentSlideMobile}
+                                            totalSlides={productsToShow.length}
+                                            onDotClick={(index) => {
+                                                sliderRefMobile.current?.slickGoTo(index);
+                                            }}
+                                        />
+                                    </div>
+                                )}
 
                                 {/* Desktop Grid - 2x2, hidden on mobile */}
                                 <div className={styles.desktopGridContainer}>

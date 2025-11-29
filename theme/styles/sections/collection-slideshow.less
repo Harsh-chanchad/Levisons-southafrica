@@ -115,18 +115,16 @@
         align-items: center;
 
         @media @tablet {
-          padding: 16px 0px 20px 16px;
-          // min-height: 500px;
           gap: 32px;
           width: 100%;
+          padding: 0;
         }
 
         @media @mobile {
-          padding: 16px 0px 20px 16px;
-          // min-height: auto;
           gap: 24px;
           width: 100%;
           order: 2;
+          padding: 0;
         }
 
         .collectionItemContent {
@@ -137,8 +135,9 @@
           align-items: center;
           width: 100%;
 
-          @media @mobile {
+          @media @tablet {
             gap: 16px;
+            padding: 52px 20px 0 20px;
           }
 
           .aboveSliderText {
@@ -186,6 +185,7 @@
               display: block;
               width: 100%;
               position: relative;
+              padding: 16px 0px 20px 16px;
             }
           }
 
@@ -301,15 +301,11 @@
             position: relative;
 
             .sliderItemMobile {
-              padding: 0 8px;
+              padding-right: 16px;
               outline: none;
               height: 100%;
               display: flex;
               flex-direction: column;
-
-              @media @mobile {
-                padding: 0 8px;
-              }
             }
           }
 
