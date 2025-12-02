@@ -97,7 +97,7 @@ const useCollectionListing = ({ fpi, slug, props }) => {
   const locationDetails = useGlobalStore(fpi?.getters?.LOCATION_DETAILS);
   const {
     user_plp_columns = {
-      desktop: Number(grid_desktop),
+      desktop: 3,
       tablet: Number(grid_tablet),
       mobile: Number(grid_mob),
     },

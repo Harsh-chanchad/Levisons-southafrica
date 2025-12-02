@@ -149,6 +149,10 @@ export const settings = {
           value: "2",
           text: "t:resource.common.two_cards",
         },
+        {
+          value: "3",
+          text: "t:resource.common.three_cards",
+        },
       ],
       default: "4",
       label: "t:resource.common.default_grid_layout_desktop",
@@ -164,6 +168,10 @@ export const settings = {
         {
           value: "2",
           text: "t:resource.common.two_cards",
+        },
+        {
+          value: "1",
+          text: "t:resource.common.one_card",
         },
       ],
       default: "2",

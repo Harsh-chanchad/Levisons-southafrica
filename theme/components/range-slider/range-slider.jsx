@@ -109,17 +109,21 @@ function CustomRangeSlider({
     setRangeMessage("");
   };
 
+  const TICK_COUNT = 4;
+  const segment = (max - min) / TICK_COUNT;
+  const tickValues = Array.from({ length: TICK_COUNT + 1 }, (_, index) =>
+    Math.round(min + segment * index)
+  );
+
   return (
     <div className={styles.CustomRangeSlider}>
       {heading && (
         <div className={styles["price-Container--title"]}>{heading}</div>
       )}
-      <div className={styles.inputContainer}>
-        <div>
-          <label className={styles.label} htmlFor={t("resource.facets.from")}>
-            {t("resource.facets.from")}
-          </label>
-          <div className={styles.flexAlignCenter}>
+
+      <div className={styles.inputRow}>
+        <div className={styles.inputWrapper}>
+          <div className={styles.inputInner}>
             {currencySymbol && (
               <span className={styles.currency}>{currencySymbol}</span>
             )}
@@ -137,15 +141,14 @@ function CustomRangeSlider({
             )}
           </div>
         </div>
-        <div>
-          <label className={styles.label} htmlFor={t("resource.facets.to")}>
-            {t("resource.facets.to")}
-          </label>
-          <div className={styles.flexAlignCenter}>
+
+        <span className={styles.rangeDash}>-</span>
+
+        <div className={styles.inputWrapper}>
+          <div className={styles.inputInner}>
             {currencySymbol && (
               <span className={styles.currency}>{currencySymbol}</span>
             )}
-
             <FyInput
               value={endValue}
               onChange={(event) => onMaxValueChange(event.target.value)}
@@ -161,6 +164,7 @@ function CustomRangeSlider({
           </div>
         </div>
       </div>
+
       <div className={styles.sliderWrapper}>
         <RangeSlider
           className={styles.rangeSlider}
@@ -170,6 +174,20 @@ function CustomRangeSlider({
           onInput={onSliderInput}
           onThumbDragEnd={setValue}
         />
+
+        <div className={styles.tickMarksRow}>
+          {tickValues.map((_, index) => (
+            <span key={index} className={styles.tickMark} />
+          ))}
+        </div>
+
+        <div className={styles.tickLabelsRow}>
+          {tickValues.map((value, index) => (
+            <span key={index} className={styles.tickLabel}>
+              {value}
+            </span>
+          ))}
+        </div>
 
         {count && (
           <div className={styles.entityCount}>

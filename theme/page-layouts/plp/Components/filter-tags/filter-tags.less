@@ -2,87 +2,93 @@
 
 .filterTagsContainer {
   display: flex;
-  align-items: center;
-  gap: 8px;
-  max-width: 100%;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
 
-  @media @desktop {
-    flex-direction: column;
-    align-items: unset;
+  .refineByHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+
+    .refineByTitle {
+      font-family: Poppins;
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 20.71px;
+      letter-spacing: 0%;
+      color: #222222;
+    }
+
+    .clearAllLink {
+      font-family: Poppins;
+      font-size: 14px;
+      font-weight: 400;
+      line-height: 20.71px;
+      letter-spacing: 0%;
+      color: #222222;
+      cursor: pointer;
+      text-decoration: none;
+
+      &:hover {
+        text-decoration: underline;
+      }
+    }
   }
 
   .filterTags {
     display: flex;
-    gap: 8px;
     flex-wrap: wrap;
+    gap: 8px;
     align-items: center;
 
-    @media @tablet {
-      flex-wrap: unset;
-      max-width: 100%;
-      overflow-x: auto;
-    }
-
     .filterTagItem {
-      max-width: 100%;
       display: flex;
-      padding: 8px;
       align-items: center;
-      gap: 8px;
-      border-radius: @ButtonRadius;
-      border: 1px solid @DividerStokes;
-
-      @media @tablet {
-        padding: 4px 8px;
-      }
+      justify-content: space-between;
+      gap: 12px;
+      background-color: transparent;
+      border: none;
+      width: 100%;
 
       .tagTitle {
-        color: @TextHeading;
-        font-size: 16px;
+        font-family: Poppins;
+        font-size: 14.5px;
         font-weight: 400;
-        letter-spacing: -0.32px;
-        line-height: 20px;
+        line-height: 20.71px;
+        letter-spacing: 0%;
+        color: #222222;
         white-space: nowrap;
-        text-overflow: ellipsis;
-        overflow: hidden;
-
-        @media @tablet {
-          font-size: 14px;
-          line-height: 18px;
-        }
+      }
+      .tagValueText {
+        font-family: Poppins;
+        font-size: 14.5px;
+        font-weight: 600;
+        line-height: 20.71px;
+        letter-spacing: 0%;
+        color: #222222;
+        white-space: nowrap;
       }
 
       .removeTag {
-        height: 20px;
-        width: 20px;
         display: flex;
         align-items: center;
         justify-content: center;
+        width: 16px;
+        height: 16px;
         cursor: pointer;
-      }
-    }
-  }
+        flex-shrink: 0;
 
-  .actionButton {
-    color: var(--Buttons-Primary, #4e3f09);
-    font-size: 12px;
-    font-weight: 500;
-    line-height: normal;
-    text-decoration-line: underline;
-    text-transform: uppercase;
-    white-space: nowrap;
-    cursor: pointer;
-    display: none;
+        :global(svg) {
+          width: 16px;
+          height: 16px;
+          fill: #222222;
+        }
 
-    &.clearAll {
-      @media @tablet {
-        display: flex;
-      }
-    }
-
-    &.viewAll {
-      @media @desktop {
-        display: flex;
+        &:hover {
+          opacity: 0.7;
+        }
       }
     }
   }

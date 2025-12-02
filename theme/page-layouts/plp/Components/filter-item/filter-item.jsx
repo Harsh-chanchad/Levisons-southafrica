@@ -1,7 +1,7 @@
 import React, { useState } from "react";
-import SvgWrapper from "../../../../components/core/svgWrapper/SvgWrapper";
 import FilterList from "../filter-list/filter-list";
 import styles from "./filter-item.less";
+import ArrowDownIcon from "../../../../assets/images/arrow-down.svg";
 
 const FilterItem = ({ filter, isMobileView, onFilterUpdate = () => { } }) => {
   const [isActive, setIsActive] = useState(filter?.isOpen);
@@ -11,19 +11,15 @@ const FilterItem = ({ filter, isMobileView, onFilterUpdate = () => { } }) => {
   };
 
   return (
-    <div className={styles.filter}>
+    <div className={styles.filter} >
       {filter.values.length > 0 && (
+        // when it is not collapsed add margin
         <div
-          className={`${styles["filter__title"]} ${styles.flexAlignCenter} ${styles.justifyBetween}`}
+          className={`${styles["filter__title"]} justify-start items-center gap-[10px] ${styles.flexAlignCenter} ${isActive ? "mb-[15px]" : ""}`}
           onClick={toggleActive}
         >
-          <p className={`${styles.name} ${styles.b2}`}>{filter.key.display}</p>
-          <div>
-            <SvgWrapper
-              className={`${styles["arrow-icon"]} ${isActive ? styles.isOpen : ""}`}
-              svgSrc="arrow-down"
-            />
-          </div>
+          <ArrowDownIcon className={`${styles.arrowIcon} ${isActive ? "rotate-180" : ""}`} />
+          <p className={`${styles.name} text-[14px] leading-[20px] tracking-[0%] text-[#222222] font-normal`}>{filter.key.display}</p>
         </div>
       )}
       <div

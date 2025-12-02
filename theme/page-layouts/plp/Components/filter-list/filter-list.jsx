@@ -141,7 +141,7 @@ function FilterList({
       {/* Multivalued filter */}
       {filter.key.kind === "multivalued" && (
         <div>
-          {showSearch && (
+          {/* {showSearch && (
             <div
               className={`${styles["filter__list--search"]} ${styles.flexAlignCenter}`}
             >
@@ -156,7 +156,7 @@ function FilterList({
                 svgSrc="searchFilter"
               />
             </div>
-          )}
+          )} */}
           <div className={styles["filter-items-container"]}>
             <ul className={`${styles["filter__list--items"]}`} id="scroll-bar">
               {getFilteredValues()?.length ? (
@@ -169,7 +169,7 @@ function FilterList({
                       className={`${styles["filter__item"]} ${styles.flexAlignCenter} ${styles["caption-normal"]}`}
                       onClick={() => filterClicked(filterItem)}
                     >
-                      <div>
+                      <>
                         {isFilterSelected(filterItem) ? (
                           <SvgWrapper
                             className={`${styles.icon} ${styles["checkbox-icon"]} ${styles.selected}`}
@@ -181,8 +181,8 @@ function FilterList({
                             className={`${styles.icon} ${styles["checkbox-icon"]}`}
                           ></SvgWrapper>
                         )}
-                      </div>
-                      {filter.key.name === "primary_color" && (
+                      </>
+                      {/* {filter.key.name === "primary_color" && (
                         <div
                           className={`
                   ${styles["filter__item--color"]} ${filterItem.value.toLowerCase() === "none"
@@ -192,7 +192,7 @@ function FilterList({
                 `}
                           style={{ backgroundColor: `#${filterItem.value}` }}
                         ></div>
-                      )}
+                      )} */}
                       <div
                         className={`${styles["filter__item--value"]} ${styles["caption-normal"]
                           } ${isFilterSelected(filterItem) ? styles.active : ""}`}
@@ -239,162 +239,169 @@ function FilterList({
             </div>
           )}
         </div>
-      )}
+      )
+      }
 
       {/* Range filter */}
-      {filter.key.kind === "range" && filter.values.length > 0 && (
-        <div className={styles["filter-items-container"]}>
-          <div className={styles["filter__list--items"]}>
-            {filter.values?.map((value, index) => (
-              <CustomRangeSlider
-                key={`${filter?.key?.name}_${index}`}
-                min={value.min}
-                max={value.max}
-                selectedMin={value?.selected_min}
-                selectedMax={value?.selected_max}
-                postfix={value?.display?.includes("%") ? "%" : ""}
-                onSliderUpdate={(e) =>
-                  handleSliderUpdate({ ...e, value, filter })
-                }
-                currencySymbol={value?.currency_symbol || ""}
-              />
-            ))}
+      {
+        filter.key.kind === "range" && filter.values.length > 0 && (
+          <div className={styles["filter-items-container"]}>
+            <div className={styles["filter__list--items"]}>
+              {filter.values?.map((value, index) => (
+                <CustomRangeSlider
+                  key={`${filter?.key?.name}_${index}`}
+                  min={value.min}
+                  max={value.max}
+                  selectedMin={value?.selected_min}
+                  selectedMax={value?.selected_max}
+                  postfix={value?.display?.includes("%") ? "%" : ""}
+                  onSliderUpdate={(e) =>
+                    handleSliderUpdate({ ...e, value, filter })
+                  }
+                  currencySymbol={value?.currency_symbol || ""}
+                />
+              ))}
+            </div>
           </div>
-        </div>
-      )}
+        )
+      }
 
       {/* Singlevalued filter */}
-      {filter.key.kind === "singlevalued" && filter.values.length > 0 && (
-        <div className={styles["filter-items-container"]}>
-          <div className={styles["filter__list--items"]}>
-            <div className={styles["filter__list--item"]}>
-              <div
-                className={`${styles["filter__item"]} ${styles.flexAlignCenter} ${styles["caption-normal"]}`}
-                onClick={() => filterClicked(filter.values[0])}
-              >
-                <div>
-                  {filter.values[0].is_selected && (
-                    <SvgWrapper
-                      className={`${styles.icon} ${styles["checkbox-icon"]} ${styles.selected}`}
-                      svgSrc="checkbox-selected"
-                    ></SvgWrapper>
-                  )}
-                  {!filter.values[0].is_selected && (
-                    <SvgWrapper
-                      svgSrc="checkbox"
-                      className={`${styles.icon} ${styles["checkbox-icon"]}`}
-                    ></SvgWrapper>
-                  )}
-                </div>
+      {
+        filter.key.kind === "singlevalued" && filter.values.length > 0 && (
+          <div className={styles["filter-items-container"]}>
+            <div className={styles["filter__list--items"]}>
+              <div className={styles["filter__list--item"]}>
+                <div
+                  className={`${styles["filter__item"]} ${styles.flexAlignCenter} ${styles["caption-normal"]}`}
+                  onClick={() => filterClicked(filter.values[0])}
+                >
+                  <div>
+                    {filter.values[0].is_selected && (
+                      <SvgWrapper
+                        className={`${styles.icon} ${styles["checkbox-icon"]} ${styles.selected}`}
+                        svgSrc="checkbox-selected"
+                      ></SvgWrapper>
+                    )}
+                    {!filter.values[0].is_selected && (
+                      <SvgWrapper
+                        svgSrc="checkbox"
+                        className={`${styles.icon} ${styles["checkbox-icon"]}`}
+                      ></SvgWrapper>
+                    )}
+                  </div>
 
-                <div
-                  className={`${styles["filter__item--value"]} ${styles["caption-normal"]
-                    } ${filter.values[0].is_selected == true ? styles.active : ""
-                    }`}
-                >
-                  {filter.values[0].display}
-                </div>
-                <div
-                  className={`${styles["filter__item--count"]} ${styles["caption-normal"]} `}
-                >
-                  ({filter.values[0].count || 0})
+                  <div
+                    className={`${styles["filter__item--value"]} ${styles["caption-normal"]
+                      } ${filter.values[0].is_selected == true ? styles.active : ""
+                      }`}
+                  >
+                    {filter.values[0].display}
+                  </div>
+                  <div
+                    className={`${styles["filter__item--count"]} ${styles["caption-normal"]} `}
+                  >
+                    ({filter.values[0].count || 0})
+                  </div>
                 </div>
               </div>
             </div>
           </div>
-        </div>
-      )}
+        )
+      }
 
       {/* Filter popup */}
-      {showPopup && (
-        <div className={styles["filter__popup"]}>
-          <div
-            className={`${styles["filter__popup--header"]} ${styles.flexAlignCenter}`}
-          >
-            <div className={styles.search}>
-              <input
-                value={searchText}
-                onChange={(e) => setSearchText(e.target.value)}
-                placeholder={t("resource.facets.search")}
-                className={styles["search__input"]}
-              />
+      {
+        showPopup && (
+          <div className={styles["filter__popup"]}>
+            <div
+              className={`${styles["filter__popup--header"]} ${styles.flexAlignCenter}`}
+            >
+              <div className={styles.search}>
+                <input
+                  value={searchText}
+                  onChange={(e) => setSearchText(e.target.value)}
+                  placeholder={t("resource.facets.search")}
+                  className={styles["search__input"]}
+                />
+              </div>
+              <ul className={styles.alphabets}>
+                {Object.keys(groupedValues).map((alphabet, index) => (
+                  <li
+                    key={`alphabet-${index}`}
+                    className={`${groupedValues[alphabet].length === 0 ? styles.disabled : ""
+                      }`}
+                  >
+                    <a href={`#${alphabet}`}>{alphabet}</a>
+                  </li>
+                ))}
+              </ul>
+              <span className={styles["close-icon"]} onClick={closePopup}>
+                <SvgWrapper svgSrc="close" />
+              </span>
             </div>
-            <ul className={styles.alphabets}>
-              {Object.keys(groupedValues).map((alphabet, index) => (
-                <li
-                  key={`alphabet-${index}`}
-                  className={`${groupedValues[alphabet].length === 0 ? styles.disabled : ""
-                    }`}
-                >
-                  <a href={`#${alphabet}`}>{alphabet}</a>
+            <ul
+              className={`${styles["filter__popup--content"]} ${isEmptyResult ? styles.emptyPopupContent : ""}`}
+            >
+              {!isEmptyResult ? (
+                Object.keys(groupedValues).map((alphabet) => (
+                  <React.Fragment key={alphabet}>
+                    {groupedValues[alphabet].length !== 0 && (
+                      <li id={alphabet} className={styles["alphabet-label"]}>
+                        <h4>{alphabet}</h4>
+                      </li>
+                    )}
+                    {groupedValues[alphabet].map((filterItem) => (
+                      <li
+                        key={`${alphabet}${filterItem.value}`}
+                        className={styles.filter}
+                      >
+                        <fdk-link link={filterItem.url}>
+                          <div
+                            className={`${styles["filter__item"]} ${styles.flexAlignCenter} ${styles["caption-normal"]}`}
+                            onClick={() => filterClicked(filterItem)}
+                          >
+                            <div>
+                              <SvgWrapper
+                                className={`${styles.icon} ${styles["checkbox-icon"]}`}
+                                svgSrc={
+                                  isFilterSelected(filterItem)
+                                    ? "checkbox-selected"
+                                    : "checkbox"
+                                }
+                              />
+                            </div>
+                            <div
+                              className={`${styles["filter__item--value"]} ${styles["caption-normal"]
+                                } ${isFilterSelected(filterItem) ? styles.active : ""
+                                }`}
+                            >
+                              {filterItem.display}
+                            </div>
+                            <div
+                              className={`${styles["filter__item--count"]} ${styles["caption-normal"]}`}
+                            >
+                              ({filterItem.count || 0})
+                            </div>
+                          </div>
+                        </fdk-link>
+                      </li>
+                    ))}
+                  </React.Fragment>
+                ))
+              ) : (
+                <li className={styles.emptyMessage}>
+                  {t("resource.common.empty_state")}
                 </li>
-              ))}
+              )}
             </ul>
-            <span className={styles["close-icon"]} onClick={closePopup}>
-              <SvgWrapper svgSrc="close" />
-            </span>
           </div>
-          <ul
-            className={`${styles["filter__popup--content"]} ${isEmptyResult ? styles.emptyPopupContent : ""}`}
-          >
-            {!isEmptyResult ? (
-              Object.keys(groupedValues).map((alphabet) => (
-                <React.Fragment key={alphabet}>
-                  {groupedValues[alphabet].length !== 0 && (
-                    <li id={alphabet} className={styles["alphabet-label"]}>
-                      <h4>{alphabet}</h4>
-                    </li>
-                  )}
-                  {groupedValues[alphabet].map((filterItem) => (
-                    <li
-                      key={`${alphabet}${filterItem.value}`}
-                      className={styles.filter}
-                    >
-                      <fdk-link link={filterItem.url}>
-                        <div
-                          className={`${styles["filter__item"]} ${styles.flexAlignCenter} ${styles["caption-normal"]}`}
-                          onClick={() => filterClicked(filterItem)}
-                        >
-                          <div>
-                            <SvgWrapper
-                              className={`${styles.icon} ${styles["checkbox-icon"]}`}
-                              svgSrc={
-                                isFilterSelected(filterItem)
-                                  ? "checkbox-selected"
-                                  : "checkbox"
-                              }
-                            />
-                          </div>
-                          <div
-                            className={`${styles["filter__item--value"]} ${styles["caption-normal"]
-                              } ${isFilterSelected(filterItem) ? styles.active : ""
-                              }`}
-                          >
-                            {filterItem.display}
-                          </div>
-                          <div
-                            className={`${styles["filter__item--count"]} ${styles["caption-normal"]}`}
-                          >
-                            ({filterItem.count || 0})
-                          </div>
-                        </div>
-                      </fdk-link>
-                    </li>
-                  ))}
-                </React.Fragment>
-              ))
-            ) : (
-              <li className={styles.emptyMessage}>
-                {t("resource.common.empty_state")}
-              </li>
-            )}
-          </ul>
-        </div>
-      )}
+        )
+      }
 
       {/* Overlay */}
       {showPopup && <div className={styles.overlay} onClick={closePopup}></div>}
-    </div>
+    </div >
   );
 }
 

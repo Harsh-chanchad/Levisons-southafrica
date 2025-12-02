@@ -939,7 +939,7 @@ const ProductCardItem = ({
   const columnCount = {
     desktop: item_count?.value > 3 ? 4 : 2,
     tablet: item_count?.value > 2 ? 3 : 2,
-    mobile: item_count_mobile?.value,
+    mobile: 2,
   };
 
   const handleCardClick = (e) => {

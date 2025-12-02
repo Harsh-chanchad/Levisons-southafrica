@@ -1,74 +1,155 @@
-.rangeContainer {
-  width: 100%;
+// Styles for PLP price range filter slider
+@import "../../styles/main.less";
+
+.CustomRangeSlider {
   display: flex;
-  justify-content: center;
-  align-items: center;
+  flex-direction: column;
+  gap: 25px;
 
-  .slider {
-    position: relative;
-    width: 100%;
-
-    .sliderTrack {
-      background-color: #ced4da;
-      width: 100%;
-      z-index: 1;
-    }
-
-    .sliderRange {
-      background-color: #9fe5e1;
-      z-index: 2;
-    }
-
-    .sliderLeftValue,
-    .sliderRightValue {
-      color: #dee2e6;
-      font-size: 12px;
-      margin-top: 20px;
-    }
-
-    .sliderLeftValue {
-      inset-inline-start: 6px;
-    }
-
-    .sliderRightValue {
-      inset-inline-end: -4px;
-    }
+  .price-Container--title {
+    color: @TextHeading;
   }
 
-  .thumb,
-  .thumb::-webkit-slider-thumb,
-  .thumb::-moz-range-thumb {
-    -webkit-appearance: none;
-    -webkit-tap-highlight-color: transparent;
+  .inputRow {
+    display: flex;
+    align-items: center;
+    column-gap: 24px;
   }
 
-  .thumb {
-    pointer-events: none;
-    position: absolute;
-    height: 0px;
+  .inputWrapper {
+    flex: 1;
+  }
+
+  .inputInner {
+    display: flex;
+    align-items: center;
+    border: 1px solid #e3e3e3;
+    background-color: white;
+  }
+
+  .currency {
+    font-family: Poppins;
+    font-weight: 400;
+    font-style: Regular;
+    font-size: 14px;
+    color: #222222;
+    line-height: 20px;
+    letter-spacing: 0%;
+    padding: 8px 0 8px 7px;
+  }
+
+  .fieldItem {
+    font-family: Poppins;
+    font-weight: 400;
+    font-style: Regular;
+    text-align: center;
+    vertical-align: middle;
+    color: #222222;
     width: 100%;
-    outline: none;
+    height: 100%;
+    padding: 0;
+    margin: 0;
+    box-sizing: border-box;
+    border: none;
+    background: transparent;
 
-    &.thumbLeft {
-      z-index: 3;
-    }
-
-    &.thumbRight {
-      z-index: 4;
-    }
-
-    &::-webkit-slider-thumb,
-    &::-moz-range-thumb {
-      background-color: #f1f5f7;
+    input {
       border: none;
-      border-radius: 50%;
-      box-shadow: 0 0 1px 1px #ced4da;
-      cursor: pointer;
-      height: 18px;
-      width: 18px;
-      margin-top: 4px;
-      pointer-events: all;
-      position: relative;
+      background: transparent;
+      text-align: center;
+      vertical-align: middle;
+      padding: 0;
+      padding: 7px 20px;
+      min-width: 88px;
+      max-width: 88px;
+      font-size: 14.5px;
+      line-height: 100%;
+      letter-spacing: 0%;
     }
+  }
+
+  .postfix {
+    font-size: 14px;
+    line-height: 20px;
+    color: #222222;
+    padding: 8px 7px 8px 0;
+  }
+
+  .rangeDash {
+    font-size: 20px;
+    line-height: 1;
+    color: #222222;
+  }
+
+  .rangeSlider {
+    --range-color: #222222;
+    --range-bg: #222222;
+
+    width: 100%;
+    height: 2px;
+
+    :global {
+      .range-slider__range {
+        background-color: #222222 !important;
+        height: 2px;
+      }
+
+      .range-slider__thumb {
+        width: 20px;
+        height: 20px;
+        border-radius: 999px;
+        border: 2px solid #222222;
+        box-shadow: none;
+        background-color: white;
+      }
+
+      .range-slider__track {
+        background-color: #222222;
+        height: 2px;
+      }
+    }
+  }
+
+  .sliderWrapper {
+    margin-top: 16px;
+    position: relative;
+  }
+
+  .tickMarksRow {
+    display: flex;
+    justify-content: space-between;
+    position: absolute;
+    width: 100%;
+    top: -10%;
+    left: 0;
+    right: 0;
+  }
+
+  .tickMark {
+    width: 1px;
+    height: 8px;
+    background-color: #222222;
+  }
+
+  .tickLabelsRow {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 9px;
+  }
+
+  .tickLabel {
+    font-size: 12px;
+    line-height: 1.5;
+    color: @TextHeading;
+  }
+
+  .entityCount {
+    margin-top: 8px;
+    color: @TextBody;
+  }
+
+  .errorMessage {
+    margin-top: 8px;
+    // color: @Error;
   }
 }

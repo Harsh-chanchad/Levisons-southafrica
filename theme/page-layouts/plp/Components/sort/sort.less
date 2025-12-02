@@ -3,23 +3,66 @@
 .dropdown {
   margin: auto;
   position: relative;
-  padding: 0 10px;
   .user-select-none();
-  .flex-center();
-  .b1();
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  min-width: 0; // Allow flex items to shrink below their content size
+  max-width: 100%; // Ensure it doesn't overflow parent
+  overflow: visible; // Allow dropdown to show outside container
+
+  .sortByLabel {
+    font-family: Poppins;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 20px;
+    letter-spacing: 0%;
+    color: #222222;
+    white-space: nowrap;
+    flex-shrink: 0; // Don't shrink the label
+    @media (min-width: 1024px) {
+      font-size: 14.5px;
+      line-height: 20.71px;
+    }
+  }
 
   .selectedSortWrapper {
     display: flex;
     align-items: center;
     cursor: pointer;
     .user-select-none();
-    margin-inline-start: 1px;
+    margin-inline-start: 4px;
+    min-width: 0; // Allow flex items to shrink
+    overflow: hidden; // Prevent text overflow in wrapper
     @media (max-width: 1024px) {
-      margin-inline-start: 14px;
+      margin-inline-start: 4px;
+    }
+
+    .selectedSortText {
+      font-family: Poppins;
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 20px;
+      letter-spacing: 0%;
+      color: #222222;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0; // Allow text to shrink
+      @media (min-width: 1024px) {
+        font-size: 14.5px;
+        line-height: 20.71px;
+      }
     }
 
     .arrowIcon {
       margin-inline-start: 10px;
+      flex-shrink: 0; // Don't shrink the arrow icon
+      @media (max-width: 1024px) {
+        margin-inline-start: 5px;
+        width: 20px;
+        height: 20px;
+      }
 
       &.open {
         transform: scale(1, -1);
@@ -35,17 +78,48 @@
     z-index: @menu;
     margin: auto;
     padding: 5px;
+    min-width: 238px;
+    display: flex;
+    flex-direction: column;
+    @media (max-width: 1024px) {
+      left: 0;
+    }
+  }
 
-    li {
-      list-style: none;
-      padding: 9px 20px;
-      cursor: pointer;
+  .sortListItem {
+    list-style: none;
+    padding: 9px 20px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    min-width: 0;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    white-space: nowrap;
 
-      span {
-        &:hover {
-          border-bottom: 1px solid #222222;
-        }
+    &:hover {
+      .sortText {
+        border-bottom: 1px solid #222222;
       }
+    }
+  }
+
+  .sortText {
+    font-family: Poppins;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 21.75px;
+    letter-spacing: 0%;
+    color: #222222;
+    white-space: nowrap;
+    display: block;
+    width: fit-content;
+
+    @media (max-width: 1024px) {
+      text-overflow: ellipsis;
+      overflow: hidden;
+      min-width: 0;
     }
   }
   &.sort-list {
@@ -68,15 +142,17 @@
         inset-inline-start: 0;
         inset-inline-end: 0;
         bottom: 0;
-        li {
-          padding: 18px;
-          border-bottom: 1px solid @Gray;
-          justify-content: center;
-        }
+      }
+      .sortListItem {
+        padding: 18px;
+        border-bottom: 1px solid @Gray;
+        justify-content: center;
       }
     }
   }
 }
 .selectedSortItem {
-  border-bottom: 1px solid #222222;
+  .sortText {
+    border-bottom: 1px solid #222222;
+  }
 }

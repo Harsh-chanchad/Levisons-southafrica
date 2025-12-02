@@ -9,6 +9,7 @@
  * @param {Function} [props.onResetBtnClick=() => {}] - Callback function triggered when the reset button is clicked.
  * @param {Function} [props.onApplyBtnClick=() => {}] - Callback function triggered when the apply button is clicked.
  * @param {Function} [props.onFilterUpdate=() => {}] - Callback function triggered when a filter is updated.
+ * @param {number} [props.productCount=0] - Total product count to display in the show results button.
  *
  * @returns {JSX.Element} A modal component for filter selection.
  */
@@ -19,6 +20,9 @@ import FilterList from "../../page-layouts/plp/Components/filter-list/filter-lis
 import { useLocation } from "react-router-dom";
 import { useNavigate, useGlobalTranslation } from "fdk-core/utils";
 import Modal from "../core/modal/modal";
+import ArrowRightIcon from "../../assets/images/arrow-right.svg";
+import ArrowLeftIcon from "../../assets/images/arrow-left.svg";
+import CrossBoldIcon from "../../assets/images/cross-bold.svg";
 
 function FilterModal({
   isOpen = true,
@@ -28,6 +32,7 @@ function FilterModal({
   onResetBtnClick = () => { },
   onApplyBtnClick = () => { },
   onFilterUpdate = () => { },
+  productCount = 0,
 }) {
   const { t } = useGlobalTranslation("translation");
   const [activeFilterName, setActiveFilterName] = useState("");
@@ -39,9 +44,14 @@ function FilterModal({
     setActiveFilterName(name);
   };
 
+  const handleBackClick = () => {
+    setActiveFilterName("");
+  };
+
   useEffect(() => {
     if (isOpen && filters.length > 0 && !activeFilterName) {
-      setActiveFilterName(filters[0].key.name);
+      // Don't auto-select first filter, show the list instead
+      setActiveFilterName("");
     }
   }, [isOpen, filters]);
 
@@ -69,50 +79,90 @@ function FilterModal({
     [filters, activeFilterName]
   );
 
+  const isShowingFilterDetails = !!activeFilterName;
+
   return (
     <>
       {isOpen && <Modal
         isOpen={isOpen}
         modalType="right-modal"
         closeDialog={handleModalClose}
-        title={t("resource.common.filter")}
+        hideHeader={true}
+        titleClassName={styles.titleClassName}
+        containerClassName={styles.containerClassName}
+        hideCloseIcon={true}
       >
-        <div className={styles.contentWrapper}>
-          <div className={styles.modalContent}>
-            <div className={styles.leftPane}>
-              <ul className={styles.filterNameList}>
+        <div className="flex flex-col h-full">
+          {/* Header */}
+          <div className="bg-[#ffffff] px-4 py-[10px] flex items-center justify-between border-b-[1px] border-[#c5c5c5]">
+            <div className="flex items-center justify-center gap-2 w-full">
+              {/* position absolute */}
+              {isShowingFilterDetails && (
+                <button
+                  onClick={handleBackClick}
+                  className="flex items-center justify-center cursor-pointer absolute left-[16px]"
+                  aria-label="Back"
+                >
+                  <ArrowLeftIcon className="w-5 h-5" style={{ stroke: 'white' }} />
+                </button>
+              )}
+              {/* it is in the center of the header */}
+              <h2 className="text-[#222222] text-sm font-semibold uppercase tracking-normal text-center">
+                {isShowingFilterDetails ? activeFilter?.key?.display?.toUpperCase() || "FILTER" : "REFINE BY"}
+              </h2>
+            </div>
+            {/* no need at all, it is position absolute at the extreme left*/}
+            <button
+              onClick={handleModalClose}
+              className="flex items-center justify-center cursor-pointer hidden"
+              aria-label="Close"
+            >
+              <CrossBoldIcon className="w-5 h-5 text-white" />
+            </button>
+          </div>
+
+          {/* Content */}
+          <div className="flex-1 overflow-y-auto bg-white">
+            {!isShowingFilterDetails ? (
+              // Filter Categories List
+              <ul className="w-full">
                 {filters?.map((item, index) => (
                   <li
-                    className={`${styles.filterNameItem} ${item.key.name === activeFilterName ? styles.active : ""}`}
                     key={`${index}-${item.key.display}`}
+                    className={`${styles.filterItem} cursor-pointer hover:bg-gray-50 transition-colors`}
                     onClick={() => handleFilterItemClick(item.key.name)}
                   >
-                    <h5 className={styles.filterNameTitle}>{item.key.display}</h5>
+                    <div className="px-[20px] py-[16px] flex items-center justify-between">
+                      <span className="text-[#222222] text-[14px] leading-[20px] tracking-[0%] font-normal">
+                        {item.key.display}
+                      </span>
+                      <ArrowRightIcon className="w-4 h-4 text-[#222222]" />
+                    </div>
                   </li>
                 ))}
               </ul>
-            </div>
-            <div className={styles.rightPane}>
-              {activeFilter && (
-                <FilterList
-                  key={activeFilter?.key?.name}
-                  isCollapsedView={false}
-                  filter={activeFilter}
-                  onFilterUpdate={onFilterUpdate}
-                />
-              )}
-            </div>
+            ) : (
+              // Filter Details
+              activeFilter && (
+                <div className="px-4 py-0">
+                  <FilterList
+                    key={activeFilter?.key?.name}
+                    isCollapsedView={false}
+                    filter={activeFilter}
+                    onFilterUpdate={onFilterUpdate}
+                  />
+                </div>
+              )
+            )}
           </div>
-          <div className={styles.modalFooter}>
+
+          {/* Footer */}
+          <div className="bg-white border-t border-[#E5E5E5] fixed bottom-0 w-full">
             <button
-              className={styles.resetBtn}
-              onClick={onResetBtnClick}
-              disabled={isResetFilterDisable}
+              className="w-full bg-[#222222] text-white py-3.5 px-7 text-[14px] leading-[20px] tracking-[0%] font-normal hover:bg-[#333333] transition-colors"
+              onClick={() => onApplyBtnClick()}
             >
-              {t("resource.facets.reset")}
-            </button>
-            <button className={styles.applyBtn} onClick={() => onApplyBtnClick()}>
-              {t("resource.facets.apply")}
+              Show results{productCount > 0 && ` (${productCount})`}
             </button>
           </div>
         </div>

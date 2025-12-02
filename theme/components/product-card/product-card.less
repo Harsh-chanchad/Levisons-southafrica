@@ -130,7 +130,6 @@
       right: 0;
       width: 100%;
       z-index: 200;
-      padding: 8px;
 
       .addToCart {
         width: 100%;
@@ -231,9 +230,9 @@
           justify-content: center;
         }
 
-        &--sale {
-          color: #ff3300;
-        }
+        // &--sale {
+        //   color: #222222;
+        // }
         &--regular {
           text-decoration: line-through;
           color: #595959;
@@ -320,6 +319,17 @@
   }
   @media @mobile {
     &.mob-grid-1-card {
+      flex-direction: row;
+
+      .imageContainer {
+        flex: 0 0 32%;
+        max-width: 32%;
+      }
+
+      .productDescContainer {
+        flex: 1 1 auto;
+      }
+
       .imageContainer {
         .wishlistBtn {
           top: 16px;
@@ -379,13 +389,21 @@
       }
     }
   }
-  @media @mobile-up {
-    &.tablet-grid-2-card {
+  @media (max-width: 1024px) {
+    &.tablet-grid-1-card {
+      flex-direction: row;
+
+      .productDescContainer {
+        flex: 1 1 auto;
+      }
       // .addToCart {
       //   width: 104px;
       // }
 
       .imageContainer {
+        flex: 0 0 32%;
+        max-width: 32%;
+
         .wishlistBtn {
           top: 24px;
           inset-inline-end: 24px;
@@ -410,10 +428,6 @@
       }
     }
     &.tablet-grid-3-card {
-      // .addToCart {
-      //   width: 104px;
-      // }
-
       .imageContainer {
         .wishlistBtn {
           top: 12px;
@@ -948,6 +962,12 @@
 //     }
 //   }
 // }
+
+.hideOnTablet {
+  @media (max-width: 1024px) {
+    display: none;
+  }
+}
 
 @keyframes progressBarAnimation {
   from {

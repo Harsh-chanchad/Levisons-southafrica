@@ -27,6 +27,11 @@ export function Component({ props, globalConfig }) {
     const buttonTextValue = props?.button_text?.value ?? "";
     const buttonLinkValue = props?.button_link?.value ?? "";
     const brandNameValue = props?.brand_name?.value ?? "";
+    const columnCount = {
+        desktop: 4,
+        tablet: 3,
+        mobile: 2,
+    };
 
     // Handle image_picker - could be string URL or object with url property (Desktop)
     const bannerImageProp = props?.banner_image;
@@ -303,11 +308,7 @@ export function Component({ props, globalConfig }) {
                                                         listingPrice={listingPrice}
                                                         isSaleBadge={false}
                                                         showBadge={false}
-                                                        columnCount={{
-                                                            desktop: 1,
-                                                            tablet: 1,
-                                                            mobile: 1,
-                                                        }}
+                                                        columnCount={columnCount}
                                                         isWishlistIcon={false}
                                                         isPrice={globalConfig?.show_price}
                                                         aspectRatio={getProductImgAspectRatio(globalConfig)}
@@ -368,11 +369,7 @@ export function Component({ props, globalConfig }) {
                                                         listingPrice={listingPrice}
                                                         isSaleBadge={false}
                                                         showBadge={false}
-                                                        columnCount={{
-                                                            desktop: 2,
-                                                            tablet: 2,
-                                                            mobile: 1,
-                                                        }}
+                                                        columnCount={columnCount}
                                                         isWishlistIcon={false}
                                                         isPrice={globalConfig?.show_price}
                                                         aspectRatio={getProductImgAspectRatio(globalConfig)}

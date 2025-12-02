@@ -54,6 +54,7 @@ import { addToCart } from "../../helper/copilot-utils";
 import { useSnackbar, useViewport } from "../../helper/hooks/hooks";
 import AddToCart from "../../page-layouts/plp/Components/add-to-cart/add-to-cart";
 import useAddToCartModal from "../../page-layouts/plp/useAddToCartModal";
+import CartIcon from "../../assets/images/cart.svg";
 
 const ProductCard = ({
   product,
@@ -100,7 +101,7 @@ const ProductCard = ({
   isAutoplaySlider = true,
 }) => {
 
-  console.log("isWishlistIcon", isWishlistIcon);
+
 
   const { t } = useGlobalTranslation("translation");
   const fpi = useFPI();
@@ -468,9 +469,10 @@ const ProductCard = ({
     onRemoveClick({ product, isFollowed });
   };
 
+
   const gridClass = useMemo(
     () =>
-      `${columnCount?.mobile === 2 ? styles["mob-grid-2-card"] : styles["mob-grid-1-card"]} ${columnCount?.tablet === 2 ? styles["tablet-grid-2-card"] : styles["tablet-grid-3-card"]} ${columnCount?.desktop === 2 ? styles["desktop-grid-2-card"] : styles["desktop-grid-4-card"]}`,
+      `${columnCount?.mobile === 2 ? styles["mob-grid-2-card"] : styles["mob-grid-1-card"]} ${columnCount?.tablet === 1 ? styles["tablet-grid-1-card"] : styles["tablet-grid-3-card"]} ${columnCount?.desktop === 2 ? styles["desktop-grid-2-card"] : styles["desktop-grid-4-card"]}`,
     [columnCount?.desktop, columnCount?.tablet, columnCount?.mobile]
   );
 
@@ -574,7 +576,7 @@ const ProductCard = ({
             {/* Slider Container */}
             {allMediaImages.length > 1 && (
               <div
-                className={`${styles.mediaSliderContainer} ${isImageHover && isAutoplaySlider ? styles.mediaSliderContainerHover : ""}`}
+                className={`${styles.mediaSliderContainer} ${styles.hideOnTablet} ${isImageHover && isAutoplaySlider ? styles.mediaSliderContainerHover : ""}`}
               >
                 {/* Progress Bars - One for each image */}
                 {shouldAutoplay && (
@@ -637,10 +639,12 @@ const ProductCard = ({
                 onMouseDown={(e) => {
                   e.preventDefault();
                   e.stopPropagation();
+                  setIsHoverOnProductCard(false);
                 }}
                 onMouseUp={(e) => {
                   e.preventDefault();
                   e.stopPropagation();
+                  setIsHoverOnProductCard(true);
                 }}
               >
                 <Modal
@@ -657,17 +661,18 @@ const ProductCard = ({
                 </Modal>
               </div>
             )}
-
           </div>
           {/* Add to Cart Button */}
 
-          <div className={styles.addToCartContainer}>
+          <div className={`${styles.addToCartContainer} ${styles.hideOnTablet}`}>
             {showAddToCart && isHoverOnProductCard && (
               <button
-                className={styles.addToCart}
+                // className={styles.addToCart}
+                className="flex items-center gap-2 bg-[#222222] text-white px-4 py-2 cursor-pointer w-full justify-center "
                 onClick={handleAddToCartClick}
               >
-                {actionButtonText ?? t("resource.common.add_to_cart")}
+                <CartIcon width={20} height={20} fill="#ffffff" />
+                <span className="text-[14.5px] leading-[20.71px] tracking-[-0.24px] p-[] font-medium">Select options</span>
               </button>
             )}
           </div>
@@ -731,7 +736,7 @@ const ProductCard = ({
             >
               {product?.price?.effective && (
                 <span
-                  className={`${styles["productPrice--sale"]}`}
+                  className={`${styles["productPrice--sale"]} ${hasDiscount ? "text-[#ff3300]" : "text-[#222222]"}`}
                 >
                   <ForcedLtr text={getListingPrice("effective")} />
                 </span>

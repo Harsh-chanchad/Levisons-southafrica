@@ -54,7 +54,7 @@
       margin: 0 112px;
       padding: 14px 0 0 0;
       flex-direction: column;
-      gap: 24px;
+      gap: 32px;
     }
 
     .left {
@@ -95,7 +95,7 @@
     .right {
       flex-grow: 1;
       display: flex;
-      gap: 24px;
+      gap: 32px;
       width: 100%;
 
       @media @tablet {
@@ -432,7 +432,6 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 20px 0;
   width: 100%;
 
   @media (max-width: 1024px) {
@@ -460,6 +459,13 @@
   .headerRight {
     display: flex;
     align-items: center;
+  }
+  .sortWrapper {
+    @media (max-width: 1024px) {
+      border-right: 1px solid #e0e0e0;
+      max-width: 50%;
+      width: 100%;
+    }
   }
 }
 

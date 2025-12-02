@@ -28,6 +28,8 @@ import TwoGridMobIcon from "../../assets/images/grid-two-mob.svg";
 import OneGridMobIcon from "../../assets/images/grid-one-mob.svg";
 import { useGlobalTranslation } from "fdk-core/utils";
 import CrossBoldIcon from "../../assets/images/cross-bold.svg";
+import SingleViewIcon from "../../assets/images/single-view.svg";
+import GridViewIcon from "../../assets/images/gridview.svg";
 
 const ProductListing = ({
     breadcrumb = [],
@@ -47,7 +49,7 @@ const ProductListing = ({
     isProductLoading = false,
     isPageLoading = false,
     productList = [],
-    columnCount = { desktop: 3, tablet: 3, mobile: 1 },
+    columnCount = { desktop: 3, tablet: 3, mobile: 2 },
     isProductOpenInNewTab = false,
     isBrand = true,
     isSaleBadge = true,
@@ -81,6 +83,8 @@ const ProductListing = ({
     onProductNavigation = () => { },
     EmptyStateComponent,
 }) => {
+
+
     const { t } = useGlobalTranslation("translation");
     const isDesktop = useViewport(0, 1024);
     const [isFilterSidebarOpen, setIsFilterSidebarOpen] = useState(false);
@@ -137,19 +141,28 @@ const ProductListing = ({
                         <div className={`${styles.rightHeader} flex justify-between items-center`}>
 
                             {/* Filter Button - Order: 2 on mobile, 1 on desktop */}
-                            <div className="flex justify-start items-center gap-[24px] order-2 lg:order-1">
+                            <div className="flex items-center gap-[24px] order-2 lg:order-1 lg:justify-start justify-end py-[12px] px-[16px] max-w-[50%] lg:max-w-full">
                                 <button
                                     className={`flex justify-center items-center gap-[10px] cursor-pointer`}
                                     onClick={handleFilterToggle}
                                 >
                                     <div className="flex justify-center items-center">
-                                        {
-                                            isFilterSidebarOpen ? <CrossBoldIcon
-                                                className="w-[20px] h-[20px] flex justify-center items-center"
-                                            /> : <FilterIcon
+                                        <div className="hidden lg:block">
+
+                                            {
+                                                isFilterSidebarOpen ? <CrossBoldIcon
+                                                    className="w-[20px] h-[20px] flex justify-center items-center"
+                                                /> : <FilterIcon
+                                                    className="w-[20px] h-[20px] flex justify-center items-center"
+                                                />
+                                            }
+                                        </div>
+                                        <div className="block lg:hidden">
+                                            <FilterIcon
                                                 className="w-[20px] h-[20px] flex justify-center items-center"
                                             />
-                                        }
+                                        </div>
+
 
                                     </div>
 
@@ -171,36 +184,26 @@ const ProductListing = ({
                             )}
 
                             {/* Sort - Order: 1 on mobile, 3 on desktop */}
-                            <div className={`${styles.headerRight} flex justify-end items-center order-1 lg:order-3 font-poppins text-[14.5px] leading-[20.71px] tracking-[0%] text-[#222222] font-normal`}>
+                            <div className={`${styles.headerRight} ${styles.sortWrapper} flex items-center order-1 lg:order-3 font-poppins text-[14.5px] leading-[20.71px] tracking-[0%] text-[#222222] font-normal lg:justify-end justify-start py-[12px] px-[16px] max-w-[50%] lg:max-w-full`}>
                                 <Sort sortList={sortList} onSortUpdate={onSortUpdate} />
                             </div>
 
                         </div>
                         <div className={styles.right}>
+                            {/* need to render selected tags */}
+
+
+
                             {filterList?.length !== 0 && isFilterSidebarOpen && (
-                                <StickyColumn
-                                    className={styles.left}
-                                    topOffset={stickyFilterTopOffset}
-                                >
-                                    <div className={styles.filterHeaderContainer}>
-                                        {/* <div className={styles.filterHeader}>
-                                            <h4 className={styles.title}>
-                                                {t("resource.product.filters_caps")}
-                                            </h4>
-                                            {!isResetFilterDisable && (
-                                                <button
-                                                    className={styles.resetBtn}
-                                                    onClick={onResetFiltersClick}
-                                                >
-                                                    {t("resource.facets.reset_caps")}
-                                                </button>
-                                            )}
-                                        </div> */}
-                                        {/* <FilterTags
+                                <div className="flex flex-col max-w-[25.5%] w-full hidden lg:flex">
+                                    <div className="pb-[28px] border-b border-[#E0E0E0]">
+                                        <FilterTags
                                             selectedFilters={selectedFilters}
                                             onFilterUpdate={onFilterUpdate}
-                                        /> */}
+                                            onResetFiltersClick={onResetFiltersClick}
+                                        />
                                     </div>
+
                                     {filterList?.map((filter, idx) => (
                                         <FilterItem
                                             isMobileView={false}
@@ -209,7 +212,7 @@ const ProductListing = ({
                                             onFilterUpdate={onFilterUpdate}
                                         />
                                     ))}
-                                </StickyColumn>
+                                </div>
                             )}
 
                             <div className={`${styles.mobileHeader}`}>
@@ -229,7 +232,7 @@ const ProductListing = ({
                                         }
                                         title={t("resource.product.mobile_grid_one")}
                                     >
-                                        <OneGridMobIcon />
+                                        <SingleViewIcon />
                                     </button>
                                     <button
                                         className={`${styles.colIconBtn} ${styles.mobile} ${columnCount?.mobile === 2 ? styles.active : ""
@@ -239,17 +242,17 @@ const ProductListing = ({
                                         }
                                         title={t("resource.product.mobile_grid_two")}
                                     >
-                                        <TwoGridMobIcon />
+                                        <GridViewIcon />
                                     </button>
                                     <button
                                         className={`${styles.colIconBtn} ${styles.tablet} ${columnCount?.tablet === 2 ? styles.active : ""
                                             }`}
                                         onClick={() =>
-                                            onColumnCountUpdate({ screen: "tablet", count: 2 })
+                                            onColumnCountUpdate({ screen: "tablet", count: 1 })
                                         }
                                         title={t("resource.product.tablet_grid_two")}
                                     >
-                                        <TwoGridIcon />
+                                        <SingleViewIcon />
                                     </button>
                                     <button
                                         className={`${styles.colIconBtn} ${styles.tablet} ${columnCount?.tablet === 3 ? styles.active : ""
@@ -259,7 +262,7 @@ const ProductListing = ({
                                         }
                                         title={t("resource.product.tablet_grid_four")}
                                     >
-                                        <FourGridIcon />
+                                        <GridViewIcon />
                                     </button>
                                 </div>
                             </div>
@@ -363,7 +366,7 @@ const ProductListing = ({
                         </div>
                     </div>
                     <SortModal {...sortModalProps} />
-                    <FilterModal {...{ isResetFilterDisable, ...filterModalProps }} />
+                    <FilterModal {...{ isResetFilterDisable, productCount, ...filterModalProps }} />
                     {/* {isScrollTop && <ScrollTop />} */}
                     {/* {showAddToCart && (
                         <>
@@ -411,15 +414,16 @@ function ProductGrid({
 }) {
     // Dynamic desktop column count based on filter sidebar state
     // 1024px to 1440px: 3 columns when filter open, 4 columns when filter closed
-    const desktopColCount = isFilterSidebarOpen ? 3 : 4;
+    // const desktopColCount = isFilterSidebarOpen ? 3 : 4;
 
+    console.log("columnCount in product grid", columnCount);
     return (
         <div
             className={styles.productContainer}
             style={{
-                "--desktop-col": desktopColCount,
-                "--tablet-col": 3,
-                "--mobile-col": 2,
+                "--desktop-col": columnCount?.desktop,
+                "--tablet-col": columnCount?.tablet,
+                "--mobile-col": columnCount?.mobile,
             }}
         >
 
@@ -428,6 +432,7 @@ function ProductGrid({
                     <ProductGridItem
                         key={product?.uid}
                         product={product}
+                        columnCount={columnCount}
                         {...restProps}
                     />
                 ))}
@@ -460,6 +465,7 @@ function ProductGridItem({
     onProductNavigation = () => { },
 }) {
     const { t } = useGlobalTranslation("translation");
+    // console.log("columnCount in product grid item", columnCount);
 
     const getProductLinkProps = useMemo(() => {
         const isMto = product?.custom_order?.is_custom_order || false;
@@ -508,7 +514,7 @@ function ProductGridItem({
                 product={product}
                 listingPrice={listingPrice}
                 columnCount={columnCount}
-                aspectRatio={0.8}
+                aspectRatio={1}
                 isBrand={isBrand}
                 isPrice={isPrice}
                 isSaleBadge={isSaleBadge}

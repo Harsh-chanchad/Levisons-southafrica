@@ -48,6 +48,7 @@ function Modal({
   ignoreClickOutsideForClass,
   customClassName,
   notCloseOnclickOutside,
+  hideCloseIcon = false,
 }) {
   const modalRef = useRef(null);
   const modalContainerRef = useRef(null);
@@ -174,9 +175,11 @@ function Modal({
                     <div className={customSubTitleClass}>{subTitle}</div>
                   )}
                 </div>
-                <div className={styles.crossIcon} onClick={closeDialog}>
-                  <CloseBoldIcon />
-                </div>
+                {!hideCloseIcon && (
+                  <div className={styles.crossIcon} onClick={closeDialog}>
+                    <CloseBoldIcon />
+                  </div>
+                )}
               </div>
             )}
             <div className={customBodyClass}>{children}</div>

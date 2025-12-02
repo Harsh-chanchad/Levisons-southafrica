@@ -25,20 +25,24 @@
   &--items {
     .filter__item {
       cursor: pointer;
-      font-size: 12px;
-      line-height: 1.5;
+      font-size: 13px;
+      line-height: 20px;
+      letter-spacing: 0%;
+      font-weight: 400;
+      font-style: Regular;
+      color: #222222;
 
       &:hover .checkbox-icon:not(.selected) {
-        stroke: @ButtonPrimary;
+        stroke: #222222;
       }
       .checkbox-icon {
         width: 26px;
         height: 26px;
         margin-inline-end: 8px;
-        stroke: @DividerStokes;
+        stroke: #222222;
         &.selected {
-          fill: @ButtonPrimary;
-          stroke: none;
+          fill: white;
+          stroke: #222222;
         }
       }
       &--color {
@@ -59,8 +63,11 @@
       }
     }
   }
+  &--item {
+    list-style: none;
+  }
   &--item:not(:last-child) {
-    margin-bottom: 8px;
+    margin-bottom: 12px;
   }
   .view-more {
     text-transform: uppercase;
@@ -160,16 +167,20 @@
         padding-inline-start: 12px;
         margin-bottom: 5px;
         &__item {
-          font-size: 12px;
-          line-height: 1.5;
-          cursor: pointer;
+          font-family: Poppins;
+          font-weight: 400;
+          font-style: Regular;
+          font-size: 14.5px;
+          line-height: 20.71px;
+          letter-spacing: 0%;
+          list-style: none;
+
           &:hover .checkbox-icon:not(.selected) {
             stroke: @ButtonPrimary;
           }
           .checkbox-icon {
             width: 26px;
             height: 26px;
-            margin-inline-end: 8px;
             stroke: @DividerStokes;
             &.selected {
               fill: @ButtonPrimary;
