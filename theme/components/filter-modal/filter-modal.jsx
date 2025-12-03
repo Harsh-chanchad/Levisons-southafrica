@@ -22,6 +22,7 @@ import { useNavigate, useGlobalTranslation } from "fdk-core/utils";
 import Modal from "../core/modal/modal";
 import ArrowRightIcon from "../../assets/images/arrow-right.svg";
 import ArrowLeftIcon from "../../assets/images/arrow-left.svg";
+// import ArrowLeftIcon from "../../assets/images/"
 import CrossBoldIcon from "../../assets/images/cross-bold.svg";
 
 function FilterModal({
@@ -90,83 +91,90 @@ function FilterModal({
         hideHeader={true}
         titleClassName={styles.titleClassName}
         containerClassName={styles.containerClassName}
+        bodyClassName={styles.bodyClassName}
         hideCloseIcon={true}
       >
-        <div className="flex flex-col h-full">
-          {/* Header */}
-          <div className="bg-[#ffffff] px-4 py-[10px] flex items-center justify-between border-b-[1px] border-[#c5c5c5]">
-            <div className="flex items-center justify-center gap-2 w-full">
-              {/* position absolute */}
-              {isShowingFilterDetails && (
-                <button
-                  onClick={handleBackClick}
-                  className="flex items-center justify-center cursor-pointer absolute left-[16px]"
-                  aria-label="Back"
-                >
-                  <ArrowLeftIcon className="w-5 h-5" style={{ stroke: 'white' }} />
-                </button>
-              )}
-              {/* it is in the center of the header */}
-              <h2 className="text-[#222222] text-sm font-semibold uppercase tracking-normal text-center">
-                {isShowingFilterDetails ? activeFilter?.key?.display?.toUpperCase() || "FILTER" : "REFINE BY"}
-              </h2>
-            </div>
-            {/* no need at all, it is position absolute at the extreme left*/}
+        <div>
+          <div>
             <button
               onClick={handleModalClose}
-              className="flex items-center justify-center cursor-pointer hidden"
+              className="flex items-center justify-center cursor-pointer bg-[#222222] p-[10px] absolute left-0 transform -translate-x-full "
               aria-label="Close"
             >
-              <CrossBoldIcon className="w-5 h-5 text-white" />
+              <CrossBoldIcon className="w-5 h-5 text-white" fill="#ffffff" />
             </button>
           </div>
+          <div className="flex flex-col h-full">
 
-          {/* Content */}
-          <div className="flex-1 overflow-y-auto bg-white">
-            {!isShowingFilterDetails ? (
-              // Filter Categories List
-              <ul className="w-full">
-                {filters?.map((item, index) => (
-                  <li
-                    key={`${index}-${item.key.display}`}
-                    className={`${styles.filterItem} cursor-pointer hover:bg-gray-50 transition-colors`}
-                    onClick={() => handleFilterItemClick(item.key.name)}
+            <div className={`${styles.headerClassName} bg-[#ffffff] px-4 py-[10px] flex items-center justify-between`}>
+              <div className={`flex items-center justify-center gap-2 w-full ${styles.titleClassName}`}>
+
+                {isShowingFilterDetails && (
+                  <button
+                    onClick={handleBackClick}
+                    className="flex items-center justify-center cursor-pointer absolute left-[16px]"
+                    aria-label="Back"
                   >
-                    <div className="px-[20px] py-[16px] flex items-center justify-between">
-                      <span className="text-[#222222] text-[14px] leading-[20px] tracking-[0%] font-normal">
-                        {item.key.display}
-                      </span>
-                      <ArrowRightIcon className="w-4 h-4 text-[#222222]" />
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              // Filter Details
-              activeFilter && (
-                <div className="px-4 py-0">
-                  <FilterList
-                    key={activeFilter?.key?.name}
-                    isCollapsedView={false}
-                    filter={activeFilter}
-                    onFilterUpdate={onFilterUpdate}
-                  />
-                </div>
-              )
-            )}
-          </div>
+                    <ArrowLeftIcon className="w-5 h-5" style={{ stroke: 'white' }} />
+                  </button>
+                )}
 
-          {/* Footer */}
-          <div className="bg-white border-t border-[#E5E5E5] fixed bottom-0 w-full">
-            <button
-              className="w-full bg-[#222222] text-white py-3.5 px-7 text-[14px] leading-[20px] tracking-[0%] font-normal hover:bg-[#333333] transition-colors"
-              onClick={() => onApplyBtnClick()}
-            >
-              Show results{productCount > 0 && ` (${productCount})`}
-            </button>
+                <h2 className="text-[#222222] text-sm font-semibold uppercase tracking-normal text-center">
+                  {isShowingFilterDetails ? activeFilter?.key?.display?.toUpperCase() || "FILTER" : "REFINE BY"}
+                </h2>
+              </div>
+
+
+            </div>
+
+            {/* Content */}
+            <div className="flex-1 overflow-y-auto bg-white">
+              {!isShowingFilterDetails ? (
+                // Filter Categories List
+                <ul className="w-full">
+                  {filters?.map((item, index) => (
+                    <li
+                      key={`${index}-${item.key.display}`}
+                      className={`${styles.filterItem} cursor-pointer hover:bg-gray-50 transition-colors`}
+                      onClick={() => handleFilterItemClick(item.key.name)}
+                    >
+                      <div className="px-[20px] py-[16px] flex items-center justify-between">
+                        <span className="text-[#222222] text-[14px] leading-[20px] tracking-[0%] font-normal">
+                          {item.key.display}
+                        </span>
+                        <ArrowRightIcon className="w-4 h-4 text-[#222222]" />
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                // Filter Details
+                activeFilter && (
+                  <div className="">
+                    <FilterList
+                      key={activeFilter?.key?.name}
+                      isCollapsedView={false}
+                      filter={activeFilter}
+                      onFilterUpdate={onFilterUpdate}
+                    />
+                  </div>
+                )
+              )}
+            </div>
+
+            {/* Footer */}
+            <div className="bg-white border-t border-[#E5E5E5] fixed bottom-0 w-full">
+              <button
+                className="w-full bg-[#222222] text-white py-3.5 px-7 text-[14px] leading-[20px] tracking-[0%] font-normal hover:bg-[#333333] transition-colors"
+                onClick={() => onApplyBtnClick()}
+              >
+                Show results{productCount > 0 && ` (${productCount})`}
+              </button>
+            </div>
           </div>
         </div>
-      </Modal>}
+
+      </Modal >}
     </>
   );
 }

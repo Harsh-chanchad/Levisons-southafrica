@@ -23,6 +23,7 @@
     }
   }
   &--items {
+    padding: 20px;
     .filter__item {
       cursor: pointer;
       font-size: 13px;
@@ -36,12 +37,12 @@
         stroke: #222222;
       }
       .checkbox-icon {
-        width: 26px;
-        height: 26px;
+        width: 20px;
+        height: 20px;
         margin-inline-end: 8px;
         stroke: #222222;
         &.selected {
-          fill: white;
+          fill: #ffffff;
           stroke: #222222;
         }
       }
@@ -59,15 +60,16 @@
         overflow: hidden;
       }
       &--count {
-        color: @TextDisabled;
+        color: #595959;
       }
     }
   }
   &--item {
     list-style: none;
-  }
-  &--item:not(:last-child) {
     margin-bottom: 12px;
+    &:last-child {
+      margin-bottom: 0;
+    }
   }
   .view-more {
     text-transform: uppercase;
@@ -191,7 +193,7 @@
             margin-inline-end: 4px;
           }
           &--count {
-            color: @TextDisabled;
+            color: #595959;
           }
         }
       }

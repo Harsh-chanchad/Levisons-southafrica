@@ -29,7 +29,9 @@ import OneGridMobIcon from "../../assets/images/grid-one-mob.svg";
 import { useGlobalTranslation } from "fdk-core/utils";
 import CrossBoldIcon from "../../assets/images/cross-bold.svg";
 import SingleViewIcon from "../../assets/images/single-view.svg";
+import SingleViewIconInactive from "../../assets/images/single-view-inactive.svg";
 import GridViewIcon from "../../assets/images/gridview.svg";
+import GridViewIconInactive from "../../assets/images/gridview-inactive.svg";
 
 const ProductListing = ({
     breadcrumb = [],
@@ -83,6 +85,7 @@ const ProductListing = ({
     onProductNavigation = () => { },
     EmptyStateComponent,
 }) => {
+
 
 
     const { t } = useGlobalTranslation("translation");
@@ -167,10 +170,10 @@ const ProductListing = ({
                                     </div>
 
 
-                                    <span className="font-poppins font-medium text-[13.5px] leading-[19.5px] tracking-[0%] text-[#222222] block lg:hidden">
+                                    <span className="font-poppins font-normal text-[13.5px] leading-[19.5px] tracking-[0%] text-[#222222] block lg:hidden ">
                                         Refined By
                                     </span>
-                                    <span className="font-poppins font-medium text-[14px] leading-[20.71px] tracking-[0%] text-[#222222] hidden lg:block">
+                                    <span className="font-poppins font-normal text-[14px] leading-[20.71px] tracking-[0%] text-[#222222] hidden lg:block">
                                         {t("resource.common.filter")}
                                     </span>
                                 </button>
@@ -224,7 +227,7 @@ const ProductListing = ({
                                     )}
                                 </div>
                                 <div className={styles.headerRight}>
-                                    <button
+                                    {/* <button
                                         className={`${styles.colIconBtn} ${styles.mobile} ${columnCount?.mobile === 1 ? styles.active : ""
                                             }`}
                                         onClick={() =>
@@ -232,8 +235,8 @@ const ProductListing = ({
                                         }
                                         title={t("resource.product.mobile_grid_one")}
                                     >
-                                        <SingleViewIcon />
-                                    </button>
+                                        {columnCount?.mobile === 1 ? <SingleViewIcon /> : <SingleViewIconInactive />}
+                                    </button> */}
                                     <button
                                         className={`${styles.colIconBtn} ${styles.mobile} ${columnCount?.mobile === 2 ? styles.active : ""
                                             }`}
@@ -242,9 +245,9 @@ const ProductListing = ({
                                         }
                                         title={t("resource.product.mobile_grid_two")}
                                     >
-                                        <GridViewIcon />
+                                        {columnCount?.mobile === 2 ? <GridViewIcon /> : <GridViewIconInactive />}
                                     </button>
-                                    <button
+                                    {/* <button
                                         className={`${styles.colIconBtn} ${styles.tablet} ${columnCount?.tablet === 2 ? styles.active : ""
                                             }`}
                                         onClick={() =>
@@ -252,8 +255,8 @@ const ProductListing = ({
                                         }
                                         title={t("resource.product.tablet_grid_two")}
                                     >
-                                        <SingleViewIcon />
-                                    </button>
+                                        {columnCount?.tablet === 1 ? <SingleViewIcon /> : <SingleViewIconInactive />}
+                                    </button> */}
                                     <button
                                         className={`${styles.colIconBtn} ${styles.tablet} ${columnCount?.tablet === 3 ? styles.active : ""
                                             }`}
@@ -262,7 +265,7 @@ const ProductListing = ({
                                         }
                                         title={t("resource.product.tablet_grid_four")}
                                     >
-                                        <GridViewIcon />
+                                        {columnCount?.tablet === 3 ? <GridViewIcon /> : <GridViewIconInactive />}
                                     </button>
                                 </div>
                             </div>
@@ -502,7 +505,7 @@ function ProductGridItem({
     }, [product]);
 
     return (
-        <FDKLink
+        <div
             className={styles["product-wrapper"]}
             {...getProductLinkProps}
             target={isProductOpenInNewTab ? "_blank" : "_self"}
@@ -515,6 +518,7 @@ function ProductGridItem({
                 listingPrice={listingPrice}
                 columnCount={columnCount}
                 aspectRatio={1}
+                mobileAspectRatio={1}
                 isBrand={isBrand}
                 isPrice={isPrice}
                 isSaleBadge={isSaleBadge}
@@ -536,6 +540,6 @@ function ProductGridItem({
                 isAutoplaySlider={true}
                 isAutoplay={true}
             />
-        </FDKLink>
+        </div>
     );
 }

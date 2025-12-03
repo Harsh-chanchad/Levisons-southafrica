@@ -29,6 +29,7 @@ import { LANGUAGES } from "../../queries/languageQuery";
 import I18Dropdown from "./i18n-dropdown";
 import Shimmer from "../shimmer/shimmer";
 import TruckIcon from "../../assets/images/truck.svg";
+import FillCartIcon from "../../assets/images/cart-fillbag.svg";
 const LocationModal = React.lazy(
   () => import("./location-modal/location-modal")
 );
@@ -440,16 +441,25 @@ function Header({ fpi }) {
                         <Search globalConfig={globalConfig} fpi={fpi} />
                       </div> */}
                       {!disable_cart && button_options !== "none" && (
-                        <div>
+                        <div className="flex w-full h-full">
                           <button
                             type="button"
-                            className={`${styles.headerIcon} ${styles["right__icons--bag"]}`}
+                            className="flex justify-end items-center w-full h-full"
                             onClick={() => checkLogin("cart")}
                             aria-label={`${cartItemCount ?? 0} ${t("resource.header.item_in_cart")}`}
                           >
-                            <CartIcon
-                              className={`${styles.cart} ${styles.mobileIcon} ${styles.headerIcon}`}
-                            />
+                            {
+                              cartItemCount > 0 ? (
+                                <FillCartIcon
+                                  className="flex justify-center items-center"
+                                />
+                              ) : (
+                                <CartIcon
+                                  className="flex justify-center items-center"
+                                />
+                              )
+                            }
+
                             {cartItemCount > 0 && (
                               <span className={styles.cartCount}>
                                 {cartItemCount}

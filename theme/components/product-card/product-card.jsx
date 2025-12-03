@@ -55,7 +55,8 @@ import { useSnackbar, useViewport } from "../../helper/hooks/hooks";
 import AddToCart from "../../page-layouts/plp/Components/add-to-cart/add-to-cart";
 import useAddToCartModal from "../../page-layouts/plp/useAddToCartModal";
 import CartIcon from "../../assets/images/cart.svg";
-
+import { FDKLink } from "fdk-core/components";
+import OutsideClickHandler from "react-outside-click-handler";
 const ProductCard = ({
   product,
   customClass = [],
@@ -100,7 +101,6 @@ const ProductCard = ({
   isAutoplay = true,
   isAutoplaySlider = true,
 }) => {
-
 
 
   const { t } = useGlobalTranslation("translation");
@@ -152,10 +152,11 @@ const ProductCard = ({
   };
 
   const getListingPrice = (key) => {
-    if (!product.price) return "";
+    const productToUse = displayedProduct || product;
+    if (!productToUse.price) return "";
 
     let price = "";
-    const priceDetails = product.price[key];
+    const priceDetails = productToUse.price[key];
 
     switch (listingPrice) {
       case "min":
@@ -203,18 +204,14 @@ const ProductCard = ({
   const colorVariants = useMemo(() => {
     const variants = product.variants?.find(
       (variant) =>
-        variant.display_type === "color" || variant.display_type === "image"
+        variant.display_type === "color" || variant.display_type === "image" || variant.display_type === "text"
     );
-
-
     if (!variants?.items?.length) {
       return { items: [], count: 0, defaultVariant: null, hasVariants: false };
     }
-
     const defaultVariant = variants.items.find(
       (variant) => product.slug === variant.slug
     );
-
     return {
       items: variants.items,
       count: variants.items.length,
@@ -237,6 +234,9 @@ const ProductCard = ({
       slug: currentShade.slug ?? product.slug,
       name: currentShade.name ?? product.name,
       media: currentShade.medias?.length ? currentShade.medias : product.media,
+      price: currentShade.price ?? product.price,
+      discount: currentShade.discount ?? product.discount,
+      brand: currentShade.brand ?? product.brand,
     };
   }, [product, currentShade]);
 
@@ -277,6 +277,10 @@ const ProductCard = ({
     product?.name,
   ]);
 
+  const allMediaImages = useMemo(() => {
+    return getProductImages(currentShade);
+  }, [currentShade, getProductImages]);
+
   // Optimized variant display order with memoization
   const orderedVariants = useMemo(() => {
     if (!colorVariants.hasVariants) return [];
@@ -289,38 +293,7 @@ const ProductCard = ({
 
   // =================== END OPTIMIZED VARIANT FUNCTIONALITY ===================
 
-  // Get all media images for the carousel
-  // Combine images from current shade (if exists) and product media, then deduplicate
-  const allMediaImages = useMemo(() => {
-    // Get images from current shade (if it exists and has medias)
-    const currentShadeImages = currentShade ? getProductImages(currentShade) : [];
 
-    // Get fallback images from product media
-    const productMediaImages = getProductImages(null);
-
-    // Combine all images and remove duplicates by URL
-    const imageMap = new Map();
-
-    // First add product media images (base images)
-    productMediaImages.forEach((img) => {
-      if (img?.url) {
-        imageMap.set(img.url, img);
-      }
-    });
-
-    // Then add current shade images (variant-specific images, will override if same URL)
-    currentShadeImages.forEach((img) => {
-      if (img?.url) {
-        imageMap.set(img.url, img);
-      }
-    });
-
-    // Return array of unique images
-    const uniqueImages = Array.from(imageMap.values());
-
-    // Ensure we have at least one image (fallback to product media)
-    return uniqueImages.length > 0 ? uniqueImages : productMediaImages;
-  }, [currentShade, getProductImages]);
 
   // Determine if autoplay should be active
   const shouldAutoplay = useMemo(() => {
@@ -450,8 +423,12 @@ const ProductCard = ({
     }
   }, [isImageHover, allMediaImages.length]);
 
-  const hasDiscount =
-    getListingPrice("effective") !== getListingPrice("marked");
+  const hasDiscount = useMemo(() => {
+    const productToUse = displayedProduct || product;
+    if (!productToUse.price) return false;
+    return productToUse.price.effective?.min !== productToUse.price.marked?.min ||
+      productToUse.price.effective?.max !== productToUse.price.marked?.max;
+  }, [displayedProduct, product]);
 
   const isFollowed = useMemo(() => {
     return !!followedIdList?.includes(product?.uid);
@@ -506,6 +483,7 @@ const ProductCard = ({
       if (variant.uid !== currentShade?.uid) {
         setSelectedVariant(variant);
       }
+      console.log("variant", variant);
     },
     [currentShade?.uid]
   );
@@ -520,12 +498,14 @@ const ProductCard = ({
     onClick(e);
   };
 
+
+
   return (
     <div
       className={`${styles.productCard} ${!product.sellable ? styles.disableCursor : ""
         } ${styles[customClass[0]]} ${styles[customClass[1]]} ${styles[customClass[2]]
         } ${styles.animate} ${gridClass} ${isSlider ? styles.sliderCard : ""}`}
-      onClick={handleCardClick}
+
       onMouseEnter={handleMouseEnterInProductCard}
       onMouseLeave={handleMouseLeaveInProductCard}
     >
@@ -534,149 +514,156 @@ const ProductCard = ({
         onMouseEnter={handleImageMouseEnter}
         onMouseLeave={handleImageMouseLeave}
       >
-        {!isMobile && showImageOnHover && imageData.hoverUrl && (
-          <div
-          >
-            <FyImage
-              src={imageData.hoverUrl}
-              alt={imageData.hoverAlt}
-              aspectRatio={aspectRatio}
-              isImageFill={isImageFill}
-              backgroundColor={imageBackgroundColor}
-              isFixedAspectRatio={true}
-              customClass={`${styles.productImage} ${styles.hoverImage}`}
-              sources={imgSrcSet}
-              defer={true}
-            />
 
-          </div>
-        )}
-        <>
-          <div
-            className={`${styles.imageWrapper} bg-red-600 ${isImageHover && allMediaImages.length > 1 ? styles.imageWrapperHover : ""
-              }`}
-          >
+        <FDKLink to={`/product/${displayedProduct.slug}`}>
+          {!isMobile && showImageOnHover && imageData.hoverUrl && (
             <div
             >
               <FyImage
-                src={imageData.url}
-                alt={imageData.alt}
+                src={imageData.hoverUrl}
+                alt={imageData.hoverAlt}
                 aspectRatio={aspectRatio}
-                mobileAspectRatio={mobileAspectRatio}
                 isImageFill={isImageFill}
                 backgroundColor={imageBackgroundColor}
                 isFixedAspectRatio={true}
-                customClass={`${styles.productImage} ${styles.mainImage}`}
+                customClass={`${styles.productImage} ${styles.hoverImage}`}
                 sources={imgSrcSet}
-                defer={false}
+                defer={true}
               />
+
             </div>
-
-
-            {/* Slider Container */}
-            {allMediaImages.length > 1 && (
+          )}
+          <>
+            <div
+              className={`${styles.imageWrapper} bg-red-600 ${isImageHover && allMediaImages.length > 1 ? styles.imageWrapperHover : ""
+                }`}
+            >
               <div
-                className={`${styles.mediaSliderContainer} ${styles.hideOnTablet} ${isImageHover && isAutoplaySlider ? styles.mediaSliderContainerHover : ""}`}
               >
-                {/* Progress Bars - One for each image */}
-                {shouldAutoplay && (
-                  <div className={styles.progressBarsContainer}>
-                    {allMediaImages.map((media, index) => {
-                      // Handle infinite loop - normalize slide index to 0-based
-                      // Ensure we handle negative values correctly
-                      const normalizedSlide = ((currentMediaSlide % allMediaImages.length) + allMediaImages.length) % allMediaImages.length;
-                      // Only the progress bar matching the current slide should be active
-                      const isActive = index === normalizedSlide;
-                      // Only mark as completed if we're in the same cycle and slide has progressed past this index
-                      const isCompleted = normalizedSlide > index;
+                <FyImage
+                  src={imageData.url}
+                  alt={imageData.alt}
+                  aspectRatio={aspectRatio}
+                  mobileAspectRatio={mobileAspectRatio}
+                  isImageFill={isImageFill}
+                  backgroundColor={imageBackgroundColor}
+                  isFixedAspectRatio={true}
+                  customClass={`${styles.productImage} ${styles.mainImage}`}
+                  sources={imgSrcSet}
+                  defer={false}
+                />
+              </div>
 
-                      // Use keys that include animation cycle to force restart when slide becomes active
-                      // This ensures smooth animation restart without lag
-                      const progressBarKey = isActive
-                        ? `active-${index}-${progressKey}-${animationCycleRef.current}`
-                        : `inactive-${index}-${progressKey}`;
 
-                      return (
-                        <div
-                          key={progressBarKey}
-                          className={`${styles.sliderProgressBar} ${isActive ? styles.active : ""} ${isCompleted ? styles.completed : ""}`}
-                        />
-                      );
-                    })}
-                  </div>
-                )}
-                <Slider
-                  {...sliderConfig}
-                  ref={mediaSliderRef}
+              {/* Slider Container */}
+              {allMediaImages.length > 1 && (
+                <div
+                  className={`${styles.mediaSliderContainer} ${styles.hideOnTablet} ${isImageHover && isAutoplaySlider ? styles.mediaSliderContainerHover : ""}`}
                 >
-                  {allMediaImages.map((media, index) => (
-                    <div key={index} className={styles.mediaSlide}>
-                      <FyImage
-                        src={media.url}
-                        alt={media.alt || `${product?.brand?.name} | ${product?.name}`}
-                        aspectRatio={aspectRatio}
-                        mobileAspectRatio={mobileAspectRatio}
-                        isImageFill={isImageFill}
-                        backgroundColor={imageBackgroundColor}
-                        isFixedAspectRatio={true}
-                        customClass={styles.productImage}
-                        sources={imgSrcSet}
-                        defer={index === 0 ? false : true}
-                      />
+                  {/* Progress Bars - One for each image */}
+                  {shouldAutoplay && (
+                    <div className={styles.progressBarsContainer}>
+                      {allMediaImages.map((media, index) => {
+                        // Handle infinite loop - normalize slide index to 0-based
+                        // Ensure we handle negative values correctly
+                        const normalizedSlide = ((currentMediaSlide % allMediaImages.length) + allMediaImages.length) % allMediaImages.length;
+                        // Only the progress bar matching the current slide should be active
+                        const isActive = index === normalizedSlide;
+                        // Only mark as completed if we're in the same cycle and slide has progressed past this index
+                        const isCompleted = normalizedSlide > index;
+
+                        // Use keys that include animation cycle to force restart when slide becomes active
+                        // This ensures smooth animation restart without lag
+                        const progressBarKey = isActive
+                          ? `active-${index}-${progressKey}-${animationCycleRef.current}`
+                          : `inactive-${index}-${progressKey}`;
+
+                        return (
+                          <div
+                            key={progressBarKey}
+                            className={`${styles.sliderProgressBar} ${isActive ? styles.active : ""} ${isCompleted ? styles.completed : ""}`}
+                          />
+                        );
+                      })}
                     </div>
-                  ))}
-                </Slider>
-              </div>
-            )}
+                  )}
+                  <Slider
+                    {...sliderConfig}
+                    ref={mediaSliderRef}
+                  >
+                    {allMediaImages.map((media, index) => (
+                      <div key={index} className={styles.mediaSlide}>
+                        <FyImage
+                          src={media.url}
+                          alt={media.alt || `${product?.brand?.name} | ${product?.name}`}
+                          aspectRatio={aspectRatio}
+                          mobileAspectRatio={mobileAspectRatio}
+                          isImageFill={isImageFill}
+                          backgroundColor={imageBackgroundColor}
+                          isFixedAspectRatio={true}
+                          customClass={styles.productImage}
+                          sources={imgSrcSet}
+                          defer={index === 0 ? false : true}
+                        />
+                      </div>
+                    ))}
+                  </Slider>
+                </div>
+              )}
 
-            {isAddToCartOpen && (
-              <div
-                className={styles.addToCartModalWrapper}
-                onClick={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                }}
-                onMouseDown={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  setIsHoverOnProductCard(false);
-                }}
-                onMouseUp={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  setIsHoverOnProductCard(true);
-                }}
-              >
-                <Modal
-                  isOpen={isAddToCartOpen}
-                  closeDialog={restAddToModalProps?.handleClose}
-                  containerClassName={styles.addToCartModalContainer}
-                  customClassName={styles.addToCartModalCustomClassName}
-                  hideHeader={true}
+              {isAddToCartOpen && (
+                <div
+                  className={styles.addToCartModalWrapper}
+                  onMouseDown={(e) => {
+                    setIsHoverOnProductCard(false);
+                  }}
+                  onMouseUp={(e) => {
+                    setIsHoverOnProductCard(true);
+                  }}
                 >
-                  <AddToCart
-                    {...restAddToModalProps}
-                    globalConfig={globalConfig}
-                  />
-                </Modal>
-              </div>
-            )}
-          </div>
-          {/* Add to Cart Button */}
+                  <OutsideClickHandler
+                    onOutsideClick={restAddToModalProps?.handleClose}
+                  >
+                    <Modal
+                      isOpen={isAddToCartOpen}
+                      closeDialog={restAddToModalProps?.handleClose}
+                      containerClassName={styles.addToCartModalContainer}
+                      customClassName={styles.addToCartModalCustomClassName}
+                      hideHeader={true}
+                      disableScrollLock={true}
+                      isCancellable={true}
+                      notCloseOnclickOutside={false}
+                    >
+                      <AddToCart
+                        {...restAddToModalProps}
+                        globalConfig={globalConfig}
+                      />
+                    </Modal>
+                  </OutsideClickHandler>
+                </div>
+              )}
+            </div>
+            {/* Add to Cart Button */}
 
-          <div className={`${styles.addToCartContainer} ${styles.hideOnTablet}`}>
-            {showAddToCart && isHoverOnProductCard && (
-              <button
-                // className={styles.addToCart}
-                className="flex items-center gap-2 bg-[#222222] text-white px-4 py-2 cursor-pointer w-full justify-center "
-                onClick={handleAddToCartClick}
-              >
-                <CartIcon width={20} height={20} fill="#ffffff" />
-                <span className="text-[14.5px] leading-[20.71px] tracking-[-0.24px] p-[] font-medium">Select options</span>
-              </button>
-            )}
-          </div>
-        </>
+            <div className={`${styles.addToCartContainer} ${styles.hideOnTablet}`}>
+              {showAddToCart && isHoverOnProductCard && (
+                <button
+                  // className={styles.addToCart}
+                  className="flex items-center gap-2 bg-[#222222] text-white px-4 py-2 cursor-pointer w-full justify-center "
+                  onClick={handleAddToCartClick}
+                >
+
+                  <CartIcon width={20} height={20} fill="#ffffff" />
+                  <span className="text-[14.5px] leading-[20.71px] tracking-[-0.24px] p-[] font-medium">Select options</span>
+                  <div>
+
+                  </div>
+                </button>
+              )}
+            </div>
+          </>
+        </FDKLink>
+
 
 
         {isWishlistIcon && (
@@ -721,20 +708,26 @@ const ProductCard = ({
         className={`${styles.productDescContainer} ${customeProductDescContainerClass}`}
       >
         <div className={styles.productDesc}>
-          {isBrand && product.brand && (
-            <h3 className={styles.productBrand}>{product.brand.name}</h3>
+
+          <FDKLink to={`/product/${displayedProduct.slug}`}>
+            <h5
+              className={`${styles.productName} ${styles.b2} ${centerAlign ? styles.centerAlign : ""}`}
+              title={displayedProduct.name}
+            >
+              {displayedProduct.name}
+            </h5>
+          </FDKLink>
+
+
+          {isBrand && displayedProduct.brand && (
+            <h3 className={styles.productBrand}>{displayedProduct.brand.name}</h3>
           )}
-          <h5
-            className={`${styles.productName} ${styles.b2} ${centerAlign ? styles.centerAlign : ""}`}
-            title={product.name}
-          >
-            {product.name}
-          </h5>
+
           {isPrice && (
             <div
               className={`${styles.productPrice} ${centerAlign ? styles.center : ""}`}
             >
-              {product?.price?.effective && (
+              {displayedProduct?.price?.effective && (
                 <span
                   className={`${styles["productPrice--sale"]} ${hasDiscount ? "text-[#ff3300]" : "text-[#222222]"}`}
                 >
@@ -748,27 +741,30 @@ const ProductCard = ({
                   <ForcedLtr text={getListingPrice("marked")} />
                 </span>
               )}
-              {product.discount && (
+              {displayedProduct.discount && (
                 <span
                   className={`${styles["productPrice--discount"]}   ${centerAlign ? styles["productPrice--textCenter"] : ""}`}
                 >
-                  ({product.discount})
+                  ({displayedProduct.discount})
                 </span>
               )}
             </div>
           )}
 
           {/* OPTIMIZED COLOR VARIANTS SECTION */}
-          {colorVariants.hasVariants && showColorVariants && (
+          {colorVariants.hasVariants && true && (
             <div className={styles.productVariants}>
               <div className={styles.colorVariants}>
                 {orderedVariants.slice(0, 4).map((variant) => {
                   const isSelected = currentShade?.uid === variant.uid;
+                  // Check if color is white (handle various formats: fff, ffffff, FFF, FFFFFF)
+                  const colorHex = variant.color?.toLowerCase() || "";
+                  const isWhite = colorHex === "fff" || colorHex === "ffffff" || colorHex === "white" || colorHex === "";
 
                   return (
                     <div
                       key={variant.uid}
-                      className={`${styles.colorDot} ${isSelected ? styles.currentColor : ""}`}
+                      className={`${styles.colorDot} ${isSelected ? styles.currentColor : ""} ${isWhite ? styles.whiteColor : ""}`}
                       style={{ "--color": `#${variant.color}` }}
                       title={variant.color_name || "Color variant"}
                       onClick={(e) => handleVariantClick(e, variant)}
@@ -787,6 +783,8 @@ const ProductCard = ({
               </div>
             </div>
           )}
+
+
         </div>
 
       </div>

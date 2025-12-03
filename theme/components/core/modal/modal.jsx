@@ -49,6 +49,7 @@ function Modal({
   customClassName,
   notCloseOnclickOutside,
   hideCloseIcon = false,
+  disableScrollLock = false,
 }) {
   const modalRef = useRef(null);
   const modalContainerRef = useRef(null);
@@ -80,6 +81,10 @@ function Modal({
 
   useEffect(() => {
     if (!isRunningOnClient()) return;
+
+    // Skip scroll locking if disableScrollLock is true
+    if (disableScrollLock) return;
+
     const openModals = document.querySelectorAll(`.${styles.modalContainer}`);
 
     if (isOpen) {
@@ -96,7 +101,7 @@ function Modal({
         document.body.style.overflow = "unset";
       }
     };
-  }, [isOpen]);
+  }, [isOpen, disableScrollLock]);
 
   const customHeaderClass = useMemo(
     () => `${styles.modalHeader} ${headerClassName ?? ""}`,

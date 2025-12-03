@@ -192,21 +192,33 @@
       gap: 4px;
 
       .productBrand {
-        margin-bottom: 4px;
-        .text-line-clamp();
-        color: @TextBody;
-        font-size: 16px;
-        font-weight: 600;
-        line-height: 18px;
+        color: #595959;
+        font-family: Poppins;
+        font-weight: 400;
+        font-size: 14.5px;
+        line-height: 20.71px;
+        letter-spacing: 0%;
+        text-transform: uppercase;
+        @media (max-width: 1024px) {
+          font-size: 13px;
+          line-height: 18.57px;
+        }
       }
       .productName {
+        color: #222222;
         font-family: Poppins;
-        font-weight: 500;
+        font-weight: 400;
         font-size: 14.5px;
         line-height: 21.75px;
         letter-spacing: 0%;
-        vertical-align: middle;
-        color: #1f1919;
+        @media (max-width: 1024px) {
+          font-family: Poppins;
+          font-weight: 400;
+          font-size: 13px;
+          line-height: 18.57px;
+          letter-spacing: 0%;
+          text-transform: capitalize;
+        }
 
         &.centerAlign {
           text-align: center;
@@ -218,10 +230,16 @@
         gap: 4px;
         align-items: baseline;
         font-family: @FontFamily;
+        color: #222222;
         font-weight: 500;
         font-size: 14.5px;
         line-height: 20.71px;
         letter-spacing: -0.24px;
+        @media (max-width: 1024px) {
+          font-size: 13px;
+          line-height: 18.57px;
+          letter-spacing: 0%;
+        }
 
         &--textCenter {
           text-align: center;
@@ -269,6 +287,22 @@
             &:hover {
               // transform: scale(1.1);
               z-index: 10;
+            }
+
+            // White color variant - add grey background/border for visibility
+            &.whiteColor {
+              border: 1px solid #c7c7c7;
+              background-color: #f5f5f5;
+
+              &.currentColor {
+                border: 1px solid @TextHeading; // Black outer ring
+                background-color: transparent;
+
+                &::before {
+                  background-color: #f5f5f5; // Grey background for white color
+                  border: 1px solid #c7c7c7; // Grey border for visibility
+                }
+              }
             }
 
             // Only current color gets black outer ring with inner color
@@ -322,8 +356,8 @@
       flex-direction: row;
 
       .imageContainer {
-        flex: 0 0 32%;
-        max-width: 32%;
+        flex: 0 0 35%;
+        max-width: 35%;
       }
 
       .productDescContainer {
@@ -355,9 +389,7 @@
           .productBrand {
             margin-bottom: 0px;
           }
-          .productName {
-            margin-bottom: 7px;
-          }
+
           .productPrice {
             .productPrice--discount {
               flex: 0 0 100%;
@@ -422,9 +454,6 @@
         }
       }
       .productDesc {
-        .productName {
-          margin-bottom: 9px;
-        }
       }
     }
     &.tablet-grid-3-card {
@@ -447,9 +476,6 @@
         }
       }
       .productDesc {
-        .product-name {
-          // margin-bottom: 5px;
-        }
       }
     }
   }
@@ -477,9 +503,6 @@
         }
       }
       .productDesc {
-        .productName {
-          margin-bottom: 9px;
-        }
       }
     }
     &.desktop-grid-4-card {
@@ -489,12 +512,6 @@
         // .addToCart {
         //   width: 100%;
         // }
-
-        .productDesc {
-          .productName {
-            // margin-bottom: 5px;
-          }
-        }
       }
 
       .imageContainer {

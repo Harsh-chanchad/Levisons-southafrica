@@ -193,17 +193,20 @@ function FilterList({
                           style={{ backgroundColor: `#${filterItem.value}` }}
                         ></div>
                       )} */}
-                      <div
-                        className={`${styles["filter__item--value"]} ${styles["caption-normal"]
-                          } ${isFilterSelected(filterItem) ? styles.active : ""}`}
-                      >
-                        {filterItem.display}
+                      <div className="flex items-center gap-2 w-full justify-between">
+                        <div
+                          className={`${styles["filter__item--value"]} ${styles["caption-normal"]
+                            } ${isFilterSelected(filterItem) ? styles.active : ""}`}
+                        >
+                          {filterItem.display}
+                        </div>
+                        <div
+                          className={`${styles["filter__item--count"]} ${styles["caption-normal"]}`}
+                        >
+                          ({filterItem.count || 0})
+                        </div>
                       </div>
-                      <div
-                        className={`${styles["filter__item--count"]} ${styles["caption-normal"]}`}
-                      >
-                        ({filterItem.count || 0})
-                      </div>
+
                     </div>
                   </li>
                 ))

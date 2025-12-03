@@ -1,10 +1,21 @@
 @import "../../styles/main.less";
 
 .containerClassName {
-  max-width: 365px;
+  max-width: 330px;
   width: 100%;
 }
 
 .filterItem {
   border-bottom: 1px solid #c7c7c7;
+}
+
+.bodyClassName {
+  height: 100vh;
+  overflow-y: auto;
+}
+
+.headerClassName {
+  @media (max-width: 1024px) {
+    border-bottom: 1px solid #c5c5c5;
+  }
 }

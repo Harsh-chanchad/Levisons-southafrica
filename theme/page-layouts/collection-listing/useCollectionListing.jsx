@@ -98,8 +98,8 @@ const useCollectionListing = ({ fpi, slug, props }) => {
   const {
     user_plp_columns = {
       desktop: 3,
-      tablet: Number(grid_tablet),
-      mobile: Number(grid_mob),
+      tablet: 3,
+      mobile: 2,
     },
   } = useGlobalStore(fpi?.getters?.CUSTOM_VALUE) ?? {};
 
