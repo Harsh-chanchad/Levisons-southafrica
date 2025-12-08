@@ -66,8 +66,11 @@ const useProductDescription = ({
   });
   const pincodeInput = usePincodeInput();
 
+
+
+
+
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
-  const [currentSize, setCurrentSize] = useState(null);
   const [followed, setFollowed] = useState(false);
   const [offers, setOffers] = useState({});
   const [allStoresInfo, setAllStoresInfo] = useState({});
@@ -87,6 +90,19 @@ const useProductDescription = ({
     isPageLoading && !isEmptyOrNull(cachedProductData)
       ? cachedProductData
       : PRODUCT?.product_details || {};
+
+  const selectDefaultSize = () => {
+    const sizes = product_details?.sizes?.sizes || [];
+    const availableSizes = sizes.filter((size) => size?.is_available && size?.quantity > 0);
+    if (availableSizes.length > 0) {
+      return availableSizes[0];
+    }
+    return null;
+  };
+  const [currentSize, setCurrentSize] = useState(selectDefaultSize() || null);
+
+
+
 
   const product_meta =
     isPageLoading && !isEmptyOrNull(cachedProductData)
@@ -213,7 +229,7 @@ const useProductDescription = ({
                     setBundleProducts(data.bundleItems.items);
                   }
                 })
-                .catch((err) => {});
+                .catch((err) => { });
             }
           }
         })
@@ -292,7 +308,7 @@ const useProductDescription = ({
       if (isEmptyOrNull(selectedFO)) {
         setPincodeErrorMessage(
           res?.errors?.[0]?.message ||
-            t("resource.product.product_not_serviceable")
+          t("resource.product.product_not_serviceable")
         );
       } else {
         setSelectPincodeError(false);
@@ -365,7 +381,7 @@ const useProductDescription = ({
         if (errors) {
           setPincodeErrorMessage(
             errors?.[0]?.message ||
-              t("resource.common.address.pincode_verification_failure")
+            t("resource.common.address.pincode_verification_failure")
           );
         }
         if (data?.locality && postCode === locationPincode) {
@@ -466,7 +482,7 @@ const useProductDescription = ({
           }
           showSnackbar(
             translateDynamicLabel(outRes?.data?.addItemsToCart?.message, t) ||
-              t("resource.common.add_to_cart_success"),
+            t("resource.common.add_to_cart_success"),
             "success"
           );
           if (buyNow) {
@@ -497,7 +513,7 @@ const useProductDescription = ({
   return {
     isProductDataLoading,
     productDetails: product_details || {},
-    productMeta: product_meta?.sizes || {},
+    productMeta: product_details?.sizes || {},
     productPriceBySlug,
     setProductPriceBySlug,
     currentImageIndex,

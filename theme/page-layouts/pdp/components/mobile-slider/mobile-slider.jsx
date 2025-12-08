@@ -35,7 +35,7 @@ function MobileSlider({
   const { t } = useGlobalTranslation("translation");
   const { isRTL } = useLocaleDirection();
   const settings = {
-    dots: true,
+    dots: false,
     infinite: images?.length > 1,
     slidesToShow: 1,
     slidesToScroll: 1,
@@ -58,9 +58,12 @@ function MobileSlider({
       {
         breakpoint: 480,
         settings: {
-          centerMode: false,
-        },
-      },
+          arrows: false,
+          centerMode: true,
+          centerPadding: '30px',
+          slidesToShow: 1
+        }
+      }
     ],
     rtl: isRTL,
   };
@@ -173,7 +176,7 @@ function MobileSlider({
                         muted={isMute}
                         onClick={pauseVideo}
                         onEnded={onVideoEnd}
-                        // onLoadedData={videoLoaded(i)}
+                      // onLoadedData={videoLoaded(i)}
                       >
                         <source src={media?.url} type="video/mp4" />
                       </video>
@@ -219,7 +222,7 @@ function MobileSlider({
                 {t("resource.product.made_to_order")}
               </div>
             )}
-            <button
+            {/* <button
               type="button"
               aria-label="Wishlist"
               className={`${followed ? styles.activeWishlist : ""} ${styles.wishlistIcon}`}
@@ -228,7 +231,7 @@ function MobileSlider({
               }
             >
               <WishlistIcon isActive={followed} />
-            </button>
+            </button> */}
           </div>
         ))}
       </Slider>

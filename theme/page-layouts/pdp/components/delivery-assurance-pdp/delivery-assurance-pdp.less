@@ -1,0 +1,102 @@
+@import "../../../../styles/main.less";
+
+.deliveryAssuranceContainer {
+  background: #ffffff;
+  padding: 7.5rem 0;
+  box-sizing: border-box;
+  width: 100%;
+}
+
+.deliveryAssuranceGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2rem;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 0 2.15%;
+  box-sizing: border-box;
+
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr;
+    gap: 3rem;
+    padding: 0 1rem;
+  }
+}
+
+.assuranceBlock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.iconWrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1.5rem;
+  flex-shrink: 0;
+}
+
+.icon {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+}
+
+.contentWrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  padding: 0 0.75rem;
+  box-sizing: border-box;
+}
+
+.title {
+  font-family: "Poppins", sans-serif;
+  font-style: normal;
+  font-weight: 500;
+  font-size: 0.90625rem; // 14.5px
+  line-height: 1.375rem; // 22px
+  letter-spacing: 0.0815625rem; // 1.305px
+  text-transform: uppercase;
+  color: #1f1919;
+  margin: 0 0 0.5rem 0;
+  text-align: center;
+}
+
+.description {
+  font-family: "Poppins", sans-serif;
+  font-style: normal;
+  font-weight: 400;
+  font-size: 0.90625rem; // 14.5px
+  line-height: 1.375rem; // 22px
+  color: #7b7b7b;
+  margin: 0;
+  text-align: center;
+}
+
+.descriptionLink {
+  color: #7b7b7b;
+  text-decoration: underline;
+  cursor: pointer;
+  transition: opacity 0.3s ease;
+
+  &:hover {
+    opacity: 0.8;
+  }
+}
+
+// For the bottom row item (payment methods) - spans 2 columns and centered
+.assuranceBlock:nth-child(4) {
+  grid-column: 1 / -1;
+  max-width: 66.66%;
+  margin: 0 auto;
+
+  @media (max-width: 768px) {
+    grid-column: 1;
+    max-width: 100%;
+  }
+}
