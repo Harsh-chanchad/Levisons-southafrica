@@ -87,7 +87,7 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
   const [showSizeGuide, setShowSizeGuide] = useState(false);
   const [showStoreModal, setShowStoreModal] = useState(false);
   const [isLoadingCart, setIsLaodingCart] = useState(false);
-  const [showDescription, setShowDescription] = useState(true);
+  const [showDescription, setShowDescription] = useState(false);
   const [showFullDescription, setShowFullDescription] = useState(false);
 
   const getBlockConfigValue = (block, id) => block?.props?.[id]?.value ?? "";
@@ -749,21 +749,6 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
                               >
                                 {name}
                               </h1>
-                              {/* <>
-                                  <span
-                                    className={styles.shareIcon}
-                                    onClick={() => setShowSocialLinks(true)}
-                                  >
-                                    <ShareDesktopIcon />
-                                  </span>
-                                  {showSocialLinks && (
-                                    <ShareItem
-                                      setShowSocialLinks={setShowSocialLinks}
-                                      handleShare={() => handleShare()}
-                                      description={`${t("resource.section.product.check_out")} ${productDetails?.name} ${t("resource.common.on")} ${application?.name}`}
-                                    />
-                                  )}
-                                </> */}
                             </div>
                           </div>
                         )}
@@ -1382,7 +1367,7 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
           config={props}
         />
       </div >
-      {isRunningOnClient() &&
+      {/* {isRunningOnClient() &&
         document?.getElementById("sticky-add-to-cart") &&
         !isPageLoading &&
         !disable_cart &&
@@ -1432,7 +1417,7 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
           />,
           document?.getElementById("sticky-add-to-cart")
         )
-      }
+      } */}
       <MoreOffers
         isOpen={showMoreOffers}
         onCloseDialog={() => setShowMoreOffers(false)}
