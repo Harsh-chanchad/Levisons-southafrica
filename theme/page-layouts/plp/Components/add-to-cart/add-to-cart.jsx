@@ -220,9 +220,9 @@ const AddToCart = ({
               >
                 <p className={`${styles.sizeSelection__label}`}>
                   <span>
-                    {t("resource.product.style")}:{" "}
-                    {Boolean(selectedSize) &&
-                      `${t("resource.common.size")} (${selectedSize})`}
+                    {/* {t("resource.product.style")}:{" "} */}
+                    Size
+                    {selectedSize}
                   </span>
                 </p>
                 {pageConfig?.show_size_guide &&

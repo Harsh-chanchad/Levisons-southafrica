@@ -76,9 +76,11 @@
 }
 
 .mainContainer {
-  padding: 1rem 2.5rem 0;
+  // padding: 1rem 2.5rem 0;
   color: @TextBody;
-  margin-bottom: 2rem;
+  // margin-bottom: 2rem;
+  margin: 0 auto;
+  max-width: 1440px;
 
   .isDesktop {
     display: block;
@@ -104,12 +106,22 @@
     display: flex;
     justify-content: space-between;
     box-sizing: border-box;
+    margin: 0 88px;
+    padding: 23px 0 0 0;
+    @media (min-width: 769px) and (max-width: 1024px) {
+      margin: 0 45px;
+    }
+    @media (min-width: 1025px) and (max-width: 1200px) {
+      margin: 0 64px;
+    }
     @media @tablet {
       flex-direction: column;
+      padding: 0;
+      margin: 0;
     }
     .left {
-      width: 58.18%;
-      margin-inline-end: 40px;
+      width: 50%;
+      // margin-inline-end: 40px;
 
       @media @tablet {
         width: 100%;
@@ -117,9 +129,16 @@
       }
     }
     .right {
-      width: 41.82%;
+      width: 50%;
       box-sizing: border-box;
       position: relative;
+      padding: 0 90px;
+      @media (min-width: 769px) and (max-width: 1024px) {
+        padding: 0 45px;
+      }
+      @media (min-width: 1025px) and (max-width: 1200px) {
+        padding: 0 64px;
+      }
 
       .zoomContainer {
         position: absolute;
@@ -142,7 +161,8 @@
       @media @tablet {
         width: 100%;
         box-sizing: border-box;
-        margin-top: 16px;
+        padding: 0;
+        // margin-top: 16px;
       }
 
       .preview {
@@ -153,23 +173,40 @@
         width: 100%;
       }
       .product {
+        padding-left: 43px;
         @media @mobile {
-          padding: 0 1rem;
+          padding: 30px 16px 0 16px;
         }
         @media @tablet-strict {
-          padding: 0 1.5rem;
+          padding: 30px 16px 0 16px;
         }
 
         .titleBlock {
-          @media @tablet {
-            margin-top: 8px;
+          // @media @tablet {
+          //   margin-top: 8px;
+          // }
+          display: flex;
+          flex-direction: column;
+          gap: 16px;
+          margin-bottom: 20px;
+          @media (min-width: 769px) {
+            margin-bottom: 24px;
+            gap: 22px;
           }
+
           .productBrand {
-            .text-line-clamp();
-            color: @TextBody;
-            font-size: 16px;
-            font-weight: 600;
-            line-height: normal;
+            font-family: "Poppins";
+            font-weight: 400;
+            font-style: Regular;
+            font-size: 11.3px;
+            line-height: 18.36px;
+            letter-spacing: 1.02px;
+            text-transform: uppercase;
+            color: @fontColor;
+
+            &:hover {
+              border-bottom: 1px solid @fontColor;
+            }
           }
           .productTitleWrapper {
             display: flex;
@@ -178,11 +215,16 @@
 
             .productTitle {
               flex: 1;
-              line-height: 43px;
-              position: relative;
-              .text-line-clamp(2);
+              font-family: Tenor Sans;
+              font-weight: 400;
+              font-style: Regular;
+              font-size: 22px;
+              line-height: 30.25px;
+              letter-spacing: 0%;
               @media @tablet {
-                line-height: 37px;
+                font-size: 17px;
+                line-height: 23.38px;
+                letter-spacing: 0%;
               }
             }
             .shareIcon {
@@ -253,17 +295,29 @@
           }
         }
         &__price {
-          font-size: 1rem;
+          font-size: 16px;
+          font-weight: 400;
+          line-height: 16px;
+          letter-spacing: 1.44px;
           display: flex;
           align-items: center;
           flex-wrap: wrap;
           row-gap: 8px;
-          min-height: 23px;
-          margin: 16px 0 2px;
+          font-family: Poppins;
+          // padding: 8px 0 6px 0;
+          color: @fontColor;
+          gap: 10px;
+
           .mrpStrike {
             position: relative;
             display: flex;
             margin-inline-end: 8px;
+            font-size: 16px;
+            font-weight: 400;
+            line-height: 16px;
+            letter-spacing: 1.44px;
+            color: @fontColor;
+            font-family: Poppins;
 
             &::after {
               content: "";
@@ -281,52 +335,68 @@
             }
           }
 
-          @media @tablet {
-            margin: 8px 0 4px;
-          }
+          // @media @tablet {
+          //   margin: 8px 0 4px;
+          // }
 
           &--effective {
-            line-height: 23px;
-            min-height: 23px;
-            margin-inline-end: 4px;
-
-            @media @tablet {
-              line-height: 19px;
-              min-height: 19px;
+            color: @fontColor;
+            font-size: 16px;
+            font-weight: 400;
+            line-height: 16px;
+            letter-spacing: 1.44px;
+            @media (min-width: 769px) {
+              font-size: 17px;
+              line-height: 17px;
+              letter-spacing: 1.58px;
             }
+
+            // @media @tablet {
+            //   line-height: 19px;
+            //   min-height: 19px;
+            // }
           }
 
           &--marked {
-            color: @TextLabel;
+            color: @fontColor;
             font-weight: 400;
-            font-size: 12px;
-            line-height: 14px;
-            letter-spacing: -0.02em;
+            font-size: 16px;
+            font-weight: 400;
+            line-height: 16px;
+            letter-spacing: 1.44px;
+            font-family: Poppins;
+            @media (min-width: 769px) {
+              font-size: 17px;
+              line-height: 17px;
+              letter-spacing: 1.58px;
+            }
           }
 
           &--discount {
-            padding: 0.25rem 0.5rem;
-            border-radius: 4px;
-            background-color: @SaleBadgeBackground;
-            color: @SaleDiscountText;
-            font-size: 12px;
+            color: @fontColor;
+            font-size: 16px;
+            font-weight: 400;
+            line-height: 16px;
+            letter-spacing: 1.44px;
             display: inline-block;
-
-            @media @tablet {
-              margin-inline-start: 0.5rem;
+            font-family: Poppins;
+            @media (min-width: 769px) {
+              font-size: 17px;
+              line-height: 17px;
+              letter-spacing: 1.58px;
             }
           }
           .mrpLabel {
-            color: var(--textLabel, #7d7676);
+            color: @fontColor;
+            font-size: 16px;
             font-weight: 400;
-            font-size: 12px;
-            line-height: 14px;
-            letter-spacing: -0.02em;
-            &--effective {
-              margin-inline-end: 4px;
-            }
-            &--marked {
-              margin-inline-end: 0.25rem;
+            line-height: 16px;
+            letter-spacing: 1.44px;
+            font-family: Poppins;
+            @media (min-width: 769px) {
+              font-size: 17px;
+              line-height: 17px;
+              letter-spacing: 1.58px;
             }
           }
         }
@@ -359,8 +429,15 @@
 .sizeCartContainer {
   display: flex;
   justify-content: space-between;
-  margin-top: 24px;
-
+  flex-direction: column;
+  width: 100%;
+  gap: 10px;
+  padding: 4px 0 0 0;
+  margin-top: 11px;
+  // margin-top: 24px;
+  @media (min-width: 769px) {
+    gap: 16px;
+  }
   &--collapse {
     @media @tablet {
       display: none;
@@ -373,13 +450,13 @@
       margin-top: 0;
     }
 
-    &--ml-12 {
-      margin-inline-start: 12px;
+    // &--ml-12 {
+    //   margin-inline-start: 12px;
 
-      @media @tablet {
-        margin-inline-start: 8px;
-      }
-    }
+    //   @media @tablet {
+    //     margin-inline-start: 8px;
+    //   }
+    // }
   }
 
   .sizeWrapper {
@@ -406,40 +483,97 @@
       flex-basis: 40%;
     }
 
-    .sizeButton {
-      padding: 11px 16px;
-      border: 0.8px solid @DividerStokes;
-      border-radius: @ButtonRadius;
-      background-color: @ThemeAccentL4;
-      width: 100%;
-      height: 100%;
+    .sizeFieldset {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      height: 86.34px;
+      border: none;
+      padding: 0;
+      margin: 0;
+      border-radius: 3px;
+    }
+
+    .sizeLabel {
+      font-family: "Poppins";
+      font-style: normal;
       font-weight: 500;
-      font-size: 14px;
-      line-height: 16px;
-      letter-spacing: -0.02em;
+      font-size: 12px;
+      line-height: 18px;
+      display: flex;
+      align-items: center;
+      letter-spacing: 1.08px;
       text-transform: uppercase;
-      color: @TextHeading;
+      color: #424242;
+      @media (min-width: 769px) {
+        font-size: 13px;
+        line-height: 19.5px;
+        letter-spacing: 1.17px;
+      }
+    }
 
-      @media @tablet {
-        font-size: 12px;
-        line-height: 14px;
+    .sizeButton {
+      position: relative;
+      border: 1px solid rgba(66, 66, 66, 0.2);
+      border-radius: 3px;
+      background-color: #ffffff;
+      padding: 0;
+      margin: 0;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+
+      &:disabled {
+        cursor: not-allowed;
+        opacity: 0.6;
       }
 
-      @media @desktop {
-        padding: 16px 16px;
+      .sizeButtonText {
+        font-family: "Poppins";
+        font-style: normal;
+        font-weight: 400;
+        font-size: 13px;
+        line-height: 16.9px;
+        letter-spacing: 0%;
+        display: flex;
+        align-items: center;
+        color: #1f1919;
+        padding: 14px 16px 14px 21px;
+        @media (min-width: 769px) {
+          font-size: 14.5px;
+          line-height: 19px;
+          letter-spacing: 0%;
+          padding: 14px 16px 14px 21px;
+        }
       }
 
-      .selectedSize {
-        text-align: start;
-        color: @TextHeading;
-        border-radius: unset;
-        .text-line-clamp();
+      .sizeArrowWrapper {
+        position: absolute;
+        right: 16px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
       }
 
       .dropdownArrow {
-        height: 24px;
-        width: 24px;
-        flex: 0 0 24px;
+        width: 20.3px;
+        height: 20.3px;
+
+        svg {
+          width: 100%;
+          height: 100%;
+
+          path,
+          line,
+          polyline {
+            stroke: #1f1919;
+            stroke-width: 1.69167px;
+          }
+        }
       }
 
       .rotateArrow {
@@ -447,11 +581,23 @@
       }
     }
     .disabledButton {
-      color: @TextDisabled;
+      .sizeButtonText {
+        color: @TextDisabled;
+      }
+
+      .dropdownArrow {
+        svg {
+          path,
+          line,
+          polyline {
+            stroke: @TextDisabled;
+          }
+        }
+      }
     }
     .sizeDropdown {
       position: absolute;
-      background-color: @DialogBackground;
+      background-color: #ffffff;
       top: calc(100% + 4px);
       min-width: 100%;
       white-space: nowrap;
@@ -462,26 +608,42 @@
       border-radius: min(@ButtonRadius, 8px);
       padding: 0.5rem;
       z-index: 1;
+      list-style: none;
+      transition: all 0.3s ease;
+      max-height: 300px;
+      overflow-y: auto;
 
       li {
         padding: 8px 12px;
         border-radius: calc(min(@ButtonRadius, 8px) / 2);
+        list-style: none;
+        font-family: "Poppins";
+        font-style: normal;
+        font-weight: 400;
+        font-size: 13px;
+        line-height: 16.9px;
+        letter-spacing: 0%;
       }
 
       .selected_size {
-        background-color: @ThemeAccentL3;
+        background-color: #222222;
+        color: #ffffff;
       }
 
       .disabled_size {
         text-decoration-line: line-through;
         color: @TextDisabled;
+        background-color: transparent;
       }
 
       .selectable_size {
         cursor: pointer;
+        color: #1f1919;
+        background-color: transparent;
 
         &:hover {
-          background-color: @HighlightColor;
+          background-color: #222222;
+          color: #ffffff;
         }
       }
     }
@@ -489,22 +651,45 @@
 
   .cartWrapper {
     flex: 2;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 16px;
+    width: 100%;
 
     &--half-width {
       flex: 1 !important;
     }
 
     .addToCart {
+      font-family: @FontFamily;
+      font-weight: 500;
+      font-style: Medium;
+      font-size: 12px;
+      line-height: 100%;
+      letter-spacing: 1.08px;
+      text-align: center;
+      text-transform: uppercase;
+      color: #b0974a;
+      border: 1px solid #b0974a;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      border-radius: 0 !important;
+
+      @media (min-width: 769px) {
+        font-size: 13px;
+        line-height: 100%;
+        letter-spacing: 1.17px;
+      }
+
       @media @desktop {
         &:hover {
           .cartIcon {
             fill: @ButtonSecondary;
           }
         }
-      }
-
-      @media @tablet {
-        display: none;
       }
 
       .cartIcon {
@@ -522,18 +707,22 @@
     }
 
     .qtyContainer {
-      height: 100%;
-      justify-content: space-between;
-      border-radius: @ButtonRadius;
-      @media @tablet {
-        padding: 12px;
-      }
-      padding: 18px 12px;
+      max-width: 103px;
+      border-radius: 0px;
+      padding: 12px;
     }
 
     .inputContainer {
       width: 100%;
       border: none;
+      outline: none;
+      border: none;
+      font-size: 14px;
+      line-height: 20px;
+      max-height: 20px;
+      color: @fontColor;
+      font-family: @FontFamily;
+      padding: 0;
     }
   }
 }
@@ -541,15 +730,11 @@
 .button {
   width: 100%;
   text-transform: uppercase;
-  padding: 20px;
+  padding: 18px 100px;
   cursor: pointer;
   transition: all 0.4s;
-  border: 0.8px solid @DividerStokes;
-  border-radius: @ButtonRadius;
-
-  @media @desktop {
-    height: 56px !important;
-  }
+  // border: 0.8px solid @DividerStokes;
+  // border-radius: @ButtonRadius;
 
   @media @tablet {
     padding: 16px;
@@ -558,14 +743,28 @@
 }
 
 .buyNow {
-  margin-top: 12px;
+  margin-top: 15px;
   display: flex;
   justify-content: center;
   align-items: center;
   border: 0.8px solid transparent;
-  svg > path {
-    fill: @ButtonSecondary;
-  }
+  background-color: #b0974a !important;
+  color: #ffffff;
+  border-radius: 0 !important;
+  padding: 18px 100px;
+  font-family: @FontFamily;
+  font-weight: 500;
+  font-style: Medium;
+  font-size: 12px !important  ;
+  line-height: 100% !important;
+  text-transform: uppercase !important;
+  letter-spacing: 1.08px !important;
+  text-align: center !important;
+  text-transform: uppercase !important;
+
+  // svg > path {
+  //   fill: @ButtonSecondary;
+  // }
   &__icon {
     width: 16px;
     height: 16px;
@@ -574,7 +773,9 @@
 
   @media @tablet {
     margin-top: 8px !important;
-    display: none !important;
+    font-size: 13px;
+    line-height: 13px;
+    letter-spacing: 1.17px;
   }
 
   .customIcon {
@@ -903,19 +1104,18 @@
   }
 
   &__block {
-    border-radius: @ButtonRadius;
-    border: 1px solid @DividerStokes;
+    border-radius: 0;
     padding: 12px;
-    min-width: 40px;
+    min-width: 60px;
     white-space: nowrap;
     text-overflow: ellipsis;
     overflow: hidden;
     position: relative;
-    color: @TextBody;
-    background-color: @PageBackground;
+    color: #1f1919;
+    background-color: #ffffff;
     &--selected {
-      background-color: @ButtonPrimary;
-      color: @ButtonSecondary;
+      background-color: #1f1919;
+      color: #ffffff;
       border: none;
     }
 
@@ -925,7 +1125,17 @@
 
     &--disable {
       cursor: default;
-      color: @TextDisabled;
+      color: #424242;
+      &::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: #1f1919;
+        transform: rotate(45deg);
+      }
     }
 
     svg {
@@ -961,5 +1171,121 @@
   z-index: @header;
   @media @desktop {
     display: none;
+  }
+}
+
+// Product Description Block
+.productDescriptionBlock {
+  box-sizing: border-box;
+  border-top: 1px solid rgba(66, 66, 66, 0.2);
+  border-bottom: 1px solid rgba(66, 66, 66, 0.2);
+  transition: all 0.3s ease;
+  overflow: hidden;
+  margin-top: 40px;
+
+  &.productDescriptionBlockClosed {
+    height: 51.5px;
+    min-height: 51.5px;
+  }
+
+  &.productDescriptionBlockOpen {
+    // height: 216px;
+    // min-height: 216px;
+  }
+
+  &.productDescriptionBlockExpanded {
+    height: auto;
+    min-height: 216px;
+  }
+}
+
+.productDescriptionHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  cursor: pointer;
+  padding: 17px 0;
+}
+
+.productDescriptionTitle {
+  display: flex;
+  align-items: center;
+  font-family: "Poppins", sans-serif;
+  font-style: normal;
+  font-weight: 500;
+  font-size: 13px;
+  line-height: 20px;
+  letter-spacing: 1.17px;
+  text-transform: uppercase;
+  color: #424242;
+}
+
+.arrowDownIcon {
+  transition: transform 0.3s ease;
+
+  &.arrowDownIconUp {
+    transform: rotate(180deg);
+  }
+}
+.productDescriptionContent {
+  padding-top: 1px;
+  transition: all 0.3s ease;
+  margin-bottom: 32px;
+
+  &.productDescriptionContentFull {
+    height: auto;
+    max-height: none;
+  }
+}
+
+.productDescriptionText {
+  width: 100%;
+  // max-width: 402.1px;
+  padding-top: 0.5px;
+  font-family: "Poppins";
+  font-style: normal;
+  letter-spacing: 0%;
+  font-weight: 400;
+  font-size: 13px;
+  line-height: 19.5px;
+  color: #424242;
+}
+
+.productDescriptionList {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.productDescriptionReadMore {
+  margin-top: 8px;
+  display: flex;
+  justify-content: center;
+  // width: 79.9px;
+  // height: 21.75px;
+}
+
+.productDescriptionReadMoreButton {
+  width: 80.22px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Poppins", sans-serif;
+  font-style: normal;
+  font-weight: 400;
+  font-size: 14.5px;
+  line-height: 22px;
+  text-align: center;
+  text-decoration-line: underline;
+  color: #424242;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  transition: opacity 0.3s ease;
+
+  &:hover {
+    opacity: 0.8;
   }
 }

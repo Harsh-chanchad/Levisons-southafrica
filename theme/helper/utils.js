@@ -244,7 +244,7 @@ export function sanitizeHTMLTag(data) {
 
 export const getProductImgAspectRatio = (
   global_config,
-  defaultAspectRatio = 0.8
+  defaultAspectRatio = 1
 ) => {
   const productImgWidth = global_config?.product_img_width;
   const productImgHeight = global_config?.product_img_height;

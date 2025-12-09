@@ -137,6 +137,10 @@ import addAddress from "../assets/images/add-address.svg";
 import returnRadioSelected from "../assets/images/reason-radio-selected.svg";
 import profileBlack from "../assets/images/profile_black.svg";
 import rightSubscribe from "../assets/images/right-subscribe.svg";
+import FreeShippingTruckClockIcon from "../assets/images/free-shipping-truck-clock.svg";
+import ReturnsExchangeBagIcon from "../assets/images/returns-exchange-bag.svg";
+import DeliveryTimeGlobeAirplaneIcon from "../assets/images/delivery-time-globe-airplane.svg";
+import PaymentMethodsPriceTagIcon from "../assets/images/payment-methods-price-tag.svg";
 
 export const svgTitleComponentsMappings = {
   "accordion-arrow": AccordionArrow,
@@ -278,4 +282,8 @@ export const svgTitleComponentsMappings = {
   returnRadioSelected,
   "profile-black": profileBlack,
   "right-subscribe": rightSubscribe,
+  "free-shipping-truck-clock": FreeShippingTruckClockIcon,
+  "returns-exchange-bag": ReturnsExchangeBagIcon,
+  "delivery-time-globe-airplane": DeliveryTimeGlobeAirplaneIcon,
+  "payment-methods-price-tag": PaymentMethodsPriceTagIcon,
 };

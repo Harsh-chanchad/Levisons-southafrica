@@ -455,8 +455,8 @@ export function Component({ props, globalConfig }) {
                 globalConfig={globalConfig}
                 src={bannerUrl}
                 sources={getImgSrcSet()}
-                aspectRatio="0.8"
-                mobileAspectRatio="0.8"
+                aspectRatio={0.8}
+                mobileAspectRatio={0.8}
                 alt={imgAlt}
               />
             </FDKLink>
@@ -684,8 +684,8 @@ export function Component({ props, globalConfig }) {
                   globalConfig={globalConfig}
                   src={bannerUrl}
                   sources={getImgSrcSet()}
-                  aspectRatio="0.8"
-                  mobileAspectRatio="0.8"
+                  aspectRatio={0.8}
+                  mobileAspectRatio={0.8}
                   alt={imgAlt}
                 />
               </FDKLink>
@@ -732,8 +732,8 @@ export function Component({ props, globalConfig }) {
                 globalConfig={globalConfig}
                 src={bannerUrl || placeholderBanner}
                 sources={getImgSrcSet()}
-                aspectRatio="0.8"
-                mobileAspectRatio="0.8"
+                aspectRatio={0.8}
+                mobileAspectRatio={0.8}
               />
             </div>
             <div className={styles.slideWrapBanner}>
@@ -814,8 +814,8 @@ export function Component({ props, globalConfig }) {
                 globalConfig={globalConfig}
                 src={bannerUrl || placeholderBanner}
                 sources={getImgSrcSet()}
-                aspectRatio="0.8"
-                mobileAspectRatio="0.8"
+                aspectRatio={0.8}
+                mobileAspectRatio={0.8}
                 alt={imgAlt}
                 customClass={styles.hideOnDesktop}
               />
@@ -984,10 +984,10 @@ const ProductCardItem = ({
           isWishlistIcon={show_wishlist_icon?.value}
           isImageFill={img_fill?.value}
           isPrice={globalConfig?.show_price}
-          aspectRatio={getProductImgAspectRatio(globalConfig)}
+          aspectRatio={0.8}
+          mobileAspectRatio={0.8}
           imagePlaceholder={placeholderProduct}
           showAddToCart={showAddToCart}
-          mobileAspectRatio={0.79}
           actionButtonText={
             actionButtonText
               ? actionButtonText

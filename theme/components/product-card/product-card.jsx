@@ -118,6 +118,7 @@ const ProductCard = ({
   const mediaSliderRef = useRef(null);
   const { isRTL } = useLocaleDirection();
   const [currentMediaSlide, setCurrentMediaSlide] = useState(0);
+  const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const isTablet = useViewport(0, 768);
   const { globalConfig } = useThemeConfig({ fpi });
 
@@ -252,25 +253,52 @@ const ProductCard = ({
     [product?.media]
   );
 
-  // Memoized image data to prevent unnecessary recalculations
+  // Reset image index when variant changes
+  useEffect(() => {
+    setCurrentImageIndex(0);
+  }, [currentShade?.uid]);
+
+  // Navigation functions for image arrows
+  const handlePreviousImage = useCallback((e) => {
+    e?.preventDefault();
+    e?.stopPropagation();
+    setCurrentImageIndex((prev) => {
+      const images = getProductImages(currentShade);
+      return prev > 0 ? prev - 1 : images.length - 1;
+    });
+  }, [currentShade, getProductImages]);
+
+  const handleNextImage = useCallback((e) => {
+    e?.preventDefault();
+    e?.stopPropagation();
+    setCurrentImageIndex((prev) => {
+      const images = getProductImages(currentShade);
+      return prev < images.length - 1 ? prev + 1 : 0;
+    });
+  }, [currentShade, getProductImages]);
+
+  // Memoized image data based on current index
   const imageData = useMemo(() => {
     const currentImages = getProductImages(currentShade);
     const fallbackImages = getProductImages();
+    const images = currentImages.length > 0 ? currentImages : fallbackImages;
+
+    const currentImage = images[currentImageIndex] || images[0];
+    const nextImage = images[currentImageIndex + 1] || images[0];
 
     return {
-      url: currentImages[0]?.url || fallbackImages[0]?.url || imagePlaceholder,
+      url: currentImage?.url || imagePlaceholder,
       alt:
-        currentImages[0]?.alt ||
-        fallbackImages[0]?.alt ||
+        currentImage?.alt ||
         `${product?.brand?.name} | ${product?.name}`,
-      hoverUrl: currentImages[1]?.url || fallbackImages[1]?.url || "",
+      hoverUrl: nextImage?.url || "",
       hoverAlt:
-        currentImages[1]?.alt ||
-        fallbackImages[1]?.alt ||
+        nextImage?.alt ||
         `${product?.brand?.name} | ${product?.name}`,
     };
   }, [
     currentShade,
+    currentImageIndex,
     getProductImages,
     imagePlaceholder,
     product?.brand?.name,
@@ -535,11 +563,23 @@ const ProductCard = ({
           )}
           <>
             <div
-              className={`${styles.imageWrapper} bg-red-600 ${isImageHover && allMediaImages.length > 1 ? styles.imageWrapperHover : ""
+              className={`${styles.imageWrapper} relative ${isImageHover && allMediaImages.length > 1 ? styles.imageWrapperHover : ""
                 }`}
             >
-              <div
-              >
+              {/* Left Arrow */}
+              {allMediaImages.length > 1 && (
+                <button
+                  type="button"
+                  className={`absolute left-2 top-1/2 -translate-y-1/2 z-10 w-8 h-8 bg-white rounded-full flex items-center justify-center shadow-md hover:shadow-lg transition-all ${isHoverOnProductCard ? 'opacity-100' : 'opacity-0'}`}
+                  onClick={handlePreviousImage}
+                  onMouseDown={(e) => e.stopPropagation()}
+                  aria-label="Previous image"
+                >
+                  <SvgWrapper svgSrc="arrow-left" className="w-4 h-4" />
+                </button>
+              )}
+
+              <div className="w-full h-full">
                 <FyImage
                   src={imageData.url}
                   alt={imageData.alt}
@@ -554,26 +594,35 @@ const ProductCard = ({
                 />
               </div>
 
-
-              {/* Slider Container */}
+              {/* Right Arrow */}
               {allMediaImages.length > 1 && (
+                <button
+                  type="button"
+                  className={`absolute right-2 top-1/2 -translate-y-1/2 z-10 w-8 h-8 bg-white rounded-full flex items-center justify-center shadow-md hover:shadow-lg transition-all ${isHoverOnProductCard ? 'opacity-100' : 'opacity-0'}`}
+                  onClick={handleNextImage}
+                  onMouseDown={(e) => e.stopPropagation()}
+                  aria-label="Next image"
+                >
+                  <SvgWrapper svgSrc="arrow-right" className="w-4 h-4" />
+                </button>
+              )}
+
+
+
+              {/* {allMediaImages.length > 1 && (
                 <div
                   className={`${styles.mediaSliderContainer} ${styles.hideOnTablet} ${isImageHover && isAutoplaySlider ? styles.mediaSliderContainerHover : ""}`}
                 >
-                  {/* Progress Bars - One for each image */}
+
                   {shouldAutoplay && (
                     <div className={styles.progressBarsContainer}>
                       {allMediaImages.map((media, index) => {
-                        // Handle infinite loop - normalize slide index to 0-based
-                        // Ensure we handle negative values correctly
+
                         const normalizedSlide = ((currentMediaSlide % allMediaImages.length) + allMediaImages.length) % allMediaImages.length;
-                        // Only the progress bar matching the current slide should be active
+
                         const isActive = index === normalizedSlide;
-                        // Only mark as completed if we're in the same cycle and slide has progressed past this index
                         const isCompleted = normalizedSlide > index;
 
-                        // Use keys that include animation cycle to force restart when slide becomes active
-                        // This ensures smooth animation restart without lag
                         const progressBarKey = isActive
                           ? `active-${index}-${progressKey}-${animationCycleRef.current}`
                           : `inactive-${index}-${progressKey}`;
@@ -609,7 +658,7 @@ const ProductCard = ({
                     ))}
                   </Slider>
                 </div>
-              )}
+              )} */}
 
               {isAddToCartOpen && (
                 <div

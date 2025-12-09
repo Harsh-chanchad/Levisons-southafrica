@@ -1,0 +1,166 @@
+@import "../../../../styles/main.less";
+
+.deliveryAssuranceContainer {
+  background: #ffffff;
+  padding: 7.5rem 0;
+  box-sizing: border-box;
+  width: 100%;
+
+  @media (max-width: 768px) {
+    padding: 3rem 0;
+  }
+}
+
+.deliveryAssuranceGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 0 3%;
+  box-sizing: border-box;
+  column-gap: 0px;
+  row-gap: 25px;
+
+  @media (max-width: 768px) {
+    display: flex;
+    flex-direction: row;
+    overflow-x: auto;
+    overflow-y: hidden;
+    column-gap: 0;
+    row-gap: 25px;
+    // padding: 0 1rem;
+    // scroll-snap-type: x mandatory;
+    // -webkit-overflow-scrolling: touch;
+    // scrollbar-width: thin;
+
+    // &::-webkit-scrollbar {
+    //   height: 4px;
+    // }
+
+    // &::-webkit-scrollbar-track {
+    //   background: #f1f1f1;
+    // }
+
+    // &::-webkit-scrollbar-thumb {
+    //   background: #888;
+    //   border-radius: 2px;
+    // }
+
+    // &::-webkit-scrollbar-thumb:hover {
+    //   background: #555;
+    // }
+  }
+}
+
+.assuranceBlock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  box-sizing: border-box;
+  padding: 0 12px;
+
+  @media (max-width: 768px) {
+    flex: 0 0 66%;
+    // min-width: 290px;
+    // max-width: 290px;
+    padding: 0 12px;
+    // scroll-snap-align: start;
+  }
+  @media (max-width: 375px) {
+    flex: 0 0 66%;
+  }
+}
+
+.iconWrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 15px;
+  flex-shrink: 0;
+  width: 100%;
+
+  @media (max-width: 768px) {
+    width: auto;
+    min-width: 30px;
+  }
+}
+
+.icon {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+}
+
+.contentWrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  box-sizing: border-box;
+
+  @media (max-width: 768px) {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+.title {
+  font-family: Poppins;
+  font-weight: 500;
+  font-style: Medium;
+  font-size: 14.5px;
+  margin-bottom: 4px;
+  line-height: 21.75px;
+  letter-spacing: 1.3px;
+  text-align: center;
+  color: #1f1919;
+  white-space: nowrap;
+
+  @media (max-width: 768px) {
+    font-size: 13px;
+    line-height: 19.5px;
+    letter-spacing: 1.17px;
+    margin: 0 0 3px 0;
+  }
+}
+
+.description {
+  font-family: Poppins;
+  font-weight: 400;
+  font-style: Regular;
+  font-size: 14.5px;
+  line-height: 21.75px;
+  letter-spacing: 0%;
+  color: #7b7b7b;
+  text-align: center;
+
+  @media (max-width: 768px) {
+    font-size: 13px;
+    line-height: 19.5px;
+    letter-spacing: 0%;
+  }
+}
+
+.descriptionLink {
+  color: #7b7b7b;
+  text-decoration: underline;
+  cursor: pointer;
+  transition: opacity 0.3s ease;
+
+  &:hover {
+    opacity: 0.8;
+  }
+}
+
+// For the bottom row item (payment methods) - positioned on left, same width as others
+.assuranceBlock:nth-child(4) {
+  grid-column: 1;
+  margin: 0;
+
+  @media (max-width: 768px) {
+    grid-column: unset;
+    margin: 0;
+    flex: 0 0 66%;
+  }
+}

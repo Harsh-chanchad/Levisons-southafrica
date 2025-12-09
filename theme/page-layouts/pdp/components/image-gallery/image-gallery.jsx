@@ -238,14 +238,14 @@ function PdpImageGallery({
   const renderCarouselMode = () => (
     <div className={`${styles.imageGallery} ${styles.desktop}`}>
       <div className={styles.flexAlignCenter}>
-        <div
+        {/* <div
           className={`${styles.carouselArrow} ${
             styles["carouselArrow--left"]
           } ${currentImageIndex <= 0 ? styles.disableArrow : ""}`}
           onClick={prevSlide}
         >
           <CarouselNavArrowIcon />
-        </div>
+        </div> */}
         <div className={styles.imageBox}>
           {isLoading ? (
             <Skeleton
@@ -267,6 +267,7 @@ function PdpImageGallery({
               removeFromWishlist={removeFromWishlist}
               addToWishList={addToWishList}
               hideImagePreview={hideImagePreview}
+              showWishlist={false}
             />
           )}
           <div className={styles.saleTagContainer}>
@@ -282,26 +283,23 @@ function PdpImageGallery({
             </div>
           )}
         </div>
-        <div
-          className={`${styles.carouselArrow} ${
-            currentImageIndex >= images.length - 1 ? styles.disableArrow : ""
-          }`}
+        {/* <div
+          className={`${styles.carouselArrow} ${currentImageIndex >= images.length - 1 ? styles.disableArrow : ""
+            }`}
           onClick={nextSlide}
         >
           <CarouselNavArrowIcon />
-        </div>
+        </div> */}
       </div>
 
       {!hiddenDots && (
         <div
-          className={`${styles.thumbSlider} ${
-            displayThumbnail ? "" : styles.hidden
-          }}`}
+          className={`${styles.thumbSlider} ${displayThumbnail ? "" : styles.hidden
+            }}`}
         >
           <div
-            className={`${styles.thumbWrapper} ${
-              images && images.length < 5 ? styles.removeWidth : ""
-            }`}
+            className={`${styles.thumbWrapper} ${images && images.length < 5 ? styles.removeWidth : ""
+              }`}
           >
             <button
               type="button"
@@ -310,16 +308,14 @@ function PdpImageGallery({
               aria-label={t("resource.facets.prev")}
             >
               <ArrowLeftIcon
-                className={`${
-                  currentImageIndex <= 0 ? styles.disableArrow : ""
-                } ${styles.navArrowIcon}`}
+                className={`${currentImageIndex <= 0 ? styles.disableArrow : ""
+                  } ${styles.navArrowIcon}`}
               />
             </button>
             <ul
               ref={itemWrapperRef}
-              className={`${styles.thumbnailList} ${
-                styles.scrollbarHidden
-              } ${images && images?.length < 5 ? styles.fitContent : ""}`}
+              className={`${styles.thumbnailList} ${styles.scrollbarHidden
+                } ${images && images?.length < 5 ? styles.fitContent : ""}`}
             >
               {/* eslint-disable jsx-a11y/no-noninteractive-element-interactions */}
               {images.map((item, index) =>
@@ -332,9 +328,8 @@ function PdpImageGallery({
                   <li
                     key={index}
                     onClick={(e) => setMainImage(e, index)}
-                    className={`${styles.thumbnail} ${
-                      item.type === "video" ? styles.flexAlign : ""
-                    } ${currentImageIndex === index ? styles.active : ""}`}
+                    className={`${styles.thumbnail} ${item.type === "video" ? styles.flexAlign : ""
+                      } ${currentImageIndex === index ? styles.active : ""}`}
                     style={{ "--icon-color": iconColor }}
                   >
                     {item.type === "image" && (
@@ -379,11 +374,10 @@ function PdpImageGallery({
               aria-label={t("resource.facets.next")}
             >
               <ArrowRightIcon
-                className={`${
-                  currentImageIndex >= images.length - 1
-                    ? styles.disableArrow
-                    : ""
-                } ${styles.navArrowIcon}`}
+                className={`${currentImageIndex >= images.length - 1
+                  ? styles.disableArrow
+                  : ""
+                  } ${styles.navArrowIcon}`}
               />
             </button>
           </div>
@@ -412,7 +406,7 @@ function PdpImageGallery({
               removeFromWishlist={removeFromWishlist}
               addToWishList={addToWishList}
               hideImagePreview={hideImagePreview}
-              showWishlist={images.length === 1 ? index === 0 : index === 1}
+              showWishlist={false}
             />
             {/* Sale Tag - Configuration-based */}
             {/* {showSaleTag && (
@@ -456,9 +450,8 @@ function PdpImageGallery({
             {images.map((item, index) => (
               <div
                 key={index}
-                className={`${styles.thumbnailItem} ${
-                  currentImageIndex === index ? styles.activeThumbnail : ""
-                }`}
+                className={`${styles.thumbnailItem} ${currentImageIndex === index ? styles.activeThumbnail : ""
+                  }`}
                 onClick={() => {
                   setCurrentImageIndex(index);
                   // Smooth scroll to corresponding main image
@@ -538,6 +531,7 @@ function PdpImageGallery({
                   removeFromWishlist={removeFromWishlist}
                   addToWishList={addToWishList}
                   hideImagePreview={hideImagePreview}
+                  showWishlist={false}
                 />
                 <div className={styles.saleTagContainer}>
                   {index === 0 && !isDataLoad ? (
