@@ -100,6 +100,7 @@ const ProductCard = ({
   onClick = () => { },
   isAutoplay = true,
   isAutoplaySlider = true,
+  handleDesktopModal = () => { },
 }) => {
 
 
@@ -516,15 +517,15 @@ const ProductCard = ({
     [currentShade?.uid]
   );
 
-  const handleCardClick = (e) => {
-    // Don't trigger card onClick if modal is open
-    if (isAddToCartOpen) {
-      e?.preventDefault();
-      e?.stopPropagation();
-      return;
-    }
-    onClick(e);
-  };
+  // const handleCardClick = (e) => {
+  //   // Don't trigger card onClick if modal is open
+  //   if (isAddToCartOpen) {
+  //     e?.preventDefault();
+  //     e?.stopPropagation();
+  //     return;
+  //   }
+  //   onClick(e);
+  // };
 
 
 
@@ -692,23 +693,40 @@ const ProductCard = ({
                 </div>
               )}
             </div>
-            {/* Add to Cart Button */}
 
-            <div className={`${styles.addToCartContainer} ${styles.hideOnTablet}`}>
+
+            <div className={`${styles.addToCartContainer} ${styles.hideOnTablet} relative flex justify-center items-center`}>
               {showAddToCart && isHoverOnProductCard && (
-                <button
-                  // className={styles.addToCart}
-                  className="flex items-center gap-2 bg-[#222222] text-white px-4 py-2 cursor-pointer w-full justify-center "
-                  onClick={handleAddToCartClick}
-                >
+                <>
+                  <button
+                    // className={styles.addToCart}
+                    className="flex items-center gap-2 bg-[#222222] text-white px-4 py-2 cursor-pointer w-full h-[40px] justify-center"
+                    onClick={handleAddToCartClick}
+                  >
 
-                  <CartIcon width={20} height={20} fill="#ffffff" />
-                  <span className="text-[14.5px] leading-[20.71px] tracking-[-0.24px] p-[] font-medium">Select options</span>
-                  <div>
+                    <CartIcon width={20} height={20} fill="#ffffff" />
+                    <span className="text-[14.5px] leading-[20.71px] tracking-normal font-normal">Select options</span>
+                    <div>
 
+                    </div>
+                  </button>
+                  <div className="cursor-pointer bg-[#ffffff] flex flex-shrink-0 items-center justify-center w-[40px] h-[40px] border-[1px] border-[#222222] box-border "
+                    onClick={
+                      (e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        if (handleDesktopModal) {
+                          handleDesktopModal(displayedProduct?.slug || product?.slug);
+                        }
+                      }
+                    }
+                  >
+                    <SvgWrapper svgSrc="eye-button-icon" />
                   </div>
-                </button>
+                </>
+
               )}
+
             </div>
           </>
         </FDKLink>
