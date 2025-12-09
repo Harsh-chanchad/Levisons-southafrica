@@ -164,7 +164,7 @@ function Navigation({
 
   return (
     <div className={customClass}>
-      {isFullWidthMegamenu ? (
+      {true ? (
         <MegaMenuLarge
           headerNavigation={getNavigation}
           l1MenuClassName={navWeightClassName}

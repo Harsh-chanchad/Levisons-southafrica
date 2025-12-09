@@ -1,5 +1,12 @@
 import { useLocation, useSearchParams } from "react-router-dom";
-import React, { useEffect, useState, useMemo, useRef, Suspense } from "react";
+import React, {
+  useEffect,
+  useState,
+  useMemo,
+  useRef,
+  useCallback,
+  Suspense,
+} from "react";
 import { FDKLink } from "fdk-core/components";
 import {
   useGlobalStore,
@@ -66,8 +73,54 @@ function Header({ fpi }) {
     disable_cart = false,
     button_options = "all",
     show_quantity_control = false,
-    announcement_text = "",
+    announcement_text1 = "",
+    announcement_text2 = "",
+    announcement_text3 = "",
   } = globalConfig || {};
+
+  // Announcement bar swipe handling
+  const announcements = useMemo(
+    () =>
+      [announcement_text1, announcement_text2, announcement_text3].filter(
+        Boolean
+      ),
+    [announcement_text1, announcement_text2, announcement_text3]
+  );
+  const [announcementIndex, setAnnouncementIndex] = useState(0);
+  const touchStartX = useRef(null);
+  const touchEndX = useRef(null);
+
+  const handleAnnouncementTouchStart = useCallback((e) => {
+    touchStartX.current = e.touches?.[0]?.clientX ?? null;
+    touchEndX.current = null;
+  }, []);
+
+  const handleAnnouncementTouchMove = useCallback((e) => {
+    touchEndX.current = e.touches?.[0]?.clientX ?? null;
+  }, []);
+
+  const handleAnnouncementTouchEnd = useCallback(() => {
+    if (announcements.length <= 1) return;
+    if (touchStartX.current === null || touchEndX.current === null) return;
+    const deltaX = touchEndX.current - touchStartX.current;
+    const threshold = 30;
+    if (Math.abs(deltaX) < threshold) return;
+
+    setAnnouncementIndex((prev) => {
+      if (deltaX < 0) {
+        // swipe left -> next
+        return (prev + 1) % announcements.length;
+      }
+      // swipe right -> previous
+      return (prev - 1 + announcements.length) % announcements.length;
+    });
+  }, [announcements.length]);
+
+  useEffect(() => {
+    if (announcementIndex >= announcements.length) {
+      setAnnouncementIndex(0);
+    }
+  }, [announcementIndex, announcements.length]);
 
   const { openLogin } = useAccounts({ fpi });
   const shouldHide = location.pathname.startsWith("/payment/link/");
@@ -317,8 +370,15 @@ function Header({ fpi }) {
               : ""
               } ${scrolled ? styles.scrolled : ""}`}
           >
-            <div className={styles.announcementBar}>
-              <span className={styles.announcementText}>{announcement_text || "Free Delivery | Free Returns | Secure Payments"}</span>
+            <div
+              className={styles.announcementBar}
+              onTouchStart={handleAnnouncementTouchStart}
+              onTouchMove={handleAnnouncementTouchMove}
+              onTouchEnd={handleAnnouncementTouchEnd}
+            >
+              <span className={styles.announcementText}>
+                {announcements[announcementIndex] || ""}
+              </span>
             </div>
             <div
               className={`${styles.headerContainer} ${transparent_header && isValidSection ? styles.paddingMobile : ""

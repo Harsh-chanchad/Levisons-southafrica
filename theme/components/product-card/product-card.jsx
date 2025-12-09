@@ -575,7 +575,7 @@ const ProductCard = ({
                   onMouseDown={(e) => e.stopPropagation()}
                   aria-label="Previous image"
                 >
-                  <SvgWrapper svgSrc="arrow-left" className="w-4 h-4" />
+                  <SvgWrapper svgSrc="arrow-left" />
                 </button>
               )}
 
@@ -603,7 +603,7 @@ const ProductCard = ({
                   onMouseDown={(e) => e.stopPropagation()}
                   aria-label="Next image"
                 >
-                  <SvgWrapper svgSrc="arrow-right" className="w-4 h-4" />
+                  <SvgWrapper svgSrc="arrow-right" />
                 </button>
               )}
 

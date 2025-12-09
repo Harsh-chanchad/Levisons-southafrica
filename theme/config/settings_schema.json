@@ -48,9 +48,26 @@
     },
     {
       "type": "text",
-      "id": "announcement_text",
+      "category": "t:resource.common.header",
+      "id": "announcement_text1",
       "default": "Free Delivery | Free Returns | Secure Payments",
-      "label": "Announcement Text",
+      "label": "Announcement Text 1",
+      "info": "The text to display in the announcement bar"
+    },
+    {
+      "type": "text",
+      "category": "t:resource.common.header",
+      "id": "announcement_text2",
+      "default": "Congratulations! Your order qualifies for free shipping",
+      "label": "Announcement Text 2",
+      "info": "The text to display in the announcement bar"
+    },
+    {
+      "type": "text",
+      "category": "t:resource.common.header",
+      "id": "announcement_text3",
+      "default": "",
+      "label": "Announcement Text 3",
       "info": "The text to display in the announcement bar"
     },
     {

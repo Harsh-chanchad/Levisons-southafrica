@@ -2,8 +2,7 @@ import React, { useMemo } from "react";
 import { useFPI, useGlobalStore } from "fdk-core/utils";
 import { FDKLink } from "fdk-core/components";
 import styles from "./styles/mega-menu-large.less";
-import FyImage from "@gofynd/theme-template/components/core/fy-image/fy-image";
-import "@gofynd/theme-template/components/core/fy-image/fy-image.css";
+import FyImage from "../core/fy-image/fy-image";
 import ArrowDownIcon from "../../assets/images/arrow-down.svg";
 
 function MegaMenuLarge({
@@ -105,7 +104,7 @@ const Megamenu = ({ navigation, staticHeight }) => {
           </div>
           {!!navigation?.image && (
             <div className={styles.navigationImage}>
-              <FDKLink action={navigation?.action}>
+              <FDKLink action={navigation?.action} className="w-full h-full">
                 <FyImage
                   src={navigation.image}
                   sources={[

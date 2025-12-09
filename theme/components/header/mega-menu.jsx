@@ -11,7 +11,7 @@ function MegaMenu({ headerNavigation, l1MenuClassName = "" }) {
 
   useEffect(() => {
     setNavWidths();
-    return () => {};
+    return () => { };
   }, []);
 
   const getPreciseOffsetWidth = (element) => {
