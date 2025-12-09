@@ -48,16 +48,15 @@ function ProductVariants({
       selectedValue = selectedVariant?.value;
     }
 
-    return `${item.header ? `${item.header}: ` : ""}${
-      selectedValue ? `${selectedValue} (${t("resource.common.selected")})` : ""
-    }`;
+    return `${item.header ? `${item.header}: ` : ""}${selectedValue ? `${selectedValue}` : ""
+      }`;
   };
 
   return (
-    <div className={styles.productVariants}>
+    <div>
       {variants?.length > 0 &&
         variants.map((item, type) => (
-          <div key={item.header + type} className={styles.variantWrapper}>
+          <div key={item.header + type} className={`${styles.variantWrapper} flex flex-col gap-[10px] mb-[20px]`}>
             {item.key === "is_set" ? (
               item?.items.map((variant, index) =>
                 isProductSet !== variant.value ? (
@@ -76,7 +75,7 @@ function ProductVariants({
             ) : (
               <>
                 {getSelectedVariantLabel(item) && (
-                  <div className={`captionNormal ${styles.variantTitle}`}>
+                  <div className={`${styles.variantTitle}`}>
                     {getSelectedVariantLabel(item)}
                   </div>
                 )}
@@ -85,9 +84,8 @@ function ProductVariants({
                     {item?.items.map((variant, index) => (
                       <div
                         key={variant.slug + index}
-                        className={`${styles.variantItemImage} ${
-                          isVariantSelected(variant) ? styles.selected : ""
-                        } ${!variant.is_available ? styles.unavailable : ""}`}
+                        className={`${styles.variantItemImage} ${isVariantSelected(variant) ? styles.selected : ""
+                          } ${!variant.is_available ? styles.unavailable : ""}`}
                       >
                         <FDKLink to={getProductLink(variant)}>
                           <FyImage
@@ -97,11 +95,10 @@ function ProductVariants({
                           />
                         </FDKLink>
                         <div
-                          className={`${
-                            isVariantSelected(variant)
-                              ? styles.selectedOverlay
-                              : styles.overlay
-                          }`}
+                          className={`${isVariantSelected(variant)
+                            ? styles.selectedOverlay
+                            : styles.overlay
+                            }`}
                         ></div>
                         <span>
                           <CheckIcon className={styles.selectedIcon} />
@@ -115,9 +112,8 @@ function ProductVariants({
                     {item?.items.map((variant) => (
                       <div
                         key={variant?.slug}
-                        className={`${styles.variantItemColor} ${
-                          isVariantSelected(variant) ? styles.selected : ""
-                        }`}
+                        className={`${styles.variantItemColor} ${isVariantSelected(variant) ? styles.selected : ""
+                          }`}
                       >
                         <FDKLink
                           to={getProductLink(variant)}
@@ -127,18 +123,15 @@ function ProductVariants({
                             style={{
                               background: `#${variant.color}`,
                             }}
-                            className={`${styles.color} ${
-                              isVariantSelected(variant) ? styles.selected : ""
-                            } ${
-                              !variant.is_available ? styles.unavailable : ""
-                            }`}
+                            className={`${styles.color} ${isVariantSelected(variant) ? styles.selected : ""
+                              } ${!variant.is_available ? styles.unavailable : ""
+                              }`}
                           >
                             <div
-                              className={`${
-                                isVariantSelected(variant)
-                                  ? styles.selectedOverlay
-                                  : styles.overlay
-                              }`}
+                              className={`${isVariantSelected(variant)
+                                ? styles.selectedOverlay
+                                : styles.overlay
+                                }`}
                             >
                               <span />
                             </div>
@@ -154,9 +147,8 @@ function ProductVariants({
                     {item?.items.map((variant, index) => (
                       <div
                         key={variant.slug + index}
-                        className={`${styles.variantItemText} b2 ${
-                          isVariantSelected(variant) ? styles.selected : ""
-                        } ${!variant.is_available ? styles.unavailable : ""}`}
+                        className={`${styles.variantItemText} b2 ${isVariantSelected(variant) ? styles.selected : ""
+                          } ${!variant.is_available ? styles.unavailable : ""}`}
                       >
                         {!preventRedirect ? (
                           <FDKLink to={getProductLink(variant)}>

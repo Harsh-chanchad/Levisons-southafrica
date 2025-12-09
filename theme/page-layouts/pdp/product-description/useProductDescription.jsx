@@ -428,7 +428,8 @@ const useProductDescription = ({
     event,
     size,
     buyNow = false,
-    itemDetails = productPriceBySlug
+    itemDetails = productPriceBySlug,
+    quantity = null
   ) {
     if (event) {
       event.stopPropagation();
@@ -466,7 +467,7 @@ const useProductDescription = ({
               article_id: itemDetails?.article_id?.toString(),
               item_id: product_details?.uid,
               item_size: size?.toString(),
-              quantity: getQty(),
+              quantity: quantity !== null ? quantity : getQty(),
               seller_id: itemDetails?.seller?.uid,
               store_id: itemDetails?.store?.uid,
               fulfillment_option_slug: currentFO?.slug || "",

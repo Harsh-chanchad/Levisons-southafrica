@@ -1,11 +1,22 @@
 @import "../../../../styles/main.less";
 
-.variantTitle {
-  color: @TextLabel;
+.productVariants {
+  margin-top: 10px;
 }
-
-.variantWrapper {
-  margin-top: 24px;
+.variantTitle {
+  color: @FontColor;
+  font-family: @FontFamily;
+  font-weight: 500;
+  font-style: normal;
+  font-size: 12px;
+  line-height: 18px;
+  letter-spacing: 1.08px;
+  text-transform: uppercase;
+  @media (min-width: 769px) {
+    font-size: 13px;
+    line-height: 19.5px;
+    letter-spacing: 1.17px;
+  }
 }
 
 .variantContainer {
@@ -13,7 +24,6 @@
   align-items: center;
   .grid-gap(6px, 8px);
   flex-wrap: wrap;
-  margin-top: 6px;
   &::-webkit-scrollbar {
     display: none;
   }
@@ -21,13 +31,12 @@
   .variantItemColor .color {
     width: 48px;
     height: 48px;
-    border-radius: 4px;
     position: relative;
     overflow: hidden;
 
     @media @desktop {
-      width: 56px;
-      height: 56px;
+      width: 60px;
+      height: 60px;
     }
 
     &:not(.selected) {
@@ -102,7 +111,7 @@
     border-radius: 4px;
     border: 1px solid @DividerStokes;
     padding: 4px 12px;
-    color: @TextHeading;
+    color: @FontColor;
     cursor: pointer;
     position: relative;
     &:not(.unavailable):hover {

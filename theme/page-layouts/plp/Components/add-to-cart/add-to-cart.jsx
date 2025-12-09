@@ -196,17 +196,7 @@ const AddToCart = ({
             </div>
 
 
-            {/* ---------- Product Variants ----------  */}
-            {/* {slug && variants?.length > 0 && (
-              <ProductVariants
-                product={product}
-                variants={variants}
-                currentSlug={slug}
-                globalConfig={globalConfig}
-                preventRedirect
-                setSlug={handleSlugChange}
-              />
-            )} */}
+
             {/* ---------- Size Container ---------- */}
             <div
               className={styles.sizeSelection}
@@ -221,12 +211,11 @@ const AddToCart = ({
                 <p className={`${styles.sizeSelection__label}`}>
                   <span>
                     {/* {t("resource.product.style")}:{" "} */}
-                    Size
+                    Size :{" "}
                     {selectedSize}
                   </span>
                 </p>
                 {pageConfig?.show_size_guide &&
-                  // isSizeGuideAvailable() &&
                   sizes?.sellable && (
                     <FyButton
                       variant="text"
@@ -285,36 +274,8 @@ const AddToCart = ({
                 {t("resource.product.please_select_size")}
               </div>
             )}
-            {/* {sizes?.sellable && selectedSize && (
-              <DeliveryInfo {...deliverInfoProps} />
-            )} */}
-
-            {/* {selectedSize &&
-              !!fulfillmentOptions.length &&
-              availableFOCount > 1 && (
-                <div className={styles.fulfillmentWrapper}>
-                  <div className={styles.foList}>
-                    {fulfillmentOptions.map((foItem, index) => (
-                      <FullfillmentOption
-                        key={index}
-                        foItem={foItem}
-                        fulfillmentOptions={fulfillmentOptions}
-                        currentFO={currentFO}
-                        setCurrentFO={setCurrentFO}
-                        getDeliveryPromise={getDeliveryPromise}
-                      />
-                    ))}
-                  </div>
-                </div>
-              )} */}
-
-            {/* <div className={styles.viewMore}>
-              <span onClick={handleViewMore}>
-                {t("resource.product.view_full_details")}
-              </span>
-            </div> */}
           </div>
-          {/* ---------- Buy Now and Add To Cart ---------- */}
+
           <div
             className={styles.actionButtons}
             onClick={handleModalClick}
@@ -323,72 +284,20 @@ const AddToCart = ({
             {!disable_cart && sizes?.sellable && (
               <>
                 {button_options?.includes("addtocart") && (
-                  <>
-                    {selectedItemDetails?.quantity && show_quantity_control ? (
-                      <div onClick={handleModalClick} onMouseDown={handleModalClick}>
-                        <QuantityControl
-                          isCartUpdating={isCartUpdating}
-                          count={selectedItemDetails?.quantity || 0}
-                          onDecrementClick={(e) => {
-                            e?.preventDefault();
-                            e?.stopPropagation();
-                            cartUpdateHandler(
-                              e,
-                              -incrementDecrementUnit,
-                              "update_item"
-                            );
-                          }}
-                          onIncrementClick={(e) => {
-                            e?.preventDefault();
-                            e?.stopPropagation();
-                            cartUpdateHandler(
-                              e,
-                              incrementDecrementUnit,
-                              "update_item"
-                            );
-                          }}
-                          onQtyChange={(e, currentNum) => {
-                            e?.preventDefault();
-                            e?.stopPropagation();
-                            cartUpdateHandler(e, currentNum, "edit_item");
-                          }}
-                          maxCartQuantity={
-                            selectedItemDetails?.article?.quantity ??
-                            maxCartQuantity
-                          }
-                          minCartQuantity={minCartQuantity}
-                          containerClassName={styles.qtyContainer}
-                          inputClassName={styles.inputContainer}
-                        />
-                      </div>
-                    ) : (
-                      <button
-                        // variant="outlined"
-                        // size="medium"
-                        onClick={handleAddProductForCheckout}
-                        // startIcon={<CartIcon className={styles.cartIcon} />}
-                        className={styles.addToCartButton}
-                      >
-                        {t("resource.cart.add_to_cart_caps")}
-                      </button>
-                    )}
-                  </>
-                )}
-                {/* {button_options?.includes("buynow") && (
-                  <FyButton
-                    className={styles.buyNow}
-                    variant="contained"
-                    size="medium"
-                    onClick={(event) =>
-                      addProductForCheckout(event, selectedSize, true)
-                    }
-                    startIcon={<BuyNowIcon className={styles.cartIcon} />}
+                  <button
+                    onClick={handleAddProductForCheckout}
+                    className={`${styles.addToCartButton} flex items-center justify-center gap-2 bg-[#222222] text-white`}
                   >
-                    {t("resource.common.buy_now_caps")}
-                  </FyButton>
-                )} */}
+                    <CartIcon width={20} height={20} fill="#ffffff" />
+
+                    {t("resource.cart.add_to_cart_caps")}
+
+                  </button>
+                )}
+
               </>
             )}
+
             {!sizes?.sellable && (
               <button
                 disabled
@@ -400,7 +309,7 @@ const AddToCart = ({
           </div>
         </div>
       </div>
-    </div>
+    </div >
   );
 };
 

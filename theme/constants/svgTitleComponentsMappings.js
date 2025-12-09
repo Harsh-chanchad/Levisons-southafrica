@@ -141,6 +141,7 @@ import FreeShippingTruckClockIcon from "../assets/images/free-shipping-truck-clo
 import ReturnsExchangeBagIcon from "../assets/images/returns-exchange-bag.svg";
 import DeliveryTimeGlobeAirplaneIcon from "../assets/images/delivery-time-globe-airplane.svg";
 import PaymentMethodsPriceTagIcon from "../assets/images/payment-methods-price-tag.svg";
+import eyeIcon from "../assets/images/eyeButton.svg";
 
 export const svgTitleComponentsMappings = {
   "accordion-arrow": AccordionArrow,
@@ -286,4 +287,5 @@ export const svgTitleComponentsMappings = {
   "returns-exchange-bag": ReturnsExchangeBagIcon,
   "delivery-time-globe-airplane": DeliveryTimeGlobeAirplaneIcon,
   "payment-methods-price-tag": PaymentMethodsPriceTagIcon,
+  "eye-button-icon": eyeIcon,
 };

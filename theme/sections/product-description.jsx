@@ -46,6 +46,7 @@ import ArrowDownIcon from "../assets/images/arrow-down.svg";
 import CartIcon from "../assets/images/cart.svg";
 import BuyNowIcon from "../assets/images/buy-now.svg";
 import ScaleIcon from "../assets/images/scale.svg";
+import SearchIcon from "../assets/images/search.svg";
 import Fulfillment from "../page-layouts/pdp/components/fulfillment/fulfillment";
 import { Skeleton } from "../components/core/skeletons";
 import ProductBundles from "../page-layouts/pdp/components/bundle/product-bundles/product-bundles";
@@ -203,23 +204,23 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
   } = useProductDescription({ fpi, slug, size, props, cachedProductData });
 
 
-  const { onUpdateCartItems, isCartUpdating, cartItems } = useCart(fpi, true);
+  const { onUpdateCartItems, isCartUpdating, cartItems } = useCart(fpi, false);
 
   const singleItemDetails = useMemo(() => {
     let selectedItemDetails = {};
 
     if (currentSize?.value) {
-      console.log("currentSize", currentSize);
+
       const cartItemsKey = Object.keys(cartItems || {});
       const selectedItemKey = `${productDetails?.uid}_${currentSize.value}_${currentFO?.slug}_${productPriceBySlug?.store?.uid}`;
-      console.log("cartItemsKey", cartItemsKey);
+
       cartItemsKey.some((item, index) => {
         const itemKeyWithoutItemIndex = item.substring(
           0,
           item.lastIndexOf("_")
         );
         console.log("itemKeyWithoutItemIndex", itemKeyWithoutItemIndex);
-        console.log("selectedItemKey", selectedItemKey);
+
         if (itemKeyWithoutItemIndex === selectedItemKey) {
           selectedItemDetails = { ...cartItems[item], itemIndex: index };
           return true;
@@ -246,6 +247,9 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
     offsetY: 0,
   });
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
+  const [selectedQuantity, setSelectedQuantity] = useState(1);
+  // const [isHoveringGallery, setIsHoveringGallery] = useState(false);
+  // const [triggerLightbox, setTriggerLightbox] = useState(false);
   const isMobile = useViewport(0, 768);
   const {
     media,
@@ -464,6 +468,61 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
     } else setShowSocialLinks(true);
   };
 
+  // Internal quantity state handlers
+  const handleIncrementQuantity = () => {
+    setSelectedQuantity((prev) => {
+      const newQuantity = prev + incrementDecrementUnit;
+      if (!isMto && newQuantity > maxCartQuantity) {
+        showSnackbar(
+          `${t("resource.product.max_quantity")} ${maxCartQuantity}.`,
+          "error"
+        );
+        return prev;
+      }
+      return newQuantity;
+    });
+  };
+
+  const handleDecrementQuantity = () => {
+    setSelectedQuantity((prev) => {
+      const newQuantity = prev - incrementDecrementUnit;
+      if (newQuantity < minCartQuantity) {
+        showSnackbar(
+          `${t("resource.product.min_quantity")} ${minCartQuantity}.`,
+          "error"
+        );
+        return prev;
+      }
+      return newQuantity;
+    });
+  };
+
+  const handleInputQuantityChange = (newQuantity) => {
+    const numQuantity = parseInt(newQuantity, 10);
+    if (isNaN(numQuantity) || numQuantity < minCartQuantity) {
+      setSelectedQuantity(minCartQuantity);
+      showSnackbar(
+        `${t("resource.product.min_quantity")} ${minCartQuantity}.`,
+        "error"
+      );
+      return;
+    }
+    if (!isMto && numQuantity > maxCartQuantity) {
+      setSelectedQuantity(maxCartQuantity);
+      showSnackbar(
+        `${t("resource.product.max_quantity")} ${maxCartQuantity}.`,
+        "error"
+      );
+      return;
+    }
+    setSelectedQuantity(numQuantity);
+  };
+
+  // Reset quantity when size changes
+  useEffect(() => {
+    setSelectedQuantity(1);
+  }, [currentSize?.value]);
+
   const cartUpdateHandler = async (
     event,
     itemDetails,
@@ -542,6 +601,14 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
   const onMouseLeave = () => {
     setZoomData((prev) => ({ ...prev, show: false }));
   };
+
+  const onMouseEnterGallery = () => {
+  };
+  const handleSearchIconClick = () => {
+    setIsLightboxOpen(true);
+  };
+
+
 
   const handleLightboxStateChange = (isOpen) => {
     setIsLightboxOpen(isOpen);
@@ -670,6 +737,8 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
   }
 
 
+  console.log("variants", variants);
+
   return (
     <>
       <div className={styles.mainContainer}>
@@ -681,7 +750,12 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
         <div className={styles.productDescContainer}>
           <div className={styles.left}>
             <div className={styles.imgWrap}>
-              <div onMouseMove={onMouseMove} onMouseLeave={onMouseLeave}>
+              <div
+                className="relative"
+                onMouseMove={onMouseMove}
+                onMouseLeave={onMouseLeave}
+                onMouseEnter={onMouseEnterGallery}
+              >
                 <PdpImageGallery
                   isLoading={isProductDataLoading}
                   key={slug}
@@ -703,7 +777,9 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
                     false
                   }
                   onLightboxStateChange={handleLightboxStateChange}
+                  handleSearchIconClick={handleSearchIconClick}
                 />
+
               </div>
             </div>
           </div>
@@ -859,7 +935,7 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
                   if (block.type === "size_wrapper") {
                     return (
                       <Fragment key="size_wrapper">
-                        <div className={`${styles.sizeWrapperContainer} mt-[15px]`} >
+                        <div className={`${styles.sizeWrapperContainer} mt-[15px] flex flex-col gap-[27px] md:gap-[30px] justify-center items-start`} >
 
 
                           <div className={styles.sizeContainer}>
@@ -872,8 +948,9 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
                                     : ""
                                     }`}
                                 >
-                                  <div>
-                                    <p className={`${styles.sizeLabel} `}>{t("resource.common.size")}</p>
+                                  <div className="flex flex-col gap-[10px]"
+                                  >
+                                    <p className="text-[12px] leading-[18px] tracking-[1.08px] font-medium font-poppins uppercase text-[#424242] md:text-[13px] md:leading-[19.5px] md:tracking-[1.17px]">SIZE</p>
                                     <div
                                       className={
                                         styles.sizeSelection__wrapper
@@ -913,14 +990,14 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
                                               onSizeSelection(size)
                                             }
                                           >
-                                            {size?.display}
+                                            <span className="min-w-[60px] text-center">{size?.display}</span>
                                             {size?.quantity === 0 &&
                                               !isMto && (
-                                                <svg>
+                                                <svg width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none">
                                                   <line
                                                     x1="0"
-                                                    y1="100%"
-                                                    x2="100%"
+                                                    y1="100"
+                                                    x2="100"
                                                     y2="0"
                                                   />
                                                 </svg>
@@ -969,7 +1046,7 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
                                           setShowSizeDropdown(false);
                                         }}
                                       >
-                                        <div className="flex flex-col gap-[15px]">
+                                        <div className="flex flex-col gap-[10px]">
                                           <p className={`${styles.sizeLabel} `}>{t("resource.common.size")}</p>
                                           <div
                                             className={`${styles.sizeButton} ${!sizes?.sizes?.length &&
@@ -1062,93 +1139,66 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
                                 }`}
                             >
                               {
-                                productMeta?.sellable && (
+                                true && (
                                   <>
-                                    {isQuantityAvailable && (
-                                      <>
-                                        <QuantityController
-                                          isCartUpdating={isCartUpdating}
-                                          count={
-                                            singleItemDetails?.quantity || 0
-                                          }
-                                          onDecrementClick={(e) =>
-                                            cartUpdateHandler(
-                                              e,
-                                              singleItemDetails,
-                                              currentSize.value,
-                                              -incrementDecrementUnit,
-                                              singleItemDetails?.itemIndex,
-                                              "update_item"
+                                    {
+                                      true && (
+                                        <>
+                                          <QuantityController
+                                            isCartUpdating={isCartUpdating}
+                                            count={selectedQuantity}
+                                            onDecrementClick={handleDecrementQuantity}
+                                            onIncrementClick={handleIncrementQuantity}
+                                            onQtyChange={(evt, currentNum) =>
+                                              handleInputQuantityChange(currentNum)
+                                            }
+                                            maxCartQuantity={
+                                              singleItemDetails?.article
+                                                ?.quantity ?? maxCartQuantity
+                                            }
+                                            minCartQuantity={minCartQuantity}
+                                            containerClassName={
+                                              styles.qtyContainer
+                                            }
+                                            inputClassName={styles.inputContainer}
+                                          />
+
+
+                                          {
+                                            singleItemDetails?.article?.quantity < 10 && (
+                                              <p className="text-[11.5px] leading-[11.5px] tracking-[1.03px] font-medium font-poppins uppercase text-[#424242]">
+                                                {"only " + (singleItemDetails?.article?.quantity ?? maxCartQuantity) + " left in stock"}
+                                              </p>
                                             )
                                           }
-                                          onIncrementClick={(e) =>
-                                            cartUpdateHandler(
-                                              e,
-                                              singleItemDetails,
-                                              currentSize.value,
-                                              incrementDecrementUnit,
-                                              singleItemDetails?.itemIndex,
-                                              "update_item"
-                                            )
-                                          }
-                                          onQtyChange={(evt, currentNum) =>
-                                            cartUpdateHandler(
-                                              evt,
-                                              singleItemDetails,
-                                              currentSize.value,
-                                              currentNum,
-                                              singleItemDetails?.itemIndex,
-                                              "edit_item"
-                                            )
-                                          }
-                                          maxCartQuantity={
-                                            singleItemDetails?.article
-                                              ?.quantity ?? maxCartQuantity
-                                          }
-                                          minCartQuantity={minCartQuantity}
-                                          containerClassName={
-                                            styles.qtyContainer
-                                          }
-                                          inputClassName={styles.inputContainer}
-                                        />
 
+                                          <button
+                                            type="button"
+                                            ref={addToCartBtnRef}
+                                            className={`${styles.button} ${styles.addToCart}`}
+                                            onClick={(e) => {
+                                              addProductForCheckout(
+                                                e,
+                                                selectedSize,
+                                                false,
+                                                selectedQuantity
+                                              );
+                                              setIsLaodingCart(true);
+                                              setTimeout(() => {
+                                                setIsLaodingCart(false);
+                                              }, 1000);
+                                            }}
+                                            disabled={isLoadingCart}
+                                          >
+                                            {t("resource.common.add_to_cart")}
 
-                                        {/* have to write how many left in stock */}
-                                        {
-                                          // if it is less than 10, then show the text in red
-                                          singleItemDetails?.article?.quantity < 10 && (
-                                            <p className="text-[11.5px] leading-[11.5px] tracking-[1.03px] font-medium font-poppins uppercase text-[#424242]">
-                                              {"only " + (singleItemDetails?.article?.quantity ?? maxCartQuantity) + " left in stock"}
-                                            </p>
-                                          )
-                                        }
-
-                                        <button
-                                          type="button"
-                                          ref={addToCartBtnRef}
-                                          className={`${styles.button} ${styles.addToCart}`}
-                                          onClick={(e) => {
-                                            addProductForCheckout(
-                                              e,
-                                              selectedSize,
-                                              false
-                                            );
-                                            setIsLaodingCart(true);
-                                            setTimeout(() => {
-                                              setIsLaodingCart(false);
-                                            }, 1000);
-                                          }}
-                                          disabled={isLoadingCart}
-                                        >
-                                          {t("resource.common.add_to_cart")}
-
-                                          {/* <span className="text-[13px] leading-[100%] tracking-[1.17px] font-medium font-poppins uppercase
+                                            {/* <span className="text-[13px] leading-[100%] tracking-[1.17px] font-medium font-poppins uppercase
                                            text-[#ffffff]  px-[10px] py-[5px] rounded-[4px]">
                                             price
                                           </span> */}
-                                        </button>
-                                      </>
-                                    )}
+                                          </button>
+                                        </>
+                                      )}
                                   </>
                                 )
                               }
@@ -1178,7 +1228,8 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
                                         addProductForCheckout(
                                           e,
                                           selectedSize,
-                                          true
+                                          true,
+                                          selectedQuantity
                                         );
                                         setIsLaodingCart(true);
                                         setTimeout(() => {
@@ -1186,11 +1237,6 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
                                         }, 500);
                                       }}
                                       disabled={isLoadingCart}
-                                    // startIcon={
-                                    //   <BuyNowIcon
-                                    //     className={styles.buyNow__icon}
-                                    //   />
-                                    // }
                                     >
                                       <span
                                         className={styles.buyNowText} >BUY IT NOW</span>
@@ -1212,7 +1258,8 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
                                       addProductForCheckout(
                                         e,
                                         selectedSize,
-                                        true
+                                        true,
+                                        selectedQuantity
                                       );
                                       setIsLaodingCart(true);
                                       setTimeout(() => {
@@ -1220,11 +1267,6 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
                                       }, 500);
                                     }}
                                     disabled={isLoadingCart}
-                                  // startIcon={
-                                  //   <BuyNowIcon
-                                  //     className={styles.buyNow__icon}
-                                  //   />
-                                  // }
                                   >
                                     {t("resource.common.buy_now_caps")}
                                   </FyButton>
@@ -1238,28 +1280,17 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
                     );
                   }
 
-                  if (block.type === "size_guide") {
-                    return (
-                      <Fragment key="size_guide">
-                        {isPageLoading ? (
-                          <Skeleton height={20} width="30%" />
-                        ) : (
-                          productMeta?.sellable && (
-                            <div className="mt-[15px]">
-                              <button
-                                type="button"
-                                onClick={() => setShowSizeGuide(true)}
-                                className={`${styles["product__size--guide"]} flex items-center gap-[5px]`}
-                              >
-                                <span className="text-[13px] leading-[13px] tracking-[1.17px] text-[#ffffff] bg-[#424242] font-normal font-poppins px-[24px] py-[12px]"> {t("resource.common.size_guide")}</span>
-                                {/* <ScaleIcon className={styles.scaleIcon} /> */}
-                              </button>
-                            </div>
-                          )
-                        )}
-                      </Fragment>
-                    );
-                  }
+                  // if (block.type === "size_guide") {
+                  //   return (
+                  //     <Fragment key="size_guide">
+                  //       {isPageLoading ? (
+                  //         <Skeleton height={20} width="30%" />
+                  //       ) : (
+
+                  //       )}
+                  //     </Fragment>
+                  //   );
+                  // }
 
                   if (block.type === "offers") {
                     return (
@@ -1418,9 +1449,10 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
           document?.getElementById("sticky-add-to-cart")
         )
       } */}
-      <MoreOffers
+      < MoreOffers
         isOpen={showMoreOffers}
-        onCloseDialog={() => setShowMoreOffers(false)}
+        onCloseDialog={() => setShowMoreOffers(false)
+        }
         couponsList={coupons}
         promotionsList={promotions}
         sidebarActiveTab={sidebarActiveTab}

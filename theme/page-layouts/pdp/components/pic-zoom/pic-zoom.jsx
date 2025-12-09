@@ -11,6 +11,8 @@ import MuteIcon from "../../../../assets/images/mute.svg";
 import UnmuteIcon from "../../../../assets/images/unmute.svg";
 import AutoRotateIcon from "../../../../assets/images/auto-rotate.svg";
 import WishlistIcon from "../../../../assets/images/wishlist";
+import SearchIcon from "../../../../assets/images/search.svg";
+import ScaleIcon from "../../../../assets/images/scale.svg";
 // const Viewer3D = React.lazy(() => import("../viewer-3d/viewer-3d"));
 
 function PicZoom({
@@ -28,12 +30,15 @@ function PicZoom({
   hideImagePreview = false,
   sources = [],
   showWishlist = true,
+  handleSearchIconClick,
+
 }) {
   const { t } = useGlobalTranslation("translation");
   const [isMounted, setIsMounted] = useState(false);
   const [isFrameLoading, setIsFrameLoading] = useState(true);
   const [isMute, setIsMute] = useState(true);
   const [showReplayButton, setShowReplayButton] = useState(false);
+  const [isHoveringGallery, setIsHoveringGallery] = useState(false);
 
   useEffect(() => {
     if (resumeVideo && !showReplayButton) {
@@ -96,7 +101,9 @@ function PicZoom({
       {type === "image" && (
         // eslint-disable-next-line jsx-a11y/no-static-element-interactions
         <div
-          className={!hideImagePreview ? styles.loadImage : ""}
+          className={`${!hideImagePreview ? styles.loadImage : ""} relative`}
+          onMouseEnter={() => setIsHoveringGallery(true)}
+          onMouseLeave={() => setIsHoveringGallery(false)}
           onClick={() => {
             if (!hideImagePreview) {
               onClickImage(currentIndex);
@@ -113,6 +120,23 @@ function PicZoom({
             isImageFill={globalConfig?.img_fill}
             defer={false}
           />
+          <div className={`absolute left-[20px] right-[20px] bottom-[20px] flex gap-4 transition-opacity duration-300 ${isHoveringGallery ? 'opacity-100' : 'opacity-0'}`}>
+            <button
+              type="button"
+              onClick={handleSearchIconClick}
+              className="w-10 h-10 bg-white rounded-full flex items-center justify-center shadow-md hover:shadow-lg transition-shadow cursor-pointer"
+              aria-label="Search/View in lightbox"
+            >
+              <SearchIcon className="w-5 h-5" />
+            </button>
+            {/* <button
+              type="button"
+              className="w-10 h-10 bg-white rounded-full flex items-center justify-center shadow-md hover:shadow-lg transition-shadow cursor-pointer"
+              aria-label="Measure"
+            >
+              <ScaleIcon className="w-5 h-5" />
+            </button> */}
+          </div>
         </div>
       )}
       {type === "video" && (

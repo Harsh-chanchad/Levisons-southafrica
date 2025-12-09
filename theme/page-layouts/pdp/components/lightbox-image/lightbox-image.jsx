@@ -1,9 +1,10 @@
 /* eslint-disable no-unused-vars */
 
 import React, { useState, useEffect, useRef } from "react";
-import FyImage from "@gofynd/theme-template/components/core/fy-image/fy-image";
-import "@gofynd/theme-template/components/core/fy-image/fy-image.css";
+// import FyImage from "@gofynd/theme-template/components/core/fy-image/fy-image";
+// import "@gofynd/theme-template/components/core/fy-image/fy-image.css";
 import styles from "./lightbox-image.less";
+import FyImage from "../../../../components/core/fy-image/fy-image";
 import {
   getProductImgAspectRatio,
   isRunningOnClient,
@@ -248,8 +249,43 @@ function LightboxImage({
           <div
             className={styles.lbFigure}
             onClick={(e) => e.stopPropagation()}
-            // ref={containerRef}
+          // ref={containerRef}
           >
+            <CloseWhiteIcon
+              className={styles.closeIcon}
+              onClick={closeLightBox}
+            />
+
+
+            {images.length > 1 && (
+              <button
+                type="button"
+                className={`${styles.lbArrow} ${styles.lbLeft} ${select === 0 ? styles.disableArrow : ""
+                  }`}
+                title={t("resource.product.previous_text")}
+                onClick={previousImage}
+                disabled={select === 0}
+                aria-label={t("resource.facets.prev")}
+              >
+                <ArrowLeftWhiteIcon />
+              </button>
+            )}
+
+            {images.length > 1 && (
+              <button
+                type="button"
+                className={`${styles.lbArrow} ${styles.lbRight} ${select === images.length - 1 ? styles.disableArrow : ""
+                  }`}
+                title={nextText || t("resource.facets.next")}
+                onClick={nextImage}
+                disabled={select === images.length - 1}
+                aria-label={t("resource.facets.next")}
+              >
+                <ArrowRightWhiteIcon />
+              </button>
+            )}
+
+
             <div className={styles.mediaWrapper}>
               {images[select].type === "image" && (
                 <FyImage
@@ -257,7 +293,7 @@ function LightboxImage({
                   alt={images[select]?.alt}
                   customClass={`${styles.lbModalMedia} ${styles.lbModalImage}`}
                   sources={imgSources}
-                  aspectRatio={getProductImgAspectRatio(globalConfig)}
+                  aspectRatio={1}
                   globalConfig={globalConfig}
                   isImageFill={globalConfig?.img_fill}
                   defer={false}
@@ -318,47 +354,12 @@ function LightboxImage({
                   <Viewer3D src={images[select]?.url} />
                 </div>
               )}
-              <CloseWhiteIcon
-                className={styles.closeIcon}
-                onClick={closeLightBox}
-              />
-              {images.length > 1 && (
-                <button
-                  type="button"
-                  className={`${styles.lbArrow} ${styles.lbLeft} ${
-                    select === 0 ? styles.disableArrow : ""
-                  }`}
-                  title={t("resource.product.previous_text")}
-                  onClick={previousImage}
-                  disabled={select === 0}
-                  aria-label={t("resource.facets.prev")}
-                >
-                  <div name="previous">
-                    <ArrowLeftWhiteIcon />
-                  </div>
-                </button>
-              )}
 
-              {images.length > 1 && (
-                <button
-                  type="button"
-                  className={`${styles.lbArrow} ${styles.lbRight} ${
-                    select === images.length - 1 ? styles.disableArrow : ""
-                  }`}
-                  title={nextText || t("resource.facets.next")}
-                  onClick={nextImage}
-                  disabled={select === images.length - 1}
-                  aria-label={t("resource.facets.next")}
-                >
-                  <div name="next">
-                    <ArrowRightWhiteIcon />
-                  </div>
-                </button>
-              )}
 
-              <div
+
+              {/* <div
                 className={styles.lbThumbnailWrapper}
-                // style={`--icon-color: ${iconColor}`}
+              // style={`--icon-color: ${iconColor}`}
               >
                 {showThumbs && (
                   <div className={styles.lbThumbnail}>
@@ -378,11 +379,10 @@ function LightboxImage({
                           <FyImage
                             src={image?.url}
                             alt={image?.alt}
-                            customClass={`${styles.lbModalThumbnail} ${
-                              select === index
-                                ? `${styles["lbModalThumbnail-active"]}`
-                                : ""
-                            }`}
+                            customClass={`${styles.lbModalThumbnail} ${select === index
+                              ? `${styles["lbModalThumbnail-active"]}`
+                              : ""
+                              }`}
                             aspectRatio={getProductImgAspectRatio(globalConfig)}
                             globalConfig={globalConfig}
                             sources={[{ width: 100 }]}
@@ -396,36 +396,30 @@ function LightboxImage({
                                 alt={image?.alt}
                                 src={getImageURL(image?.url)}
                                 className={`${styles.lbModalVideoThumbnail}
-                          ${
-                            select === index
-                              ? `${styles["lbModalVideoThumbnail-active"]}`
-                              : ""
-                          }`}
+                          ${select === index
+                                    ? `${styles["lbModalVideoThumbnail-active"]}`
+                                    : ""
+                                  }`}
                               />
                             ) : (
                               <video
                                 src={image?.url}
                                 className={`${styles.lbModalVideoThumbnail}
-                          ${
-                            select === index
-                              ? `${styles["lbModalVideoThumbnail-active"]}`
-                              : ""
-                          }`}
+                          ${select === index
+                                    ? `${styles["lbModalVideoThumbnail-active"]}`
+                                    : ""
+                                  }`}
                               />
                             )}
-                            {/* <SvgWrapper
-                              svgSrc="'video-play'"
-                              className={styles.videoPlayIcon}
-                            /> */}
+
                           </div>
                         )}
                         {image.type === "3d_model" && (
                           <div
-                            className={`${styles.modelThumbnail} ${
-                              select === index
-                                ? styles["lbModalThumbnail-active"]
-                                : ""
-                            }`}
+                            className={`${styles.modelThumbnail} ${select === index
+                              ? styles["lbModalThumbnail-active"]
+                              : ""
+                              }`}
                           >
                             <ThreeDIcon className={styles.modelIcon} />
                           </div>
@@ -434,12 +428,12 @@ function LightboxImage({
                     ))}
                   </div>
                 )}
-              </div>
+              </div> */}
             </div>
           </div>
         </div>
       </div>
-    </div>
+    </div >
   );
 }
 

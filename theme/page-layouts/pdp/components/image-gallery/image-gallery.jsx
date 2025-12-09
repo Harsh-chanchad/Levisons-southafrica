@@ -41,6 +41,7 @@ function PdpImageGallery({
   showSaleTag = false,
   displayMode = "carousel", // "carousel", "vertical", or "vertical-with-thumbnail"
   onLightboxStateChange, // Callback to notify parent about lightbox state
+  handleSearchIconClick, // Callback to trigger search icon click 
 }) {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [enableLightBox, setEnableLightBox] = useState(false);
@@ -268,6 +269,7 @@ function PdpImageGallery({
               addToWishList={addToWishList}
               hideImagePreview={hideImagePreview}
               showWishlist={false}
+              handleSearchIconClick={handleSearchIconClick}
             />
           )}
           <div className={styles.saleTagContainer}>
@@ -407,6 +409,7 @@ function PdpImageGallery({
               addToWishList={addToWishList}
               hideImagePreview={hideImagePreview}
               showWishlist={false}
+              handleSearchIconClick={handleSearchIconClick}
             />
             {/* Sale Tag - Configuration-based */}
             {/* {showSaleTag && (
@@ -532,6 +535,8 @@ function PdpImageGallery({
                   addToWishList={addToWishList}
                   hideImagePreview={hideImagePreview}
                   showWishlist={false}
+                  handleSearchIconClick={handleSearchIconClick}
+
                 />
                 <div className={styles.saleTagContainer}>
                   {index === 0 && !isDataLoad ? (
