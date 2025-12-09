@@ -11,6 +11,8 @@ import {
     SliderPrevArrow,
 } from "../components/slider-arrow/slider-arrow";
 import useLocaleDirection from "../helper/hooks/useLocaleDirection";
+import { convertUrlToAction } from "@gofynd/fdk-client-javascript/sdk/common/Utility";
+
 
 function getMobileImage(block) {
     return block?.props?.mobile_image?.value;
@@ -90,7 +92,7 @@ export function Component({ props, blocks, globalConfig, preset }) {
                         <div key={index} className={styles.slideItem}>
                             <div className={styles.heroImageContainer}>
                                 <FDKLink
-                                    to={block?.props?.redirect_link?.value || ""}
+                                    action={convertUrlToAction(block?.props?.redirect_link?.value || "")}
                                     style={{ display: "block", width: "100%", height: "100%" }}
                                 >
                                     <FyImage
@@ -116,7 +118,7 @@ export function Component({ props, blocks, globalConfig, preset }) {
                                         </p>
                                     )}
                                     {block?.props?.button_text?.value && (
-                                        <FDKLink to={block?.props?.redirect_link?.value || ""}>
+                                        <FDKLink action={convertUrlToAction(block?.props?.redirect_link?.value || "")}>
                                             <button
                                                 type="button"
                                                 className={` ${styles.cta_button}`}
@@ -140,7 +142,7 @@ export function Component({ props, blocks, globalConfig, preset }) {
                         <div key={index} className={styles.slideItem}>
                             <div className={styles.heroImageContainer}>
                                 <FDKLink
-                                    to={block?.props?.redirect_link?.value || ""}
+                                    action={convertUrlToAction(block?.props?.redirect_link?.value || "")}
                                     style={{ display: "block", width: "100%", height: "100%" }}
                                 >
                                     <FyImage
@@ -168,7 +170,7 @@ export function Component({ props, blocks, globalConfig, preset }) {
                                         </p>
                                     )}
                                     {block?.props?.button_text_mobile?.value && (
-                                        <FDKLink to={block?.props?.redirect_link?.value || ""}>
+                                        <FDKLink action={convertUrlToAction(block?.props?.redirect_link?.value || "")}>
                                             <button
                                                 type="button"
                                                 className={` ${styles.cta_button}`}
