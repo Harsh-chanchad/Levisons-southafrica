@@ -151,9 +151,9 @@ const useProductListing = ({ fpi, props }) => {
 
   const {
     user_plp_columns = {
-      desktop: Number(grid_desktop),
-      tablet: Number(grid_tablet),
-      mobile: Number(grid_mob),
+      desktop: 3,
+      tablet: 3,
+      mobile: 2,
     },
   } = useGlobalStore(fpi?.getters?.CUSTOM_VALUE) ?? {};
   const [isResetFilterDisable, setIsResetFilterDisable] = useState(true);
@@ -177,6 +177,12 @@ const useProductListing = ({ fpi, props }) => {
   const isClient = useMemo(() => isRunningOnClient(), []);
 
   const addToCartModalProps = useAddToCartModal({
+    fpi,
+    pageConfig: addToCartConfigs,
+  });
+
+  // Separate modal instance for desktop quick view (eye button)
+  const desktopModalProps = useAddToCartModal({
     fpi,
     pageConfig: addToCartConfigs,
   });
@@ -756,6 +762,7 @@ const useProductListing = ({ fpi, props }) => {
     sortModalProps,
     filterModalProps,
     addToCartModalProps,
+    desktopModalProps,
     isImageFill: globalConfig?.img_fill,
     imageBackgroundColor: globalConfig?.img_container_bg,
     showImageOnHover: globalConfig?.show_image_on_hover,

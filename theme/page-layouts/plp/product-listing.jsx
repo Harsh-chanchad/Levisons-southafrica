@@ -18,7 +18,9 @@ import FyImage from "../../components/core/fy-image/fy-image";
 import { isRunningOnClient } from "../../helper/utils";
 import Modal from "../../components/core/modal/modal";
 import AddToCart from "../../page-layouts/plp/Components/add-to-cart/add-to-cart";
+import AddToCartModaldesktop from "../../page-layouts/plp/Components/AddToCartModaldesktop.jsx/addToCartModalDesktop";
 import { useViewport } from "../../helper/hooks";
+import OutsideClickHandler from "react-outside-click-handler";
 import SizeGuide from "../../page-layouts/plp/Components/size-guide/size-guide";
 import FilterIcon from "../../assets/images/filter-icon.svg";
 import SortIcon from "../../assets/images/sort.svg";
@@ -46,6 +48,7 @@ const ProductListing = ({
     sortModalProps = {},
     filterModalProps = {},
     addToCartModalProps = {},
+    desktopModalProps = {},
     loadingOption = "pagination",
     paginationProps = {},
     isProductLoading = false,
@@ -98,6 +101,14 @@ const ProductListing = ({
         handleCloseSizeGuide,
         ...restAddToModalProps
     } = addToCartModalProps;
+
+    const {
+        handleAddToCart: handleDesktopModal,
+        isOpen: isDesktopModalOpen,
+        showSizeGuide: showDesktopSizeGuide,
+        handleCloseSizeGuide: handleCloseDesktopSizeGuide,
+        ...restDesktopModalProps
+    } = desktopModalProps;
 
     const handleFilterToggle = () => {
         if (isDesktop) {
@@ -313,6 +324,7 @@ const ProductListing = ({
                                                 imgSrcSet,
                                                 onProductNavigation,
                                                 isFilterSidebarOpen,
+                                                handleDesktopModal,
                                             }}
                                         />
                                     </InfiniteLoader>
@@ -344,6 +356,7 @@ const ProductListing = ({
                                             imgSrcSet,
                                             onProductNavigation,
                                             isFilterSidebarOpen,
+                                            handleDesktopModal,
                                         }}
                                     />
                                 )}
@@ -370,6 +383,29 @@ const ProductListing = ({
                     </div>
                     <SortModal {...sortModalProps} />
                     <FilterModal {...{ isResetFilterDisable, productCount, ...filterModalProps }} />
+
+                    {/* Desktop Quick View Modal */}
+                    {isDesktopModalOpen && (
+                        <OutsideClickHandler
+                            onOutsideClick={restDesktopModalProps?.handleClose}
+                        >
+                            <Modal
+                                isOpen={isDesktopModalOpen}
+                                closeDialog={restDesktopModalProps?.handleClose}
+                                containerClassName={styles.addToCartContainer}
+                                hideHeader={true}
+                                disableScrollLock={true}
+                                isCancellable={true}
+                                notCloseOnclickOutside={false}
+                            >
+                                <AddToCartModaldesktop
+                                    {...restDesktopModalProps}
+                                    globalConfig={globalConfig}
+                                />
+                            </Modal>
+                        </OutsideClickHandler>
+                    )}
+
                     {/* {isScrollTop && <ScrollTop />} */}
                     {/* {showAddToCart && (
                         <>
@@ -466,6 +502,7 @@ function ProductGridItem({
     onWishlistClick = () => { },
     handleAddToCart = () => { },
     onProductNavigation = () => { },
+    handleDesktopModal = () => { },
 }) {
     const { t } = useGlobalTranslation("translation");
     // console.log("columnCount in product grid item", columnCount);
@@ -539,6 +576,7 @@ function ProductGridItem({
                 isSlider={true}
                 isAutoplaySlider={true}
                 isAutoplay={true}
+                handleDesktopModal={handleDesktopModal}
             />
         </div>
     );
