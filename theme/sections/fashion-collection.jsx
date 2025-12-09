@@ -9,7 +9,7 @@ import FyImage from "../components/core/fy-image/fy-image";
 import { FEATURED_COLLECTION } from "../queries/collectionsQuery";
 import placeholderBanner from "../assets/images/placeholder/featured-collection-banner.png";
 import placeholderProduct from "../assets/images/placeholder/featured-collection-product.png";
-import { getProductImgAspectRatio } from "../helper/utils";
+// import { getProductImgAspectRatio } from "../helper/utils";
 import useLocaleDirection from "../helper/hooks/useLocaleDirection";
 import SliderDots from "../components/slider-dots/slider-dots";
 
@@ -311,10 +311,10 @@ export function Component({ props, globalConfig }) {
                                                         columnCount={columnCount}
                                                         isWishlistIcon={false}
                                                         isPrice={globalConfig?.show_price}
-                                                        aspectRatio={getProductImgAspectRatio(globalConfig)}
+                                                        aspectRatio={0.8}
+                                                        mobileAspectRatio={0.8}
                                                         imagePlaceholder={placeholderProduct}
                                                         showAddToCart={true}
-                                                        mobileAspectRatio={0.8}
                                                         imgSrcSet={productImgSrcSet}
                                                         isSlider={true}
                                                         customClass={[]}
@@ -372,10 +372,10 @@ export function Component({ props, globalConfig }) {
                                                         columnCount={columnCount}
                                                         isWishlistIcon={false}
                                                         isPrice={globalConfig?.show_price}
-                                                        aspectRatio={getProductImgAspectRatio(globalConfig)}
+                                                        aspectRatio={0.8}
+                                                        mobileAspectRatio={0.8}
                                                         imagePlaceholder={placeholderProduct}
                                                         showAddToCart={true}
-                                                        mobileAspectRatio={1.0}
                                                         imgSrcSet={productImgSrcSet}
                                                         isSlider={false}
                                                         customClass={[]}
