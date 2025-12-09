@@ -199,20 +199,20 @@ export const settings = {
             max: 10,
             step: 1,
             unit: "sec",
-            label: "t:resource.sections.hero_image_slider.autoplay_timing",
+            label: "hero_image_slider_autoplay_timing",
             default: 3,
-            info: "t:resource.sections.hero_image_slider.autoplay_timing_info",
+            info: "hero_image_slider_autoplay_timing_info",
         },
     ],
     blocks: [
         {
-            name: "t:resource.sections.hero_image_slider.slide",
+            name: "hero_image_slider",
             type: "hero_slide",
             props: [
                 {
                     id: "image",
                     type: "image_picker",
-                    label: "t:resource.sections.hero_image.desktop_banner",
+                    label: "hero_image_desktop_banner",
                     default: "",
                     options: {
                         aspect_ratio: "21:9",
@@ -221,7 +221,7 @@ export const settings = {
                 {
                     id: "mobile_image",
                     type: "image_picker",
-                    label: "t:resource.sections.hero_image.mobile_tablet_banner",
+                    label: "hero_image_mobile_tablet_banner",
                     default: "",
                     options: {
                         aspect_ratio: "3:5",
@@ -231,31 +231,31 @@ export const settings = {
                     type: "text",
                     id: "subtitle_desktop",
                     default: "",
-                    label: "t:resource.sections.hero_image_slider.subtitle_desktop",
+                    label: "subtitle_desktop",
                 },
                 {
                     type: "text",
                     id: "subtitle_mobile",
                     default: "",
-                    label: "t:resource.sections.hero_image_slider.subtitle_mobile",
+                    label: "subtitle_mobile",
                 },
                 {
                     type: "text",
                     id: "button_text",
                     default: "Shop Benetton",
-                    label: "t:resource.common.button_text",
+                    label: "button_text",
                 },
                 {
                     type: "text",
                     id: "button_text_mobile",
                     default: "VIEW COLLECTION",
-                    label: "t:resource.sections.hero_image_slider.button_text_mobile",
+                    label: "button_text_mobile_text",
                 },
                 {
                     type: "url",
                     id: "redirect_link",
                     default: "",
-                    label: "t:resource.common.redirect_link",
+                    label: "redirect_link",
                 },
             ],
         },
@@ -263,7 +263,7 @@ export const settings = {
     preset: {
         blocks: [
             {
-                name: "t:resource.sections.hero_image_slider.slide",
+                name: "image-slider",
                 props: {
                     image: {
                         type: "image_picker",
