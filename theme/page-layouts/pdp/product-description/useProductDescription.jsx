@@ -1,4 +1,4 @@
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState, useMemo, useCallback } from "react";
 import useInternational from "../../../components/header/useInternational";
 import {
   ADD_TO_CART,
@@ -25,7 +25,12 @@ import {
   useThemeFeature,
 } from "../../../helper/hooks";
 import { LOCALITY } from "../../../queries/logisticsQuery";
-import { isEmptyOrNull, translateDynamicLabel } from "../../../helper/utils";
+import {
+  isEmptyOrNull,
+  translateDynamicLabel,
+  areObjectsEqual as areObjectsEqualUtils,
+  getVariantIdsObject as getVariantIdsObjectUtils,
+} from "../../../helper/utils";
 import { fetchCartDetails } from "../../cart/useCart";
 import {
   useGlobalStore,
@@ -91,6 +96,49 @@ const useProductDescription = ({
       ? cachedProductData
       : PRODUCT?.product_details || {};
 
+  // Initialize productVariants after product_details is defined
+  const [productVariants, setProductVariants] = useState(
+    product_details?.has_variant ? product_details?.variants : []
+  );
+
+  // Get retainedVariants from global store
+  const retainedVariants = useGlobalStore(fpi?.getters?.CUSTOM_VALUE)?.retainedVariants || {};
+
+  // Initialize utility functions
+  const areObjectsEqual = useCallback(areObjectsEqualUtils, []);
+  const getVariantIdsObject = useCallback(getVariantIdsObjectUtils, []);
+
+
+  const compareVariants = () => {
+    const presentProductVariants = PRODUCT?.product_details?.variants;
+    const presentVariantIds = getVariantIdsObject(presentProductVariants);
+    if (!Object.keys(retainedVariants)?.length) {
+      fpi.custom.setValue("retainedVariants", presentProductVariants);
+      setProductVariants(presentProductVariants);
+      return;
+    } else if (Object.keys(retainedVariants)?.length) {
+      const retainedVariantIds = getVariantIdsObject(retainedVariants);
+      const hasSameVariants = areObjectsEqual(presentVariantIds, retainedVariantIds);
+      if (hasSameVariants) {
+        setProductVariants(retainedVariants);
+      }
+    }
+  };
+
+  useEffect(() => {
+    PRODUCT?.product_details?.has_variant
+      ? compareVariants()
+      : fpi.custom.setValue("retainedVariants", {});
+  }, [PRODUCT?.product_details?.variants]);
+
+  useEffect(() => {
+    fpi.custom.setValue("isPdpSsrFetched", false);
+    fpi.custom.setValue("retainedVariants", {});
+    setProductVariants([]);
+  }, [fpi]);
+
+
+
   const selectDefaultSize = () => {
     const sizes = product_details?.sizes?.sizes || [];
     const availableSizes = sizes.filter((size) => size?.is_available && size?.quantity > 0);
@@ -100,9 +148,6 @@ const useProductDescription = ({
     return null;
   };
   const [currentSize, setCurrentSize] = useState(selectDefaultSize() || null);
-
-
-
 
   const product_meta =
     isPageLoading && !isEmptyOrNull(cachedProductData)
@@ -513,7 +558,10 @@ const useProductDescription = ({
 
   return {
     isProductDataLoading,
-    productDetails: product_details || {},
+    productDetails: {
+      ...product_details,
+      ...(productVariants || [])?.length ? { variants: productVariants } : {}
+    } || {},
     productMeta: product_details?.sizes || {},
     productPriceBySlug,
     setProductPriceBySlug,

@@ -737,7 +737,6 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
   }
 
 
-  console.log("variants", variants);
 
   return (
     <>

@@ -660,3 +660,33 @@ export function getGroupedShipmentBags(
     ),
   };
 }
+
+export const areObjectsEqual = (obj1, obj2) => {
+  const arraysEqual = (arr1, arr2) => {
+    if (arr1.length !== arr2.length) return false;
+    const sortedArr1 = arr1.slice().sort();
+    const sortedArr2 = arr2.slice().sort();
+    return sortedArr1.every((value, index) => value === sortedArr2[index]);
+  };
+
+  const keys1 = Object.keys(obj1);
+  const keys2 = Object.keys(obj2);
+  if (keys1.length !== keys2.length) return false;
+
+  for (const key of keys1) {
+    if (!keys2.includes(key)) return false;
+    if (!arraysEqual(obj1[key], obj2[key])) return false;
+  }
+
+  return true;
+};
+
+export const getVariantIdsObject = (variants) => {
+  const variantIds = {};
+  variants?.map((variant) => {
+    variantIds[variant?.header] = variant?.items?.map(
+      (varientItem) => varientItem?.uid
+    );
+  });
+  return variantIds;
+};
