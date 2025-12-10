@@ -8,18 +8,12 @@ module.exports = {
     extend: {
       // Custom colors from variables.less
       colors: {
-        "ekke-primary": "#e8a76c",
-        "ekke-bg": "#f7f7f5",
-        "ekke-black": "#171717",
-        "ekke-brown": "#5c2e20",
-        "ekke-white": "#ffffff",
-        "ekke-gray": "#999999",
-        "neutral-light": "#aaaaaa",
-        "neutral-dark": "#9c917e",
-        "neutral-lighter": "#dddace",
-        "neutral-lightest": "#eeeeee",
-        "ekke-green": "#02542d",
-        "ekke-neutral-darker": "#9b907d",
+        "brand-color": "#B0974A",
+        "size-color": "#7B7B7B",
+        "font-color": "#424242",
+        "levisons-dark": "#222222",
+        "levisons-white": "#ffffff",
+        "levisons-black": "#000000",
       },
 
       // Custom font families from fonts.less

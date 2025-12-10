@@ -51,7 +51,7 @@ import Fulfillment from "../page-layouts/pdp/components/fulfillment/fulfillment"
 import { Skeleton } from "../components/core/skeletons";
 import ProductBundles from "../page-layouts/pdp/components/bundle/product-bundles/product-bundles";
 import BundleItems from "../page-layouts/pdp/components/bundle/bundle-items/bundle-items";
-
+import DotIcon from "../assets/images/dot.svg";
 export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
   const fpi = useFPI();
   // const { language, countryCode } = useGlobalStore(fpi.getters.i18N_DETAILS);
@@ -669,9 +669,37 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
   //   return <Shimmer />;
   // }
 
+  const getCalculationOfQuantityWithPrice = () => {
+    let effectivePrice = 0;
+
+    // Get raw numeric price value
+    if (selectedSize && !isEmptyOrNull(productPriceBySlug.price)) {
+      if (productPriceBySlug?.set) {
+        effectivePrice = productPriceBySlug?.price_per_piece?.effective ?? 0;
+      } else {
+        const price = productPriceBySlug?.price || {};
+        effectivePrice = price?.effective ?? 0;
+      }
+    } else if (selectedSize && priceDataDefault) {
+      effectivePrice = priceDataDefault?.effective?.min ?? 0;
+    } else if (priceDataDefault) {
+      effectivePrice = priceDataDefault?.effective?.max ?? 0;
+    }
+
+    // Ensure effectivePrice and selectedQuantity are numbers
+    const numericPrice = Number(effectivePrice) || 0;
+
+    const numericQuantity = Number(selectedQuantity) || 1;
+
+    const totalPrice = numericPrice * numericQuantity;
+
+    return currencyFormat(totalPrice, priceDataDefault?.effective?.currency_symbol, formatLocale(locale, countryCode, true));
+  }
+
   if (isProductNotFound) {
     return <EmptyState title={t("resource.common.no_product_found")} />;
   }
+
 
 
 
@@ -735,6 +763,7 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
       }
     ]
   }
+
 
 
 
@@ -901,35 +930,7 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
                     );
                   }
 
-                  // if (block.type === "short_description") {
-                  //   return (
-                  //     <Fragment key="short_description">
-                  //       {isProductDataLoading ? (
-                  //         <p
-                  //           className={`b2 ${styles.fontBody} ${styles.shortDescription}`}
-                  //         >
-                  //           <Skeleton lines={2} />
-                  //         </p>
-                  //       ) : (
-                  //         short_description?.length > 0 && (
-                  //           <p
-                  //             className={`b2 ${styles.fontBody} ${styles.shortDescription}`}
-                  //           >
-                  //             {short_description}
-                  //           </p>
-                  //         )
-                  //       )}
-                  //     </Fragment>
-                  //   );
-                  // }
 
-                  // if (block.type === "product_variants") {
-                  //   return (
-                  //     <Fragment key="product_variants">
-
-                  //     </Fragment>
-                  //   );
-                  // }
 
                   if (block.type === "size_wrapper") {
                     return (
@@ -937,7 +938,7 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
                         <div className={`${styles.sizeWrapperContainer} mt-[15px] flex flex-col gap-[27px] md:gap-[30px] justify-center items-start`} >
 
 
-                          <div className={styles.sizeContainer}>
+                          <div className={`${styles.sizeContainer} w-full`}>
                             {isSizeSelectionBlock(block) &&
                               productMeta?.sellable &&
                               sizes?.sizes?.length && (
@@ -949,7 +950,20 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
                                 >
                                   <div className="flex flex-col gap-[10px]"
                                   >
-                                    <p className="text-[12px] leading-[18px] tracking-[1.08px] font-medium font-poppins uppercase text-[#424242] md:text-[13px] md:leading-[19.5px] md:tracking-[1.17px]">SIZE</p>
+                                    <div className="flex items-center justify-between w-full">
+
+                                      <p className="text-[12px] leading-[18px] tracking-[1.08px] font-medium font-poppins uppercase text-[#424242] md:text-[13px] md:leading-[19.5px] md:tracking-[1.17px]">SIZE</p>
+
+
+
+                                      <span className={`text-[13px] leading-[13px] tracking-[1.17px] text-[#424242] font-normal font-poppins cursor-pointer border border-[#424242]  ${styles.sizeguide}`}
+                                        onClick={() => setShowSizeGuide(true)}
+                                      > {t("resource.common.size_guide")}</span>
+                                      {/* <ScaleIcon className={styles.scaleIcon} /> */}
+
+
+                                    </div>
+
                                     <div
                                       className={
                                         styles.sizeSelection__wrapper
@@ -1180,6 +1194,7 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
                                                 e,
                                                 selectedSize,
                                                 false,
+                                                productPriceBySlug,
                                                 selectedQuantity
                                               );
                                               setIsLaodingCart(true);
@@ -1191,10 +1206,14 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
                                           >
                                             {t("resource.common.add_to_cart")}
 
-                                            {/* <span className="text-[13px] leading-[100%] tracking-[1.17px] font-medium font-poppins uppercase
-                                           text-[#ffffff]  px-[10px] py-[5px] rounded-[4px]">
-                                            price
-                                          </span> */}
+                                            <span className="text-[13px] leading-[100%] tracking-[1.17px] font-medium font-poppins uppercase
+                                           text-[#ffffff] rounded-[4px] flex items-center justify-center">
+                                              {/* price */}
+                                              <DotIcon />
+                                              <span className="text-[13px] leading-[100%] tracking-[1.17px] font-medium font-poppins uppercase text-brand-color pl-[10px]">
+                                                {getCalculationOfQuantityWithPrice()}
+                                              </span>
+                                            </span>
                                           </button>
                                         </>
                                       )}
@@ -1216,11 +1235,11 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
                               isSizeSelectionBlock(block) &&
                               productMeta?.sellable && (
                                 <div
-                                  className={`${styles.actionBuyNow} ${styles["actionBuyNow--ml-12"]
-                                    }`}
+                                  className={`${styles.button}${styles.actionBuyNow} ${styles["actionBuyNow--ml-12"]} color-levisons-white font-poppins 
+                                  uppercase text-[12px] leading-[12px] tracking-[1.08px] md:text-[13px] md:leading-[18px] md:tracking-[1.17px]`}
                                 >
                                   {!disable_cart && productMeta?.sellable && (
-                                    <FyButton
+                                    <button
                                       type="button"
                                       className={`${styles.button} ${styles.buyNow}`}
                                       onClick={(e) => {
@@ -1228,6 +1247,7 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
                                           e,
                                           selectedSize,
                                           true,
+                                          productPriceBySlug,
                                           selectedQuantity
                                         );
                                         setIsLaodingCart(true);
@@ -1237,9 +1257,8 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
                                       }}
                                       disabled={isLoadingCart}
                                     >
-                                      <span
-                                        className={styles.buyNowText} >BUY IT NOW</span>
-                                    </FyButton>
+                                      BUY IT NOW
+                                    </button>
                                   )}
                                 </div>
                               )
@@ -1258,6 +1277,7 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
                                         e,
                                         selectedSize,
                                         true,
+                                        productPriceBySlug,
                                         selectedQuantity
                                       );
                                       setIsLaodingCart(true);
@@ -1387,7 +1407,7 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
         {/* Delivery Assurance */}
         <DeliveryAssurancePdp deliveryAssurancePdp={deliveryAssurancePdp} />
 
-        <ProdDesc
+        {/* <ProdDesc
           customClass={
             variant_position?.value === "tabs"
               ? ""
@@ -1395,7 +1415,7 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
           }
           product={productDetails}
           config={props}
-        />
+        /> */}
       </div >
       {/* {isRunningOnClient() &&
         document?.getElementById("sticky-add-to-cart") &&

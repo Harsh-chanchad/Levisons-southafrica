@@ -539,6 +539,7 @@ const useProductDescription = ({
           // });
         } else {
           const errorMessage =
+            translateDynamicLabel(outRes?.data?.addItemsToCart?.message, t) ||
             translateDynamicLabel(outRes?.errors?.[0]?.message, t) ||
             t("resource.common.add_cart_failure");
           showSnackbar(errorMessage, "error");

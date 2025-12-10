@@ -109,7 +109,7 @@
     margin: 0 88px;
     padding: 23px 0 0 0;
     @media (min-width: 769px) and (max-width: 1024px) {
-      margin: 0 45px;
+      margin: 0 30px;
     }
     @media (min-width: 1025px) and (max-width: 1200px) {
       margin: 0 64px;
@@ -134,7 +134,7 @@
       position: relative;
       padding: 0 90px;
       @media (min-width: 769px) and (max-width: 1024px) {
-        padding: 0 45px;
+        padding: 0 30px;
       }
       @media (min-width: 1025px) and (max-width: 1200px) {
         padding: 0 64px;
@@ -173,7 +173,10 @@
         width: 100%;
       }
       .product {
-        padding-left: 43px;
+        padding-left: 30px;
+        @media (min-width: 769px) and (max-width: 1024px) {
+          padding-left: 30px;
+        }
         @media @mobile {
           padding: 30px 16px 0 16px;
         }
@@ -415,13 +418,13 @@
             background-color: transparent;
 
             span {
-              margin-inline-end: 2px;
+              // margin-inline-end: 2px;
             }
 
-            .scaleIcon {
-              width: 25px;
-              height: 12px;
-            }
+            // .scaleIcon {
+            //   width: 25px;
+            //   height: 12px;
+            // }
           }
         }
       }
@@ -449,14 +452,6 @@
     button {
       margin-top: 0;
     }
-
-    // &--ml-12 {
-    //   margin-inline-start: 12px;
-
-    //   @media @tablet {
-    //     margin-inline-start: 8px;
-    //   }
-    // }
   }
 
   .sizeWrapper {
@@ -733,7 +728,7 @@
 .button {
   width: 100%;
   text-transform: uppercase;
-  padding: 18px 100px;
+  padding: 18px;
   cursor: pointer;
   transition: all 0.4s;
   // border: 0.8px solid @DividerStokes;
@@ -754,7 +749,7 @@
   background-color: #b0974a !important;
   color: #ffffff;
   border-radius: 0 !important;
-  padding: 18px 100px;
+  padding: 18px 0;
   font-family: @FontFamily;
   font-weight: 500;
   font-style: Medium;
@@ -764,10 +759,11 @@
   letter-spacing: 1.08px !important;
   text-align: center !important;
   text-transform: uppercase !important;
-
-  // svg > path {
-  //   fill: @ButtonSecondary;
-  // }
+  @media (min-width: 769px) {
+    font-size: 13px !important  ;
+    line-height: 18px !important;
+    letter-spacing: 1.17px !important;
+  }
   &__icon {
     width: 16px;
     height: 16px;
@@ -1097,11 +1093,15 @@
       font-weight: bold;
     }
   }
+  .sizeguide {
+    border-bottom: 1px solid #424242;
+  }
 
   &__wrapper {
     display: flex;
     flex-wrap: wrap;
-    .grid-gap(12px);
+    column-gap: 10px;
+    row-gap: 10px;
   }
 
   &__block {
@@ -1113,7 +1113,6 @@
     text-overflow: ellipsis;
     overflow: visible;
     position: relative;
-    color: #424242;
     background-color: #ffffff;
     border: 1px solid #e0e0e0;
     display: flex;
@@ -1125,18 +1124,22 @@
     letter-spacing: -0.24px;
     font-family: @FontFamily;
     text-transform: uppercase;
+    color: @SizeColor;
 
     &--selected {
-      background-color: #222222;
+      background-color: #222222 !important;
       color: #ffffff;
-      border: none;
       border-color: transparent;
+      &:hover {
+        background-color: #222222 !important;
+        color: #ffffff;
+      }
     }
 
     &--selectable {
       cursor: pointer;
       &:hover {
-        border-color: #222222;
+        background-color: #4242420d;
       }
     }
 
@@ -1144,8 +1147,20 @@
       cursor: default;
       color: #424242;
       border: 1px solid #e0e0e0;
+
       &::before {
-        display: none;
+        background: @SizeColor;
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 50%;
+        z-index: 2;
+        width: 2px;
+        height: 100%;
+        border-radius: 0;
+        background: @SizeColor;
+        margin-left: -1px;
+        transform: rotate(45deg);
       }
     }
 
@@ -1157,11 +1172,6 @@
       inset-inline-start: 0;
       z-index: 1;
       pointer-events: none;
-
-      line {
-        stroke: #9c9c9c;
-        stroke-width: 1.5;
-      }
     }
 
     span {

@@ -15,9 +15,10 @@ import ArrowLeftIcon from "../../../../assets/images/arrow-left.svg";
 import ArrowRightIcon from "../../../../assets/images/arrow-right.svg";
 import { useGlobalTranslation, useGlobalStore, useFPI } from "fdk-core/utils";
 import { Skeleton } from "../../../../components/core/skeletons";
-
+// import LightboxImage from "@gofynd/theme-template/page-layouts/plp/Components/lightbox-image/lightbox-image";
+// //import "@gofynd/theme-template/page-layouts/plp/Components/lightbox-image/lightbox-image.css";
 const LightboxImage = React.lazy(
-  () => import("../lightbox-image/lightbox-image")
+  () => import("../../../../page-layouts/pdp/components/lightbox-image/lightbox-image")
 );
 
 function PdpImageGallery({
@@ -303,7 +304,7 @@ function PdpImageGallery({
             className={`${styles.thumbWrapper} ${images && images.length < 5 ? styles.removeWidth : ""
               }`}
           >
-            <button
+            {/* <button
               type="button"
               className={`${styles.prevBtn} ${styles.btnNavGallery}`}
               onClick={prevSlide}
@@ -313,7 +314,7 @@ function PdpImageGallery({
                 className={`${currentImageIndex <= 0 ? styles.disableArrow : ""
                   } ${styles.navArrowIcon}`}
               />
-            </button>
+            </button> */}
             <ul
               ref={itemWrapperRef}
               className={`${styles.thumbnailList} ${styles.scrollbarHidden
@@ -369,7 +370,7 @@ function PdpImageGallery({
                 )
               )}
             </ul>
-            <button
+            {/* <button
               type="button"
               className={`${styles.nextBtn} ${styles.btnNavGallery}`}
               onClick={nextSlide}
@@ -381,7 +382,7 @@ function PdpImageGallery({
                   : ""
                   } ${styles.navArrowIcon}`}
               />
-            </button>
+            </button> */}
           </div>
         </div>
       )}

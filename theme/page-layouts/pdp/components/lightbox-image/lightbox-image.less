@@ -69,9 +69,13 @@
   height: 100%;
   background-color: white;
   position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-direction: column;
 
   @media @tablet {
-    height: calc(100vh - @HeaderHeight);
+    height: 100vh;
     display: flex;
     align-items: center;
   }
@@ -252,17 +256,17 @@
   -ms-user-select: none;
 }
 
-.lbArrow {
-  background: none;
-  border: none;
-  border-radius: 40px;
-  cursor: pointer;
-  outline: none;
-  position: absolute;
-  z-index: 1;
-  bottom: 23px;
-  user-select: none;
-}
+// .lbArrow {
+//   background: none;
+//   border: none;
+//   border-radius: 40px;
+//   cursor: pointer;
+//   outline: none;
+//   position: absolute;
+//   z-index: 1;
+//   bottom: 23px;
+//   user-select: none;
+// }
 
 .lbLeft {
   inset-inline-start: 10px;

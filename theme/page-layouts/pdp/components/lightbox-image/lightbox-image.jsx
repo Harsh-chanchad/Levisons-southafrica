@@ -229,7 +229,7 @@ function LightboxImage({
         style={{ display: lightBoxOn ? "block" : "none" }}
       >
         <div className={styles.lbContent}>
-          <div className={styles.lbHeader}>
+          {/* <div className={styles.lbHeader}>
             <h4>
               {t("resource.product.image")} ({select + 1}/{images.length})
             </h4>
@@ -244,7 +244,7 @@ function LightboxImage({
                 <CloseIcon />
               </span>
             </button>
-          </div>
+          </div> */}
           {/* eslint-disable jsx-a11y/no-static-element-interactions */}
           <div
             className={styles.lbFigure}
@@ -256,34 +256,6 @@ function LightboxImage({
               onClick={closeLightBox}
             />
 
-
-            {images.length > 1 && (
-              <button
-                type="button"
-                className={`${styles.lbArrow} ${styles.lbLeft} ${select === 0 ? styles.disableArrow : ""
-                  }`}
-                title={t("resource.product.previous_text")}
-                onClick={previousImage}
-                disabled={select === 0}
-                aria-label={t("resource.facets.prev")}
-              >
-                <ArrowLeftWhiteIcon />
-              </button>
-            )}
-
-            {images.length > 1 && (
-              <button
-                type="button"
-                className={`${styles.lbArrow} ${styles.lbRight} ${select === images.length - 1 ? styles.disableArrow : ""
-                  }`}
-                title={nextText || t("resource.facets.next")}
-                onClick={nextImage}
-                disabled={select === images.length - 1}
-                aria-label={t("resource.facets.next")}
-              >
-                <ArrowRightWhiteIcon />
-              </button>
-            )}
 
 
             <div className={styles.mediaWrapper}>
@@ -430,6 +402,42 @@ function LightboxImage({
                 )}
               </div> */}
             </div>
+
+            <div className="flex items-center justify-between w-full p-5">
+
+              {images.length > 1 && (
+                <button
+                  type="button"
+                  className={`${styles.lbArrow} ${styles.lbLeft} ${select === 0 ? styles.disableArrow : ""
+                    }`}
+                  title={t("resource.product.previous_text")}
+                  onClick={previousImage}
+                  disabled={select === 0}
+                  aria-label={t("resource.facets.prev")}
+                >
+                  <ArrowLeftWhiteIcon />
+                </button>
+              )}
+
+              <h4>
+                {select + 1}/{images.length}
+              </h4>
+
+              {images.length > 1 && (
+                <button
+                  type="button"
+                  className={`${styles.lbArrow} ${styles.lbRight} ${select === images.length - 1 ? styles.disableArrow : ""
+                    }`}
+                  title={nextText || t("resource.facets.next")}
+                  onClick={nextImage}
+                  disabled={select === images.length - 1}
+                  aria-label={t("resource.facets.next")}
+                >
+                  <ArrowRightWhiteIcon />
+                </button>
+              )}
+            </div>
+
           </div>
         </div>
       </div>
