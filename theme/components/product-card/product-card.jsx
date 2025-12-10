@@ -206,7 +206,7 @@ const ProductCard = ({
   const colorVariants = useMemo(() => {
     const variants = product.variants?.find(
       (variant) =>
-        variant.display_type === "color" || variant.display_type === "image" || variant.display_type === "text"
+        variant.display_type === "color" || variant.display_type === "image"
     );
     if (!variants?.items?.length) {
       return { items: [], count: 0, defaultVariant: null, hasVariants: false };
@@ -610,56 +610,6 @@ const ProductCard = ({
 
 
 
-              {/* {allMediaImages.length > 1 && (
-                <div
-                  className={`${styles.mediaSliderContainer} ${styles.hideOnTablet} ${isImageHover && isAutoplaySlider ? styles.mediaSliderContainerHover : ""}`}
-                >
-
-                  {shouldAutoplay && (
-                    <div className={styles.progressBarsContainer}>
-                      {allMediaImages.map((media, index) => {
-
-                        const normalizedSlide = ((currentMediaSlide % allMediaImages.length) + allMediaImages.length) % allMediaImages.length;
-
-                        const isActive = index === normalizedSlide;
-                        const isCompleted = normalizedSlide > index;
-
-                        const progressBarKey = isActive
-                          ? `active-${index}-${progressKey}-${animationCycleRef.current}`
-                          : `inactive-${index}-${progressKey}`;
-
-                        return (
-                          <div
-                            key={progressBarKey}
-                            className={`${styles.sliderProgressBar} ${isActive ? styles.active : ""} ${isCompleted ? styles.completed : ""}`}
-                          />
-                        );
-                      })}
-                    </div>
-                  )}
-                  <Slider
-                    {...sliderConfig}
-                    ref={mediaSliderRef}
-                  >
-                    {allMediaImages.map((media, index) => (
-                      <div key={index} className={styles.mediaSlide}>
-                        <FyImage
-                          src={media.url}
-                          alt={media.alt || `${product?.brand?.name} | ${product?.name}`}
-                          aspectRatio={aspectRatio}
-                          mobileAspectRatio={mobileAspectRatio}
-                          isImageFill={isImageFill}
-                          backgroundColor={imageBackgroundColor}
-                          isFixedAspectRatio={true}
-                          customClass={styles.productImage}
-                          sources={imgSrcSet}
-                          defer={index === 0 ? false : true}
-                        />
-                      </div>
-                    ))}
-                  </Slider>
-                </div>
-              )} */}
 
               {isAddToCartOpen && (
                 <div
@@ -710,7 +660,7 @@ const ProductCard = ({
 
                     </div>
                   </button>
-                  <div className="cursor-pointer bg-[#ffffff] flex flex-shrink-0 items-center justify-center w-[40px] h-[40px] border-[1px] border-[#222222] box-border "
+                  <div className={`${styles.eyeButton} cursor-pointer bg-[#ffffff] flex flex-shrink-0 items-center justify-center w-[40px] h-[40px] box-border`}
                     onClick={
                       (e) => {
                         e.preventDefault();
@@ -819,26 +769,41 @@ const ProductCard = ({
           )}
 
           {/* OPTIMIZED COLOR VARIANTS SECTION */}
-          {colorVariants.hasVariants && true && (
+          {colorVariants.hasVariants && (
             <div className={styles.productVariants}>
               <div className={styles.colorVariants}>
                 {orderedVariants.slice(0, 4).map((variant) => {
+
                   const isSelected = currentShade?.uid === variant.uid;
-                  // Check if color is white (handle various formats: fff, ffffff, FFF, FFFFFF)
                   const colorHex = variant.color?.toLowerCase() || "";
-                  const isWhite = colorHex === "fff" || colorHex === "ffffff" || colorHex === "white" || colorHex === "";
+                  // const isWhite = colorHex === "fff" || colorHex === "ffffff" || colorHex === "white";
 
                   return (
                     <div
                       key={variant.uid}
-                      className={`${styles.colorDot} ${isSelected ? styles.currentColor : ""} ${isWhite ? styles.whiteColor : ""}`}
+                      className={`${styles.colorDot} ${isSelected ? styles.currentColor : ""} border-rounded-full`}
+                      //  ${isWhite ? styles.whiteColor : ""}
+
                       style={{ "--color": `#${variant.color}` }}
                       title={variant.color_name || "Color variant"}
                       onClick={(e) => handleVariantClick(e, variant)}
                       role="button"
                       tabIndex={0}
                       aria-label={`Select ${variant.color_name || "color variant"}`}
-                    />
+                    >
+                      <FyImage
+                        customClass={styles.colorImage}
+                        src={variant.medias[0].url}
+                        alt={variant.color_name}
+                        aspectRatio={1}
+                        isImageFill={true}
+                        backgroundColor="transparent"
+                        isFixedAspectRatio={true}
+                        sources={[{ width: 200 }]}
+                        defer={false}
+                      />
+
+                    </div>
                   );
                 })}
 
