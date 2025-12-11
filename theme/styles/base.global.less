@@ -58,15 +58,17 @@ html {
 
   &::-webkit-scrollbar-track {
     background: #4242420d !important; // Dark grey/black track
+    border-radius: 3px !important; // Rounded track for both desktop and mobile
   }
 
   &::-webkit-scrollbar-thumb {
     background: #4242420d !important; // Slightly lighter dark grey thumb
-    border-radius: 0 !important; // Rectangular shape
+    border-radius: 3px !important; // Rounded corners for both desktop and mobile
   }
 
   &::-webkit-scrollbar-thumb:hover {
     background: #4242420d !important; // Slightly lighter on hover
+    border-radius: 3px !important; // Maintain border-radius on hover
   }
 
   &::-webkit-scrollbar-button {
@@ -103,7 +105,8 @@ textarea:focus,
 select:focus,
 button:focus,
 button:active {
-  outline: none;
+  outline: none !important;
+  box-shadow: none !important;
 }
 
 .provider {

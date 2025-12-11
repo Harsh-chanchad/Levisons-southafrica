@@ -91,6 +91,16 @@
     background-color: #f7f5f4;
     padding: 4px 0;
     text-align: center;
+    overflow: hidden;
+    position: relative;
+    width: 100%;
+
+    .announcementSlider {
+      display: flex;
+      width: 100%;
+      will-change: transform;
+    }
+
     .announcementText {
       font-family: Poppins;
       font-weight: 400;
@@ -98,6 +108,12 @@
       font-size: 13px;
       line-height: 18px;
       letter-spacing: 1.08px;
+      flex: 0 0 100%;
+      width: 100%;
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
       text-align: center;
       vertical-align: middle;
       text-transform: uppercase;

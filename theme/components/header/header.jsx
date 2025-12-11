@@ -76,9 +76,10 @@ function Header({ fpi }) {
     announcement_text1 = "",
     announcement_text2 = "",
     announcement_text3 = "",
+    announcement_autoplay_duration = 5,
   } = globalConfig || {};
 
-  // Announcement bar swipe handling
+  // Announcement bar slider with autoplay
   const announcements = useMemo(
     () =>
       [announcement_text1, announcement_text2, announcement_text3].filter(
@@ -87,40 +88,83 @@ function Header({ fpi }) {
     [announcement_text1, announcement_text2, announcement_text3]
   );
   const [announcementIndex, setAnnouncementIndex] = useState(0);
+  const autoplayIntervalRef = useRef(null);
   const touchStartX = useRef(null);
   const touchEndX = useRef(null);
+  const isPausedRef = useRef(false);
 
-  const handleAnnouncementTouchStart = useCallback((e) => {
+  // Navigate to next/previous announcement
+  const goToNext = useCallback(() => {
+    setAnnouncementIndex((prevIndex) => (prevIndex + 1) % announcements.length);
+  }, [announcements.length]);
+
+  const goToPrevious = useCallback(() => {
+    setAnnouncementIndex((prevIndex) =>
+      prevIndex === 0 ? announcements.length - 1 : prevIndex - 1
+    );
+  }, [announcements.length]);
+
+  // Autoplay functionality
+  useEffect(() => {
+    if (announcements.length <= 1) return;
+    if (isPausedRef.current) return;
+
+    const autoplayDuration = (announcement_autoplay_duration || 5) * 1000; // Convert to milliseconds
+
+    autoplayIntervalRef.current = setInterval(() => {
+      if (!isPausedRef.current) {
+        goToNext();
+      }
+    }, autoplayDuration);
+
+    return () => {
+      if (autoplayIntervalRef.current) {
+        clearInterval(autoplayIntervalRef.current);
+      }
+    };
+  }, [announcements.length, announcement_autoplay_duration, goToNext]);
+
+  // Touch handlers for swipe
+  const handleTouchStart = useCallback((e) => {
     touchStartX.current = e.touches?.[0]?.clientX ?? null;
     touchEndX.current = null;
+    isPausedRef.current = true; // Pause autoplay during swipe
   }, []);
 
-  const handleAnnouncementTouchMove = useCallback((e) => {
+  const handleTouchMove = useCallback((e) => {
     touchEndX.current = e.touches?.[0]?.clientX ?? null;
   }, []);
 
-  const handleAnnouncementTouchEnd = useCallback(() => {
-    if (announcements.length <= 1) return;
-    if (touchStartX.current === null || touchEndX.current === null) return;
-    const deltaX = touchEndX.current - touchStartX.current;
-    const threshold = 30;
-    if (Math.abs(deltaX) < threshold) return;
-
-    setAnnouncementIndex((prev) => {
-      if (deltaX < 0) {
-        // swipe left -> next
-        return (prev + 1) % announcements.length;
-      }
-      // swipe right -> previous
-      return (prev - 1 + announcements.length) % announcements.length;
-    });
-  }, [announcements.length]);
-
-  useEffect(() => {
-    if (announcementIndex >= announcements.length) {
-      setAnnouncementIndex(0);
+  const handleTouchEnd = useCallback(() => {
+    if (!touchStartX.current || touchEndX.current === null) {
+      isPausedRef.current = false;
+      return;
     }
-  }, [announcementIndex, announcements.length]);
+
+    const distance = touchStartX.current - touchEndX.current;
+    const minSwipeDistance = 50; // Minimum distance for a swipe
+
+    if (Math.abs(distance) > minSwipeDistance) {
+      if (distance > 0) {
+        // Swipe left - go to next
+        goToNext();
+      } else {
+        // Swipe right - go to previous
+        goToPrevious();
+      }
+    }
+
+    // Reset touch values and resume autoplay after a delay
+    touchStartX.current = null;
+    touchEndX.current = null;
+
+    // Resume autoplay after 1 second
+    setTimeout(() => {
+      isPausedRef.current = false;
+    }, 1000);
+  }, [goToNext, goToPrevious]);
+
+
 
   const { openLogin } = useAccounts({ fpi });
   const shouldHide = location.pathname.startsWith("/payment/link/");
@@ -370,16 +414,31 @@ function Header({ fpi }) {
               : ""
               } ${scrolled ? styles.scrolled : ""}`}
           >
-            <div
-              className={styles.announcementBar}
-              onTouchStart={handleAnnouncementTouchStart}
-              onTouchMove={handleAnnouncementTouchMove}
-              onTouchEnd={handleAnnouncementTouchEnd}
-            >
-              <span className={styles.announcementText}>
-                {announcements[announcementIndex] || ""}
-              </span>
-            </div>
+            {announcements.length > 0 && (
+              <div
+                className={styles.announcementBar}
+                onTouchStart={handleTouchStart}
+                onTouchMove={handleTouchMove}
+                onTouchEnd={handleTouchEnd}
+              >
+                <div
+                  className={styles.announcementSlider}
+                  style={{
+                    transform: `translateX(-${announcementIndex * 100}%)`,
+                    transition: "transform 0.5s ease-in-out",
+                  }}
+                >
+                  {announcements.map((announcement, index) => (
+                    <span
+                      key={index}
+                      className={styles.announcementText}
+                    >
+                      {announcement}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
             <div
               className={`${styles.headerContainer} ${transparent_header && isValidSection ? styles.paddingMobile : ""
                 } basePageContainer margin0auto `}
@@ -508,17 +567,12 @@ function Header({ fpi }) {
                             onClick={() => checkLogin("cart")}
                             aria-label={`${cartItemCount ?? 0} ${t("resource.header.item_in_cart")}`}
                           >
-                            {
-                              cartItemCount > 0 ? (
-                                <FillCartIcon
-                                  className="flex justify-center items-center"
-                                />
-                              ) : (
-                                <CartIcon
-                                  className="flex justify-center items-center"
-                                />
-                              )
-                            }
+
+
+                            <FillCartIcon
+                              className="flex justify-center items-center"
+                            />
+
 
                             {cartItemCount > 0 && (
                               <span className={styles.cartCount}>
