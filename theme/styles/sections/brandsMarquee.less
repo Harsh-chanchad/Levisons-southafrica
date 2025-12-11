@@ -9,7 +9,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 50px;
+  gap: 100px;
   @media @tablet {
     padding: 35px 0 31px 0;
     gap: 40px;
@@ -62,59 +62,118 @@
     }
   }
 
+  .brandsMarqueeWrapper {
+    width: 100%;
+  }
+
+  .brandsMarqueeOuter {
+    width: 100%;
+  }
+
+  .brandsMarqueeHolder {
+    width: 100%;
+  }
+
   .brandsMarqueeContainer {
     width: 100%;
     overflow: hidden;
     position: relative;
 
+    // Pause animation on hover
     &:hover {
-      .brandsMarqueeTrack {
+      .brandsMarqueeText {
         animation-play-state: paused;
       }
     }
   }
 
-  .brandsMarqueeTrack {
-    display: flex;
-    animation: marquee 40s linear infinite;
-    will-change: transform;
-    width: fit-content;
-    align-items: center;
-    gap: 100px;
+  .brandsMarqueeMessage {
+    width: 100%;
+    overflow: hidden;
   }
 
-  .brandsMarqueeItem {
+  .brandsMarqueeScale {
+    display: inline-flex;
+    transition: opacity 0.5s linear;
+    will-change: transform;
+    opacity: 1;
+  }
+
+  .tickerUnloaded {
+    opacity: 0;
+  }
+
+  .brandsMarqueeText {
+    display: inline-flex;
+    align-items: center;
+    gap: 50px;
+    animation: marquee var(--animation-duration, 60s) linear infinite;
+    will-change: transform;
+    // Animation runs by default, pauses on hover
+    animation-play-state: running;
+    // Prevent any gaps by ensuring smooth rendering
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    transform: translateZ(0);
+    -webkit-transform: translateZ(0);
+  }
+
+  .brandItem {
+    flex-shrink: 0;
     display: flex;
     align-items: center;
     justify-content: center;
-    flex-shrink: 0;
-    transition: opacity 0.3s ease;
+    width: 140px;
+    --gutter: 50px;
+    --width: 160px;
+
+    @media @tablet {
+      width: 140px;
+      --width: 140px;
+    }
+
+    @media @mobile {
+      width: 140px;
+      --width: 140px;
+    }
+  }
+
+  .brandLink {
+    display: block;
     width: 100%;
+    text-decoration: none;
+    transition: opacity 0.3s ease;
+
+    &:hover {
+      opacity: 0.8;
+    }
+  }
+
+  .brandImageWrapper {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
 
   .brandImage {
-    width: 140px;
-    height: 140px;
+    width: 100%;
+    height: 100%;
     max-width: 140px;
     max-height: 140px;
     object-fit: contain;
     display: block;
     cursor: pointer;
-    // filter: grayscale(100%);
-    // opacity: 0.6;
     transition: all 0.3s ease;
     flex-shrink: 0;
 
     @media @tablet {
-      width: 140px;
-      height: 140px;
       max-width: 140px;
       max-height: 140px;
     }
 
     @media @mobile {
-      width: 140px;
-      height: 140px;
       max-width: 140px;
       max-height: 140px;
     }
@@ -127,11 +186,12 @@
 }
 
 // Marquee animation - scroll right to left
+// With 3 sets, we use -33.33% to ensure seamless loop with no gaps
 @keyframes marquee {
   0% {
     transform: translateX(0);
   }
   100% {
-    transform: translateX(-50%);
+    transform: translateX(-33.33%);
   }
 }
