@@ -24,6 +24,9 @@
   }
   &--items {
     padding: 20px;
+    @media (max-width: 1024px) {
+      padding: 0;
+    }
     .filter__item {
       cursor: pointer;
       font-size: 13px;
@@ -39,6 +42,7 @@
       .checkbox-icon {
         width: 20px;
         height: 20px;
+        flex-shrink: 0;
         margin-inline-end: 8px;
         stroke: #222222;
         &.selected {

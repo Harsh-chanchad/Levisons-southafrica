@@ -227,7 +227,7 @@
       .productPrice {
         display: flex;
         flex-wrap: wrap;
-        gap: 4px;
+        gap: 8px;
         align-items: baseline;
         font-family: @FontFamily;
         color: #222222;
@@ -236,9 +236,10 @@
         line-height: 20.71px;
         letter-spacing: -0.24px;
         @media (max-width: 1024px) {
-          font-size: 13px;
+          font-size: 12px;
           line-height: 18.57px;
           letter-spacing: 0%;
+          gap: 4px;
         }
 
         &--textCenter {
@@ -263,7 +264,7 @@
         }
       }
       .productVariants {
-        margin-top: 8px;
+        margin-top: 4px;
 
         .colorVariants {
           .flex-align-center();
@@ -394,9 +395,9 @@
           }
 
           .productPrice {
-            .productPrice--discount {
-              flex: 0 0 100%;
-            }
+            // .productPrice--discount {
+            //   flex: 0 0 100%;
+            // }
           }
         }
 

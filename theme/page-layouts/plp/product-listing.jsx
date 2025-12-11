@@ -209,8 +209,8 @@ const ProductListing = ({
 
 
                             {filterList?.length !== 0 && isFilterSidebarOpen && (
-                                <div className="flex flex-col max-w-[25.5%] w-full hidden lg:flex">
-                                    <div className="pb-[28px] border-b border-[#E0E0E0]">
+                                <div className="flex flex-col max-w-[22%] p-4 w-full hidden lg:flex lg:mr-[16px] ">
+                                    <div className={`border-b border-[#E0E0E0] ${selectedFilters?.length !== 0 ? "pb-[28px]" : "pb-0"}`}>
                                         <FilterTags
                                             selectedFilters={selectedFilters}
                                             onFilterUpdate={onFilterUpdate}

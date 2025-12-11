@@ -142,7 +142,7 @@ function FilterModal({
                         <span className="text-[#222222] text-[14px] leading-[20px] tracking-[0%] font-normal">
                           {item.key.display}
                         </span>
-                        <ArrowRightIcon className="w-4 h-4 text-[#222222]" />
+                        <ArrowRightIcon className="text-[#222222]" />
                       </div>
                     </li>
                   ))}
