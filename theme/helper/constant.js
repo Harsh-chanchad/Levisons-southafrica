@@ -341,3 +341,13 @@ export const MEDIA_WITH_TEXT_HOTSPOT_PLACEHOLDER_PRODUCT = {
   variants: [],
   action: null,
 };
+
+const newsletter_base =
+  "https://newsletter.extensions.fynd.com/application/send";
+
+export const newsletter_email = () => {
+  if (typeof window !== "undefined" && globalThis === window) {
+    return window.location.origin;
+  }
+  return newsletter_base;
+};

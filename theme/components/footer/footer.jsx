@@ -8,6 +8,10 @@ import { useGlobalTranslation } from "fdk-core/utils";
 import fallbackFooterLogo from "../../assets/images/logo-footer.png";
 import FyImage from "../core/fy-image/fy-image";
 import SvgWrapper from "../core/svgWrapper/SvgWrapper";
+import RightArrowWhiteIcon from "../../assets/images/right-arrow-white.svg";
+import { newsletter_email } from "../../helper/constant";
+import { useSnackbar } from "../../helper/hooks/hooks";
+
 function Footer({ fpi }) {
   const { t } = useGlobalTranslation("translation");
   const location = useLocation();
@@ -15,7 +19,9 @@ function Footer({ fpi }) {
   const [isMobile, setIsMobile] = useState(false);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [openNavigationItems, setOpenNavigationItems] = useState(new Set());
-
+  const [newsletterEmail, setNewsletterEmail] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const { showSnackbar } = useSnackbar();
   const isPDP = /^\/product\/[^/]+\/?$/.test(location.pathname);
 
   useEffect(() => {
@@ -43,7 +49,6 @@ function Footer({ fpi }) {
 
   const footerPaymentImage = globalConfig?.footer_payment_image_desktop || "";
   const footerImage = globalConfig?.footer_image || "";
-  console.log("footerImage", footerImage);
   const isFooterHidden = useMemo(() => {
     const regex =
       /^\/refund\/order\/([^/]+)\/shipment\/([^/]+)$|^\/cart\/bag\/?$|^\/cart\/checkout\/?$/;
@@ -67,6 +72,65 @@ function Footer({ fpi }) {
       }
       return newSet;
     });
+  };
+
+  const validateEmail = (email) => {
+    return /^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/.test(email);
+  };
+
+  const handleEmailChange = (event) => {
+    setNewsletterEmail(event.target.value);
+  };
+
+  const submitNewsletter = async () => {
+    if (isSubmitting) {
+      return;
+    }
+
+    if (newsletterEmail.length === 0) {
+      showSnackbar("Please enter your email address", "error");
+      return;
+    }
+
+    const isEmailValid = validateEmail(newsletterEmail);
+    if (!isEmailValid) {
+      showSnackbar("Please enter a valid email address", "error");
+      return;
+    }
+
+    setIsSubmitting(true);
+
+    const email_body = {
+      email: newsletterEmail,
+      form_id: window?.newsletter_form_id || "levisons_newsletter",
+    };
+
+    try {
+      const response = await fetch(
+        `${newsletter_email()}/ext/newsletter/application/send`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(email_body),
+        }
+      );
+      if (response.status === 200) {
+        showSnackbar(
+          "Subscription successful! Watch your inbox for updates.",
+          "success"
+        );
+        setNewsletterEmail("");
+      } else {
+        throw new Error("Subscription failed");
+      }
+    } catch (err) {
+      console.error("Newsletter subscription error:", err);
+      showSnackbar("Failed to subscribe. Please try again.", "error");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
 
@@ -127,11 +191,14 @@ function Footer({ fpi }) {
                   type="email"
                   placeholder="your-email@example.com"
                   className={styles.footerTopRightSubscribeInput}
+                  value={newsletterEmail}
+                  onChange={(e) => setNewsletterEmail(e.target.value)}
                 />
                 <button className={styles.footerTopRightSubscribeButton}>
                   <SvgWrapper
                     svgSrc="right-subscribe"
                     className={styles.footerTopRightSubscribeButtonIcon}
+                    onClick={submitNewsletter}
                   />
                 </button>
               </div>
@@ -152,11 +219,14 @@ function Footer({ fpi }) {
                     type="email"
                     placeholder="your-email@example.com"
                     className={styles.mobileFooterSubscribeInput}
+                    value={newsletterEmail}
+                    onChange={handleEmailChange}
                   />
-                  <button className={styles.mobileFooterSubscribeButton}>
+                  <button className={styles.mobileFooterSubscribeButton} disabled={isSubmitting} onClick={submitNewsletter}>
                     <SvgWrapper
                       svgSrc="right-subscribe"
                       className={styles.mobileFooterSubscribeButtonIcon}
+                      onClick={submitNewsletter}
                     />
                   </button>
                 </div>
@@ -174,9 +244,10 @@ function Footer({ fpi }) {
                       >
                         <div className={styles.mobileFooterNavigationItemTitle}>{item.display || item.title}</div>
                         <SvgWrapper
-                          svgSrc="accordion-arrow"
+                          svgSrc="right-arrow-white"
                           className={`${styles.mobileFooterNavigationItemIcon} ${isItemOpen ? styles.open : ''}`}
                         />
+
                       </div>
                       {isItemOpen && (
                         <div className={styles.mobileFooterNavigationItemLinks}>
