@@ -403,12 +403,12 @@ function LightboxImage({
               </div> */}
             </div>
 
-            <div className="flex items-center justify-between w-full p-5">
+            <div className={`flex items-center justify-between w-full p-5`}>
 
               {images.length > 1 && (
                 <button
                   type="button"
-                  className={`${styles.lbArrow} ${styles.lbLeft} ${select === 0 ? styles.disableArrow : ""
+                  className={`${styles.lbLeft} ${select === 0 ? styles.disableArrow : ""
                     }`}
                   title={t("resource.product.previous_text")}
                   onClick={previousImage}
@@ -419,7 +419,7 @@ function LightboxImage({
                 </button>
               )}
 
-              <h4>
+              <h4 className="text-[#7B7B7B] font-normal text-[12px] leading-[18px] md:text-[13px] md:leading-[19.5px] tracking-[1.08px] md:tracking-[1.17px]">
                 {select + 1}/{images.length}
               </h4>
 
