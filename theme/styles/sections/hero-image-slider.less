@@ -23,6 +23,34 @@
   position: relative;
   height: 650px;
   overflow: hidden;
+  cursor: default;
+
+  // Custom cursor for left half (0-50%)
+  /* Left half (0–50%) */
+  &.cursorLeft {
+    cursor:
+      url("data:image/svg+xml,%3Csvg width='32' height='32' viewBox='0 0 32 32' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M20 6 L10 16 L20 26 L22 24 L14 16 L22 8 Z' fill='%23424242'/%3E%3C/svg%3E")
+        10 16,
+      w-resize;
+  }
+
+  /* Right half (50–100%) */
+  &.cursorRight {
+    cursor:
+      url("data:image/svg+xml,%3Csvg width='32' height='32' viewBox='0 0 32 32' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M12 6 L22 16 L12 26 L10 24 L18 16 L10 8 Z' fill='%23424242'/%3E%3C/svg%3E")
+        22 16,
+      e-resize;
+  }
+
+  // Only apply custom cursor on desktop (above 768px)
+  @media (max-width: 768px) {
+    cursor: default !important;
+
+    &.cursorLeft,
+    &.cursorRight {
+      cursor: default !important;
+    }
+  }
 }
 
 .heroImageSliderContainerMobile {

@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React, { useMemo, useRef, useState, useCallback } from "react";
 import { FDKLink } from "fdk-core/components";
 import Slider from "react-slick";
 import FyImage from "../components/core/fy-image/fy-image";
@@ -48,6 +48,9 @@ export function Component({ props, blocks, globalConfig, preset }) {
     const {
         autoplay_timing,
     } = props;
+    const sliderRef = useRef(null);
+    const sliderContainerRef = useRef(null);
+    const [cursorType, setCursorType] = useState("default");
 
     const sliderConfig = useMemo(
         () => ({
@@ -83,29 +86,111 @@ export function Component({ props, blocks, globalConfig, preset }) {
         [autoplay_timing?.value, blocksData?.length, isRTL]
     );
 
+    // Handle mouse move to detect which half of slider is hovered
+    const handleMouseMove = useCallback((e) => {
+        // Don't change cursor if hovering over interactive elements
+        if (
+            e.target.closest('a') ||
+            e.target.closest('button') ||
+            e.target.closest('.slick-dots') ||
+            e.target.closest('.overlayItems')
+        ) {
+            setCursorType("default");
+            return;
+        }
+
+        if (!sliderContainerRef.current) return;
+
+        const rect = sliderContainerRef.current.getBoundingClientRect();
+        const mouseX = e.clientX - rect.left;
+        const width = rect.width;
+        const percentage = (mouseX / width) * 100;
+
+        // For RTL, reverse the cursor behavior
+        if (isRTL) {
+            if (percentage <= 50) {
+                setCursorType("right");
+            } else {
+                setCursorType("left");
+            }
+        } else {
+            if (percentage <= 50) {
+                setCursorType("left");
+            } else {
+                setCursorType("right");
+            }
+        }
+    }, [isRTL]);
+
+    // Handle mouse leave to reset cursor
+    const handleMouseLeave = useCallback(() => {
+        setCursorType("default");
+    }, []);
+
+    // Handle click to navigate slides
+    const handleSliderClick = useCallback((e) => {
+        // Don't navigate if clicking on a link, button, or other interactive element
+        if (
+            e.target.closest('a') ||
+            e.target.closest('button') ||
+            e.target.closest('.slick-dots') ||
+            e.target.closest('.overlayItems')
+        ) {
+            return;
+        }
+
+        if (!sliderRef.current || !sliderContainerRef.current) return;
+
+        const rect = sliderContainerRef.current.getBoundingClientRect();
+        const mouseX = e.clientX - rect.left;
+        const width = rect.width;
+        const percentage = (mouseX / width) * 100;
+
+        // For RTL, reverse the navigation behavior
+        if (isRTL) {
+            if (percentage <= 50) {
+                sliderRef.current.slickNext();
+            } else {
+                sliderRef.current.slickPrev();
+            }
+        } else {
+            if (percentage <= 50) {
+                sliderRef.current.slickPrev();
+            } else {
+                sliderRef.current.slickNext();
+            }
+        }
+    }, [isRTL]);
+
     return (
         <section>
             {/* Desktop Version - visible from 769px onwards */}
-            <div className={`${styles.heroImageSliderContainer} ${styles.showOnDesktop}`}>
-                <Slider {...sliderConfig} className={styles.heroImageSlider}>
+            <div
+                ref={sliderContainerRef}
+                className={`${styles.heroImageSliderContainer} ${styles.showOnDesktop} ${cursorType === "left" ? styles.cursorLeft : cursorType === "right" ? styles.cursorRight : ""}`}
+                onMouseMove={handleMouseMove}
+                onMouseLeave={handleMouseLeave}
+                onClick={handleSliderClick}
+            >
+                <Slider {...sliderConfig} ref={sliderRef} className={styles.heroImageSlider}>
                     {blocksData?.length > 0 && blocksData?.map((block, index) => (
                         <div key={index} className={styles.slideItem}>
                             <div className={styles.heroImageContainer}>
-                                <FDKLink
+                                {/* <FDKLink
                                     action={convertUrlToAction(block?.props?.redirect_link?.value || "")}
                                     style={{ display: "block", width: "100%", height: "100%" }}
-                                >
-                                    <FyImage
-                                        src={getDesktopImage(block)}
-                                        sources={getImgSrcSet(block, globalConfig)}
-                                        defer={index < 1 ? false : true}
-                                        isFixedAspectRatio={false}
-                                        alt={`hero-slide-${index}`}
-                                        aspectRatio={2.33}
-                                        customClass={styles.heroImage}
-                                        isImageCover={true}
-                                    />
-                                </FDKLink>
+                                > */}
+                                <FyImage
+                                    src={getDesktopImage(block)}
+                                    sources={getImgSrcSet(block, globalConfig)}
+                                    defer={index < 1 ? false : true}
+                                    isFixedAspectRatio={false}
+                                    alt={`hero-slide-${index}`}
+                                    aspectRatio={2.33}
+                                    customClass={styles.heroImage}
+                                    isImageCover={true}
+                                />
+
                                 <div className={styles.overlayItems}>
                                     {block?.props?.subtitle_desktop?.value && (
                                         <p className={styles.subtitleDesktop}>
