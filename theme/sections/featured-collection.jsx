@@ -517,7 +517,7 @@ export function Component({ props, globalConfig }) {
                   {imagesForScrollView?.map((product, index) => (
                     <ProductCardItem
                       key={`${product.uid}_${index}`}
-                      className={styles.sliderItem}
+                      // className={styles.sliderItem}
                       product={product}
                       imgSrcSet={imgSrcSet}
                       listingPrice={listingPrice}
@@ -969,7 +969,7 @@ const ProductCardItem = ({
             sizes: { sellable: product?.sellable, sizes: product?.sizes },
           },
         }}
-        className={styles.productCardLink}
+        // className={styles.productCardLink}
         onClick={handleCardClick}
       >
         <ProductCard

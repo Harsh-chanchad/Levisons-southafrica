@@ -545,9 +545,10 @@ const ProductCard = ({
         onMouseLeave={handleImageMouseLeave}
       >
 
-        <FDKLink to={`/product/${displayedProduct.slug}`}>
-          {!isMobile && showImageOnHover && imageData.hoverUrl && (
+        <FDKLink to={`/product/${displayedProduct.slug}`} className="w-full h-full">
+          {showImageOnHover && imageData.hoverUrl && (
             <div
+              className="hidden lg:block"
             >
               <FyImage
                 src={imageData.hoverUrl}
