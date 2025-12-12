@@ -23,6 +23,7 @@ import MoreOffers from "../page-layouts/pdp/components/offers/more-offers";
 import DeliveryAssurancePdp from "../page-layouts/pdp/components/delivery-assurance-pdp/delivery-assurance-pdp";
 // import StoreModal from "../page-layouts/pdp/components/store/store-modal";
 import EmptyState from "../components/empty-state/empty-state";
+import { convertUrlToAction, convertActionToUrl } from "@gofynd/fdk-client-javascript/sdk/common/Utility";
 import {
   isEmptyOrNull,
   isRunningOnClient,
@@ -696,6 +697,10 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
     return currencyFormat(totalPrice, priceDataDefault?.effective?.currency_symbol, formatLocale(locale, countryCode, true));
   }
 
+  const getMaxQuantity = (itemDetails) => {
+    return itemDetails?.article?.quantity ?? maxCartQuantity;
+  }
+
   if (isProductNotFound) {
     return <EmptyState title={t("resource.common.no_product_found")} />;
   }
@@ -766,6 +771,9 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
 
 
 
+
+  console.log("productDetails", productDetails);
+  console.log("singleItemDetails", singleItemDetails);
 
   return (
     <>
@@ -841,7 +849,7 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
                           <div className={styles.titleBlock}>
                             {/* {getBlockConfigValue(block, "show_brand") && ( */}
                             <FDKLink
-                              to={`/products?brand=${brand}`}
+                              to={convertActionToUrl(brand?.action, locale)}
 
                             >
                               <span className={styles.productBrand}>{brand?.name}</span>
@@ -886,9 +894,7 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
                                   </span>
                                 )}
                               <h4
-                                className={
-                                  styles["product__price--effective"]
-                                }
+                                className={`${styles["product__price--effective"]} ${discountLabel ? styles["product__price--effective--discount"] : ""}`}
                               >
                                 {getProductPrice("effective")}
                               </h4>
@@ -951,14 +957,17 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
                                   <div className="flex flex-col gap-[10px]"
                                   >
                                     <div className="flex items-center justify-between w-full">
-
-                                      <p className="text-[12px] leading-[18px] tracking-[1.08px] font-medium font-poppins uppercase text-[#424242] md:text-[13px] md:leading-[19.5px] md:tracking-[1.17px]">SIZE</p>
-
-
-
-                                      <span className={`text-[13px] leading-[13px] tracking-[1.17px] text-[#424242] font-normal font-poppins cursor-pointer border border-[#424242]  ${styles.sizeguide}`}
-                                        onClick={() => setShowSizeGuide(true)}
-                                      > {t("resource.common.size_guide")}</span>
+                                      <div className="flex items-center">
+                                        <p className="text-[12px] leading-[18px] tracking-[1.08px] font-medium font-poppins uppercase text-[#424242] md:text-[13px] md:leading-[19.5px] md:tracking-[1.17px]">SIZE</p>
+                                        <div className={`text-[12px] leading-[18px] tracking-[1.08px] font-medium 
+                                      font-poppins uppercase text-[#424242] md:text-[13px] md:leading-[19.5px]
+                                       md:tracking-[1.17px] ml-[6px] pl-[5px] ${styles.selectedSize}`}>{selectedSize}</div>
+                                      </div>
+                                      {isSizeGuideAvailable && (
+                                        <span className={`text-[13px] leading-[13px] tracking-[1.17px] text-[#424242] font-normal font-poppins cursor-pointer border border-[#424242]  ${styles.sizeguide}`}
+                                          onClick={() => setShowSizeGuide(true)}
+                                        > {t("resource.common.size_guide")}</span>
+                                      )}
                                       {/* <ScaleIcon className={styles.scaleIcon} /> */}
 
 
@@ -1178,12 +1187,15 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
 
 
                                           {
+
                                             singleItemDetails?.article?.quantity < 10 && (
-                                              <p className="text-[11.5px] leading-[11.5px] tracking-[1.03px] font-medium font-poppins uppercase text-[#424242]">
-                                                {"only " + (singleItemDetails?.article?.quantity ?? maxCartQuantity) + " left in stock"}
-                                              </p>
-                                            )
-                                          }
+                                              <div className={styles.limitedQtyBox}>
+                                                {t("resource.common.hurry_only_left", {
+                                                  quantity: getMaxQuantity(singleItemDetails),
+                                                })}
+                                              </div>
+
+                                            )}
 
                                           <button
                                             type="button"

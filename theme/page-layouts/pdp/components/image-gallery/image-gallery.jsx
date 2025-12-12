@@ -48,6 +48,8 @@ function PdpImageGallery({
   const [enableLightBox, setEnableLightBox] = useState(false);
   const [resumeVideo, setResumeVideo] = useState(false);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(false);
   const { t } = useGlobalTranslation("translation");
   const itemWrapperRef = useRef(null);
   const thumbnailSidebarRef = useRef(null);
@@ -108,6 +110,21 @@ function PdpImageGallery({
   useEffect(() => {
     setCurrentImageIndex(0);
   }, [images]);
+
+  // Track thumbnail overflow availability
+  useEffect(() => {
+    const container = itemWrapperRef.current;
+    if (!container || hiddenDots) return;
+    updateThumbScrollState();
+    const handleScroll = () => updateThumbScrollState();
+    container.addEventListener("scroll", handleScroll);
+    window.addEventListener("resize", updateThumbScrollState);
+    return () => {
+      container.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("resize", updateThumbScrollState);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [images?.length, hiddenDots]);
 
   // Auto-scroll active thumbnail into view for vertical-with-thumbnail mode
   useEffect(() => {
@@ -176,12 +193,23 @@ function PdpImageGallery({
     /* eslint-disable no-unsafe-optional-chaining */
     `http://img.youtube.com/vi/${srcUrl?.substr(srcUrl?.lastIndexOf("/") + 1)}/0.jpg`;
 
+  // Thumbnail horizontal scroll helpers
+  const updateThumbScrollState = () => {
+    const container = itemWrapperRef.current;
+    if (!container) return;
+    const { scrollLeft, scrollWidth, clientWidth } = container;
+    const isOverflow = scrollWidth > clientWidth + 2;
+    setCanScrollLeft(isOverflow && scrollLeft > 2);
+    setCanScrollRight(isOverflow && scrollLeft + clientWidth < scrollWidth - 2);
+  };
+
   const prevSlide = () => {
     if (currentImageIndex === 0) {
       return;
     } // cannot move backward
-    if (!hiddenDots) {
+    if (!hiddenDots && itemWrapperRef.current) {
       itemWrapperRef.current.scrollLeft -= 75;
+      updateThumbScrollState();
     }
     setCurrentImageIndex((prevIndex) => prevIndex - 1);
   };
@@ -190,10 +218,23 @@ function PdpImageGallery({
     if (currentImageIndex === images.length - 1) {
       return;
     } // cannot move forward
-    if (!hiddenDots) {
+    if (!hiddenDots && itemWrapperRef.current) {
       itemWrapperRef.current.scrollLeft += 75;
+      updateThumbScrollState();
     }
     setCurrentImageIndex((prevIndex) => prevIndex + 1);
+  };
+
+  const scrollThumbsLeft = () => {
+    const container = itemWrapperRef.current;
+    if (!container) return;
+    container.scrollBy({ left: -120, behavior: "smooth" });
+  };
+
+  const scrollThumbsRight = () => {
+    const container = itemWrapperRef.current;
+    if (!container) return;
+    container.scrollBy({ left: 120, behavior: "smooth" });
   };
 
   const openGallery = (index = 0) => {
@@ -302,23 +343,40 @@ function PdpImageGallery({
         >
           <div
             className={`${styles.thumbWrapper} ${images && images.length < 5 ? styles.removeWidth : ""
-              }`}
+              } relative`}
           >
-            {/* <button
-              type="button"
-              className={`${styles.prevBtn} ${styles.btnNavGallery}`}
-              onClick={prevSlide}
-              aria-label={t("resource.facets.prev")}
-            >
-              <ArrowLeftIcon
-                className={`${currentImageIndex <= 0 ? styles.disableArrow : ""
-                  } ${styles.navArrowIcon}`}
-              />
-            </button> */}
+            {!hiddenDots && (
+              <button
+                type="button"
+                aria-label={t("resource.facets.prev")}
+                onClick={() => {
+                  scrollThumbsLeft();
+                  prevSlide();
+                }}
+                className={`hidden md:flex justify-center items-center absolute left-0 top-1/2 -translate-y-1/2 
+                  z-10 shadow-md border hover:bg-white transition duration-200 w-[20px] h-full border-r-0
+                  bg-gradient-to-l from-transparent via-white/80 to-white ${!canScrollLeft ? "opacity-40 cursor-not-allowed" : ""}`}
+                disabled={!canScrollLeft}
+                style={{ display: canScrollLeft ? undefined : "none" }}
+              >
+                <div className="w-full h-full flex items-center justify-center">
+
+                  <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M9.5625 3.625L5.9375 7.25L9.5625 10.875"
+                      stroke="#424242"
+                      stroke-width="1.20833"
+                      stroke-miterlimit="10"
+                      stroke-linecap="square" />
+                  </svg>
+                </div>
+
+              </button>
+            )}
+
             <ul
               ref={itemWrapperRef}
               className={`${styles.thumbnailList} ${styles.scrollbarHidden
-                } ${images && images?.length < 5 ? styles.fitContent : ""}`}
+                } ${images && images?.length < 5 ? styles.fitContent : ""} relative`}
             >
               {/* eslint-disable jsx-a11y/no-noninteractive-element-interactions */}
               {images.map((item, index) =>
@@ -370,19 +428,27 @@ function PdpImageGallery({
                 )
               )}
             </ul>
-            {/* <button
-              type="button"
-              className={`${styles.nextBtn} ${styles.btnNavGallery}`}
-              onClick={nextSlide}
-              aria-label={t("resource.facets.next")}
-            >
-              <ArrowRightIcon
-                className={`${currentImageIndex >= images.length - 1
-                  ? styles.disableArrow
-                  : ""
-                  } ${styles.navArrowIcon}`}
-              />
-            </button> */}
+
+            {!hiddenDots && (
+              <button
+                type="button"
+                aria-label={t("resource.facets.next")}
+                onClick={() => {
+                  scrollThumbsRight();
+                  nextSlide();
+                }}
+                className={`hidden md:flex justify-center items-center absolute right-0 
+                  top-1/2 -translate-y-1/2 z-10 shadow-md border border-[#d4d1d1] hover:bg-white transition duration-200 w-[20px] h-full border-r-0
+                  bg-gradient-to-r from-transparent via-white/80 to-white ${!canScrollRight ? "opacity-40 cursor-not-allowed" : ""}`}
+                disabled={!canScrollRight}
+                style={{ display: canScrollRight ? undefined : "none" }}
+              >
+                <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M5.4375 10.875L9.0625 7.25L5.4375 3.625" stroke="#424242" stroke-width="1.20833" stroke-miterlimit="10" stroke-linecap="square" />
+                </svg>
+
+              </button>
+            )}
           </div>
         </div>
       )}

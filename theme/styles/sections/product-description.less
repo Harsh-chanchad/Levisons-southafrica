@@ -311,7 +311,7 @@
           row-gap: 8px;
           font-family: Poppins;
           // padding: 8px 0 6px 0;
-          color: @fontColor;
+          color: @SaleDiscountTextColor;
           gap: 10px;
 
           .mrpStrike {
@@ -322,7 +322,7 @@
             font-weight: 400;
             line-height: 16px;
             letter-spacing: 1.44px;
-            color: @fontColor;
+            color: @mrpStrikeColor;
             font-family: Poppins;
 
             &::after {
@@ -346,7 +346,7 @@
           // }
 
           &--effective {
-            color: @fontColor;
+            color: @effectivePriceColor;
             font-size: 16px;
             font-weight: 400;
             line-height: 16px;
@@ -356,7 +356,9 @@
               line-height: 17px;
               letter-spacing: 1.58px;
             }
-
+            &--discount {
+              color: @SaleDiscountTextColor;
+            }
             // @media @tablet {
             //   line-height: 19px;
             //   min-height: 19px;
@@ -364,7 +366,7 @@
           }
 
           &--marked {
-            color: @fontColor;
+            color: @markedPriceColor;
             font-weight: 400;
             font-size: 16px;
             font-weight: 400;
@@ -379,7 +381,7 @@
           }
 
           &--discount {
-            color: @fontColor;
+            color: @SaleDiscountText;
             font-size: 16px;
             font-weight: 400;
             line-height: 16px;
@@ -393,7 +395,7 @@
             }
           }
           .mrpLabel {
-            color: @fontColor;
+            color: @mrpStrikeColor;
             font-size: 16px;
             font-weight: 400;
             line-height: 16px;
@@ -763,6 +765,7 @@
     font-size: 13px !important  ;
     line-height: 18px !important;
     letter-spacing: 1.17px !important;
+    margin-top: 0 !important;
   }
   &__icon {
     width: 16px;
@@ -1095,6 +1098,11 @@
   }
   .sizeguide {
     border-bottom: 1px solid #424242;
+  }
+
+  .selectedSize {
+    border-left: 1px solid #42424233;
+    padding-left: 5px;
   }
 
   &__wrapper {

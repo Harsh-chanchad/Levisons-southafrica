@@ -58,6 +58,7 @@
   border-top-right-radius: 30px;
   border-bottom-left-radius: 30px;
   border-bottom-right-radius: 30px;
+  border-radius: 0px !important;
 
   .sizeWrapper {
     display: flex;
@@ -143,27 +144,26 @@
       align-items: center;
       align-self: stretch;
       gap: 18px;
-
-      background: #fff;
+      color: @levisonsDark;
+      background: @levisonsWhite;
       // border-bottom: 1.744px solid @Dark-10;
 
       @media @tablet {
         padding: 0.625rem 2.5rem;
         // border-bottom: 1.744px solid @Dark-10;
-        background: #fff;
+        background: @levisonsWhite;
         gap: 1.125rem;
         justify-content: flex-start;
       }
 
       .headerTitle {
-        // color: @Dark;
-        leading-trim: both;
-        text-edge: cap;
+        color: @levisonsLightBlack;
         font-family: @FontFamily;
-        font-size: 1.375rem;
+        font-size: 14.5px;
+        letter-spacing: -0.24px;
         font-style: normal;
-        font-weight: 700;
-        line-height: 115%; /* 25.3px */
+        font-weight: 500;
+        line-height: 20.71px;
 
         @media @tablet {
           font-family: @FontFamily;
@@ -187,6 +187,7 @@
       align-items: center;
       justify-content: center;
       gap: 64px;
+
       @media @tablet {
         gap: 40px;
       }
@@ -258,8 +259,6 @@
               align-items: center;
               gap: 10px;
               // color: @Dark;
-              leading-trim: both;
-              text-edge: cap;
               font-family: @FontFamily !important;
               font-size: 1.125rem;
               font-style: normal;
@@ -274,9 +273,8 @@
               }
 
               &.unitBtnSelected {
-                // color: @White;
-                leading-trim: both;
-                text-edge: cap;
+                background-color: @BrandColor;
+                color: @levisonsWhite;
                 font-family: @FontFamily !important;
                 font-size: 1.125rem;
                 font-style: normal;

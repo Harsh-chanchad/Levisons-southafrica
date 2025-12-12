@@ -177,10 +177,10 @@ function SizeGuide({ isOpen, productMeta, onCloseDialog }) {
               />
             </div>
           )} */}
-            <div className={styles.sizeDesc}>
+            {/* <div className={styles.sizeDesc}>
 
               The measurements on the size chart are body measurements. Find your correct size in the chart below. Scroll horizontally to see more sizes.
-            </div>
+            </div> */}
 
             <div className={styles.sizeChartContainer}>
 

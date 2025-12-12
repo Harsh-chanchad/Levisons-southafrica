@@ -142,6 +142,7 @@ import ReturnsExchangeBagIcon from "../assets/images/returns-exchange-bag.svg";
 import DeliveryTimeGlobeAirplaneIcon from "../assets/images/delivery-time-globe-airplane.svg";
 import PaymentMethodsPriceTagIcon from "../assets/images/payment-methods-price-tag.svg";
 import eyeIcon from "../assets/images/eyeButton.svg";
+import rightArrowWhite from "../assets/images/right-arrow-white.svg";
 
 export const svgTitleComponentsMappings = {
   "accordion-arrow": AccordionArrow,
@@ -288,4 +289,5 @@ export const svgTitleComponentsMappings = {
   "delivery-time-globe-airplane": DeliveryTimeGlobeAirplaneIcon,
   "payment-methods-price-tag": PaymentMethodsPriceTagIcon,
   "eye-button-icon": eyeIcon,
+  "right-arrow-white": rightArrowWhite,
 };

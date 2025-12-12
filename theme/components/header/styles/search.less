@@ -242,6 +242,17 @@
         bottom: 4px;
         inset-inline-start: 16px;
         z-index: 2;
+        // Remove any focus outline/ring/shadow applied globally (e.g., tailwind defaults)
+        &:focus,
+        &:focus-visible,
+        &:active {
+          outline: none !important;
+          box-shadow: none !important;
+          border-color: transparent !important;
+          --tw-ring-shadow: none !important;
+          --tw-ring-offset-shadow: none !important;
+          --tw-shadow: none !important;
+        }
       }
       &--label {
         position: absolute;
