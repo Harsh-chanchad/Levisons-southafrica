@@ -697,9 +697,9 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
     return currencyFormat(totalPrice, priceDataDefault?.effective?.currency_symbol, formatLocale(locale, countryCode, true));
   }
 
-  const getMaxQuantity = (itemDetails) => {
-    return itemDetails?.article?.quantity ?? maxCartQuantity;
-  }
+  // const getMaxQuantity = (itemDetails) => {
+  //   return itemDetails?.article?.quantity ?? maxCartQuantity;
+  // }
 
   if (isProductNotFound) {
     return <EmptyState title={t("resource.common.no_product_found")} />;
@@ -769,11 +769,6 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
     ]
   }
 
-
-
-
-  console.log("productDetails", productDetails);
-  console.log("singleItemDetails", singleItemDetails);
 
   return (
     <>
@@ -1186,7 +1181,7 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
                                           />
 
 
-                                          {
+                                          {/* {
 
                                             singleItemDetails?.article?.quantity < 10 && (
                                               <div className={styles.limitedQtyBox}>
@@ -1195,7 +1190,7 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
                                                 })}
                                               </div>
 
-                                            )}
+                                            )} */}
 
                                           <button
                                             type="button"

@@ -54,7 +54,8 @@ import { addToCart } from "../../helper/copilot-utils";
 import { useSnackbar, useViewport } from "../../helper/hooks/hooks";
 import AddToCart from "../../page-layouts/plp/Components/add-to-cart/add-to-cart";
 import useAddToCartModal from "../../page-layouts/plp/useAddToCartModal";
-import CartIcon from "../../assets/images/cart.svg";
+import CartIcon from "../../assets/images/cart-dark.svg";
+import WhiteCartIcon from "../../assets/images/cart.svg";
 import { FDKLink } from "fdk-core/components";
 import OutsideClickHandler from "react-outside-click-handler";
 const ProductCard = ({
@@ -571,7 +572,9 @@ const ProductCard = ({
               {allMediaImages.length > 1 && (
                 <button
                   type="button"
-                  className={`absolute left-2 top-1/2 -translate-y-1/2 z-10 w-8 h-8 bg-white rounded-full flex items-center justify-center shadow-md hover:shadow-lg transition-all ${isHoverOnProductCard ? 'opacity-100' : 'opacity-0'}`}
+                  className={`absolute left-2 top-1/2 -translate-y-1/2 z-10 w-8 h-8 bg-white hidden lg:flex
+                    rounded-full  items-center justify-center shadow-md hover:shadow-lg 
+                    transition-all ${isHoverOnProductCard ? 'opacity-100' : 'opacity-0'}`}
                   onClick={handlePreviousImage}
                   onMouseDown={(e) => e.stopPropagation()}
                   aria-label="Previous image"
@@ -599,7 +602,7 @@ const ProductCard = ({
               {allMediaImages.length > 1 && (
                 <button
                   type="button"
-                  className={`absolute right-2 top-1/2 -translate-y-1/2 z-10 w-8 h-8 bg-white rounded-full flex items-center justify-center shadow-md hover:shadow-lg transition-all ${isHoverOnProductCard ? 'opacity-100' : 'opacity-0'}`}
+                  className={`absolute right-2 top-1/2 -translate-y-1/2 z-10 w-8 h-8 bg-white hidden lg:flex rounded-full  items-center justify-center shadow-md hover:shadow-lg transition-all ${isHoverOnProductCard ? 'opacity-100' : 'opacity-0'}`}
                   onClick={handleNextImage}
                   onMouseDown={(e) => e.stopPropagation()}
                   aria-label="Next image"
@@ -654,7 +657,7 @@ const ProductCard = ({
                     onClick={handleAddToCartClick}
                   >
 
-                    <CartIcon width={20} height={20} fill="#ffffff" />
+                    <WhiteCartIcon width={20} height={20} fill="#ffffff" />
                     <span className="text-[14.5px] leading-[20.71px] tracking-normal font-normal">Select options</span>
                     <div>
 
@@ -678,6 +681,22 @@ const ProductCard = ({
               )}
 
             </div>
+            {
+              showAddToCart && (
+                <div className="absolute bottom-[10px] right-[10px] z-10 lg:hidden w-[40px] h-[40px] lg:w-[50px] lg:h-[50px] flex items-center justify-center" >
+                  <button
+                    className="flex items-center gap-2 bg-[#ffffff] text-levisons-dark cursor-pointer w-full h-full justify-center"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      handleAddToCart(displayedProduct?.slug);
+                    }}
+                  >
+                    <CartIcon />
+                  </button>
+                </div>
+              )
+            }
           </>
         </FDKLink>
 
