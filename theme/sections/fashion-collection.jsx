@@ -320,6 +320,8 @@ export function Component({ props, globalConfig }) {
                                                         customClass={[]}
                                                         isAutoplay={true}
                                                         isAutoplaySlider={true}
+                                                    // showImageArrows={false}
+                                                    // centerAlign={true}
                                                     />
                                                 </FDKLink>
                                             </div>
@@ -381,6 +383,7 @@ export function Component({ props, globalConfig }) {
                                                         customClass={[]}
                                                         isAutoplay={true}
                                                         isAutoplaySlider={true}
+                                                    // showImageArrows={false}
                                                     />
                                                 </FDKLink>
                                             </div>

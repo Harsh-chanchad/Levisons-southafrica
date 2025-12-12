@@ -343,8 +343,8 @@
 
           .customNextBtn,
           .customPrevBtn {
-            width: 48px;
-            height: 48px;
+            width: 36px;
+            height: 36px;
             position: relative;
             cursor: pointer;
             display: flex;
@@ -359,7 +359,7 @@
             padding: 0;
             outline: none;
 
-            &:hover {
+            &:hover:not(:disabled) {
               background-color: @TextHeading;
               svg {
                 path {
@@ -367,6 +367,13 @@
                 }
               }
             }
+
+            &:disabled {
+              opacity: 0.5;
+              cursor: not-allowed;
+              pointer-events: none;
+            }
+
             @media @tablet {
               display: none;
             }

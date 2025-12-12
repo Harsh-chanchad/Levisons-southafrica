@@ -317,6 +317,7 @@ export function Component({ props, globalConfig }) {
                                                     className={styles.customPrevBtn}
                                                     onClick={() => sliderRef.current?.slickPrev()}
                                                     aria-label="Previous"
+                                                    disabled={currentSlide === 0}
                                                 >
                                                     <SliderLeftIcon />
                                                 </button>
@@ -347,8 +348,8 @@ export function Component({ props, globalConfig }) {
                                                             <ProductCard
                                                                 product={product}
                                                                 listingPrice={listingPrice}
-                                                                isSaleBadge={false}
-                                                                showBadge={false}
+                                                                isSaleBadge={true}
+                                                                showBadge={true}
                                                                 columnCount={columnCount}
                                                                 isWishlistIcon={false}
                                                                 isPrice={globalConfig?.show_price}
@@ -362,6 +363,7 @@ export function Component({ props, globalConfig }) {
                                                                 customClass={[]}
                                                                 isAutoplay={true}
                                                                 isAutoplaySlider={true}
+                                                                showImageArrows={false}
                                                             />
                                                         </FDKLink>
                                                     </div>
@@ -373,6 +375,7 @@ export function Component({ props, globalConfig }) {
                                                     className={styles.customNextBtn}
                                                     onClick={() => sliderRef.current?.slickNext()}
                                                     aria-label="Next"
+                                                    disabled={currentSlide === productsToShow.length - 1}
                                                 >
                                                     <SliderRightIcon />
                                                 </button>
@@ -407,8 +410,8 @@ export function Component({ props, globalConfig }) {
                                                         <ProductCard
                                                             product={product}
                                                             listingPrice={listingPrice}
-                                                            isSaleBadge={false}
-                                                            showBadge={false}
+                                                            isSaleBadge={true}
+                                                            showBadge={true}
                                                             columnCount={columnCount}
                                                             isWishlistIcon={false}
                                                             isPrice={globalConfig?.show_price}
@@ -422,6 +425,7 @@ export function Component({ props, globalConfig }) {
                                                             customClass={[]}
                                                             isAutoplay={true}
                                                             isAutoplaySlider={true}
+                                                            showImageArrows={false}
 
                                                         />
                                                     </FDKLink>

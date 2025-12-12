@@ -975,7 +975,7 @@ const ProductCardItem = ({
         <ProductCard
           product={product}
           listingPrice={listingPrice}
-          isSaleBadgeDisplayed={false}
+          isSaleBadge={true}
           showBadge={show_badge?.value}
           columnCount={columnCount}
           isWishlistDisplayed={false}
