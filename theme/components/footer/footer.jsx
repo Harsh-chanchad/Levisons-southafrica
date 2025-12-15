@@ -208,6 +208,17 @@ function Footer({ fpi }) {
 
       </footer>
       <footer className={`${styles.footer} ${styles.mobileFooter} ${isFooterHidden ? styles.footerHidden : ''} ${styles.displayOnMobile}`}>
+        <div>
+          <FyImage
+            src={footerImage}
+            alt={t("resource.footer.logo_alt_text") || "Footer Logo"}
+            customClass={styles.mobileFooterLogo}
+            isLazyLoaded={false}
+            defer={false}
+            aspectRatio={1.49}
+            mobileAspectRatio={1.49}
+          />
+        </div>
         <div className={styles.mobileFooterTop}>
           <div className={styles.mobileFooterSubscribeDropdown}>
             <div className={styles.mobileFooterSubscribeDropdownHeader} onClick={toggleDropdown}>

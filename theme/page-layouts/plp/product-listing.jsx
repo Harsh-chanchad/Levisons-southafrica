@@ -386,24 +386,24 @@ const ProductListing = ({
 
                     {/* Desktop Quick View Modal */}
                     {isDesktopModalOpen && (
-                        <OutsideClickHandler
-                            onOutsideClick={restDesktopModalProps?.handleClose}
+                        // <OutsideClickHandler
+                        //     onOutsideClick={restDesktopModalProps?.handleClose}
+                        // >
+                        <Modal
+                            isOpen={isDesktopModalOpen}
+                            // closeDialog={restDesktopModalProps?.handleClose}
+                            containerClassName={styles.addToCartContainer}
+                            hideHeader={true}
+                            disableScrollLock={true}
+                            isCancellable={true}
+                            notCloseOnclickOutside={false}
                         >
-                            <Modal
-                                isOpen={isDesktopModalOpen}
-                                closeDialog={restDesktopModalProps?.handleClose}
-                                containerClassName={styles.addToCartContainer}
-                                hideHeader={true}
-                                disableScrollLock={true}
-                                isCancellable={true}
-                                notCloseOnclickOutside={false}
-                            >
-                                <AddToCartModaldesktop
-                                    {...restDesktopModalProps}
-                                    globalConfig={globalConfig}
-                                />
-                            </Modal>
-                        </OutsideClickHandler>
+                            <AddToCartModaldesktop
+                                {...restDesktopModalProps}
+                                globalConfig={globalConfig}
+                            />
+                        </Modal>
+                        // </OutsideClickHandler>
                     )}
 
                     {/* {isScrollTop && <ScrollTop />} */}
@@ -505,7 +505,7 @@ function ProductGridItem({
     handleDesktopModal = () => { },
 }) {
     const { t } = useGlobalTranslation("translation");
-    // console.log("columnCount in product grid item", columnCount);
+
 
     const getProductLinkProps = useMemo(() => {
         const isMto = product?.custom_order?.is_custom_order || false;

@@ -3,6 +3,9 @@
 @lg-min: 1024px;
 
 .addToCartContainer {
+  max-height: 640px;
+  border-radius: 0;
+
   @media @desktop {
     max-width: unset !important;
 
@@ -65,7 +68,6 @@
       position: sticky;
       top: 0;
       align-self: flex-start;
-      max-height: calc(100dvh - 50px);
       overflow-y: auto;
 
       @media @tablet {

@@ -21,9 +21,12 @@ function ImageGallery({
   hiddenDots = false,
   slideTabCentreNone = false,
   hideImagePreview = false,
+  isArrowsVisible = true,
+  controlledImageIndex = null,
+  onImageIndexChange = null,
 }) {
   const { t } = useGlobalTranslation("translation");
-  const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const [internalImageIndex, setInternalImageIndex] = useState(0);
   const [enableLightBox, setEnableLightBox] = useState(false);
   const [src, setSrc] = useState(images?.[0]?.url || "");
   const [type, setType] = useState(images[0]?.type || "");
@@ -32,6 +35,10 @@ function ImageGallery({
   const [resumeVideo, setResumeVideo] = useState(false);
 
   const itemWrapperRef = useRef(null);
+
+  // Use controlled index if provided, otherwise use internal state
+  const currentImageIndex = controlledImageIndex !== null ? controlledImageIndex : internalImageIndex;
+  const setCurrentImageIndex = onImageIndexChange || setInternalImageIndex;
 
   useEffect(() => {
     if (isRunningOnClient() && enableLightBox) {
@@ -43,11 +50,20 @@ function ImageGallery({
 
   useEffect(() => {
     if (images.length) {
-      setSrc(images[0]?.url);
-      setType(images[0]?.type || "");
-      setAlt(images[0]?.alt || "");
+      const index = controlledImageIndex !== null ? controlledImageIndex : 0;
+      setSrc(images[index]?.url);
+      setType(images[index]?.type || "");
+      setAlt(images[index]?.alt || "");
     }
-  }, [images]);
+  }, [images, controlledImageIndex]);
+
+  useEffect(() => {
+    if (controlledImageIndex !== null && images.length) {
+      setSrc(images[controlledImageIndex]?.url || "");
+      setType(images[controlledImageIndex]?.type || "");
+      setAlt(images[controlledImageIndex]?.alt || "");
+    }
+  }, [controlledImageIndex, images]);
 
   const setMainImage = (e, index) => {
     e.preventDefault();
@@ -96,14 +112,18 @@ function ImageGallery({
     <div className={styles.galleryBox}>
       <div className={`${styles.imageGallery} ${styles.desktop}`}>
         <div className={styles.flexAlignCenter}>
-          <div>
-            <SvgWrapper
-              svgSrc="carousel-nav-arrow"
-              className={`${styles.carouselArrow} ${styles["carouselArrow--left"]
-                } ${currentImageIndex <= 0 ? styles.disableArrow : ""}`}
-              onClick={prevSlide}
-            />
-          </div>
+          {
+            isArrowsVisible && (
+              <div>
+                <SvgWrapper
+                  svgSrc="carousel-nav-arrow"
+                  className={`${styles.carouselArrow} ${styles["carouselArrow--left"]
+                    } ${currentImageIndex <= 0 ? styles.disableArrow : ""}`}
+                  onClick={prevSlide}
+                />
+              </div>
+            )
+          }
           <div className={styles.imageBox}>
             <PicZoom
               customClass={styles.imageItem}
@@ -124,16 +144,23 @@ function ImageGallery({
               </div>
             )}
           </div>
-          <div>
-            <SvgWrapper
-              svgSrc="carousel-nav-arrow"
-              className={`${styles.carouselArrow} ${currentImageIndex >= images.length - 1
-                ? styles.disableArrow
-                : ""
-                }`}
-              onClick={nextSlide}
-            />
-          </div>
+          {
+            isArrowsVisible && (
+
+              <div>
+                <SvgWrapper
+                  svgSrc="carousel-nav-arrow"
+                  className={`${styles.carouselArrow} ${currentImageIndex >= images.length - 1
+                    ? styles.disableArrow
+                    : ""
+                    }`}
+                  onClick={nextSlide}
+                />
+              </div>
+
+            )
+          }
+
         </div>
 
         {!hiddenDots && (
@@ -242,21 +269,23 @@ function ImageGallery({
           slideTabCentreNone={slideTabCentreNone}
         />
       </div>
-      {enableLightBox && (
-        <div>
-          <LightboxImage
-            images={images}
-            showCaption={false}
-            showLightBox={enableLightBox}
-            iconColor={iconColor}
-            toggleResumeVideo={() => setResumeVideo((prev) => !prev)}
-            globalConfig={globalConfig}
-            closeGallery={() => setEnableLightBox(false)}
-            currentIndex={currentImageIndex}
-          />
-        </div>
-      )}
-    </div>
+      {
+        enableLightBox && (
+          <div>
+            <LightboxImage
+              images={images}
+              showCaption={false}
+              showLightBox={enableLightBox}
+              iconColor={iconColor}
+              toggleResumeVideo={() => setResumeVideo((prev) => !prev)}
+              globalConfig={globalConfig}
+              closeGallery={() => setEnableLightBox(false)}
+              currentIndex={currentImageIndex}
+            />
+          </div>
+        )
+      }
+    </div >
   );
 }
 

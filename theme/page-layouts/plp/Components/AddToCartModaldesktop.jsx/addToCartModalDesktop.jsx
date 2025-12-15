@@ -1,7 +1,8 @@
-import React, { useMemo } from "react";
+import React, { useMemo, useState, useEffect } from "react";
 import styles from "./addToCartModalDesktop.less";
 import ImageGallery from "../image-gallery/image-gallery";
 import ProductVariants from "../product-variants/product-variants";
+import VerticalThumbnailSlider from "../vertical-thumbnail-slider/vertical-thumbnail-slider";
 import SvgWrapper from "../../../../components/core/svgWrapper/SvgWrapper";
 import FyButton from "../../../../components/core/fy-button/fy-button";
 import DeliveryInfo from "../delivery-info/delivery-info";
@@ -64,13 +65,6 @@ const AddToCart = ({
     const isSizeCollapsed = pageConfig?.hide_single_size && isSingleSize;
     const preSelectFirstOfMany = pageConfig?.preselect_size;
 
-    const images = [
-        {
-            alt: "image",
-            type: "image",
-            url: "https://hdn-1.fynd.com/company/884/applications/000000000000000000000001/theme/pictures/free/original/theme-image-1623307821127.png",
-        },
-    ];
 
     const getProductPrice = (key) => {
         const priceDataDefault = sizes?.price;
@@ -131,18 +125,44 @@ const AddToCart = ({
             ?.map((size) => size?.value);
     }, [sizes?.sizes]);
 
+    const [currentImageIndex, setCurrentImageIndex] = useState(0);
+    const productImages = slug && media?.length ? media : [
+        {
+            alt: "image",
+            type: "image",
+            url: "https://hdn-1.fynd.com/company/884/applications/000000000000000000000001/theme/pictures/free/original/theme-image-1623307821127.png",
+        },
+    ];
+
+    useEffect(() => {
+        setCurrentImageIndex(0);
+    }, [productImages]);
+
+    const handleImageSelect = (index) => {
+        setCurrentImageIndex(index);
+    };
+
     return (
         <div className={styles.productDescContainer}>
             <div className={styles.left}>
+                <VerticalThumbnailSlider
+                    images={productImages}
+                    currentIndex={currentImageIndex}
+                    onImageSelect={handleImageSelect}
+                    globalConfig={globalConfig}
+                />
                 <div className={styles.imgWrap}>
                     <ImageGallery
                         key={slug}
-                        images={slug && media?.length ? media : images}
+                        images={productImages}
                         product={product}
                         globalConfig={globalConfig}
                         hiddenDots={true}
                         slideTabCentreNone={true}
                         hideImagePreview={true}
+                        isArrowsVisible={false}
+                        controlledImageIndex={currentImageIndex}
+                        onImageIndexChange={setCurrentImageIndex}
                     />
                 </div>
             </div>
@@ -154,8 +174,9 @@ const AddToCart = ({
                         </div>
 
                         {/* ---------- Product Name ----------  */}
-                        <div className={styles.product__brand}>{brand?.name}</div>
                         <h1 className={styles.product__title}>{slug && name}</h1>
+                        <div className={styles.product__brand}>{brand?.name}</div>
+
                         {/* ---------- Product Price ---------- */}
                         {show_price && sizes?.sellable && (
                             <div className={styles.product__price}>
@@ -175,29 +196,20 @@ const AddToCart = ({
                             </div>
                         )}
                         {/* ---------- Product Tax Label ---------- */}
-                        {pageConfig?.tax_label && show_price && sizes?.sellable && (
+                        {/* {pageConfig?.tax_label && show_price && sizes?.sellable && (
                             <div className={styles.taxLabel}>({pageConfig?.tax_label})</div>
-                        )}
+                        )} */}
 
                         {/* ---------- Short Description ----------  */}
-                        {short_description?.length > 0 && (
+                        {/* {short_description?.length > 0 && (
                             <p
                                 className={`${styles.b2} ${styles.fontBody} ${styles.shortDescription}`}
                             >
                                 {slug && short_description}
                             </p>
-                        )}
-                        {/* ---------- Product Variants ----------  */}
-                        {slug && variants?.length > 0 && (
-                            <ProductVariants
-                                product={product}
-                                variants={variants}
-                                currentSlug={slug}
-                                globalConfig={globalConfig}
-                                preventRedirect
-                                setSlug={handleSlugChange}
-                            />
-                        )}
+                        )} */}
+
+
                         {/* ---------- Size Container ---------- */}
                         {isSizeSelectionBlock && !isSizeCollapsed && (
                             <div className={styles.sizeSelection}>
@@ -296,11 +308,27 @@ const AddToCart = ({
                                 {t("resource.product.please_select_size")}
                             </div>
                         )}
-                        {sizes?.sellable && selectedSize && (
+                        {/* {sizes?.sellable && selectedSize && (
                             <DeliveryInfo {...deliverInfoProps} />
+                        )} */}
+
+
+
+
+                        {/* ---------- Product Variants ----------  */}
+                        {slug && variants?.length > 0 && (
+                            <ProductVariants
+                                product={product}
+                                variants={variants}
+                                currentSlug={slug}
+                                globalConfig={globalConfig}
+                                preventRedirect
+                                setSlug={handleSlugChange}
+                            />
                         )}
 
-                        {selectedSize &&
+
+                        {/* {selectedSize &&
                             !!fulfillmentOptions.length &&
                             availableFOCount > 1 && (
                                 <div className={styles.fulfillmentWrapper}>
@@ -317,7 +345,7 @@ const AddToCart = ({
                                         ))}
                                     </div>
                                 </div>
-                            )}
+                            )} */}
 
                         <div className={styles.viewMore}>
                             <span onClick={handleViewMore}>
@@ -374,7 +402,7 @@ const AddToCart = ({
                                         )}
                                     </>
                                 )}
-                                {button_options?.includes("buynow") && (
+                                {/* {button_options?.includes("buynow") && (
                                     <FyButton
                                         className={styles.buyNow}
                                         variant="contained"
@@ -386,7 +414,7 @@ const AddToCart = ({
                                     >
                                         {t("resource.common.buy_now_caps")}
                                     </FyButton>
-                                )}
+                                )} */}
                             </>
                         )}
                         {!sizes?.sellable && (

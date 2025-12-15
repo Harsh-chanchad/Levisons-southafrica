@@ -124,14 +124,14 @@ function PicZoom({
             <button
               type="button"
               onClick={handleSearchIconClick}
-              className="w-10 h-10 bg-white rounded-full flex items-center justify-center shadow-md hover:shadow-lg transition-shadow cursor-pointer"
+              className="p-2 bg-white rounded-[4px] flex items-center justify-center shadow-md hover:shadow-lg transition-shadow cursor-pointer"
               aria-label="Search/View in lightbox"
             >
               <SearchIcon className="w-5 h-5" />
             </button>
             {/* <button
               type="button"
-              className="w-10 h-10 bg-white rounded-full flex items-center justify-center shadow-md hover:shadow-lg transition-shadow cursor-pointer"
+              className="p-2 bg-white rounded-[4px] flex items-center justify-center shadow-md hover:shadow-lg transition-shadow cursor-pointer"
               aria-label="Measure"
             >
               <ScaleIcon className="w-5 h-5" />
