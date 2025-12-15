@@ -192,7 +192,8 @@
             "footer_payment_image_desktop": "https://cdn.fynd.com/v2/falling-surf-7c8bb8/fyprod/wrkr/company/11861/applications/691afb1d9ab9b47a975c1319/theme/pictures/free/original/theme-image-1763728306016.png",
             "announcement_text1": "Free Delivery | Free Returns | Secure Payments",
             "announcement_text2": "Delivery Alert!&nbsp;Due to high volume of orders please expect a delay in your order",
-            "announcement_text3": "Delivery Alert!&nbsp;Due to high "
+            "announcement_text3": "Delivery Alert!&nbsp;Due to high ",
+            "announcement_autoplay_duration": 3
           }
         }
       },
