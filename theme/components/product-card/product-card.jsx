@@ -101,7 +101,7 @@ const ProductCard = ({
   onClick = () => { },
   isAutoplay = true,
   isAutoplaySlider = true,
-  handleDesktopModal = () => { },
+  handleDesktopModal,
 }) => {
 
 
@@ -570,11 +570,15 @@ const ProductCard = ({
                 <div className="absolute bottom-[10px] right-[10px] z-10 lg:hidden w-[40px] h-[40px] lg:w-[50px] lg:h-[50px] flex items-center justify-center" >
                   <button
                     className="flex items-center gap-2 bg-[#ffffff] text-levisons-dark cursor-pointer w-full h-full justify-center"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      e.stopPropagation();
-                      handleAddToCart(displayedProduct?.slug);
-                    }}
+                    onClick={
+                      (e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        if (handleDesktopModal) {
+                          handleDesktopModal(displayedProduct?.slug || product?.slug);
+                        }
+                      }
+                    }
                   >
                     <CartIcon />
                   </button>

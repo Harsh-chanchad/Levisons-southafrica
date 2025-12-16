@@ -386,12 +386,9 @@ const ProductListing = ({
 
                     {/* Desktop Quick View Modal */}
                     {isDesktopModalOpen && (
-                        // <OutsideClickHandler
-                        //     onOutsideClick={restDesktopModalProps?.handleClose}
-                        // >
                         <Modal
                             isOpen={isDesktopModalOpen}
-                            // closeDialog={restDesktopModalProps?.handleClose}
+                            closeDialog={restDesktopModalProps?.handleClose}
                             containerClassName={styles.addToCartContainer}
                             hideHeader={true}
                             disableScrollLock={true}
@@ -403,7 +400,6 @@ const ProductListing = ({
                                 globalConfig={globalConfig}
                             />
                         </Modal>
-                        // </OutsideClickHandler>
                     )}
 
                     {/* {isScrollTop && <ScrollTop />} */}
