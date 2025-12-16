@@ -301,11 +301,13 @@
             position: relative;
 
             .sliderItemMobile {
-              padding-right: 16px;
               outline: none;
               height: 100%;
               display: flex;
               flex-direction: column;
+              @media (max-width: 768px) {
+                padding-right: 16px;
+              }
             }
           }
 
@@ -359,14 +361,14 @@
             padding: 0;
             outline: none;
 
-            &:hover:not(:disabled) {
-              background-color: @TextHeading;
-              svg {
-                path {
-                  stroke: @PageBackground;
-                }
-              }
-            }
+            // &:hover:not(:disabled) {
+            //   background-color: @TextHeading;
+            //   svg {
+            //     path {
+            //       stroke: @PageBackground;
+            //     }
+            //   }
+            // }
 
             &:disabled {
               opacity: 0.5;
@@ -459,7 +461,10 @@
           text-decoration: none;
           color: inherit;
           width: 100%;
-
+          @media (max-width: 768px) {
+            padding: 16px;
+            background-color: white;
+          }
           &:hover {
             text-decoration: none;
           }

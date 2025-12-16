@@ -1,12 +1,5 @@
 import { useLocation, useSearchParams } from "react-router-dom";
-import React, {
-  useEffect,
-  useState,
-  useMemo,
-  useRef,
-  useCallback,
-  Suspense,
-} from "react";
+import React, { useEffect, useState, useMemo, useRef, Suspense } from "react";
 import { FDKLink } from "fdk-core/components";
 import {
   useGlobalStore,
@@ -37,6 +30,7 @@ import I18Dropdown from "./i18n-dropdown";
 import Shimmer from "../shimmer/shimmer";
 import TruckIcon from "../../assets/images/truck.svg";
 import FillCartIcon from "../../assets/images/cart-fillbag.svg";
+import AnnouncementBar from "./announcement-bar/announcement-bar";
 const LocationModal = React.lazy(
   () => import("./location-modal/location-modal")
 );
@@ -79,7 +73,6 @@ function Header({ fpi }) {
     announcement_autoplay_duration = 5,
   } = globalConfig || {};
 
-  // Announcement bar slider with autoplay
   const announcements = useMemo(
     () =>
       [announcement_text1, announcement_text2, announcement_text3].filter(
@@ -87,85 +80,6 @@ function Header({ fpi }) {
       ),
     [announcement_text1, announcement_text2, announcement_text3]
   );
-  const [announcementIndex, setAnnouncementIndex] = useState(0);
-  const autoplayIntervalRef = useRef(null);
-  const touchStartX = useRef(null);
-  const touchEndX = useRef(null);
-  const isPausedRef = useRef(false);
-
-  // Navigate to next/previous announcement
-  const goToNext = useCallback(() => {
-    setAnnouncementIndex((prevIndex) => (prevIndex + 1) % announcements.length);
-  }, [announcements.length]);
-
-  const goToPrevious = useCallback(() => {
-    setAnnouncementIndex((prevIndex) =>
-      prevIndex === 0 ? announcements.length - 1 : prevIndex - 1
-    );
-  }, [announcements.length]);
-
-  // Autoplay functionality
-  useEffect(() => {
-    if (announcements.length <= 1) return;
-    if (isPausedRef.current) return;
-
-    const autoplayDuration = (announcement_autoplay_duration || 5) * 1000; // Convert to milliseconds
-
-    autoplayIntervalRef.current = setInterval(() => {
-      if (!isPausedRef.current) {
-        goToNext();
-      }
-    }, autoplayDuration);
-
-    return () => {
-      if (autoplayIntervalRef.current) {
-        clearInterval(autoplayIntervalRef.current);
-      }
-    };
-  }, [announcements.length, announcement_autoplay_duration, goToNext]);
-
-  // Touch handlers for swipe
-  const handleTouchStart = useCallback((e) => {
-    touchStartX.current = e.touches?.[0]?.clientX ?? null;
-    touchEndX.current = null;
-    isPausedRef.current = true; // Pause autoplay during swipe
-  }, []);
-
-  const handleTouchMove = useCallback((e) => {
-    touchEndX.current = e.touches?.[0]?.clientX ?? null;
-  }, []);
-
-  const handleTouchEnd = useCallback(() => {
-    if (!touchStartX.current || touchEndX.current === null) {
-      isPausedRef.current = false;
-      return;
-    }
-
-    const distance = touchStartX.current - touchEndX.current;
-    const minSwipeDistance = 50; // Minimum distance for a swipe
-
-    if (Math.abs(distance) > minSwipeDistance) {
-      if (distance > 0) {
-        // Swipe left - go to next
-        goToNext();
-      } else {
-        // Swipe right - go to previous
-        goToPrevious();
-      }
-    }
-
-    // Reset touch values and resume autoplay after a delay
-    touchStartX.current = null;
-    touchEndX.current = null;
-
-    // Resume autoplay after 1 second
-    setTimeout(() => {
-      isPausedRef.current = false;
-    }, 1000);
-  }, [goToNext, goToPrevious]);
-
-
-
   const { openLogin } = useAccounts({ fpi });
   const shouldHide = location.pathname.startsWith("/payment/link/");
   const hideNavList =
@@ -415,29 +329,10 @@ function Header({ fpi }) {
               } ${scrolled ? styles.scrolled : ""}`}
           >
             {announcements.length > 0 && (
-              <div
-                className={styles.announcementBar}
-                onTouchStart={handleTouchStart}
-                onTouchMove={handleTouchMove}
-                onTouchEnd={handleTouchEnd}
-              >
-                <div
-                  className={styles.announcementSlider}
-                  style={{
-                    transform: `translateX(-${announcementIndex * 100}%)`,
-                    transition: "transform 0.5s ease-in-out",
-                  }}
-                >
-                  {announcements.map((announcement, index) => (
-                    <span
-                      key={index}
-                      className={styles.announcementText}
-                    >
-                      {announcement}
-                    </span>
-                  ))}
-                </div>
-              </div>
+              <AnnouncementBar
+                announcements={announcements}
+                autoplaySeconds={announcement_autoplay_duration || 5}
+              />
             )}
             <div
               className={`${styles.headerContainer} ${transparent_header && isValidSection ? styles.paddingMobile : ""

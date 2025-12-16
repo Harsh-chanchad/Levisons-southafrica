@@ -1,0 +1,15 @@
+.marqueeRow {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  animation: announcement-marquee 20s linear infinite;
+}
+
+@keyframes announcement-marquee {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}

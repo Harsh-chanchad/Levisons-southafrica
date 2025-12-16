@@ -145,9 +145,15 @@ export function Component({ props, globalConfig }) {
         }
     }, [collectionValue, fpi]);
 
-    // Handler for after change
+    // Handler for after change (keep state in sync with slick, incl. swipe)
     const handleAfterChange = (index) => {
-        setCurrentSlide(index);
+        // react-slick can sometimes emit fractional indices; normalize & clamp
+        const total = productsToShow?.length || 0;
+        const normalized = Math.min(
+            Math.max(Math.round(index), 0),
+            Math.max(total - 1, 0)
+        );
+        setCurrentSlide(normalized);
     };
 
     // Handler for mobile slider before change - immediate update
@@ -321,6 +327,8 @@ export function Component({ props, globalConfig }) {
     } = addToCartModalProps;
 
 
+    console.log("currentSlide", currentSlide);
+
     return (
         <>
             <section className={styles.collectionSlideshowSection}>
@@ -354,7 +362,12 @@ export function Component({ props, globalConfig }) {
                                                 {productsToShow.length > 1 && (
                                                     <button
                                                         className={styles.customPrevBtn}
-                                                        onClick={() => sliderRef.current?.slickPrev()}
+                                                        onClick={() => {
+                                                            if (!sliderRef.current) return;
+                                                            const prevIndex = Math.max(currentSlide - 1, 0);
+                                                            setCurrentSlide(prevIndex);
+                                                            sliderRef.current.slickGoTo(prevIndex);
+                                                        }}
                                                         aria-label="Previous"
                                                         disabled={currentSlide === 0}
                                                     >
@@ -413,7 +426,13 @@ export function Component({ props, globalConfig }) {
                                                 {productsToShow.length > 1 && (
                                                     <button
                                                         className={styles.customNextBtn}
-                                                        onClick={() => sliderRef.current?.slickNext()}
+                                                        onClick={() => {
+                                                            if (!sliderRef.current) return;
+                                                            const lastIndex = Math.max(productsToShow.length - 1, 0);
+                                                            const nextIndex = Math.min(currentSlide + 1, lastIndex);
+                                                            setCurrentSlide(nextIndex);
+                                                            sliderRef.current.slickGoTo(nextIndex);
+                                                        }}
                                                         aria-label="Next"
                                                         disabled={currentSlide === productsToShow.length - 1}
                                                     >

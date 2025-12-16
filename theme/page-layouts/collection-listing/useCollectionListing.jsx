@@ -112,6 +112,11 @@ const useCollectionListing = ({ fpi, slug, props }) => {
     pageConfig: addToCartConfigs,
   });
 
+  const desktopModalProps = useAddToCartModal({
+    fpi,
+    pageConfig: addToCartConfigs,
+  });
+
   const breadcrumb = useMemo(
     () => [
       { label: t("resource.common.breadcrumb.home"), link: "/" },
@@ -540,6 +545,7 @@ const useCollectionListing = ({ fpi, slug, props }) => {
       ? card_cta_text
       : t("resource.common.add_to_cart"),
     addToCartModalProps,
+    desktopModalProps,
     stickyFilterTopOffset: headerHeight + 30,
     globalConfig,
     aspectRatio: getProductImgAspectRatio(globalConfig),

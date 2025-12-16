@@ -281,12 +281,12 @@ function Search({
                 {t("resource.facets.search")}
               </label> */}
             </div>
-            {showCloseButton && (
+            {/* {showCloseButton && (
               <CloseIcon
                 className={`${styles["search--closeIcon"]} ${styles.headerIcon}`}
                 onClick={closeSearch}
               />
-            )}
+            )} */}
             <div
               className={styles.search__suggestions}
               style={{ display: searchText?.length > 2 ? "block" : "none" }}
@@ -294,8 +294,8 @@ function Search({
               <div className={styles["search__suggestions--products"]}>
                 {showSearchSuggestions ? (
                   <>
-                    {/* Collections Section */}
-                    {Object.keys(groupedCollections).length > 0 && (
+                   
+                    {/* {Object.keys(groupedCollections).length > 0 && (
                       <div className={styles.collectionsSection}>
                         {Object.entries(groupedCollections).map(
                           ([type, items]) => (
@@ -332,8 +332,8 @@ function Search({
                           )
                         )}
                       </div>
-                    )}
-
+                    )} */}
+                  
                     {searchData?.length > 0 && (
                       <>
                         <div
@@ -398,6 +398,8 @@ function Search({
                         </FDKLink>
                       </div>
                     )}
+
+                    
                     {/* No Result Fallback */}
                     {searchData?.length === 0 &&
                       collectionsData?.length === 0 && (
@@ -443,3 +445,148 @@ function Search({
 }
 
 export default Search;
+
+
+// <div className={styles["search__suggestions--products"]}>
+//   {showSearchSuggestions ? (
+//     <>
+     
+//       {Object.keys(groupedCollections).length > 0 && (
+//         <div className={styles.collectionsSection}>
+//           {Object.entries(groupedCollections).map(
+//             ([type, items]) => (
+//               <div key={type} className={styles.collectionGroup}>
+//                 <div
+//                   className={styles["search__suggestions--title"]}
+//                 >
+//                   {type}
+//                 </div>
+//                 <ul>
+//                   {items.map((item, index) => (
+//                     <li
+//                       key={index}
+//                       className={
+//                         styles["search__suggestions--item"]
+//                       }
+//                     >
+//                       <FDKLink
+//                         action={item.action}
+//                         className={styles.linkButton}
+//                         title={item.display}
+//                         onClick={() =>
+//                           redirectToProduct(
+//                             item.action?.path || "/"
+//                           )
+//                         }
+//                       >
+//                         {item.display}
+//                       </FDKLink>
+//                     </li>
+//                   ))}
+//                 </ul>
+//               </div>
+//             )
+//           )}
+//         </div>
+//       )}
+
+//       {searchData?.length > 0 && (
+//         <>
+//           <div
+//             className={`b1 ${styles["search__suggestions--title"]} fontBody`}
+//           >
+//             Products
+//           </div>
+//           <ul>
+//             {getProductSearchSuggestions(searchData)?.map(
+//               (product, index) => {
+//                 const productUrl = `/product/${product.slug}`;
+//                 return (
+//                   <FDKLink
+//                     key={index}
+//                     action={product.action}
+//                     onClick={() =>
+//                       redirectToProduct(
+//                         product.action?.path ||
+//                         `/product/${product.slug}`
+//                       )
+//                     }
+//                     className={
+//                       styles["search__suggestions--item-link"]
+//                     }
+//                   >
+//                     <li
+//                       className={`${styles["search__suggestions--item"]} ${styles.flexAlignCenter}`}
+//                     >
+//                       <div className={styles.productThumb}>
+//                         <FyImage
+//                           src={getImage(product)?.url}
+//                           alt={getImage(product)?.alt}
+//                           sources={[{ width: 100 }]}
+//                           globalConfig={globalConfig}
+//                           aspectRatio={getProductImgAspectRatio(
+//                             globalConfig
+//                           )}
+//                         />
+//                       </div>
+//                       <div
+//                         className={`${styles.productTitle} b1 ${styles.fontBody}`}
+//                       >
+//                         {getDisplayData(product)}
+//                       </div>
+//                     </li>
+//                   </FDKLink>
+//                 );
+//               }
+//             )}
+//           </ul>
+//         </>
+//       )}
+//       {searchData?.length > 0 && totalCount > 4 && (
+//         <div className={styles["search__suggestions--button"]}>
+//           <FDKLink
+//             to={`/products/?q=${searchText}`}
+//             onClick={() => redirectToProduct()}
+//             className="btnLink fontBody"
+//             title={`See all ${totalCount} products`}
+//           >
+//             <span>SEE ALL {totalCount} PRODUCTS</span>
+//           </FDKLink>
+//         </div>
+//       )}
+      
+//       {searchData?.length === 0 &&
+//         collectionsData?.length === 0 && (
+//           <ul>
+//             <li
+//               className={`${styles.flexAlignCenter} ${styles.noResult} fontBody`}
+//             >
+//               <ul className={styles.noResultContainer}>
+//                 <li className={styles.noResultMessage}>
+//                   <div>
+//                     Sorry, nothing found for{" "}
+//                     <strong>{searchText}</strong>
+//                   </div>
+
+//                   <FDKLink
+//                     to="/products"
+//                     onClick={() => redirectToProduct("/products")}
+//                     className={`${styles.noResultLink} btnPrimary `}
+//                     title="See all products"
+//                   >
+//                     SEE ALL PRODUCTS &rarr;
+//                   </FDKLink>
+//                 </li>
+//               </ul>
+//             </li>
+//           </ul>
+//         )}
+//     </>
+//   ) : (
+//     <div
+//       className={`${styles["search__suggestions--item"]} ${styles.fontBody}`}
+//     >
+//       {t("resource.common.loading")}
+//     </div>
+//   )}
+// </div>
