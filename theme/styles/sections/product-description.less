@@ -1133,6 +1133,17 @@
     font-family: @FontFamily;
     text-transform: uppercase;
     color: @SizeColor;
+    @media (min-width: 769px) and (max-width: 1024px) {
+      font-size: 12px;
+      line-height: 18px;
+      letter-spacing: -0.24px;
+      min-width: 30px;
+    }
+    @media @tablet {
+      font-size: 12px;
+      line-height: 18px;
+      letter-spacing: -0.24px;
+    }
 
     &--selected {
       background-color: #222222 !important;
