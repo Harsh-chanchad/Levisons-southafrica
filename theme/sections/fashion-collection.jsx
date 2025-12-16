@@ -256,7 +256,7 @@ export function Component({ props, globalConfig }) {
                             />
                         </FDKLink>
 
-                        <div className={styles.bannerContent}>
+                        <div className={`${styles.bannerContent}`}>
                             {collectionNameValue && (
                                 <h3 className={styles.collectionTitle}>{collectionNameValue}</h3>
                             )}
@@ -399,7 +399,7 @@ export function Component({ props, globalConfig }) {
                     </div>
                 </div>
             </div>
-        </section>
+        </section >
     );
 }
 

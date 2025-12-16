@@ -84,28 +84,29 @@ const VerticalThumbnailSlider = ({
     <div className={`${styles.verticalThumbSlider} ${className}`}>
       <div className={styles.thumbWrapper}>
         {/* Up scroll button */}
-        {images.length > 4 && (
-          <button
-            type="button"
-            className="absolute top-0 left-1/2 -translate-x-1/2 flex items-center 
-            justify-center w-6 h-6 bg-[#E9E9E9] border border-[#E9E9E9] rounded-full transition-all duration-300 ease-in-out z-10
-             disabled:bg-[#F6F6F7]  disabled:cursor-not-allowed disabled:pointer-events-none rotate-180"
-            onClick={() => handleArrowClick("up")}
-            aria-label="Previous Image"
-            disabled={!canGoUp}
-          >
-            <SvgWrapper
-              svgSrc="arrow-down"
-              className={`${!canGoUp ? '[&_svg_path]:fill-[#FFFFFF]' : '[&_svg_path]:fill-[#000000]'}`}
-            />
-          </button>
-        )}
+
 
         <ul
           ref={itemWrapperRef}
-          className={`${styles.thumbnailList} ${styles.scrollbarHidden}`}
+          className={`${styles.thumbnailList} ${styles.scrollbarHidden} relative`}
 
         >
+          {images.length > 4 && (
+            <button
+              type="button"
+              className="absolute top-[-10%] left-1/2 -translate-x-1/2 flex items-center 
+            justify-center w-6 h-6 bg-[#E9E9E9] border border-[#E9E9E9] rounded-full transition-all duration-300 ease-in-out z-10
+             disabled:bg-[#F6F6F7]  disabled:cursor-not-allowed disabled:pointer-events-none rotate-180"
+              onClick={() => handleArrowClick("up")}
+              aria-label="Previous Image"
+              disabled={!canGoUp}
+            >
+              <SvgWrapper
+                svgSrc="arrow-down"
+                className={`${!canGoUp ? '[&_svg_path]:fill-[#FFFFFF]' : '[&_svg_path]:fill-[#000000]'}`}
+              />
+            </button>
+          )}
           {visibleImages.map((item, visibleIndex) => {
             const actualIndex = getActualIndex(visibleIndex);
             return (
@@ -152,21 +153,21 @@ const VerticalThumbnailSlider = ({
               </li>
             );
           })}
+          {images.length > 4 && (
+            <button
+              type="button"
+              className="absolute bottom-[-10%] left-1/2 -translate-x-1/2 flex items-center justify-center w-6 h-6 bg-[#E9E9E9] border border-[#E9E9E9] rounded-full transition-all duration-300 ease-in-out z-10
+             disabled:bg-[#F6F6F7]  disabled:cursor-not-allowed disabled:pointer-events-none"
+              onClick={() => handleArrowClick("down")}
+              aria-label="Next Image"
+              disabled={!canGoDown}
+            >
+              <ArrowDownIcon className="fill-[#000000] disabled:fill-[#F6F6F7]" />
+            </button>
+          )}
         </ul>
 
-        {/* Down scroll button */}
-        {images.length > 4 && (
-          <button
-            type="button"
-            className="absolute bottom-0 left-1/2 -translate-x-1/2 flex items-center justify-center w-6 h-6 bg-[#E9E9E9] border border-[#E9E9E9] rounded-full transition-all duration-300 ease-in-out z-10
-             disabled:bg-[#F6F6F7]  disabled:cursor-not-allowed disabled:pointer-events-none"
-            onClick={() => handleArrowClick("down")}
-            aria-label="Next Image"
-            disabled={!canGoDown}
-          >
-            <ArrowDownIcon className="fill-[#000000] disabled:fill-[#F6F6F7]" />
-          </button>
-        )}
+
       </div>
     </div>
   );
