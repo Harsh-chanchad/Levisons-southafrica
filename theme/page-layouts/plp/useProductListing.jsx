@@ -648,7 +648,7 @@ const useProductListing = ({ fpi, props }) => {
   };
 
   const handleAddToCart = async (product) => {
-    console.log("handleAddToCart called with product:", product); // Debug log
+
     if (!product?.sizes?.[0]) {
       toast.error("Product size information is not available");
       console.log("product does not have sizes", product);

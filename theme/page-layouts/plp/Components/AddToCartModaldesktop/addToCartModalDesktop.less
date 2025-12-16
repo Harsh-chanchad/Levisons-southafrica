@@ -82,12 +82,17 @@
           word-wrap: break-word;
           letter-spacing: -0.02em;
           overflow: hidden;
-          color: @TextHeading;
+          color: @levisonsDark;
           text-overflow: ellipsis;
           font-size: 28px;
-          font-weight: 700;
-          line-height: 1.2;
+          font-weight: 500;
           width: 100%;
+          font-family: @FontFamily;
+          font-weight: 600;
+          font-size: 28px;
+          line-height: 36px;
+          letter-spacing: 0%;
+          text-transform: capitalize;
 
           @media @tablet {
             display: none;
@@ -95,13 +100,14 @@
         }
 
         &__brand {
-          color: @TextLabel;
+          color: @FontColorLight;
           font-size: 12px;
-          font-weight: 600;
-          line-height: 16px;
-          letter-spacing: 1px;
+          line-height: 20px;
+          letter-spacing: 0%;
+          font-weight: 400;
           text-transform: uppercase;
           margin-bottom: 16px;
+          font-family: @FontFamily;
 
           @media @tablet {
             margin-bottom: 8px;
@@ -158,21 +164,28 @@
         }
         &__price {
           font-size: 16px;
-          margin-bottom: 20px;
+          font-weight: 400;
+          line-height: 16px;
+          letter-spacing: 1.44px;
           display: flex;
-          align-items: baseline;
-          gap: 8px;
+          align-items: center;
+          flex-wrap: wrap;
+          row-gap: 8px;
+          font-family: Poppins;
+          // padding: 8px 0 6px 0;
+          color: @SaleDiscountTextColor;
+          gap: 10px;
 
           &--effective {
-            color: @TextHeading;
-            font-size: 24px;
-            font-weight: 700;
-            line-height: normal;
-            letter-spacing: -0.32px;
-
-            @media @tablet {
-              font-size: 14px;
-              letter-spacing: -0.28px;
+            color: @effectivePriceColor;
+            font-size: 16px;
+            font-weight: 400;
+            line-height: 16px;
+            letter-spacing: 1.44px;
+            @media (min-width: 769px) {
+              font-size: 17px;
+              line-height: 17px;
+              letter-spacing: 1.58px;
             }
           }
 
@@ -187,13 +200,7 @@
           }
 
           &--discount {
-            margin-inline-start: 8px;
-            color: @SaleDiscountText;
-            font-size: 14px;
-            font-style: normal;
-            font-weight: 500;
-            line-height: normal;
-            letter-spacing: -0.24px;
+            color: @SaleDiscountTextColor;
           }
         }
 
@@ -327,14 +334,15 @@
       }
       .actionButtons {
         display: flex;
-        align-items: center;
-        gap: 12px;
+        align-items: flex-start;
+        gap: 33px;
         position: sticky;
         bottom: 0;
-        padding: 16px 24px;
+        padding: 0px 32px;
         z-index: 9;
         background-color: @DialogBackground;
         height: 100%;
+        margin-bottom: 15px;
 
         .cartIcon {
           fill: @ButtonPrimary;
@@ -363,18 +371,19 @@
         .qtyContainer {
           height: 100%;
           justify-content: space-between;
-          border-radius: @ButtonRadius;
+          border-radius: 50px;
+          padding: 8px 20px;
           flex: 1;
 
           @media @tablet {
             padding: 12px;
           }
-          padding: 18px 12px;
         }
 
         .inputContainer {
           width: 100%;
           border: none;
+          padding: 0;
         }
       }
     }
@@ -483,61 +492,94 @@
 }
 
 .sizeSelection {
-  margin-top: 24px;
   display: grid;
   grid-template-rows: 1fr;
   transition: grid-template-rows 0.5s;
+  margin-bottom: 20px;
 
-  @media @tablet {
-    margin-top: 16px;
+  &--collapse {
+    display: none;
   }
-
-  .sizeHeaderContainer {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 12px;
-  }
-
   & > div {
     overflow: hidden;
   }
   &__label {
-    font-size: 12px;
-    font-weight: 400;
-    line-height: normal;
-    letter-spacing: -0.24px;
-    color: @TextLabel;
+    margin: 8px 0;
+    margin-top: 20px;
   }
+  .sizeguide {
+    border-bottom: 1px solid #424242;
+  }
+
+  .selectedSize {
+    border-left: 1px solid #42424233;
+    padding-left: 5px;
+  }
+
   &__wrapper {
     display: flex;
     flex-wrap: wrap;
-    .grid-gap(8px);
+    column-gap: 10px;
+    row-gap: 10px;
   }
 
   &__block {
-    border-radius: 999px;
-    border: 1px solid @DividerStokes;
-    padding: 10px 16px;
+    border-radius: 40px;
+    padding: 8px 35px;
+    width: auto;
     white-space: nowrap;
     text-overflow: ellipsis;
-    overflow: hidden;
+    overflow: visible;
     position: relative;
-    color: @TextBody;
-    background-color: @PageBackground;
+    background-color: #ffffff;
+    border: 1px solid #e0e0e0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 19.5px;
+    letter-spacing: 0%;
+    font-family: @FontFamily;
+    text-transform: uppercase;
+    color: @SizeColor;
+
     &--selected {
-      background-color: @TextHeading;
-      color: @White;
-      border: 1px solid @TextHeading;
+      background-color: #222222 !important;
+      color: #ffffff;
+      border-color: transparent;
+      &:hover {
+        background-color: #222222 !important;
+        color: #ffffff;
+      }
     }
 
     &--selectable {
       cursor: pointer;
+      &:hover {
+        background-color: #4242420d;
+      }
     }
 
     &--disable {
       cursor: default;
-      color: @TextDisabled;
+      color: #424242;
+      border: 1px solid #e0e0e0;
+
+      &::before {
+        background: @SizeColor;
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 50%;
+        z-index: 2;
+        width: 2px;
+        height: 100%;
+        border-radius: 0;
+        background: @SizeColor;
+        margin-left: -1px;
+        transform: rotate(45deg);
+      }
     }
 
     svg {
@@ -546,11 +588,13 @@
       height: 100%;
       top: 0;
       inset-inline-start: 0;
+      z-index: 1;
+      pointer-events: none;
+    }
 
-      line {
-        stroke: @DividerStokes;
-        stroke-width: 1;
-      }
+    span {
+      position: relative;
+      z-index: 2;
     }
   }
 }
@@ -577,4 +621,10 @@
 .disabledOption {
   text-decoration-line: line-through;
   color: @TextDisabled;
+}
+
+.addToCartButton {
+  border: 1px solid @levisonsDark;
+  border-radius: 4px;
+  padding: 8px 60px;
 }

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState, Suspense } from "react";
 import { FDKLink } from "fdk-core/components";
 import { useGlobalStore, useFPI, useGlobalTranslation } from "fdk-core/utils";
 import Slider from "react-slick";
@@ -12,7 +12,24 @@ import placeholderProduct from "../assets/images/placeholder/featured-collection
 // import { getProductImgAspectRatio } from "../helper/utils";
 import useLocaleDirection from "../helper/hooks/useLocaleDirection";
 import SliderDots from "../components/slider-dots/slider-dots";
+import useAddToCartModal from "../page-layouts/plp/useAddToCartModal";
+import { useViewport } from "../helper/hooks";
 
+const Modal = React.lazy(
+    () => import("../components/core/modal/modal")
+);
+const AddToCartModalDesktop = React.lazy(
+    () =>
+        import(
+            "../page-layouts/plp/Components/AddToCartModaldesktop/addToCartModalDesktop"
+        )
+);
+const SizeGuide = React.lazy(
+    () =>
+        import(
+            "../page-layouts/plp/Components/size-guide/size-guide"
+        )
+);
 export function Component({ props, globalConfig }) {
     const fpi = useFPI();
     const { t } = useGlobalTranslation("translation");
@@ -32,6 +49,7 @@ export function Component({ props, globalConfig }) {
         tablet: 3,
         mobile: 2,
     };
+    const isTablet = useViewport(0, 768);
 
     // Handle image_picker - could be string URL or object with url property (Desktop)
     const bannerImageProp = props?.banner_image;
@@ -218,188 +236,244 @@ export function Component({ props, globalConfig }) {
         [productsToShow?.length, isRTL, handleBeforeChangeMobile, handleAfterChangeMobile]
     );
 
+
+    const addToCartModalProps = useAddToCartModal({
+        fpi,
+        pageConfig: {
+            mandatory_pincode: false,
+            hide_single_size: false,
+            preselect_size: false,
+        },
+    });
+    const {
+        handleAddToCart,
+        isOpen: isAddToCartOpen,
+        showSizeGuide,
+        handleCloseSizeGuide,
+        ...restAddToModalProps
+    } = addToCartModalProps;
+
     return (
-        <section className={styles.fashionCollectionSection}>
-            <div className={styles.fashionCollectionContainer}>
-                {titleValue && (
-                    <div className={styles.titleContainer}>
-                        <h1 className={styles.title}>{titleValue}</h1>
-                        {descriptionValue && (
-                            <h2 className={styles.description}>{descriptionValue}</h2>
-                        )}
-                    </div>
-                )}
-
-                <div className={styles.bannerContainer}>
-                    {/* Banner Image - Left Side */}
-                    <div className={styles.bannerImageContainer}>
-                        {/* Desktop Banner Image - hidden on mobile */}
-                        <FDKLink to={buttonLinkValue} className={styles.bannerImageLink}>
-                            <FyImage
-                                src={bannerValue || placeholderBanner}
-                                sources={getBannerImgSrcSet()}
-                                aspectRatio={0.74}
-                                mobileAspectRatio={1}
-                                globalConfig={globalConfig}
-                                customClass={`${styles.bannerImage} ${styles.desktopBannerImage}`}
-                            />
-                        </FDKLink>
-                        {/* Mobile Banner Image - hidden on desktop */}
-                        <FDKLink to={buttonLinkValue} className={styles.bannerImageLink}>
-                            <FyImage
-                                src={mobileBannerValue || bannerValue || placeholderBanner}
-                                sources={getBannerImgSrcSet()}
-                                aspectRatio={0.74}
-                                mobileAspectRatio={1}
-                                globalConfig={globalConfig}
-                                customClass={`${styles.bannerImage} ${styles.mobileBannerImage}`}
-                            />
-                        </FDKLink>
-
-                        <div className={`${styles.bannerContent}`}>
-                            {collectionNameValue && (
-                                <h3 className={styles.collectionTitle}>{collectionNameValue}</h3>
+        <>
+            <section className={styles.fashionCollectionSection}>
+                <div className={styles.fashionCollectionContainer}>
+                    {titleValue && (
+                        <div className={styles.titleContainer}>
+                            <h1 className={styles.title}>{titleValue}</h1>
+                            {descriptionValue && (
+                                <h2 className={styles.description}>{descriptionValue}</h2>
                             )}
-                            {brandNameValue && (
-                                <h4 className={styles.brandName}>{brandNameValue}</h4>
-                            )}
-                            {buttonTextValue && (
-                                <FDKLink to={buttonLinkValue}>
-                                    <button className={styles.buttonText}>{buttonTextValue}</button>
-                                </FDKLink>
+                        </div>
+                    )}
+
+                    <div className={styles.bannerContainer}>
+                        {/* Banner Image - Left Side */}
+                        <div className={styles.bannerImageContainer}>
+                            {/* Desktop Banner Image - hidden on mobile */}
+                            <FDKLink to={buttonLinkValue} className={styles.bannerImageLink}>
+                                <FyImage
+                                    src={bannerValue || placeholderBanner}
+                                    sources={getBannerImgSrcSet()}
+                                    aspectRatio={0.74}
+                                    mobileAspectRatio={1}
+                                    globalConfig={globalConfig}
+                                    customClass={`${styles.bannerImage} ${styles.desktopBannerImage}`}
+                                />
+                            </FDKLink>
+                            {/* Mobile Banner Image - hidden on desktop */}
+                            <FDKLink to={buttonLinkValue} className={styles.bannerImageLink}>
+                                <FyImage
+                                    src={mobileBannerValue || bannerValue || placeholderBanner}
+                                    sources={getBannerImgSrcSet()}
+                                    aspectRatio={0.74}
+                                    mobileAspectRatio={1}
+                                    globalConfig={globalConfig}
+                                    customClass={`${styles.bannerImage} ${styles.mobileBannerImage}`}
+                                />
+                            </FDKLink>
+
+                            <div className={`${styles.bannerContent}`}>
+                                {collectionNameValue && (
+                                    <h3 className={styles.collectionTitle}>{collectionNameValue}</h3>
+                                )}
+                                {brandNameValue && (
+                                    <h4 className={styles.brandName}>{brandNameValue}</h4>
+                                )}
+                                {buttonTextValue && (
+                                    <FDKLink to={buttonLinkValue}>
+                                        <button className={styles.buttonText}>{buttonTextValue}</button>
+                                    </FDKLink>
+                                )}
+                            </div>
+                        </div>
+
+                        {/* Products - Right Side */}
+                        <div className={styles.productsContainer}>
+                            {isLoading ? (
+                                <div className={styles.loadingState}>
+                                    {t("resource.common.loading") || "Loading..."}
+                                </div>
+                            ) : productsToShow?.length > 0 ? (
+                                <>
+                                    {/* Mobile Slider - carousel type, hidden on desktop */}
+                                    <div className={styles.mobileSliderContainer}>
+                                        <Slider {...sliderConfigMobile} ref={sliderRefMobile} className={styles.productSliderMobile}>
+                                            {productsToShow.map((product, index) => (
+                                                <div key={product?.uid || index} className={styles.sliderItemMobile}>
+                                                    <FDKLink
+                                                        action={{
+                                                            ...(product?.action || {}),
+                                                            page: {
+                                                                ...(product?.action?.page || {}),
+                                                                query: {
+                                                                    ...(product?.action?.page?.query || {}),
+                                                                    ...(product?.sizes && { size: product?.sizes[0] }),
+                                                                },
+                                                            },
+                                                        }}
+                                                        state={{
+                                                            product: {
+                                                                ...product,
+                                                                sizes: { sellable: product?.sellable, sizes: product?.sizes },
+                                                            },
+                                                        }}
+                                                        className={styles.productCardLink}
+                                                    >
+                                                        <ProductCard
+                                                            product={product}
+                                                            listingPrice={listingPrice}
+                                                            isSaleBadge={false}
+                                                            showBadge={false}
+                                                            columnCount={columnCount}
+                                                            isWishlistIcon={false}
+                                                            isPrice={globalConfig?.show_price}
+                                                            aspectRatio={0.8}
+                                                            mobileAspectRatio={0.8}
+                                                            imagePlaceholder={placeholderProduct}
+                                                            showAddToCart={true}
+                                                            imgSrcSet={productImgSrcSet}
+                                                            isSlider={true}
+                                                            customClass={[]}
+                                                            isAutoplay={true}
+                                                            isAutoplaySlider={true}
+                                                            handleDesktopModal={handleAddToCart}
+                                                        // showImageArrows={false}
+                                                        // centerAlign={true}
+                                                        />
+                                                    </FDKLink>
+                                                </div>
+                                            ))}
+                                        </Slider>
+                                        {/* Slider Dots - only show when there are more products than can be shown at once */}
+
+                                    </div>
+                                    {productsToShow?.length > 1 && (
+                                        <div className={styles.sliderDotsWrapper}>
+                                            <SliderDots
+                                                currentSlide={currentSlideMobile}
+                                                totalSlides={productsToShow.length}
+                                                onDotClick={(index) => {
+                                                    sliderRefMobile.current?.slickGoTo(index);
+                                                }}
+                                            />
+                                        </div>
+                                    )}
+
+                                    {/* Desktop Grid - 2x2, hidden on mobile */}
+                                    <div className={styles.desktopGridContainer}>
+                                        <div className={styles.productGrid}>
+                                            {productsToShow.map((product, index) => (
+                                                <div key={product?.uid || index} className={styles.gridItem}>
+                                                    <FDKLink
+                                                        action={{
+                                                            ...(product?.action || {}),
+                                                            page: {
+                                                                ...(product?.action?.page || {}),
+                                                                query: {
+                                                                    ...(product?.action?.page?.query || {}),
+                                                                    ...(product?.sizes && { size: product?.sizes[0] }),
+                                                                },
+                                                            },
+                                                        }}
+                                                        state={{
+                                                            product: {
+                                                                ...product,
+                                                                sizes: { sellable: product?.sellable, sizes: product?.sizes },
+                                                            },
+                                                        }}
+                                                        className={styles.productCardLink}
+                                                    >
+                                                        <ProductCard
+                                                            product={product}
+                                                            listingPrice={listingPrice}
+                                                            isSaleBadge={false}
+                                                            showBadge={false}
+                                                            columnCount={columnCount}
+                                                            isWishlistIcon={false}
+                                                            isPrice={globalConfig?.show_price}
+                                                            aspectRatio={0.8}
+                                                            mobileAspectRatio={0.8}
+                                                            imagePlaceholder={placeholderProduct}
+                                                            showAddToCart={true}
+                                                            imgSrcSet={productImgSrcSet}
+                                                            isSlider={false}
+                                                            customClass={[]}
+                                                            isAutoplay={true}
+                                                            isAutoplaySlider={true}
+                                                            handleDesktopModal={handleAddToCart}
+                                                        // showImageArrows={false}
+                                                        />
+                                                    </FDKLink>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+                                </>
+                            ) : (
+                                <div className={styles.emptyState}>
+                                    {t("resource.common.no_products") || "No products available"}
+                                </div>
                             )}
                         </div>
                     </div>
-
-                    {/* Products - Right Side */}
-                    <div className={styles.productsContainer}>
-                        {isLoading ? (
-                            <div className={styles.loadingState}>
-                                {t("resource.common.loading") || "Loading..."}
-                            </div>
-                        ) : productsToShow?.length > 0 ? (
-                            <>
-                                {/* Mobile Slider - carousel type, hidden on desktop */}
-                                <div className={styles.mobileSliderContainer}>
-                                    <Slider {...sliderConfigMobile} ref={sliderRefMobile} className={styles.productSliderMobile}>
-                                        {productsToShow.map((product, index) => (
-                                            <div key={product?.uid || index} className={styles.sliderItemMobile}>
-                                                <FDKLink
-                                                    action={{
-                                                        ...(product?.action || {}),
-                                                        page: {
-                                                            ...(product?.action?.page || {}),
-                                                            query: {
-                                                                ...(product?.action?.page?.query || {}),
-                                                                ...(product?.sizes && { size: product?.sizes[0] }),
-                                                            },
-                                                        },
-                                                    }}
-                                                    state={{
-                                                        product: {
-                                                            ...product,
-                                                            sizes: { sellable: product?.sellable, sizes: product?.sizes },
-                                                        },
-                                                    }}
-                                                    className={styles.productCardLink}
-                                                >
-                                                    <ProductCard
-                                                        product={product}
-                                                        listingPrice={listingPrice}
-                                                        isSaleBadge={false}
-                                                        showBadge={false}
-                                                        columnCount={columnCount}
-                                                        isWishlistIcon={false}
-                                                        isPrice={globalConfig?.show_price}
-                                                        aspectRatio={0.8}
-                                                        mobileAspectRatio={0.8}
-                                                        imagePlaceholder={placeholderProduct}
-                                                        showAddToCart={true}
-                                                        imgSrcSet={productImgSrcSet}
-                                                        isSlider={true}
-                                                        customClass={[]}
-                                                        isAutoplay={true}
-                                                        isAutoplaySlider={true}
-                                                    // showImageArrows={false}
-                                                    // centerAlign={true}
-                                                    />
-                                                </FDKLink>
-                                            </div>
-                                        ))}
-                                    </Slider>
-                                    {/* Slider Dots - only show when there are more products than can be shown at once */}
-
-                                </div>
-                                {productsToShow?.length > 1 && (
-                                    <div className={styles.sliderDotsWrapper}>
-                                        <SliderDots
-                                            currentSlide={currentSlideMobile}
-                                            totalSlides={productsToShow.length}
-                                            onDotClick={(index) => {
-                                                sliderRefMobile.current?.slickGoTo(index);
-                                            }}
-                                        />
-                                    </div>
-                                )}
-
-                                {/* Desktop Grid - 2x2, hidden on mobile */}
-                                <div className={styles.desktopGridContainer}>
-                                    <div className={styles.productGrid}>
-                                        {productsToShow.map((product, index) => (
-                                            <div key={product?.uid || index} className={styles.gridItem}>
-                                                <FDKLink
-                                                    action={{
-                                                        ...(product?.action || {}),
-                                                        page: {
-                                                            ...(product?.action?.page || {}),
-                                                            query: {
-                                                                ...(product?.action?.page?.query || {}),
-                                                                ...(product?.sizes && { size: product?.sizes[0] }),
-                                                            },
-                                                        },
-                                                    }}
-                                                    state={{
-                                                        product: {
-                                                            ...product,
-                                                            sizes: { sellable: product?.sellable, sizes: product?.sizes },
-                                                        },
-                                                    }}
-                                                    className={styles.productCardLink}
-                                                >
-                                                    <ProductCard
-                                                        product={product}
-                                                        listingPrice={listingPrice}
-                                                        isSaleBadge={false}
-                                                        showBadge={false}
-                                                        columnCount={columnCount}
-                                                        isWishlistIcon={false}
-                                                        isPrice={globalConfig?.show_price}
-                                                        aspectRatio={0.8}
-                                                        mobileAspectRatio={0.8}
-                                                        imagePlaceholder={placeholderProduct}
-                                                        showAddToCart={true}
-                                                        imgSrcSet={productImgSrcSet}
-                                                        isSlider={false}
-                                                        customClass={[]}
-                                                        isAutoplay={true}
-                                                        isAutoplaySlider={true}
-                                                    // showImageArrows={false}
-                                                    />
-                                                </FDKLink>
-                                            </div>
-                                        ))}
-                                    </div>
-                                </div>
-                            </>
-                        ) : (
-                            <div className={styles.emptyState}>
-                                {t("resource.common.no_products") || "No products available"}
-                            </div>
-                        )}
-                    </div>
                 </div>
-            </div>
-        </section >
+            </section >
+            {true && (
+                <>
+                    {isAddToCartOpen && (
+                        <Suspense fallback={<div />}>
+                            <Modal
+                                isOpen={isAddToCartOpen}
+                                hideHeader={!isTablet}
+                                bodyClassName={styles.addToCartBody}
+                                title={
+                                    isTablet
+                                        ? restAddToModalProps?.productData?.product?.name
+                                        : ""
+                                }
+                                closeDialog={restAddToModalProps?.handleClose}
+                                containerClassName={styles.addToCartContainer}
+                            >
+                                <AddToCartModalDesktop
+                                    {...restAddToModalProps}
+                                    globalConfig={globalConfig}
+                                />
+                            </Modal>
+                        </Suspense>
+                    )}
+                    {showSizeGuide && (
+                        <Suspense fallback={<div />}>
+                            <SizeGuide
+                                isOpen={showSizeGuide}
+                                onCloseDialog={handleCloseSizeGuide}
+                                productMeta={restAddToModalProps?.productData?.product?.sizes}
+                            />
+                        </Suspense>
+                    )}
+                </>
+            )}
+        </>
+
     );
 }
 

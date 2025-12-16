@@ -18,7 +18,7 @@ import FyImage from "../../components/core/fy-image/fy-image";
 import { isRunningOnClient } from "../../helper/utils";
 import Modal from "../../components/core/modal/modal";
 import AddToCart from "../../page-layouts/plp/Components/add-to-cart/add-to-cart";
-import AddToCartModaldesktop from "../../page-layouts/plp/Components/AddToCartModaldesktop.jsx/addToCartModalDesktop";
+import AddToCartModaldesktop from "../../page-layouts/plp/Components/AddToCartModaldesktop/addToCartModalDesktop";
 import { useViewport } from "../../helper/hooks";
 import OutsideClickHandler from "react-outside-click-handler";
 import SizeGuide from "../../page-layouts/plp/Components/size-guide/size-guide";

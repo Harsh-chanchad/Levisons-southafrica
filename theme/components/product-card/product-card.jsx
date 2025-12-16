@@ -246,15 +246,14 @@ const ProductCard = ({
   // Optimized image processing with memoization
   const getProductImages = useCallback(
     (variant = null) => {
-      let checkIfDefaultVariant = variant === colorVariants.defaultVariant;
-
-      if (checkIfDefaultVariant) {
+      // If no variant provided or it's the default variant, use product media
+      if (!variant || variant === colorVariants.defaultVariant) {
         return product?.media?.filter((media) => media.type === "image") || [];
-      } else {
-        return variant?.medias?.filter((media) => media.type === "image") || [];
       }
+      // Otherwise, use variant medias
+      return variant?.medias?.filter((media) => media.type === "image") || [];
     },
-    [product?.media]
+    [product?.media, colorVariants.defaultVariant]
   );
 
   // Reset image index when variant changes
@@ -268,7 +267,7 @@ const ProductCard = ({
     e?.stopPropagation();
     setCurrentImageIndex((prev) => {
       const images = getProductImages(currentShade);
-      return prev > 0 ? prev - 1 : images.length - 1;
+      return prev > 0 ? prev - 1 : images?.length - 1;
     });
   }, [currentShade, getProductImages]);
 
@@ -277,7 +276,7 @@ const ProductCard = ({
     e?.stopPropagation();
     setCurrentImageIndex((prev) => {
       const images = getProductImages(currentShade);
-      return prev < images.length - 1 ? prev + 1 : 0;
+      return prev < images?.length - 1 ? prev + 1 : 0;
     });
   }, [currentShade, getProductImages]);
 
@@ -286,7 +285,7 @@ const ProductCard = ({
     const currentImages = getProductImages(currentShade);
 
     const fallbackImages = getProductImages();
-    const images = currentImages.length > 0 ? currentImages : fallbackImages;
+    const images = currentImages?.length > 0 ? currentImages : fallbackImages;
 
     const currentImage = images[currentImageIndex] || images[0];
     const nextImage = images[currentImageIndex + 1] || images[0];
@@ -326,133 +325,6 @@ const ProductCard = ({
 
   // =================== END OPTIMIZED VARIANT FUNCTIONALITY ===================
 
-
-
-  // Determine if autoplay should be active
-  // const shouldAutoplay = useMemo(() => {
-  //   return isImageHover && isAutoplay && !isMobile && allMediaImages.length > 1;
-  // }, [isImageHover, isAutoplay, isMobile, allMediaImages.length]);
-
-  // Track slide changes for progress bar animation reset
-  // const [progressKey, setProgressKey] = useState(0);
-  // const previousSlideRef = useRef(0);
-  // const animationCycleRef = useRef(0);
-
-  // Handle slide change to reset progress bar (called after slide has changed)
-  // const handleSlideChange = useCallback((currentSlide) => {
-  //   const normalizedCurrent = ((currentSlide % allMediaImages.length) + allMediaImages.length) % allMediaImages.length;
-  //   const normalizedPrevious = ((previousSlideRef.current % allMediaImages.length) + allMediaImages.length) % allMediaImages.length;
-
-  //   // Detect if we looped back (went from last slide to first)
-  //   const loopedBack = normalizedPrevious > normalizedCurrent && normalizedCurrent === 0;
-
-  //   previousSlideRef.current = currentSlide;
-
-  //   // Increment animation cycle for the new active slide to force animation restart
-  //   // Use requestAnimationFrame to ensure smooth animation without lag
-  //   if (loopedBack) {
-  //     // On loop back, reset all progress bars
-  //     animationCycleRef.current = 0;
-  //     setProgressKey((prev) => prev + 1);
-  //   } else {
-  //     // For normal progression, increment cycle to restart animation for new active slide
-  //     // Use requestAnimationFrame to sync with browser paint for smooth animation
-  //     requestAnimationFrame(() => {
-  //       animationCycleRef.current += 1;
-  //       setProgressKey((prev) => prev + 1);
-  //     });
-  //   }
-  // }, [allMediaImages.length]);
-
-  //  media slider config
-  // const sliderConfig = useMemo(
-  //   () => ({
-  //     speed: 500,
-  //     slidesToShow: 1,
-  //     slidesToScroll: 1,
-  //     infinite: true,
-  //     swipeToSlide: true,
-  //     autoplay: shouldAutoplay, // Controlled by flags
-  //     autoplaySpeed: 2000,
-  //     pauseOnHover: false,
-  //     cssEase: "linear",
-  //     arrows: false,
-  //     dots: false,
-  //     centerMode: false,
-  //     centerPadding: "0px",
-  //     adaptiveHeight: false,
-  //     beforeChange: (oldIndex, newIndex) => {
-  //       // Update current slide immediately for UI responsiveness
-  //       setCurrentMediaSlide(newIndex);
-  //     },
-  //     afterChange: handleSlideChange,
-
-  //     // nextArrow: <SliderNextArrow nextArrowStyles={styles.nextArrowStyles} />,
-  //     // prevArrow: <SliderPrevArrow prevArrowStyles={styles.prevArrowStyles} />,
-  //     responsive: [
-  //       {
-  //         breakpoint: 800,
-  //         settings: {
-  //           arrows: false,
-  //           pauseOnHover: false,
-  //           swipe: false,
-  //           swipeToSlide: false,
-  //           touchThreshold: 80,
-  //           draggable: false,
-  //           touchMove: true,
-  //           autoplay: false, // Disable autoplay on mobile
-  //         },
-  //       },
-  //     ],
-  //     rtl: isRTL,
-  //   }),
-  //   [isRTL, shouldAutoplay, handleSlideChange]
-  // );
-
-  // Control autoplay programmatically when flags change
-  // This ensures autoplay updates even if react-slick doesn't respond to prop changes
-  // useEffect(() => {
-  //   if (!mediaSliderRef.current || allMediaImages.length <= 1) return;
-
-  //   const timer = setTimeout(() => {
-  //     try {
-  //       const slider = mediaSliderRef.current;
-  //       const innerSlider = slider?.innerSlider;
-
-  //       if (innerSlider && typeof innerSlider.autoPlay === 'function') {
-  //         if (shouldAutoplay) {
-  //           // Start or resume autoplay
-  //           innerSlider.autoPlay("play");
-  //         } else {
-  //           // Pause autoplay
-  //           innerSlider.autoPlay("pause");
-  //         }
-  //       }
-  //     } catch (error) {
-  //       // Silently handle - autoplay might not be critical
-  //     }
-  //   }, 100);
-
-  //   return () => clearTimeout(timer);
-  // }, [shouldAutoplay, allMediaImages.length]);
-
-  // Reset slider when hover ends and initialize when hover starts
-  // useEffect(() => {
-  //   if (!isImageHover && mediaSliderRef.current) {
-  //     mediaSliderRef.current.slickGoTo(0);
-  //     setCurrentMediaSlide(0);
-  //     setProgressKey(0);
-  //     animationCycleRef.current = 0;
-  //   } else if (isImageHover && allMediaImages.length > 1) {
-  //     if (mediaSliderRef.current) {
-  //       mediaSliderRef.current.slickGoTo(0);
-  //     }
-  //     setCurrentMediaSlide(0);
-  //     setProgressKey(1);
-  //     previousSlideRef.current = 0;
-  //     animationCycleRef.current = 1;
-  //   }
-  // }, [isImageHover, allMediaImages.length]);
 
   const hasDiscount = useMemo(() => {
     const productToUse = displayedProduct || product;
@@ -502,25 +374,18 @@ const ProductCard = ({
     }
   };
 
-  // Fetch full media list for a given variant slug and merge into selectedVariant
+  // Fetch full media list for a given variant slug
   const fetchProductVariantMedias = useCallback(
     async (slug) => {
       try {
         const { data } = await fpi.executeGQL(GET_PRODUCT_DETAILS, { slug });
         const fullMedia =
           data?.product?.media?.filter((media) => media.type === "image") || [];
-
-        // Merge fetched medias into the currently selected variant if it matches the slug
-        setSelectedVariant((prev) => {
-          if (!prev || prev.slug !== slug) return prev;
-          return {
-            ...prev,
-            medias: fullMedia,
-          };
-        });
+        return fullMedia;
       } catch (error) {
         // Fail silently to avoid breaking PLP if PDP query fails
         // console.error("Failed to fetch variant medias", error);
+        return [];
       }
     },
     [fpi]
@@ -534,12 +399,12 @@ const ProductCard = ({
 
       // Only update if different variant is selected
       if (variant.uid !== currentShade?.uid) {
-        setSelectedVariant(variant);
-        // fetch product details here, specificlaly medias because in PLP call it provides swatch image,
-        // so I need to make product api call to get the medias for the variant and set it
-        await fetchProductVariantMedias(variant.slug);
+        const fullMedia = await fetchProductVariantMedias(variant.slug);
+        setSelectedVariant({
+          ...variant,
+          medias: fullMedia.length > 0 ? fullMedia : variant.medias || [],
+        });
       }
-      console.log("variant", variant);
     },
     [currentShade?.uid, fetchProductVariantMedias]
   );

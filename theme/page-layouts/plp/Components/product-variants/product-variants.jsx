@@ -47,8 +47,10 @@ function ProductVariants({
       selectedValue = selectedVariant?.value;
     }
 
-    return `${item.header ? `${item.header}: ` : ""}${selectedValue ? `${selectedValue} (${t("resource.common.selected")})` : ""
-      }`;
+    return {
+      header: item.header || "",
+      value: selectedValue || "",
+    };
   };
 
   const handleLink = (event, itemSlug) => {
@@ -80,13 +82,23 @@ function ProductVariants({
               )
             ) : (
               <>
-                {getSelectedVariantLabel(item) && (
-                  <div
-                    className={`${styles.captionNormal} ${styles.variantTitle}`}
-                  >
-                    {getSelectedVariantLabel(item)}
-                  </div>
-                )}
+                {(() => {
+                  const variantLabel = getSelectedVariantLabel(item);
+                  return variantLabel?.value && (
+                    <div className={`${styles.variantTitle} flex items-center`}>
+                      {variantLabel?.header && (
+                        <span className="text-[14.4px] leading-[20.71px] tracking-[0%] font-normal font-poppins uppercase text-[#222222]">
+                          {variantLabel.header}
+                        </span>
+                      )}
+                      {/* {variantLabel?.value && (
+                        <span className={`text-[14.4px] leading-[20.71px] tracking-[0%] font-normal font-poppins uppercase text-[#222222] md:text-[13px] md:leading-[19.5px] md:tracking-[0px] ml-[6px] ${styles.selectedVariant}`}>
+                          {variantLabel.value}
+                        </span>
+                      )} */}
+                    </div>
+                  );
+                })()}
                 {item.display_type === "image" ? (
                   <div className={styles.variantContainer}>
                     {item?.items.map((variant, index) => (

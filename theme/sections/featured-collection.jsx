@@ -32,12 +32,18 @@ import {
 import SliderDots from "../components/slider-dots/slider-dots";
 
 const Modal = React.lazy(
-  () => import("@gofynd/theme-template/components/core/modal/modal")
+  () => import("../components/core/modal/modal")
 );
 const AddToCart = React.lazy(
   () =>
     import(
-      "@gofynd/theme-template/page-layouts/plp/Components/add-to-cart/add-to-cart"
+      "../page-layouts/plp/Components/add-to-cart/add-to-cart"
+    )
+);
+const AddToCartModalDesktop = React.lazy(
+  () =>
+    import(
+      "../page-layouts/plp/Components/AddToCartModaldesktop/addToCartModalDesktop"
     )
 );
 const SizeGuide = React.lazy(
@@ -889,7 +895,7 @@ export function Component({ props, globalConfig }) {
                 closeDialog={restAddToModalProps?.handleClose}
                 containerClassName={styles.addToCartContainer}
               >
-                <AddToCart
+                <AddToCartModalDesktop
                   {...restAddToModalProps}
                   globalConfig={globalConfig}
                 />
@@ -997,6 +1003,7 @@ const ProductCardItem = ({
           imgSrcSet={imgSrcSet}
           isSlider={isSlider}
           centerAlign={product_text_alignment?.value === "center"}
+          handleDesktopModal={handleAddToCart}
         />
       </FDKLink>
     </div>

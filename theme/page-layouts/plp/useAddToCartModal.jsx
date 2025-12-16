@@ -126,7 +126,7 @@ const useAddToCartModal = ({ fpi, pageConfig }) => {
         const isSingleSize =
           productDetails?.data?.product?.sizes?.sizes?.length === 1;
         const isSizeCollapsed = pageConfig?.hide_single_size && isSingleSize;
-        const preSelectFirstOfMany = pageConfig?.preselect_size;
+        const preSelectFirstOfMany = true;
         if (
           isSizeCollapsed ||
           (preSelectFirstOfMany &&
@@ -266,7 +266,7 @@ const useAddToCartModal = ({ fpi, pageConfig }) => {
   }, []);
 
   const addProductForCheckout = useCallback(
-    async (event, size, buyNow = false) => {
+    async (event, size, buyNow = false, quantity = null) => {
       if (event) {
         event.stopPropagation();
       }
@@ -300,15 +300,23 @@ const useAddToCartModal = ({ fpi, pageConfig }) => {
       }
 
       if (productData?.productPrice !== null) {
-        let quantity = "";
+        let finalQuantity;
 
-        const moq = productData?.product?.moq || false;
-        const availableQty = selectedSize?.quantity;
-        if (moq) {
-          quantity =
-            availableQty > moq?.increment_unit
-              ? moq?.increment_unit
-              : (moq?.minimum ?? 1);
+        // If quantity is not provided (null/undefined), calculate based on MOQ (backward compatibility)
+        if (quantity === null || quantity === undefined) {
+          const moq = productData?.product?.moq || false;
+          const availableQty = selectedSize?.quantity;
+          if (moq) {
+            finalQuantity =
+              availableQty > moq?.increment_unit
+                ? moq?.increment_unit
+                : (moq?.minimum ?? 1);
+          } else {
+            finalQuantity = 1;
+          }
+        } else {
+          // Use the explicitly passed quantity if it's valid (> 0)
+          finalQuantity = quantity > 0 ? quantity : 1;
         }
 
         const payload = {
@@ -324,7 +332,7 @@ const useAddToCartModal = ({ fpi, pageConfig }) => {
                 article_id: productData?.productPrice?.article_id?.toString(),
                 item_id: productData?.product?.uid,
                 item_size: size?.toString(),
-                quantity,
+                quantity: finalQuantity,
                 seller_id: productData?.productPrice?.seller?.uid,
                 store_id: productData?.productPrice?.store?.uid,
                 fulfillment_option_slug: currentFO?.slug || "",
