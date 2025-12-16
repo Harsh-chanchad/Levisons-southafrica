@@ -209,17 +209,30 @@ const AddToCart = ({
                         {/* ---------- Product Price ---------- */}
                         {show_price && sizes?.sellable && (
                             <div className={styles.product__price}>
-                                <h4 className={styles["product__price--effective"]}>
+                                <h4
+                                    className={`${styles["product__price--effective"]} ${sizes?.discount ? styles["product__price--effective--discount"] : ""}`}
+                                >
                                     {getProductPrice("effective")}
                                 </h4>
-                                {getProductPrice("effective") !== getProductPrice("marked") && (
-                                    <span className={styles["product__price--marked"]}>
-                                        {getProductPrice("marked")}
-                                    </span>
-                                )}
+                                <div className={styles.mrpStrike}>
+                                    {getProductPrice("effective") !==
+                                        getProductPrice("marked") && (
+                                            <span
+                                                className={
+                                                    styles["product__price--marked"]
+                                                }
+                                            >
+                                                {getProductPrice("marked")}
+                                            </span>
+                                        )}
+                                </div>
                                 {sizes?.discount && (
-                                    <span className={styles["product__price--discount"]}>
-                                        ({sizes?.discount})
+                                    <span
+                                        className={
+                                            styles["product__price--discount"]
+                                        }
+                                    >
+                                        {sizes?.discount}
                                     </span>
                                 )}
                             </div>
