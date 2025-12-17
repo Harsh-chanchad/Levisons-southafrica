@@ -151,7 +151,7 @@ function AnnouncementBar({ announcements = [], autoplaySeconds = 5 }) {
           {[...announcements, ...announcements].map((announcement, index) => (
             <span
               key={index}
-              className="font-[Poppins] font-normal not-italic text-[13px] leading-[18px] tracking-[1.08px] inline-block mr-8 text-center uppercase text-[#424242] whitespace-nowrap"
+              className="font-poppins font-normal not-italic text-[13px] leading-[18px] tracking-[1.08px] inline-block mr-8 text-center uppercase text-[#424242] whitespace-nowrap"
             >
               {announcement}
             </span>

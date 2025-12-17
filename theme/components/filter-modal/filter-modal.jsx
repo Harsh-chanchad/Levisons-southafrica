@@ -20,7 +20,7 @@ import FilterList from "../../page-layouts/plp/Components/filter-list/filter-lis
 import { useLocation } from "react-router-dom";
 import { useNavigate, useGlobalTranslation } from "fdk-core/utils";
 import Modal from "../core/modal/modal";
-import ArrowRightIcon from "../../assets/images/arrow-right.svg";
+import RightArrowIcon from "../../assets/images/right-arrow-dark.svg";
 import ArrowLeftIcon from "../../assets/images/arrow-left.svg";
 // import ArrowLeftIcon from "../../assets/images/"
 import CrossBoldIcon from "../../assets/images/cross-bold.svg";
@@ -112,10 +112,10 @@ function FilterModal({
                 {isShowingFilterDetails && (
                   <button
                     onClick={handleBackClick}
-                    className="flex items-center justify-center cursor-pointer absolute left-[16px]"
+                    className="flex items-center justify-center cursor-pointer absolute left-[16px] rotate-180"
                     aria-label="Back"
                   >
-                    <ArrowLeftIcon className="w-5 h-5" style={{ stroke: 'white' }} />
+                    <RightArrowIcon />
                   </button>
                 )}
 
@@ -142,7 +142,7 @@ function FilterModal({
                         <span className="text-[#222222] text-[14px] leading-[20px] tracking-[0%] font-normal">
                           {item.key.display}
                         </span>
-                        <ArrowRightIcon className="text-[#222222]" />
+                        <RightArrowIcon className="text-[#222222]" />
                       </div>
                     </li>
                   ))}

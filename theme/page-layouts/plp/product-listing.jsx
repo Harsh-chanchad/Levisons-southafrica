@@ -152,23 +152,19 @@ const ProductListing = ({
 
                     <div className={`${styles.contentWrapper} ${isFilterSidebarOpen ? styles.filterSidebarOpen : ""}`}>
 
-                        <div className={`${styles.rightHeader} flex justify-between items-center`}>
+                        <div className={`${styles.rightHeader} flex justify-between items-center lg:py-5`}>
 
                             {/* Filter Button - Order: 2 on mobile, 1 on desktop */}
-                            <div className="flex items-center gap-[24px] order-2 lg:order-1 lg:justify-start justify-end py-[12px] px-[16px] max-w-[50%] lg:max-w-full">
+                            <div className="flex items-center gap-[24px] order-2 lg:order-1 lg:justify-start justify-end  max-w-[50%] lg:max-w-full py-[12px] px-[16px] lg:px-0 lg:py-0 w-full lg:w-fit">
                                 <button
-                                    className={`flex justify-center items-center gap-[10px] cursor-pointer`}
+                                    className={`flex  items-center gap-[10px] cursor-pointer flex-row-reverse lg:flex-row w-full lg:w-fit sm:justify-start justify-between lg:justify-start`}
                                     onClick={handleFilterToggle}
                                 >
                                     <div className="flex justify-center items-center">
-                                        <div className="hidden lg:block">
+                                        <div className="hidden lg:block w-[20px] h-[20px]">
 
                                             {
-                                                isFilterSidebarOpen ? <CrossBoldIcon
-                                                    className="w-[20px] h-[20px] flex justify-center items-center"
-                                                /> : <FilterIcon
-                                                    className="w-[20px] h-[20px] flex justify-center items-center"
-                                                />
+                                                isFilterSidebarOpen ? <CrossBoldIcon /> : <FilterIcon />
                                             }
                                         </div>
                                         <div className="block lg:hidden">
@@ -198,7 +194,7 @@ const ProductListing = ({
                             )}
 
                             {/* Sort - Order: 1 on mobile, 3 on desktop */}
-                            <div className={`${styles.headerRight} ${styles.sortWrapper} flex items-center order-1 lg:order-3 font-poppins text-[14.5px] leading-[20.71px] tracking-[0%] text-[#222222] font-normal lg:justify-end justify-start py-[12px] px-[16px] max-w-[50%] lg:max-w-full`}>
+                            <div className={`${styles.headerRight} ${styles.sortWrapper} flex items-center order-1 lg:order-3 font-poppins text-[14.5px] leading-[20.71px] tracking-[0%] text-[#222222] font-normal lg:justify-end justify-start py-[12px] px-[16px] lg:px-0 lg:py-0 max-w-[50%] lg:max-w-full`}>
                                 <Sort sortList={sortList} onSortUpdate={onSortUpdate} />
                             </div>
 
@@ -209,8 +205,8 @@ const ProductListing = ({
 
 
                             {filterList?.length !== 0 && isFilterSidebarOpen && (
-                                <div className="flex flex-col max-w-[22%] p-4 w-full hidden lg:flex lg:mr-[16px] ">
-                                    <div className={`border-b border-[#E0E0E0] ${selectedFilters?.length !== 0 ? "pb-[28px]" : "pb-0"}`}>
+                                <div className="flex-col max-w-[22.5%] px-4 w-full hidden lg:flex lg:mr-[16px] ">
+                                    <div className={`${selectedFilters?.length !== 0 ? styles.filterTagsContainer : ""} ${selectedFilters?.length !== 0 ? "pb-[28px]" : "pb-0"}`}>
                                         <FilterTags
                                             selectedFilters={selectedFilters}
                                             onFilterUpdate={onFilterUpdate}

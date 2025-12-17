@@ -732,7 +732,7 @@ const useProductListing = ({ fpi, props }) => {
     isScrollTop: back_top,
     title: searchParams.get("q")
       ? `${t("resource.common.result_for")} "${searchParams.get("q")}"`
-      : "",
+      : "Products",
     description: description,
     filterList,
     selectedFilters,

@@ -12,8 +12,8 @@ import {
     currencyFormat,
     isEmptyOrNull,
     formatLocale,
-    scrollLock,
-    unlockScrollLock,
+    lockBodyScroll,
+    unlockBodyScroll,
 } from "../../../../helper/utils";
 import RadioIcon from "../../../../assets/images/radio";
 import TruckIcon from "../../../../assets/images/truck-icon.svg";

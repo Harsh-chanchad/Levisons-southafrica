@@ -1,10 +1,9 @@
 @import "../../../../styles/main.less";
 
 .filter {
-  padding: 25px 0;
-  // in first child add padding top 0
-  &:first-child {
-    padding-top: 0;
+  padding-bottom: 25px;
+  &:not(:first-child) {
+    padding-top: 25px;
   }
   &:not(:last-child) {
     border-bottom: 1px solid #c7c7c7;
