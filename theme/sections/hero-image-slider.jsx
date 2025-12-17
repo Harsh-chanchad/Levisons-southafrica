@@ -46,7 +46,7 @@ export function Component({ props, blocks, globalConfig, preset }) {
     const { isRTL } = useLocaleDirection();
     const blocksData = blocks?.length === 0 ? preset?.blocks : blocks;
     const {
-        autoplay_timing,
+        // autoplay_timing,
     } = props;
     const sliderRef = useRef(null);
     const sliderContainerRef = useRef(null);
@@ -59,8 +59,8 @@ export function Component({ props, blocks, globalConfig, preset }) {
             slidesToScroll: 1,
             infinite: blocksData?.length > 1,
             swipeToSlide: true,
-            autoplay: !!autoplay_timing?.value && autoplay_timing.value > 0,
-            autoplaySpeed: (autoplay_timing?.value ?? 3) * 1000,
+            // autoplay: !!autoplay_timing?.value && autoplay_timing.value > 0,
+            // autoplaySpeed: (autoplay_timing?.value ?? 3) * 1000,
             pauseOnHover: true,
             cssEase: "linear",
             arrows: blocksData?.length > 1,
@@ -83,7 +83,9 @@ export function Component({ props, blocks, globalConfig, preset }) {
             ],
             rtl: isRTL,
         }),
-        [autoplay_timing?.value, blocksData?.length, isRTL]
+        [
+            // autoplay_timing?.value,
+            blocksData?.length, isRTL]
     );
 
     // Handle mouse move to detect which half of slider is hovered
@@ -279,17 +281,17 @@ export function Component({ props, blocks, globalConfig, preset }) {
 export const settings = {
     label: "Hero Image Slider",
     props: [
-        {
-            type: "range",
-            id: "autoplay_timing",
-            min: 0,
-            max: 10,
-            step: 1,
-            unit: "sec",
-            label: "hero_image_slider_autoplay_timing",
-            default: 3,
-            info: "hero_image_slider_autoplay_timing_info",
-        },
+        // {
+        //     type: "range",
+        //     id: "autoplay_timing",
+        //     min: 0,
+        //     max: 10,
+        //     step: 1,
+        //     unit: "sec",
+        //     label: "hero_image_slider_autoplay_timing",
+        //     default: 3,
+        //     info: "hero_image_slider_autoplay_timing_info",
+        // },
     ],
     blocks: [
         {

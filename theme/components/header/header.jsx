@@ -462,18 +462,18 @@ function Header({ fpi }) {
                             onClick={() => checkLogin("cart")}
                             aria-label={`${cartItemCount ?? 0} ${t("resource.header.item_in_cart")}`}
                           >
-
-
-                            <FillCartIcon
-                              className="flex justify-center items-center"
-                            />
-
-
-                            {cartItemCount > 0 && (
-                              <span className={styles.cartCount}>
-                                {cartItemCount}
-                              </span>
-                            )}
+                            {
+                              cartItemCount > 0 ? (
+                                <FillCartIcon
+                                  className={`${styles.cart} ${styles.singleRowIcon}`}
+                                />
+                              ) : (
+                                <CartIcon
+                                  className={`${styles.cart} ${styles.singleRowIcon}`}
+                                />
+                              )
+                            }
+                            <span className="text-[13px] leading-[19.5px] translate-[0%] font-normal text-levisons-black">{cartItemCount}</span>
                           </button>
                         </div>
                       )}

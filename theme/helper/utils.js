@@ -425,32 +425,6 @@ export const resetScrollPosition = () => {
   }
 };
 
-let bodyScrollPrevTop = "0px";
-
-export const scrollLock = () => {
-  if (!isRunningOnClient() || document.body.style.position === "fixed") return;
-  const { scrollY } = window;
-  bodyScrollPrevTop = `-${scrollY}px`;
-  document.body.style.position = "fixed";
-  document.body.style.top = bodyScrollPrevTop;
-  document.body.style.left = "0";
-  document.body.style.right = "0";
-  document.body.style.overflow = "hidden";
-};
-
-export const unlockScrollLock = () => {
-  if (!isRunningOnClient() || document.body.style.position !== "fixed") return;
-  const scrollYTop = document.body.style.top || bodyScrollPrevTop || "0px";
-  document.body.style.position = "";
-  document.body.style.top = "";
-  document.body.style.left = "";
-  document.body.style.right = "";
-  document.body.style.overflow = "";
-  const y = parseInt(scrollYTop || "0", 10) * -1;
-  window.scrollTo(0, y);
-  bodyScrollPrevTop = "0px";
-};
-
 export const getConfigFromProps = (props) => {
   const getConfigValue = (key) => ({ [key]: props?.[key]?.value });
 
@@ -715,4 +689,32 @@ export const getVariantIdsObject = (variants) => {
     );
   });
   return variantIds;
+};
+
+// Track nested body scroll locks to avoid double lock/unlock
+
+let bodyScrollPrevTop = "0px";
+
+export const lockBodyScroll = () => {
+  if (!isRunningOnClient() || document.body.style.position === "fixed") return;
+  const { scrollY } = window;
+  bodyScrollPrevTop = `-${scrollY}px`;
+  document.body.style.position = "fixed";
+  document.body.style.top = bodyScrollPrevTop;
+  document.body.style.left = "0";
+  document.body.style.right = "0";
+  document.body.style.overflow = "hidden";
+};
+
+export const unlockBodyScroll = () => {
+  if (!isRunningOnClient() || document.body.style.position !== "fixed") return;
+  const scrollYTop = document.body.style.top || bodyScrollPrevTop || "0px";
+  document.body.style.position = "";
+  document.body.style.top = "";
+  document.body.style.left = "";
+  document.body.style.right = "";
+  document.body.style.overflow = "";
+  const y = parseInt(scrollYTop || "0", 10) * -1;
+  window.scrollTo(0, y);
+  bodyScrollPrevTop = "0px";
 };

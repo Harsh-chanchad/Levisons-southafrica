@@ -209,14 +209,19 @@ function HeaderDesktop({
                 onClick={() => checkLogin("cart")}
               >
                 <div className={styles.iconWrapper}>
+                  {
+                    cartItemCount > 0 ? (
+                      <FillCartIcon
+                        className={`${styles.cart} ${styles.singleRowIcon}`}
+                      />
+                    ) : (
+                      <CartIcon
+                        className={`${styles.cart} ${styles.singleRowIcon}`}
+                      />
+                    )
+                  }
+                  <span className="text-[14px] leading-[21.75px] translate-[0%] font-normal text-levisons-black">{cartItemCount}</span>
 
-                  <FillCartIcon
-                    className={`${styles.cart} ${styles.singleRowIcon}`}
-                  />
-
-                  {cartItemCount > 0 && (
-                    <span className={styles.count}>{cartItemCount}</span>
-                  )}
                 </div>
               </button>
             )}
