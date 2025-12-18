@@ -17,6 +17,47 @@ import { FDKLink } from "fdk-core/components";
 import { useGlobalTranslation, useNavigate } from "fdk-core/utils";
 import SideBarCollection from "./SideBarCollction/SideBarcollection";
 import ProductRenderingSection from "./ProductRenderingSection/ProductRenderingSection";
+import Shimmer from "../shimmer/shimmer";
+
+function Skeleton() {
+  return (
+    <div className="w-full p-6">
+      <div className="flex gap-6">
+        {/* Left (Collections) skeleton */}
+        <div className="w-[28%] min-w-[220px] bg-[#f8f8f8] border-r border-gray-200 px-6 py-5">
+          <Shimmer height="16px" width="96px" className="mb-4" />
+          <div className="flex flex-col gap-3">
+            <Shimmer height="12px" width="75%" />
+            <Shimmer height="12px" width="66%" />
+            <Shimmer height="12px" width="50%" />
+            <Shimmer height="12px" width="60%" />
+          </div>
+        </div>
+
+        {/* Right (Products) skeleton */}
+        <div className="flex-1 pt-5">
+          <Shimmer height="16px" width="112px" className="mb-4" />
+          <div className="grid grid-cols-2 gap-x-10 gap-y-6">
+            {Array.from({ length: 4 }).map((_, idx) => (
+              <div key={idx} className="flex gap-3">
+                <Shimmer height="80px" width="80px" className="rounded" />
+                <div className="flex-1 flex flex-col gap-2">
+                  <Shimmer height="12px" width="92%" />
+                  <Shimmer height="12px" width="66%" />
+                  <Shimmer height="12px" width="96px" />
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-6 pt-4 border-t border-gray-200 flex justify-center">
+            <Shimmer height="16px" width="160px" />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 function Search({
   screen,
@@ -194,7 +235,7 @@ function Search({
     if (inputRef?.current) inputRef.current.value = "";
   };
 
-  const getProductSearchSuggestions = (results) => results?.slice(0, 4);
+  const getProductSearchSuggestions = (results) => results?.slice(0, 6);
   const checkInput = () => {
     // Check the actual input value, not the debounced searchText state
     if (inputRef.current?.value) {
@@ -312,7 +353,7 @@ function Search({
 
             {showCloseButton && (
               <CloseIcon
-                className={`${styles["search--closeIcon"]} ${styles.headerIcon}`}
+                className={styles["search--closeIcon"]}
                 onClick={closeSearch}
               />
             )}
@@ -322,7 +363,7 @@ function Search({
               className={`flex justify-center items-center ${styles.search__suggestions}`}
               style={{ display: searchText?.length > 2 ? "block" : "none" }}
             >
-              <div className={`${styles["search__suggestions--products"]} flex flex-row justify-center items-center`}>
+              <div className={`${styles["search__suggestions--products"]} flex flex-row justify-between items-stretch`}>
                 {showSearchSuggestions ? (
                   <>
                     <SideBarCollection
@@ -344,11 +385,7 @@ function Search({
                     />
                   </>
                 ) : (
-                  <div
-                    className={`${styles["search__suggestions--item"]} ${styles.fontBody}`}
-                  >
-                    {t("resource.common.loading")}
-                  </div>
+                 <Skeleton />
                 )}
               </div>
             </div>

@@ -3,7 +3,9 @@ import { FDKLink } from "fdk-core/components";
 import FyImage from "@gofynd/theme-template/components/core/fy-image/fy-image";
 import { getProductImgAspectRatio, currencyFormat, formatLocale } from "../../../helper/utils";
 import { useGlobalStore } from "fdk-core/utils";
-import styles from "../styles/search.less";
+
+import RightArrowIcon from "../../../assets/images/right-gray-arrow.svg";
+import styles from "./product-rendering-section.less";
 
 const ProductRenderingSection = ({
     searchData,
@@ -18,6 +20,7 @@ const ProductRenderingSection = ({
     screen,
     fpi,
 }) => {
+
     const i18nDetails = useGlobalStore(fpi?.getters?.i18N_DETAILS) || {};
     const locale = i18nDetails?.language?.locale || "en";
     const countryCode = i18nDetails?.countryCode || "IN";
@@ -72,13 +75,14 @@ const ProductRenderingSection = ({
     }
 
     const products = getProductSearchSuggestions(searchData) || [];
+    console.log("products", products);
 
     return (
-        <div className="w-[75%] p-[14px]">
-            <div className="text-[16px] font-bold leading-[100%] tracking-[-2%] text-[#000000] capitalize mb-4">
+        <div className="w-[75%] pt-[19px] flex flex-col gap-[6px]">
+            <div className="font-poppins font-semibold px-[24px] text-[14.5px] leading-[19.33px] align-middle text-[#595959]">
                 Products
             </div>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-2 px-[24px]">
                 {products.map((product, index) => {
                     const discount = hasDiscount(product);
                     const currentPrice = getProductPrice(product, 'effective');
@@ -96,7 +100,7 @@ const ProductRenderingSection = ({
                             }
                             className="block no-underline"
                         >
-                            <div className="flex flex-row gap-3">
+                            <div className="flex flex-row gap-3 p-[10px] hover:bg-[#f8f8f8] ">
                                 <div className="relative flex-shrink-0 w-[80px] h-[80px]">
                                     {/* {discount && (
                                         <div className="absolute top-0 left-0 bg-[#E53935] text-white text-[10px] font-medium px-1.5 py-0.5 rounded z-10">
@@ -116,22 +120,22 @@ const ProductRenderingSection = ({
                                     </div>
                                 </div>
                                 <div className="flex-1 min-w-0">
-                                    <div className="text-[14px] font-normal leading-[18px] tracking-normal text-[#000000] mb-1">
+                                    <div className="text-[14.5px] leading-[20.71px] font-poppins font-normal text-[#222222] tracking-[0%]">
                                         {getDisplayData(product)}
                                     </div>
                                     {product.brand?.name && (
-                                        <div className="text-[12px] font-normal leading-[16px] text-gray-600 mb-1">
+                                        <div className="text-[14.5px] leading-[19.33px] font-poppins font-normal text-[#595959] tracking-[0%]">
                                             {product.brand.name}
                                         </div>
                                     )}
                                     <div className="flex items-center gap-2">
                                         {currentPrice && (
-                                            <span className="text-[14px] font-bold text-[#E53935]">
+                                            <span className="text-[14.5px] leading-[19.33px] font-poppins font-bold text-[#DD3300] tracking-[0%]">
                                                 {currentPrice}
                                             </span>
                                         )}
                                         {originalPrice && (
-                                            <span className="text-[14px] font-normal text-gray-400 line-through">
+                                            <span className="text-[14.5px] leading-[20.71px] font-poppins font-bold text-[#595959] tracking-[0%] line-through">
                                                 {originalPrice}
                                             </span>
                                         )}
@@ -142,16 +146,16 @@ const ProductRenderingSection = ({
                     );
                 })}
             </div>
-            {searchData?.length > 0 && totalCount > 4 && (
-                <div className="mt-6 text-center">
+            {searchData?.length > 0 && totalCount >= 4 && (
+                <div className={`text-center py-[15px] ${styles.viewAllResults}`}>
                     <FDKLink
                         to={`/products/?q=${searchText}`}
                         onClick={() => redirectToProduct()}
                         title={`See all ${totalCount} products`}
-                        className="text-[14px] font-normal text-[#000000] no-underline hover:text-gray-700 inline-flex items-center gap-1"
+                        className="text-[14.5px] leading-[20.71px] font-poppins font-normal text-[#222222] tracking-[0%] flex items-center justify-center gap-2"
                     >
                         <span>View all results</span>
-                        <span>→</span>
+                        <RightArrowIcon />
                     </FDKLink>
                 </div>
             )}

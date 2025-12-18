@@ -19,6 +19,7 @@ import ProfileBlackIcon from "../../assets/images/profile_black.svg";
 import SearchIcon from "../../assets/images/search.svg";
 import Search from "./search";
 import MobileSearchModal from "./mobile-search-modal";
+import Modal from "../core/modal/modal";
 
 function Navigation({
   fallbackLogo,
@@ -44,6 +45,7 @@ function Navigation({
   const [hoveredL2Index, setHoveredL2Index] = useState(null);
   const [isClient, setIsClient] = useState(false);
   const [showSearchModal, setShowSearchModal] = useState(false);
+  const [isMobileViewport, setIsMobileViewport] = useState(false);
 
   const handleMouseEnter = (index) => {
     setActiveItem(index);
@@ -89,13 +91,29 @@ function Navigation({
         document.body.classList.add("remove-scroll");
       } else {
         document.body.classList.remove("remove-scroll");
-        setShowSearchModal(false); // Close search modal when sidebar closes
+        // setShowSearchModal(false); // Close search modal when sidebar closes
       }
       return () => {
         document.body.classList.remove("remove-scroll");
       };
     }
   }, [showSidebar]);
+
+  // Ensure mobile search modal is only active below 768px
+  useEffect(() => {
+    if (!isRunningOnClient()) return;
+    const mql = window.matchMedia("(max-width: 767px)");
+    const update = () => setIsMobileViewport(mql.matches);
+    update();
+    if (mql.addEventListener) mql.addEventListener("change", update);
+    else mql.addListener(update);
+    return () => {
+      if (mql.removeEventListener) mql.removeEventListener("change", update);
+      else mql.removeListener(update);
+    };
+  }, []);
+
+
 
   const isHorizontalNav = navigationList?.length > 0 && !isSidebarNav;
   const isMegaMenu =
@@ -160,6 +178,18 @@ function Navigation({
       setSidebarl2Nav((prev) => ({ ...prev, title: false, state: false }));
       setShowSidebarNav(true);
     }
+  };
+
+
+  const handleSearchClick = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    if (!isMobileViewport) {
+      return;
+    }
+    setShowSidebar(false);
+    setShowSearchModal(true);
   };
 
 
@@ -377,22 +407,18 @@ function Navigation({
             {/* search bar here on all l1, l2, l3 */}
             <div
               className={styles.searchBar}
-              onClick={() => setShowSearchModal(true)}
+              onClick={handleSearchClick}
             >
               <input
                 type="text"
                 placeholder="Search"
                 className={styles.searchInput}
                 readOnly
-                value=""
               />
               <button
                 type="button"
                 className={styles.searchButton}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setShowSearchModal(true);
-                }}
+
                 aria-label="Open search"
               >
                 <SearchIcon
@@ -582,58 +608,29 @@ function Navigation({
             )}
           </nav>
 
-          {/* <div className={styles.sidebar__footer}>
-            <button
-              type="button"
-              className={`${styles["sidebar__footer--item"]} ${styles.account} ${styles.flexAlignCenter} ${styles.fontBody} h5`}
-              style={{ display: "flex" }}
-              onClick={() => {
-                checkLogin("profile_mobile");
-                setShowSidebar(false);
-              }}
-            >
-              <UserIcon
-                className={`${styles.user} ${styles["sidebar-icon"]} ${styles.menuIcon}`}
-              />
-              <span>{t("resource.header.account_text")}</span>
-            </button>
-            <button
-              type="button"
-              className={`${styles["sidebar__footer--item"]} ${styles.wishlist
-                } ${styles.flexAlignCenter} ${styles.fontBody} h5`}
-              onClick={() => {
-                checkLogin("wishlist");
-                setShowSidebar(false);
-              }}
-            >
-              <WishlistIcon
-                className={`${styles.menuIcon}  ${styles.sidebarIcon}${styles.wishlist}`}
-              />
-              <span>{t("resource.common.breadcrumb.wishlist")}</span>
-            </button>
-            <div
-              className={`${styles.mobile} ${styles.i18Wrapper} ${styles.languageWrapper}`}
-            >
-              <I18Dropdown
-                fpi={fpi}
-                languageIscCode={languageIscCode}
-              ></I18Dropdown>
-            </div>
-          </div> */}
         </motion.div>
       </div>
-      {/* eslint-disable jsx-a11y/no-static-element-interactions */}
-      <div
-        className={`${styles.overlay} ${showSidebar ? styles.show : ""} `}
-        onClick={closeSidebarNav}
-      />
-      <MobileSearchModal
-        isOpen={showSearchModal}
-        onClose={() => setShowSearchModal(false)}
-        fpi={fpi}
-        globalConfig={globalConfig}
-        screen="mobile"
-      />
+
+      {/* Mobile search modal - only visible below 768px */}
+      <div className="md:hidden">
+
+        <Modal
+          isOpen={showSearchModal}
+          closeDialog={() => setShowSearchModal(false)}
+          bodyClassName={styles.searchModalBody}
+          containerClassName={styles.searchModalContainer}
+          modalType="right-modal"
+          hideHeader
+        >
+          <MobileSearchModal
+            isOpen={showSearchModal}
+            onClose={() => setShowSearchModal(false)}
+            fpi={fpi}
+            globalConfig={globalConfig}
+            screen="mobile"
+          />
+        </Modal>
+      </div>
     </div>
   );
 }

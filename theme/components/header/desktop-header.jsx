@@ -172,7 +172,7 @@ function HeaderDesktop({
           {(!isDoubleRowHeader || !globalConfig?.always_on_search) &&
             !hideNavList && (
               <div
-                className={`${styles.icon} ${styles["right__icons--search"]}`}
+                className={`${styles.icon} ${styles["right__icons--search"]} hidden md:block`}
               >
                 <Search
                   customClass={`${styles[globalConfig?.header_layout]}-row-search`}
