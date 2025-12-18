@@ -115,16 +115,64 @@ function PdpImageGallery({
   useEffect(() => {
     const container = itemWrapperRef.current;
     if (!container || hiddenDots) return;
+
+    // Initial check with delay to ensure images are loaded and container has final dimensions
+    const checkScrollState = () => {
+      // Use requestAnimationFrame to ensure DOM is fully rendered
+      requestAnimationFrame(() => {
+        setTimeout(() => {
+          updateThumbScrollState();
+        }, 50);
+      });
+    };
+
+    // Immediate check
     updateThumbScrollState();
+
+    // Delayed check to catch late-loading images
+    checkScrollState();
+
+    // Additional check after a longer delay for edge cases
+    const delayedCheck = setTimeout(() => {
+      updateThumbScrollState();
+    }, 300);
+
     const handleScroll = () => updateThumbScrollState();
     container.addEventListener("scroll", handleScroll);
-    window.addEventListener("resize", updateThumbScrollState);
+    window.addEventListener("resize", checkScrollState);
+
+    // Listen for image load events to recalculate scroll state
+    const imageElements = container.querySelectorAll("img");
+    const imageLoadHandlers = [];
+    imageElements.forEach((img) => {
+      const handler = () => {
+        checkScrollState();
+      };
+      img.addEventListener("load", handler);
+      imageLoadHandlers.push({ img, handler });
+      // If image is already loaded, trigger check
+      if (img.complete) {
+        checkScrollState();
+      }
+    });
+
+    // Use ResizeObserver to detect container size changes
+    const resizeObserver = new ResizeObserver(() => {
+      checkScrollState();
+    });
+    resizeObserver.observe(container);
+
     return () => {
+      clearTimeout(delayedCheck);
       container.removeEventListener("scroll", handleScroll);
-      window.removeEventListener("resize", updateThumbScrollState);
+      window.removeEventListener("resize", checkScrollState);
+      imageLoadHandlers.forEach(({ img, handler }) => {
+        img.removeEventListener("load", handler);
+      });
+      resizeObserver.disconnect();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [images?.length, hiddenDots]);
+  }, [images?.length, hiddenDots, isLoading]);
 
   // Auto-scroll active thumbnail into view for vertical-with-thumbnail mode
   useEffect(() => {
@@ -198,9 +246,11 @@ function PdpImageGallery({
     const container = itemWrapperRef.current;
     if (!container) return;
     const { scrollLeft, scrollWidth, clientWidth } = container;
-    const isOverflow = scrollWidth > clientWidth + 2;
-    setCanScrollLeft(isOverflow && scrollLeft > 2);
-    setCanScrollRight(isOverflow && scrollLeft + clientWidth < scrollWidth - 2);
+    // Use a more lenient threshold to account for sub-pixel rendering
+    const threshold = 1;
+    const isOverflow = scrollWidth > clientWidth + threshold;
+    setCanScrollLeft(isOverflow && scrollLeft > threshold);
+    setCanScrollRight(isOverflow && scrollLeft + clientWidth < scrollWidth - threshold);
   };
 
   const prevSlide = () => {
@@ -345,33 +395,36 @@ function PdpImageGallery({
             className={`${styles.thumbWrapper} ${images && images.length < 5 ? styles.removeWidth : ""
               } relative`}
           >
-            {!hiddenDots && (
-              <button
-                type="button"
-                aria-label={t("resource.facets.prev")}
-                onClick={() => {
-                  scrollThumbsLeft();
-                  prevSlide();
-                }}
-                className={`hidden md:flex justify-center items-center absolute left-0 top-1/2 -translate-y-1/2 
-                  z-10 shadow-md border hover:bg-white transition duration-200 w-[20px] h-full border-r-0
+            {
+              canScrollLeft && (
+                <button
+                  type="button"
+                  aria-label={t("resource.facets.prev")}
+                  onClick={() => {
+                    scrollThumbsLeft();
+                    prevSlide();
+                  }}
+                  className={`hidden md:flex justify-center items-center absolute left-0 top-1/2 -translate-y-1/2 
+                  z-10 shadow-md border border-[#d4d1d1] hover:bg-white transition duration-200 w-[20px] h-full border-r-0
                   bg-gradient-to-l from-transparent via-white/80 to-white ${!canScrollLeft ? "opacity-40 cursor-not-allowed" : ""}`}
-                disabled={!canScrollLeft}
-                style={{ display: canScrollLeft ? undefined : "none" }}
-              >
-                <div className="w-full h-full flex items-center justify-center">
+                  disabled={!canScrollLeft}
+                  style={{ display: canScrollLeft ? undefined : "none" }}
+                >
+                  <div className="w-full h-full flex items-center justify-center">
 
-                  <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M9.5625 3.625L5.9375 7.25L9.5625 10.875"
-                      stroke="#424242"
-                      stroke-width="1.20833"
-                      stroke-miterlimit="10"
-                      stroke-linecap="square" />
-                  </svg>
-                </div>
+                    <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M9.5625 3.625L5.9375 7.25L9.5625 10.875"
+                        stroke="#424242"
+                        stroke-width="1.20833"
+                        stroke-miterlimit="10"
+                        stroke-linecap="square" />
+                    </svg>
+                  </div>
 
-              </button>
-            )}
+                </button>
+              )}
+
+
 
             <ul
               ref={itemWrapperRef}
@@ -429,7 +482,7 @@ function PdpImageGallery({
               )}
             </ul>
 
-            {!hiddenDots && (
+            {canScrollRight && (
               <button
                 type="button"
                 aria-label={t("resource.facets.next")}

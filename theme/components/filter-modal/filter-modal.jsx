@@ -105,6 +105,14 @@ function FilterModal({
             </button>
           </div>
           <div className="flex flex-col h-full">
+            {/* close icon needed to close these modal */}
+            <button
+              onClick={handleModalClose}
+              className="flex items-center justify-center cursor-pointer bg-[#222222] p-[10px] absolute left-0 top-1/2 -translate-y-1/2 -translate-x-full"
+              aria-label="Close"
+            >
+              <CrossBoldIcon className="w-5 h-5 text-white" fill="#ffffff" />
+            </button>
 
             <div className={`${styles.headerClassName} bg-[#ffffff] px-4 py-[10px] flex items-center justify-between`}>
               <div className={`flex items-center justify-center gap-2 w-full ${styles.titleClassName}`}>

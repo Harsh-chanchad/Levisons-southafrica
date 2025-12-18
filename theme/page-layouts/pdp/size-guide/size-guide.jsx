@@ -98,7 +98,7 @@ function SizeGuide({ isOpen, productMeta, onCloseDialog }) {
         {/* Custom Header with Title and Close Icon */}
         <div className={styles.customHeader}>
           {productMeta?.size_chart?.title && (
-            <h4 className="font-tenorsans text-[18px] font-bold leading-[24.75px] tracking-normal text-[#000000]">{productMeta?.size_chart?.title}</h4>
+            <h4 className="font-tenorsans text-[17px] font-bold leading-[19.5px] md:text-[18px] md:leading-[24.75px] tracking-normal text-[#000000]">{productMeta?.size_chart?.title}</h4>
           )}
           <button
             type="button"

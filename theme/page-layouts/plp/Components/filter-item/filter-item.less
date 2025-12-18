@@ -2,7 +2,10 @@
 
 .filter {
   padding-bottom: 25px;
-  &:not(:first-child) {
+  // Add spacing only between consecutive filter blocks.
+  // Using sibling selector avoids issues when the parent has other children
+  // (e.g. FilterTags wrapper) before the first `.filter`.
+  & + & {
     padding-top: 25px;
   }
   &:not(:last-child) {

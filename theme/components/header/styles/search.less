@@ -28,13 +28,12 @@
     align-items: center;
     position: relative;
     margin: 0 88px;
-    // padding: 4px 16px;
+    @media (max-width: 1024px) {
+      margin: 0 20px;
+    }
 
     @media @desktop {
-      // width: 800px;
       padding: 0;
-      // margin-inline-start: auto;
-      // margin-inline-end: auto;
     }
   }
 
@@ -112,7 +111,7 @@
       top: calc(100% + 6px);
     }
     &--products {
-      padding: 8px;
+      padding: 0px;
       background-color: @DialogBackground;
       border: 1px solid @DividerStokes;
       border-radius: 4px;
@@ -123,14 +122,13 @@
       max-height: 80vh;
       overflow: hidden;
       display: flex;
-      flex-direction: column;
 
-      @media @desktop {
+      @media (min-width: 1024px) {
         margin-left: auto;
         margin-right: auto;
       }
 
-      @media @tablet {
+      @media (max-width: 768px) {
         border: none;
         border-top: 1px solid @DividerStokes;
         border-bottom: 1px solid @DividerStokes;
@@ -204,6 +202,10 @@
     padding: 0;
     &--closeIcon {
       margin-inline-start: 16px;
+      @media (max-width: 1024px) {
+        width: 20px !important;
+        height: 20px !important;
+      }
       @media @desktop {
         width: 24px !important;
         height: 24px !important;
@@ -280,11 +282,6 @@
     }
     &__suggestions {
       &--products {
-        padding: 20px 8px;
-        margin: 0;
-        @media @desktop {
-          width: calc(100% - 64px);
-        }
       }
       &--item {
         padding: 0 16px;
@@ -297,9 +294,6 @@
         }
       }
       &--title {
-        margin: 0 16px 24px;
-        padding-bottom: 3px;
-        border-bottom: 1px solid @DividerStokes;
       }
       &--button {
         margin: 24px 16px 0;

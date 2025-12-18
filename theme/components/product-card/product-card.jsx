@@ -647,33 +647,6 @@ const ProductCard = ({
             <h3 className={styles.productBrand}>{displayedProduct.brand.name}</h3>
           )}
 
-          {isPrice && (
-            <div
-              className={`${styles.productPrice} ${centerAlign ? styles.center : ""}`}
-            >
-              {displayedProduct?.price?.effective && (
-                <span
-                  className={`${styles["productPrice--sale"]} ${hasDiscount ? "text-[#ff3300]" : "text-[#222222]"}`}
-                >
-                  <ForcedLtr text={getListingPrice("effective")} />
-                </span>
-              )}
-              {hasDiscount && (
-                <span
-                  className={`${styles["productPrice--regular"]}`}
-                >
-                  <ForcedLtr text={getListingPrice("marked")} />
-                </span>
-              )}
-              {displayedProduct.discount && (
-                <span
-                  className={`${styles["productPrice--discount"]}   ${centerAlign ? styles["productPrice--textCenter"] : ""}`}
-                >
-                  ({displayedProduct.discount})
-                </span>
-              )}
-            </div>
-          )}
 
           {/* OPTIMIZED COLOR VARIANTS SECTION */}
           {colorVariants.hasVariants && (
@@ -722,6 +695,35 @@ const ProductCard = ({
               </div>
             </div>
           )}
+
+          {isPrice && (
+            <div
+              className={`${styles.productPrice} ${centerAlign ? styles.center : ""}`}
+            >
+              {displayedProduct?.price?.effective && (
+                <span
+                  className={`${styles["productPrice--sale"]} ${hasDiscount ? "text-[#ff3300]" : "text-[#222222]"}`}
+                >
+                  <ForcedLtr text={getListingPrice("effective")} />
+                </span>
+              )}
+              {hasDiscount && (
+                <span
+                  className={`${styles["productPrice--regular"]}`}
+                >
+                  <ForcedLtr text={getListingPrice("marked")} />
+                </span>
+              )}
+              {displayedProduct.discount && (
+                <span
+                  className={`${styles["productPrice--discount"]}   ${centerAlign ? styles["productPrice--textCenter"] : ""}`}
+                >
+                  ({displayedProduct.discount})
+                </span>
+              )}
+            </div>
+          )}
+
 
 
         </div>

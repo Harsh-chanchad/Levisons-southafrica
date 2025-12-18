@@ -18,6 +18,7 @@ import SvgWrapper from "../core/svgWrapper/SvgWrapper";
 import ProfileBlackIcon from "../../assets/images/profile_black.svg";
 import SearchIcon from "../../assets/images/search.svg";
 import Search from "./search";
+import MobileSearchModal from "./mobile-search-modal";
 
 function Navigation({
   fallbackLogo,
@@ -625,6 +626,13 @@ function Navigation({
       <div
         className={`${styles.overlay} ${showSidebar ? styles.show : ""} `}
         onClick={closeSidebarNav}
+      />
+      <MobileSearchModal
+        isOpen={showSearchModal}
+        onClose={() => setShowSearchModal(false)}
+        fpi={fpi}
+        globalConfig={globalConfig}
+        screen="mobile"
       />
     </div>
   );
