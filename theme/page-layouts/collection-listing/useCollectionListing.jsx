@@ -320,7 +320,7 @@ const useCollectionListing = ({ fpi, slug, props }) => {
     return result.join(":::");
   }
 
-  const handleFilterUpdate = ({ filter, item }) => {
+  const handleFilterUpdate = async ({ filter, item, clearAll = false }) => {
     const searchParams = isClient
       ? new URLSearchParams(location?.search)
       : null;
@@ -332,6 +332,9 @@ const useCollectionListing = ({ fpi, slug, props }) => {
     if (kind === "range") {
       if (value) searchParams?.set(name, value);
       else searchParams?.delete(name);
+    } else if (clearAll) {
+      // Delete all values for this filter key
+      searchParams?.delete(name);
     } else if (!searchParams?.has(name, value) && !is_selected) {
       searchParams?.append(name, value);
     } else {

@@ -92,7 +92,7 @@ const ProductListing = ({
 
 
     const { t } = useGlobalTranslation("translation");
-    const isDesktop = useViewport(0, 1024);
+    const isDesktop = useViewport(0, 1023);
     const [isFilterSidebarOpen, setIsFilterSidebarOpen] = useState(false);
     const {
         handleAddToCart,

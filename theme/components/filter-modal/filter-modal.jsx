@@ -135,23 +135,10 @@ function FilterModal({
         }
       });
     } else {
-      // For multivalued and singlevalued filters, deselect all selected items
-      const selectedValues = searchParams?.getAll(activeFilter.key.name) || [];
-      console.log("selectedValues", selectedValues);
-      activeFilter.values.forEach((item) => {
-        const isSelected =
-          selectedValues.includes(item?.value) || item?.is_selected;
-
-        console.log("isSelected", isSelected, item);
-
-        if (isSelected) {
-          console.log("item", item);
-          // To deselect, pass is_selected: true
-          onFilterUpdate({
-            filter: activeFilter,
-            item: item,
-          });
-        }
+      onFilterUpdate({
+        filter: activeFilter,
+        item: {},
+        clearAll: true
       });
     }
   };
@@ -189,7 +176,15 @@ function FilterModal({
             </button>
 
             <div className={`${styles.headerClassName} bg-[#ffffff] px-4 py-[10px] flex items-center justify-between`}>
-              <div className={`flex items-center justify-center gap-2 w-full ${styles.titleClassName}`}>
+              <button
+                onClick={handleModalClose}
+                className="flex items-center justify-center cursor-pointer"
+                aria-label="Close"
+              >
+                <CrossBoldIcon className="text-white" fill="#ffffff" />
+              </button>
+
+              <div className={`flex items-center justify-center gap-2 ${styles.titleClassName}`}>
 
                 {isShowingFilterDetails && (
                   <button

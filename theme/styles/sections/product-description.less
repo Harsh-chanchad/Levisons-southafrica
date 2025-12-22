@@ -1296,6 +1296,14 @@
   font-size: 13px;
   line-height: 19.5px;
   color: #424242;
+
+  &.productDescriptionTextTruncated {
+    display: -webkit-box;
+    -webkit-line-clamp: 5;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
 }
 
 .productDescriptionList {
@@ -1307,7 +1315,7 @@
 .productDescriptionReadMore {
   margin-top: 8px;
   display: flex;
-  justify-content: center;
+  justify-content: flex-start;
   // width: 79.9px;
   // height: 21.75px;
 }

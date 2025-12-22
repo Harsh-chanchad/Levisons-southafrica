@@ -44,18 +44,10 @@ const FilterItem = ({ filter, isMobileView, onFilterUpdate = () => { } }) => {
         }
       });
     } else {
-      // For multivalued and singlevalued filters, deselect all selected items
-      const selectedValues = searchParams?.getAll(filter.key.name) || [];
-
-      filter.values.forEach((item) => {
-        const isSelected = selectedValues.includes(item?.value) || item?.is_selected;
-
-        if (isSelected) {
-          onFilterUpdate({
-            filter,
-            item: item,
-          });
-        }
+      onFilterUpdate({
+        filter,
+        item: {},
+        clearAll: true,
       });
     }
   };

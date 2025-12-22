@@ -429,7 +429,7 @@ const useProductListing = ({ fpi, props }) => {
     return result.join(":::");
   }
 
-  const handleFilterUpdate = ({ filter, item }) => {
+  const handleFilterUpdate = ({ filter, item, clearAll = false }) => {
     const searchParams = isClient
       ? new URLSearchParams(location?.search)
       : null;
@@ -444,15 +444,20 @@ const useProductListing = ({ fpi, props }) => {
         searchParams?.delete(name);
       }
     } else {
-      const existingValues = searchParams?.getAll(name) || [];
-
-      if (is_selected) {
-        const newValues = existingValues.filter((v) => v !== value);
-        searchParams.delete(name);
-        newValues.forEach((v) => searchParams.append(name, v));
+      if (clearAll) {
+        // Delete all values for this filter key
+        searchParams?.delete(name);
       } else {
-        if (!existingValues.includes(value)) {
-          searchParams.append(name, value);
+        const existingValues = searchParams?.getAll(name) || [];
+
+        if (is_selected) {
+          const newValues = existingValues.filter((v) => v !== value);
+          searchParams.delete(name);
+          newValues.forEach((v) => searchParams.append(name, v));
+        } else {
+          if (!existingValues.includes(value)) {
+            searchParams.append(name, value);
+          }
         }
       }
     }

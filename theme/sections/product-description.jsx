@@ -91,6 +91,25 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
   const [isLoadingCart, setIsLaodingCart] = useState(false);
   const [showDescription, setShowDescription] = useState(false);
   const [showFullDescription, setShowFullDescription] = useState(false);
+  const descriptionTextRef = useRef(null);
+  const [hasMoreContent, setHasMoreContent] = useState(false);
+
+  // Check if content exceeds 5 lines (CSS handles truncation, JS only detects overflow)
+  useEffect(() => {
+    if (descriptionTextRef.current && showDescription) {
+      const timeoutId = setTimeout(() => {
+        if (descriptionTextRef.current) {
+          // Check if content is truncated (scrollHeight > clientHeight)
+          const isTruncated = descriptionTextRef.current.scrollHeight > descriptionTextRef.current.clientHeight;
+          setHasMoreContent(isTruncated);
+        }
+      }, 0);
+
+      return () => clearTimeout(timeoutId);
+    } else {
+      setHasMoreContent(false);
+    }
+  }, [showDescription, showFullDescription]);
 
   const getBlockConfigValue = (block, id) => block?.props?.[id]?.value ?? "";
   const { showSnackbar } = useSnackbar();
@@ -712,20 +731,7 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
   const staticDescription = {
     title: "DESCRIPTION",
     content: [
-      "Synthetic Leather Upper",
-      "Padded Collar For Added Comfort",
-      "Textile Lining",
-      "Rubber Outsole",
-      "Embroidered Green Crocodile On Quarter",
-      "Lacoste Shoes Are Not Washable, And We Recommend",
-      "Using A Professional Sneaker Cleaning Service.",
-      "Use A Cloth And Wipe Gently When Cleaning.",
-      "Keep Out Of Direct Sunlight.",
-      "Avoid Putting Your Shoes In Any Place With Moisture Or",
-      "Excessive Humidity.",
-      "Store In A Dry And Aerated Place With Little Humidity.",
-      "Don't Wear Your Shoes Outside When There Is Rain, Or It",
-      "Has Been Raining Recently, Leaving Puddles, Etc."
+      "Long Sleeve Cardigan In Marl Sweat With A Relaxed Fit.V - Neck, Front Buttoning And Inset Patch Pockets On The Front.This Garment Is Made From 100 % Ocs Certified Organic Cotton.Certified By Icea - Icea - Tx - 611. Products Certified According To The Organic Content Standard(Ocs) Contain Independently Verified Organic Content At Every Stage Of The Supply Chain, From The Recycling To The Finished Product"
     ]
   };
 
@@ -1356,7 +1362,13 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
                 {/* Button menu / Header */}
                 <div
                   className={styles.productDescriptionHeader}
-                  onClick={() => setShowDescription(!showDescription)}
+                  onClick={() => {
+                    const newShowDescription = !showDescription;
+                    setShowDescription(newShowDescription);
+                    if (!newShowDescription) {
+                      setShowFullDescription(false);
+                    }
+                  }}
                 >
                   {/* Description Text */}
                   <span className={styles.productDescriptionTitle}>
@@ -1374,31 +1386,39 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
                       }`}
                   >
                     {/* Description Text */}
-                    <div className={styles.productDescriptionText}>
-                      <ul className={styles.productDescriptionList}>
-                        {(showFullDescription
-                          ? staticDescription.content
-                          : staticDescription.content.slice(0, 5)
-                        ).map((item, index) => (
-                          <li key={index} className={styles.productDescriptionListItem}>
-                            {item}
-                          </li>
-                        ))}
-                      </ul>
+                    <div
+                      ref={descriptionTextRef}
+                      className={`${styles.productDescriptionText} ${!showFullDescription ? styles.productDescriptionTextTruncated : ''}`}
+                    >
+                      <p>{Array.isArray(staticDescription.content) ? staticDescription.content.join(' ') : staticDescription.content}</p>
                     </div>
 
-                    {/* Read more Button */}
-                    {!showFullDescription && staticDescription.content.length > 5 && (
+                    {/* Read more/less Buttons */}
+                    {hasMoreContent && (
                       <div className={styles.productDescriptionReadMore}>
-                        <button
-                          className={styles.productDescriptionReadMoreButton}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setShowFullDescription(true);
-                          }}
-                        >
-                          Read more
-                        </button>
+                        {!showFullDescription && (
+                          <button
+                            className={styles.productDescriptionReadMoreButton}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setShowFullDescription(true);
+                            }}
+                          >
+                            Read more
+                          </button>
+                        )
+                          // : (
+                          //   <button
+                          //     className={styles.productDescriptionReadMoreButton}
+                          //     onClick={(e) => {
+                          //       e.stopPropagation();
+                          //       setShowFullDescription(false);
+                          //     }}
+                          //   >
+                          //     Read less
+                          //   </button>
+                          // )
+                        }
                       </div>
                     )}
                   </div>
