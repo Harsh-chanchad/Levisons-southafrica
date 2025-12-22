@@ -63,7 +63,8 @@ const AddToCart = ({
     const isMto = product?.custom_order?.is_custom_order || false;
     const { price_per_piece } = productPrice;
 
-    const isSizeSelectionBlock = pageConfig?.size_selection_style === "block";
+    // const isSizeSelectionBlock = pageConfig?.size_selection_style === "block";
+    const isSizeSelectionBlock = true;
     const isSingleSize = sizes?.sizes?.length === 1;
     const isSizeCollapsed = pageConfig?.hide_single_size && isSingleSize;
     const preSelectFirstOfMany = pageConfig?.preselect_size;
@@ -310,7 +311,7 @@ const AddToCart = ({
                             </div>
                         )}
                         {/* ---------- Size Dropdown And Action Buttons ---------- */}
-                        {!isSizeSelectionBlock && !isSizeCollapsed && (
+                        {/* {!isSizeSelectionBlock && !isSizeCollapsed && (
                             <div className={styles.sizeCartContainer}>
                                 <FyDropdown
                                     options={sizes?.sizes || []}
@@ -344,7 +345,7 @@ const AddToCart = ({
                                         </FyButton>
                                     )}
                             </div>
-                        )}
+                        )} */}
                         {sizeError && (
                             <div className={styles.sizeError}>
                                 {t("resource.product.please_select_size")}

@@ -1,6 +1,9 @@
-<svg width="20" height="20" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
-    <g transform="translate(3,3)">
-        <path d="M14 1.41L12.59 0 7 5.59 1.41 0 0 1.41 5.59 7 0 12.59 1.41 14 7 8.41 12.59 14 14 12.59 8.41 7 14 1.41z"
-            fill="#1F1F1F" />
-    </g>
+<svg metadata="{&quot;action&quot;: { &quot;clearFilter&quot;: {&quot;key&quot;:&quot;pf_v_vendor&quot;,&quot;value&quot;:&quot;Armani Exchange&quot;,&quot;type&quot;:&quot;list&quot;} } }"
+    class="boost-sd__refine-by-vertical-refine-by-clear" xmlns="http://www.w3.org/2000/svg" width="12" height="12"
+    viewBox="0 0 12 12" role="img" aria-label="Clear All" fill="#222">
+    <path
+        metadata="{&quot;action&quot;: { &quot;clearFilter&quot;: {&quot;key&quot;:&quot;pf_v_vendor&quot;,&quot;value&quot;:&quot;Armani Exchange&quot;,&quot;type&quot;:&quot;list&quot;} } }"
+        fill-rule="evenodd" clip-rule="evenodd"
+        d="M7.41401 6.00001L11.707 1.70701C12.098 1.31601 12.098 0.684006 11.707 0.293006C11.316 -0.0979941 10.684 -0.0979941 10.293 0.293006L6.00001 4.58601L1.70701 0.293006C1.31601 -0.0979941 0.684006 -0.0979941 0.293006 0.293006C-0.0979941 0.684006 -0.0979941 1.31601 0.293006 1.70701L4.58601 6.00001L0.293006 10.293C-0.0979941 10.684 -0.0979941 11.316 0.293006 11.707C0.488006 11.902 0.744006 12 1.00001 12C1.25601 12 1.51201 11.902 1.70701 11.707L6.00001 7.41401L10.293 11.707C10.488 11.902 10.744 12 11 12C11.256 12 11.512 11.902 11.707 11.707C12.098 11.316 12.098 10.684 11.707 10.293L7.41401 6.00001Z"
+        fill="#3D4246"> </path>
 </svg>

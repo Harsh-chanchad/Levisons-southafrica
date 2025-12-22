@@ -133,6 +133,38 @@ function FilterList({
     searchParams?.getAll(filter.key.name).includes(filterItem?.value) ||
     filterItem?.is_selected;
 
+  const hasSelectedFilters = useMemo(() => {
+    if (filter.key.kind === "range") {
+      return filter.values.some(
+        (value) => value?.selected_min || value?.selected_max
+      );
+    }
+    return filter.values.some((item) => isFilterSelected(item));
+  }, [filter, searchParams]);
+
+  const handleClearFilter = (e) => {
+    e.stopPropagation();
+    if (filter.key.kind === "range") {
+      // For range filters, reset to min/max
+      filter.values.forEach((value) => {
+        if (value?.selected_min || value?.selected_max) {
+          const item = {
+            ...value,
+            value: "",
+          };
+          onFilterUpdate({ filter, item });
+        }
+      });
+    } else {
+      // For multivalued and singlevalued filters, deselect all selected items
+      filter.values.forEach((item) => {
+        if (isFilterSelected(item)) {
+          onFilterUpdate({ filter, item });
+        }
+      });
+    }
+  };
+
   return (
     <div
       className={`${styles["filter__list"]} ${!filter.isOpen ? styles.open : ""
@@ -141,22 +173,7 @@ function FilterList({
       {/* Multivalued filter */}
       {filter.key.kind === "multivalued" && (
         <div>
-          {/* {showSearch && (
-            <div
-              className={`${styles["filter__list--search"]} ${styles.flexAlignCenter}`}
-            >
-              <input
-                value={searchText}
-                onChange={(e) => setSearchText(e.target.value)}
-                placeholder={t("resource.facets.search")}
-                className={`${styles.text}`}
-              />
-              <SvgWrapper
-                className={styles["search-icon"]}
-                svgSrc="searchFilter"
-              />
-            </div>
-          )} */}
+
           <div className={styles["filter-items-container"]}>
             <ul className={`${styles["filter__list--items"]}`} id="scroll-bar">
               {getFilteredValues()?.length ? (

@@ -2,6 +2,7 @@ import React from "react";
 import styles from "./filter-tags.less";
 import SvgWrapper from "../../../../components/core/svgWrapper/SvgWrapper";
 import { useGlobalTranslation } from "fdk-core/utils";
+import CrossBoldIcon from "../../../../assets/images/cross-bold.svg";
 
 const FilterTags = ({
   selectedFilters,
@@ -60,7 +61,7 @@ const FilterTags = ({
               className={styles.removeTag}
               onClick={() => onFilterUpdate({ filter: filterItem.filter, item: filterItem.item })}
             >
-              <SvgWrapper svgSrc="cross" />
+              <CrossBoldIcon />
             </span>
           </div>
         ))}

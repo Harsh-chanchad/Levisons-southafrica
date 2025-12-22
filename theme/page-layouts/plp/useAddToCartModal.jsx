@@ -25,6 +25,8 @@ import {
   translateDynamicLabel,
   convertUTCDateToLocalDate,
   formatLocale,
+  areObjectsEqual as areObjectsEqualUtils,
+  getVariantIdsObject as getVariantIdsObjectUtils,
 } from "../../helper/utils";
 
 const useAddToCartModal = ({ fpi, pageConfig }) => {
@@ -55,6 +57,14 @@ const useAddToCartModal = ({ fpi, pageConfig }) => {
   const [sizeError, setSizeError] = useState(false);
   const [currentFO, setCurrentFO] = useState({});
   const [fulfillmentOptions, setFulfillmentOptions] = useState([]);
+  const [productVariants, setProductVariants] = useState([]);
+
+  // Get retainedVariants from global store
+  const retainedVariants = useGlobalStore(fpi?.getters?.CUSTOM_VALUE)?.retainedVariants || {};
+
+  // Initialize utility functions
+  const areObjectsEqual = useCallback(areObjectsEqualUtils, []);
+  const getVariantIdsObject = useCallback(getVariantIdsObjectUtils, []);
 
   const navigate = useNavigate();
   const { showSnackbar } = useSnackbar();
@@ -114,6 +124,35 @@ const useAddToCartModal = ({ fpi, pageConfig }) => {
     [slug, currentPincode, selectedSize, productData?.product, fpi]
   );
 
+  const compareVariants = useCallback((productVariantsData) => {
+    if (!productVariantsData || !productVariantsData.length) {
+      setProductVariants([]);
+      fpi.custom.setValue("retainedVariants", {});
+      return;
+    }
+
+    const presentVariantIds = getVariantIdsObject(productVariantsData);
+
+    if (!Object.keys(retainedVariants)?.length) {
+      // First time or no retained variants, store current variants
+      fpi.custom.setValue("retainedVariants", productVariantsData);
+      setProductVariants(productVariantsData);
+      return;
+    } else if (Object.keys(retainedVariants)?.length) {
+      const retainedVariantIds = getVariantIdsObject(retainedVariants);
+      const hasSameVariants = areObjectsEqual(presentVariantIds, retainedVariantIds);
+
+      if (hasSameVariants) {
+        // Variants are the same, use retained order
+        setProductVariants(retainedVariants);
+      } else {
+        // Variants are different, update retained variants
+        fpi.custom.setValue("retainedVariants", productVariantsData);
+        setProductVariants(productVariantsData);
+      }
+    }
+  }, [retainedVariants, areObjectsEqual, getVariantIdsObject, fpi]);
+
   const fetchProductData = useCallback(
     async (productSlug) => {
       try {
@@ -123,37 +162,47 @@ const useAddToCartModal = ({ fpi, pageConfig }) => {
           { skipStoreUpdate: false }
         );
 
+        const product = productDetails?.data?.product || {};
+
+        // Handle variants retention
+        if (product?.has_variant && product?.variants) {
+          compareVariants(product.variants);
+        } else {
+          setProductVariants([]);
+          fpi.custom.setValue("retainedVariants", {});
+        }
+
         const isSingleSize =
-          productDetails?.data?.product?.sizes?.sizes?.length === 1;
+          product?.sizes?.sizes?.length === 1;
         const isSizeCollapsed = pageConfig?.hide_single_size && isSingleSize;
         const preSelectFirstOfMany = true;
         if (
           isSizeCollapsed ||
           (preSelectFirstOfMany &&
-            productDetails?.data?.product?.sizes !== undefined)
+            product?.sizes !== undefined)
         ) {
           const productPriceData = await fetchProductPrice(
-            productDetails?.data?.product?.sizes?.sizes[0]?.value,
-            productDetails?.data?.product?.slug
+            product?.sizes?.sizes[0]?.value,
+            product?.slug
           );
           setSelectedSize(
-            productDetails?.data?.product?.sizes?.sizes[0]?.value
+            product?.sizes?.sizes[0]?.value
           );
           setProductData({
             productPrice: productPriceData || {},
-            product: productDetails?.data?.product,
+            product: product,
           });
         } else {
           setProductData({
             productPrice: {},
-            product: productDetails?.data?.product,
+            product: product,
           });
         }
       } catch (error) {
         console.error(error);
       }
     },
-    [fetchProductPrice, fpi]
+    [fetchProductPrice, fpi, compareVariants]
   );
 
   const handleAddToCart = useCallback(
@@ -206,6 +255,7 @@ const useAddToCartModal = ({ fpi, pageConfig }) => {
       setSelectedSize("");
       setPincodeErrorMessage("");
       setSlug("");
+      setProductVariants([]);
     }
   }, [showSizeGuide]);
 
@@ -534,10 +584,23 @@ const useAddToCartModal = ({ fpi, pageConfig }) => {
     }
   }, [isServiceabilityModalOpen]);
 
+  // Merge productVariants with productData
+  const productDataWithVariants = useMemo(() => {
+    if (!productData?.product) return productData;
+
+    return {
+      ...productData,
+      product: {
+        ...productData.product,
+        ...(productVariants?.length ? { variants: productVariants } : {}),
+      },
+    };
+  }, [productData, productVariants]);
+
   return {
     isOpen,
     isLoading,
-    productData,
+    productData: productDataWithVariants,
     pageConfig,
     slug,
     selectedSize,

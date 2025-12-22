@@ -3,13 +3,30 @@
   align-items: center;
   white-space: nowrap;
   animation: announcement-marquee 20s linear infinite;
+  // Safari-specific fixes for consistent font rendering
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: geometricPrecision;
+  transform: translateZ(0);
+  backface-visibility: hidden;
+  will-change: transform;
+}
+
+.marqueeRow span {
+  // Force consistent font rendering in Safari
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: geometricPrecision;
+  transform: translateZ(0);
+  display: inline-block;
+  vertical-align: middle;
 }
 
 @keyframes announcement-marquee {
   0% {
-    transform: translateX(0);
+    transform: translateX(0) translateZ(0);
   }
   100% {
-    transform: translateX(-50%);
+    transform: translateX(-50%) translateZ(0);
   }
 }

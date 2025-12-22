@@ -5,8 +5,32 @@
   width: 100%;
 }
 
+.filterList {
+  list-style: none;
+  list-style-type: none;
+  margin: 0;
+  padding: 0;
+  // Safari-specific fixes to prevent bullet points from appearing
+  -webkit-padding-start: 0;
+  -webkit-margin-before: 0;
+  -webkit-margin-after: 0;
+}
+
 .filterItem {
+  list-style: none;
+  list-style-type: none;
+  margin: 0;
+  padding: 0;
   border-bottom: 1px solid #c7c7c7;
+  // Safari-specific fixes to prevent bullet points from appearing
+  -webkit-appearance: none;
+  -webkit-padding-start: 0;
+  // Force remove any pseudo-elements that might show bullets
+  &::before,
+  &::after {
+    display: none !important;
+    content: none !important;
+  }
 }
 
 .bodyClassName {

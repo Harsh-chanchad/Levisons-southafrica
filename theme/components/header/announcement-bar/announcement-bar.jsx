@@ -120,13 +120,23 @@ function AnnouncementBar({ announcements = [], autoplaySeconds = 5 }) {
   }
 
   return (
-    <div className="bg-[#f7f5f4] text-center overflow-hidden relative w-full py-1 md:py-[2.4px]">
+    <div
+      className="bg-[#f7f5f4] text-center overflow-hidden relative w-full py-1 md:py-[2.4px]"
+      style={{
+        WebkitFontSmoothing: 'antialiased',
+        MozOsxFontSmoothing: 'grayscale',
+      }}
+    >
 
       <div
         className="w-full overflow-hidden hidden md:block"
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
+        style={{
+          WebkitFontSmoothing: 'antialiased',
+          MozOsxFontSmoothing: 'grayscale',
+        }}
       >
         <div
           className="flex w-full will-change-transform"
@@ -139,6 +149,12 @@ function AnnouncementBar({ announcements = [], autoplaySeconds = 5 }) {
             <span
               key={index}
               className="font-[Poppins] font-normal not-italic text-[13px] leading-[18px] tracking-[1.08px] flex-[0_0_100%] w-full block overflow-hidden text-ellipsis whitespace-nowrap text-center align-middle uppercase text-[#424242] md:text-[12px]"
+              style={{
+                WebkitFontSmoothing: 'antialiased',
+                MozOsxFontSmoothing: 'grayscale',
+                textRendering: 'geometricPrecision',
+                transform: 'translateZ(0)',
+              }}
             >
               {announcement}
             </span>
@@ -146,12 +162,26 @@ function AnnouncementBar({ announcements = [], autoplaySeconds = 5 }) {
         </div>
       </div>
 
-      <div className="w-full overflow-hidden block md:hidden">
+      <div
+        className="w-full overflow-hidden block md:hidden"
+        style={{
+          WebkitFontSmoothing: 'antialiased',
+          MozOsxFontSmoothing: 'grayscale',
+        }}
+      >
         <div className={styles.marqueeRow}>
           {[...announcements, ...announcements].map((announcement, index) => (
             <span
               key={index}
               className="font-poppins font-normal not-italic text-[13px] leading-[18px] tracking-[1.08px] inline-block mr-8 text-center uppercase text-[#424242] whitespace-nowrap"
+              style={{
+                WebkitFontSmoothing: 'antialiased',
+                MozOsxFontSmoothing: 'grayscale',
+                textRendering: 'geometricPrecision',
+                transform: 'translateZ(0)',
+                display: 'inline-block',
+                verticalAlign: 'middle',
+              }}
             >
               {announcement}
             </span>

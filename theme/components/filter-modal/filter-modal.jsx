@@ -24,6 +24,7 @@ import RightArrowIcon from "../../assets/images/right-arrow-dark.svg";
 import ArrowLeftIcon from "../../assets/images/arrow-left.svg";
 // import ArrowLeftIcon from "../../assets/images/"
 import CrossBoldIcon from "../../assets/images/cross-bold.svg";
+import { isRunningOnClient } from "../../helper/utils";
 
 function FilterModal({
   isOpen = true,
@@ -82,6 +83,79 @@ function FilterModal({
 
   const isShowingFilterDetails = !!activeFilterName;
 
+  const searchParams = isRunningOnClient()
+    ? new URLSearchParams(location?.search)
+    : null;
+
+  // Check if there are any selected filters (for "Clear All" button)
+  const hasAnySelectedFilters = useMemo(() => {
+    if (!searchParams) return false;
+
+    // Get all filter keys from URL params (excluding non-filter params)
+    const filterKeys = Array.from(searchParams.keys()).filter(
+      (key) => !["q", "sort_on", "page_no"].includes(key)
+    );
+
+    return filterKeys.length > 0;
+  }, [searchParams, location?.search]);
+
+  // Check if current active filter has selected items
+  const hasActiveFilterSelected = useMemo(() => {
+    if (!activeFilter || !searchParams) return false;
+
+    if (activeFilter.key.kind === "range") {
+      return activeFilter.values.some(
+        (value) => value?.selected_min || value?.selected_max
+      );
+    }
+
+    const selectedValues = searchParams.getAll(activeFilter.key.name) || [];
+    return (
+      selectedValues.length > 0 ||
+      activeFilter.values.some((item) => item?.is_selected)
+    );
+  }, [activeFilter, searchParams, location?.search]);
+
+  const handleClearAllFilters = () => {
+    onResetBtnClick();
+  };
+
+  const handleClearActiveFilter = () => {
+    if (!activeFilter) return;
+
+    if (activeFilter.key.kind === "range") {
+      // For range filters, reset to min/max
+      activeFilter.values.forEach((value) => {
+        if (value?.selected_min || value?.selected_max) {
+          const item = {
+            ...value,
+            value: "",
+          };
+          onFilterUpdate({ filter: activeFilter, item });
+        }
+      });
+    } else {
+      // For multivalued and singlevalued filters, deselect all selected items
+      const selectedValues = searchParams?.getAll(activeFilter.key.name) || [];
+      console.log("selectedValues", selectedValues);
+      activeFilter.values.forEach((item) => {
+        const isSelected =
+          selectedValues.includes(item?.value) || item?.is_selected;
+
+        console.log("isSelected", isSelected, item);
+
+        if (isSelected) {
+          console.log("item", item);
+          // To deselect, pass is_selected: true
+          onFilterUpdate({
+            filter: activeFilter,
+            item: item,
+          });
+        }
+      });
+    }
+  };
+
   return (
     <>
       {isOpen && <Modal
@@ -132,6 +206,28 @@ function FilterModal({
                 </h2>
               </div>
 
+              {/* Clear button - shows "Clear All" when on main list, "Clear" when inside a filter */}
+              {!isShowingFilterDetails && hasAnySelectedFilters && (
+                <button
+                  onClick={handleClearAllFilters}
+                  disabled={isResetFilterDisable}
+                  className="text-[#222222] text-sm font-normal cursor-pointer hover:opacity-70 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed"
+                  aria-label="Clear all filters"
+                >
+                  Clear All
+                </button>
+              )}
+
+              {isShowingFilterDetails && hasActiveFilterSelected && (
+                <button
+                  onClick={handleClearActiveFilter}
+                  className="text-[#222222] text-sm font-normal cursor-pointer hover:opacity-70 transition-opacity"
+                  aria-label={`Clear ${activeFilter?.key?.display} filter`}
+                >
+                  Clear
+                </button>
+              )}
+
 
             </div>
 
@@ -139,7 +235,7 @@ function FilterModal({
             <div className="flex-1 overflow-y-auto bg-white">
               {!isShowingFilterDetails ? (
                 // Filter Categories List
-                <ul className="w-full">
+                <ul className={`w-full ${styles.filterList}`}>
                   {filters?.map((item, index) => (
                     <li
                       key={`${index}-${item.key.display}`}
