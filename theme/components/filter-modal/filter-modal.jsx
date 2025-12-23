@@ -14,7 +14,7 @@
  * @returns {JSX.Element} A modal component for filter selection.
  */
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState, useRef } from "react";
 import styles from "./filter-modal.less";
 import FilterList from "../../page-layouts/plp/Components/filter-list/filter-list";
 import { useLocation } from "react-router-dom";
@@ -145,47 +145,23 @@ function FilterModal({
 
   return (
     <>
-      {isOpen && <Modal
-        isOpen={isOpen}
-        modalType="right-modal"
-        closeDialog={handleModalClose}
-        hideHeader={true}
-        titleClassName={styles.titleClassName}
-        containerClassName={styles.containerClassName}
-        bodyClassName={styles.bodyClassName}
-        hideCloseIcon={true}
-      >
-        <div>
-          <div>
-            <button
-              onClick={handleModalClose}
-              className="flex items-center justify-center cursor-pointer bg-[#222222] p-[10px] absolute left-0 transform -translate-x-full "
-              aria-label="Close"
-            >
-              <CrossBoldIcon className="w-5 h-5 text-white" fill="#ffffff" />
-            </button>
-          </div>
+      {isOpen && (
+
+        <Modal
+          isOpen={isOpen}
+          modalType="right-modal"
+          closeDialog={handleModalClose}
+          hideHeader={true}
+          titleClassName={styles.titleClassName}
+          containerClassName={styles.containerClassName}
+          bodyClassName={styles.bodyClassName}
+          hideCloseIcon={true}
+          customClassName={styles.customClassName}
+          closeIcon={true}
+        >
           <div className="flex flex-col h-full">
-            {/* close icon needed to close these modal */}
-            <button
-              onClick={handleModalClose}
-              className="flex items-center justify-center cursor-pointer bg-[#222222] p-[10px] absolute left-0 top-1/2 -translate-y-1/2 -translate-x-full"
-              aria-label="Close"
-            >
-              <CrossBoldIcon className="w-5 h-5 text-white" fill="#ffffff" />
-            </button>
-
-            <div className={`${styles.headerClassName} bg-[#ffffff] px-4 py-[10px] flex items-center justify-between`}>
-              <button
-                onClick={handleModalClose}
-                className="flex items-center justify-center cursor-pointer"
-                aria-label="Close"
-              >
-                <CrossBoldIcon className="text-white" fill="#ffffff" />
-              </button>
-
+            <div className={`${styles.headerClassName} bg-[#ffffff] px-4 py-[10px] flex items-center justify-center`}>
               <div className={`flex items-center justify-center gap-2 ${styles.titleClassName}`}>
-
                 {isShowingFilterDetails && (
                   <button
                     onClick={handleBackClick}
@@ -206,7 +182,7 @@ function FilterModal({
                 <button
                   onClick={handleClearAllFilters}
                   disabled={isResetFilterDisable}
-                  className="text-[#222222] text-sm font-normal cursor-pointer hover:opacity-70 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="text-[#222222] absolute right-[16px] text-[13px] leading-[20px] tracking-[0%] font-normal cursor-pointer hover:opacity-70 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed"
                   aria-label="Clear all filters"
                 >
                   Clear All
@@ -216,14 +192,12 @@ function FilterModal({
               {isShowingFilterDetails && hasActiveFilterSelected && (
                 <button
                   onClick={handleClearActiveFilter}
-                  className="text-[#222222] text-sm font-normal cursor-pointer hover:opacity-70 transition-opacity"
+                  className="text-[#222222] absolute right-[16px] text-[13px] leading-[20px] tracking-[0%] font-normal cursor-pointer hover:opacity-70 transition-opacity"
                   aria-label={`Clear ${activeFilter?.key?.display} filter`}
                 >
                   Clear
                 </button>
               )}
-
-
             </div>
 
             {/* Content */}
@@ -271,9 +245,8 @@ function FilterModal({
               </button>
             </div>
           </div>
-        </div>
-
-      </Modal >}
+        </Modal>
+      )}
     </>
   );
 }

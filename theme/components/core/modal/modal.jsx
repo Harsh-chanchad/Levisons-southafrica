@@ -28,7 +28,7 @@ import React, { useEffect, useMemo, useRef } from "react";
 import styles from "./modal.less";
 import { useMobile } from "../../../helper/hooks/useMobile";
 import CloseBoldIcon from "../../../assets/images/close-bold.svg";
-import { isRunningOnClient } from "../../../helper/utils";
+import CrossWhiteIcon from "../../../assets/images/cross-white.svg";
 
 function Modal({
   isOpen,
@@ -50,6 +50,7 @@ function Modal({
   notCloseOnclickOutside,
   hideCloseIcon = false,
   disableScrollLock = false,
+  closeIcon = false,
 }) {
   const modalRef = useRef(null);
   const modalContainerRef = useRef(null);
@@ -161,6 +162,17 @@ function Modal({
           // }
           onClick={handleClickOutside}
         >
+          {
+            closeIcon && (
+              <button
+                onClick={closeDialog}
+                className="bg-[#222222] cursor-pointer w-[40px] h-[40px] flex items-center justify-center"
+                aria-label="Close"
+              >
+                <CrossWhiteIcon className="w-[20px] h-[20px]" fill="#ffffff" />
+              </button>
+            )
+          }
           <div
             // initial={{ opacity: 0 }}
             // animate={{ opacity: 1, transition: { duration: 0.5 } }}

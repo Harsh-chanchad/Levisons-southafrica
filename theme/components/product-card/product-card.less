@@ -194,6 +194,10 @@
       display: flex;
       flex-direction: column;
       gap: 4px;
+      min-height: 71px;
+      @media (min-width: 769px) {
+        min-height: 76px;
+      }
 
       .productBrand {
         color: #595959;
@@ -215,6 +219,9 @@
         font-size: 14.5px;
         line-height: 21.75px;
         letter-spacing: 0%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
         @media (max-width: 1024px) {
           font-family: Poppins;
           font-weight: 400;

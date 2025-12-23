@@ -1,7 +1,7 @@
 @import "../../styles/main.less";
 
 .containerClassName {
-  max-width: 330px;
+  max-width: 375px;
   width: 100%;
 }
 
@@ -33,6 +33,10 @@
   }
 }
 
+.customClassName {
+  align-items: flex-start !important;
+}
+
 .bodyClassName {
   height: 100vh;
   overflow-y: auto;
@@ -41,5 +45,26 @@
 .headerClassName {
   @media (max-width: 1024px) {
     border-bottom: 1px solid #c5c5c5;
+  }
+}
+
+.closeButton {
+  position: fixed;
+  top: 0;
+  z-index: 9999;
+  background-color: #222222;
+  padding: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition:
+    background-color 0.3s ease,
+    left 0.3s ease;
+  width: auto;
+  height: auto;
+
+  &:hover {
+    background-color: #333333;
   }
 }

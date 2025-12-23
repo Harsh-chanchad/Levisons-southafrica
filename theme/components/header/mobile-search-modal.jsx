@@ -8,6 +8,8 @@ import "@gofynd/theme-template/components/core/fy-image/fy-image.css";
 import ArrowLeft from "../../assets/images/arrow-left.svg";
 import CloseIcon from "../../assets/images/close.svg";
 import { SEARCH_PRODUCT, AUTOCOMPLETE } from "../../queries/headerQuery";
+import LeftGreyIcon from "../../assets/images/left-grey-arrow.svg";
+import styles from "./styles/mobile-search-modal.less";
 
 const MobileSearchModal = ({
   isOpen,
@@ -247,46 +249,47 @@ const MobileSearchModal = ({
   return (
     <div style={{ height: "100%", display: "flex", flexDirection: "column" }}>
       {/* Header with back arrow and search input */}
-      <div className="flex items-center gap-2 p-4 border-b border-gray-200">
+      <div className="flex justify-between items-center gap-[16px] pl-[16px] pr-[20px] py-[10px] border-b border-gray-200">
         <button
           onClick={handleBack}
-          className="flex-shrink-0 p-2 -ml-2"
+          className="flex-shrink-0"
           aria-label="Back"
         >
-          <ArrowLeft className="w-6 h-6 text-gray-800" />
+          <LeftGreyIcon />
         </button>
 
-        <div className="flex-1 relative">
+        <div className="flex-1 relative !bg-[#FBFBFB] border border-[#22222233] rounded-[10px]">
           <input
             ref={inputRef}
             type="text"
             placeholder="Search"
-            className="w-full px-4 py-2.5 border border-gray-300 rounded-full text-gray-800 placeholder-gray-400 focus:outline-none focus:border-gray-400"
+            className={`w-full px-4 py-2.5 !bg-[#FBFBFB] rounded-[50px] text-[16px] leading-[100%] font-poppins font-regular text-[#222222] placeholder-gray-400 focus:outline-none focus:border-gray-400 ${styles.searchInput}`}
             onChange={handleInputChange}
             onKeyUp={handleKeyUp}
             value={inputValue}
           />
+          {inputValue?.length > 0 && (
+            <button
+              onClick={clearSearchInput}
+              className="absolute w-[20px] h-[20px] right-[10px] top-[50%] translate-y-[-50%]"
+              aria-label="Clear"
+            >
+              <CloseIcon className=" text-gray-800" />
+            </button>
+          )}
         </div>
 
-        {inputValue?.length > 0 && (
-          <button
-            onClick={clearSearchInput}
-            className="flex-shrink-0 p-2 -mr-2"
-            aria-label="Clear"
-          >
-            <CloseIcon className="w-5 h-5 text-gray-800" />
-          </button>
-        )}
+
       </div>
 
       {/* Content Area */}
-      <div className="flex-1 overflow-y-auto">
+      <div className="flex-1 overflow-y-auto !bg-[#FBFBFB]">
         {!showSearchSuggestions && inputValue.length === 0 ? (
           // Recent Searches View
-          <div className="p-4">
+          <div className="px-2">
             {recentSearches.length > 0 && (
               <>
-                <h2 className="text-lg font-bold text-gray-900 mb-4">
+                <h2 className="font-poppins font-semibold text-[13px] leading-[17.33px] text-[#595959] py-[10px]">
                   Recent searches
                 </h2>
                 <div className="space-y-3">
@@ -305,11 +308,11 @@ const MobileSearchModal = ({
           </div>
         ) : showSearchSuggestions && searchData.length > 0 ? (
           // Search Results View
-          <div className="p-4">
-            <h2 className="text-lg font-bold text-gray-900 mb-4 capitalize">
+          <div className="px-2 bg-[#FBFBFB]">
+            <h2 className="font-poppins font-semibold text-[13px] leading-[17.33px] text-[#595959] py-[10px] text-center">
               Products
             </h2>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-2 bg-[#FFFFFF] rounded-[4px]">
               {getProductSearchSuggestions(searchData).map((product, index) => {
                 const discount = hasDiscount(product);
                 const currentPrice = getProductPrice(product, "effective");
@@ -326,7 +329,7 @@ const MobileSearchModal = ({
                         product.action?.path || `/product/${product.slug}`
                       )
                     }
-                    className="block no-underline"
+                    className="block no-underline py-[10px] px-[12px]"
                   >
                     <div className="bg-white">
                       <div className="relative w-full aspect-square mb-2 bg-gray-100 rounded overflow-hidden">
@@ -338,22 +341,26 @@ const MobileSearchModal = ({
                           aspectRatio={getProductImgAspectRatio(globalConfig)}
                         />
                       </div>
-                      <div className="text-sm font-normal text-gray-900 mb-1 line-clamp-2 min-h-[40px]">
+                      <div className="line-clamp-2 font-poppins font-normal text-[13px] leading-[18.57px] tracking-[0%] text-[#222222]
+                      ">
                         {getDisplayData(product)}
                       </div>
                       {product.brand?.name && (
-                        <div className="text-xs font-normal text-gray-600 mb-1">
+                        <div className="
+                          font-poppins font-normal text-[13px] leading-[17.33px] tracking-[0%] text-[#595959]
+                        ">
                           {product.brand.name}
                         </div>
                       )}
                       <div className="flex items-center gap-2">
                         {currentPrice && (
-                          <span className="text-sm font-bold text-gray-900">
+                          <span className="font-poppins font-bold text-[13px] leading-[18.57px] tracking-[0%] text-[#DD3300]
+                          ">
                             {currentPrice}
                           </span>
                         )}
                         {originalPrice && (
-                          <span className="text-xs font-normal text-gray-400 line-through">
+                          <span className="font-poppins font-bold text-[13px] leading-[18.57px] tracking-[0%] text-[#595959]">
                             {originalPrice}
                           </span>
                         )}
