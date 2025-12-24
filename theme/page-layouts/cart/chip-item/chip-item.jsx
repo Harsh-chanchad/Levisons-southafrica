@@ -456,7 +456,7 @@ export default function ChipItem({
         <div className="flex gap-4 relative">
           {/* Image Container with Save Button */}
           <div
-            className={`${styles.itemImageContainer} w-full max-h-[155px] max-w-[124px]`}
+            className={`${styles.itemImageContainer} w-full h-full lg:max-w-[30%] md:max-w-[26%] max-w-[124px]`}
           >
             <FDKLink to={singleItemDetails?.product?.url}>
               <ChipImage
@@ -471,24 +471,57 @@ export default function ChipItem({
           <div className="flex flex-col justify-between w-full">
             {/* Item Details Container */}
             <div
-              className={`${styles.eachItemDetailsContainer} flex flex-col tablet:flex-row items-start justify-between`}
+              className={`${styles.eachItemDetailsContainer} flex flex-col md:flex-row items-start justify-between h-full`}
             >
-              <div>
+              <div className="flex flex-col justify-between h-full">
                 {/* Product Name as Main Heading */}
-                <div className="text-[15px] font-normal leading-[21px] text-black mb-1">
-                  {singleItemDetails?.product?.name}
+                <div className="flex items-start justify-between flex-col">
+
+                  <div className="text-[15px] font-normal leading-[21px] text-black mb-1">
+                    {singleItemDetails?.product?.name}
+                  </div>
+
+                  {/* Color/Brand Info - Gray text */}
+                  <div className="small-3 text-[#707070] whitespace-nowrap">
+                    {singleItemDetails?.product?.brand?.name && (
+                      <>Color - {singleItemDetails?.product?.brand?.name}</>
+                    )}
+                  </div>
                 </div>
 
-                {/* Color/Brand Info - Gray text */}
-                <div className="small-3 text-[#707070] whitespace-nowrap">
-                  {singleItemDetails?.product?.brand?.name && (
-                    <>Color - {singleItemDetails?.product?.brand?.name}</>
-                  )}
-                </div>
+                {/* Save/Wishlist Button */}
+                <button
+                  className="flex gap-1.5 text-[13px] font-normal text-black hover:opacity-70 transition-opacity underline items-start"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    if (isInWishlist) {
+                      removeFromWishlist(e);
+                    } else {
+                      addToWishList(e);
+                    }
+                  }}
+                >
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill={isInWishlist ? "currentColor" : "none"}
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"
+                      stroke="currentColor"
+                      strokeWidth="1.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                  {isInWishlist ? "Saved" : "Save"}
+                </button>
               </div>
 
               {/* Quantity + Price + Remove Button Row */}
-              <div className="flex w-full tablet:w-[70%] gap-0 tablet:gap-[30px] justify-between tablet:!justify-end items-start pt-[14px] tablet:pt-0">
+              <div className="flex w-full  gap-0 md:gap-[30px] justify-between md:!justify-end items-start pt-[14px] md:pt-0">
                 {/* Left: Quantity Control */}
                 <div className="flex items-center">
                   {!isOutOfStock && isServiceable ? (
@@ -541,7 +574,7 @@ export default function ChipItem({
                 </div>
 
                 {/* Right: Price + Remove Button */}
-                <div className="flex items-center gap-[30px]">
+                <div className="flex items-center gap-[30px] md:gap-[10px] lg:gap-[30px]">
                   {/* Price */}
                   <div className="flex flex-col items-end">
                     <span
@@ -575,7 +608,7 @@ export default function ChipItem({
                   </div>
                   {/* Remove Button */}
                   <button
-                    className="w-6 h-6 tablet:flex hidden items-center justify-center hover:opacity-70 transition-opacity"
+                    className="w-6 h-6 md:flex hidden items-center justify-center hover:opacity-70 transition-opacity"
                     onClick={() =>
                       onRemoveIconClick({
                         item: singleItemDetails,
@@ -602,7 +635,7 @@ export default function ChipItem({
                 </div>
                 {/* Remove Button */}
                 <button
-                  className="w-6 h-6 tablet:hidden flex items-center justify-center hover:opacity-70 transition-opacity absolute right-0 top-0"
+                  className="w-6 h-6 md:hidden flex items-center justify-center hover:opacity-70 transition-opacity absolute right-0 top-0"
                   onClick={() =>
                     onRemoveIconClick({
                       item: singleItemDetails,
@@ -654,7 +687,7 @@ export default function ChipItem({
                 )}
 
               {/* Delivery Promise - Desktop */}
-              {isDeliveryPromise &&
+              {/* {isDeliveryPromise &&
                 !isOutOfStock &&
                 isServiceable &&
                 singleItemDetails?.delivery_promise?.iso?.max && (
@@ -671,7 +704,7 @@ export default function ChipItem({
                       </span>
                     )}
                   </div>
-                )}
+                )} */}
 
               {/* Applied Promotions */}
               {singleItemDetails?.promotions_applied?.length > 0 &&
@@ -697,35 +730,7 @@ export default function ChipItem({
                 </div>
               )}
             </div>
-            {/* Save/Wishlist Button */}
-            <button
-              className="flex gap-1.5 text-[13px] font-normal text-black hover:opacity-70 transition-opacity underline items-start"
-              onClick={(e) => {
-                e.preventDefault();
-                if (isInWishlist) {
-                  removeFromWishlist(e);
-                } else {
-                  addToWishList(e);
-                }
-              }}
-            >
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill={isInWishlist ? "currentColor" : "none"}
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <path
-                  d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-              {isInWishlist ? "Saved" : "Save"}
-            </button>
+
           </div>
 
           {/* Free Gift Item */}

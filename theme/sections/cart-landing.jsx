@@ -257,12 +257,12 @@ export function Component({ globalConfig = {}, blocks }) {
                 className={`${styles.bagDetailsContainer}`}
                 style={{ display: "flex", gap: "5px" }}
               >
-                <span className="[font-family:'Helvetica-Bold',Helvetica] font-bold text-black text-[26px]">
+                <span className="font-poppins font-normal text-black text-[32px] leading-[40px] tracking-0%">
                   {"My Bag"}
                   {/* {cartItemsArray?.length || 0} */}
                 </span>
 
-                <span className="[font-family:'Helvetica-Bold',Helvetica] font-bold text-black text-[26px]">
+                <span className="font-poppins font-normal text-black text-[32px] leading-[40px] tracking-0%">
                   {isLoading ? (
                     <Skeleton height={17} width={60} />
                   ) : (
@@ -277,9 +277,9 @@ export function Component({ globalConfig = {}, blocks }) {
               )}
             </div>
             {isLoading ? (
-              Array(2)
+              Array(Math.max(cartItemsArray?.length || 2, 2))
                 .fill()
-                .map((_) => <ChipItemSkeleton />)
+                .map((_, index) => <ChipItemSkeleton key={`skeleton-${index}`} />)
             ) : (
               <>
                 {cartItemsArray?.length > 0 && (
@@ -520,7 +520,7 @@ export function Component({ globalConfig = {}, blocks }) {
                         <>
                           {/* OR Divider */}
                           {checkoutButtonSettings.show_or_divider && (
-                            <div className="flex items-center gap-3 md:gap-4 my-4 md:my-6 md:px-0 px-0 md:px-[10px]">
+                            <div className="flex items-center gap-3 md:gap-4 my-4 md:my-6 px-0 md:px-[10px]">
                               <div className="flex-1 h-[1px] bg-[#D8D8D8]"></div>
                               <span className="small-1 font-normal text-black">
                                 OR

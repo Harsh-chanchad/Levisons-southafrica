@@ -178,7 +178,9 @@ function AnnouncementBar({ announcements = [], autoplaySeconds = 5 }) {
                 WebkitFontSmoothing: 'antialiased',
                 MozOsxFontSmoothing: 'grayscale',
                 textRendering: 'geometricPrecision',
-                transform: 'translateZ(0)',
+                WebkitTextSizeAdjust: '100%',
+                fontSize: '13px',
+                lineHeight: '18px',
                 display: 'inline-block',
                 verticalAlign: 'middle',
               }}

@@ -48,8 +48,8 @@ export default function ChipImage({ product, type, imageWidth, globalConfig }) {
       src={primaryImage}
       alt={product?.name || "Product"}
       sources={[{ width: imageWidth || 250 }]}
-      aspectRatio={aspectRatio || 0.8}
-      mobileAspectRatio={aspectRatio || 0.8}
+      aspectRatio={1}
+      mobileAspectRatio={1}
       globalConfig={globalConfig}
       isImageCover={true} // ← Changed from isImageFill
       showSkeleton={false}
