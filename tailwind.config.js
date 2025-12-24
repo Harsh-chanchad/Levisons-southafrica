@@ -177,6 +177,27 @@ module.exports = {
           alignItems: "center",
           justifyContent: "space-between",
         },
+
+        // Levisons typography utilities
+        ".levisonsdark": {
+          fontSize: "13px",
+          lineHeight: "21px",
+          color: "#222222",
+          "@media (min-width: 768px)": {
+            fontSize: "14px",
+            lineHeight: "21px",
+          },
+        },
+
+        ".levisonsgray": {
+          fontSize: "13px",
+          lineHeight: "21px",
+          color: "#595959",
+          "@media (min-width: 769px)": {
+            fontSize: "14px",
+            lineHeight: "21px",
+          },
+        },
       };
 
       addUtilities(newUtilities);

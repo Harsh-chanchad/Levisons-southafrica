@@ -165,8 +165,9 @@ function FilterModal({
                 {isShowingFilterDetails && (
                   <button
                     onClick={handleBackClick}
-                    className="flex items-center justify-center cursor-pointer absolute left-[16px] rotate-180"
+                    className="flex items-center justify-center cursor-pointer absolute left-[16px] rotate-180 w-[20px] h-[20px]"
                     aria-label="Back"
+                    type="button"
                   >
                     <RightArrowIcon />
                   </button>

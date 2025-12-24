@@ -115,13 +115,12 @@ function QuantityControl({
         disabled={isCartUpdating}
         value={quantity}
         onChange={handleQuantityChange}
-        className="appearance-none w-[60px] h-[45px] border border-[#D8D8D8] bg-white text-[15px] font-normal leading-[21px] text-black cursor-pointer focus:outline-none focus:ring-1 focus:ring-black rounded-[2px]"
+        className="appearance-none h-[45px] border border-[#D8D8D8] bg-white text-[15px] font-normal leading-[21px] text-black cursor-pointer focus:outline-none focus:ring-1 focus:ring-black rounded-[2px]"
         style={{
           backgroundImage: `url("data:image/svg+xml,%3Csvg width='8' height='5' viewBox='0 0 8 5' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M4 5L0 0H8L4 5Z' fill='black'/%3E%3C/svg%3E")`,
           backgroundRepeat: "no-repeat",
           backgroundPosition: "right 18px center",
           backgroundSize: "8px 5px",
-          padding: "12px 16px",
         }}
       >
         {options.map((num) => (

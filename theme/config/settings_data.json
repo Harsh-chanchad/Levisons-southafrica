@@ -193,7 +193,9 @@
             "announcement_text1": "Free Delivery | Free Returns | Secure Payments",
             "announcement_text2": "Delivery Alert Due to high volume of orders please expect a delay in your order",
             "announcement_text3": "Delivery Alert! Due to high ",
-            "announcement_autoplay_duration": 3
+            "announcement_autoplay_duration": 3,
+            "always_on_search": true,
+            "enable_page_max_width": false
           }
         }
       },
