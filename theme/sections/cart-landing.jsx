@@ -1,12 +1,14 @@
 import React, { useState, useMemo, useEffect } from "react";
 import { useFPI, useGlobalTranslation, useNavigate } from "fdk-core/utils";
 import { BlockRenderer } from "fdk-core/components";
-import PriceBreakup from "@gofynd/theme-template/components/price-breakup/price-breakup";
+// import PriceBreakup from "@gofynd/theme-template/components/price-breakup/price-breakup";
 import DeliveryLocation from "@gofynd/theme-template/page-layouts/cart/Components/delivery-location/delivery-location";
-import Coupon from "@gofynd/theme-template/page-layouts/cart/Components/coupon/coupon";
-import Comment from "@gofynd/theme-template/page-layouts/cart/Components/comment/comment";
+// import Coupon from "@gofynd/theme-template/page-layouts/cart/Components/coupon/coupon";
+import Coupon from "../page-layouts/cart/coupon/coupon";
+// import Comment from "@gofynd/theme-template/page-layouts/cart/Components/comment/comment";
 import GstCard from "@gofynd/theme-template/page-layouts/cart/Components/gst-card/gst-card";
-import ChipItem from "@gofynd/theme-template/page-layouts/cart/Components/chip-item/chip-item";
+// import ChipItem from "@gofynd/theme-template/page-layouts/cart/Components/chip-item/chip-item";
+import ChipItem from "../page-layouts/cart/chip-item/chip-item";
 import ShareCart from "@gofynd/theme-template/page-layouts/cart/Components/share-cart/share-cart";
 import StickyFooter from "@gofynd/theme-template/page-layouts/cart/Components/sticky-footer/sticky-footer";
 import RemoveCartItem from "@gofynd/theme-template/page-layouts/cart/Components/remove-cart-item/remove-cart-item";
@@ -29,12 +31,63 @@ import { translateDynamicLabel } from "../helper/utils";
 import { Skeleton } from "../components/core/skeletons";
 import ChipItemSkeleton from "../components/cart/chip-item-skeleton";
 import { useGlobalStore } from "fdk-core/utils";
+import PriceBreakup from "../components/price-breakup/price-breakup";
+import SvgWrapper from "../components/core/svgWrapper/SvgWrapper";
 
 export function Component({ globalConfig = {}, blocks }) {
   const { t } = useGlobalTranslation("translation");
   const fpi = useFPI();
   const { isInternational } = useThemeFeature({ fpi });
   const { getFormattedPromise } = useDeliverPromise({ fpi });
+
+  // Extract checkout_buttons props at component level
+  const checkoutButtonsBlock = blocks?.find(
+    (block) => block.type === "price_breakup"
+  );
+  const checkoutProps = checkoutButtonsBlock?.props || {};
+
+  // Helper to safely extract prop values
+  const getPropValue = (prop, defaultValue) => {
+    if (!prop) return defaultValue;
+    if (typeof prop === "object" && prop.value !== undefined) {
+      return prop.value;
+    }
+    return prop || defaultValue;
+  };
+
+  // Extract all checkout button props with safe defaults
+  const checkoutButtonSettings = {
+    show_or_divider: getPropValue(checkoutProps.show_or_divider, true),
+    show_free_shipping: getPropValue(checkoutProps.show_free_shipping, true),
+    free_shipping_heading: String(
+      getPropValue(checkoutProps.free_shipping_heading, "Free Shipping.")
+    ),
+    free_shipping_text: String(
+      getPropValue(checkoutProps.free_shipping_text, "on orders $75+.")
+    ),
+    show_returns: getPropValue(checkoutProps.show_returns, true),
+    returns_heading: String(
+      getPropValue(checkoutProps.returns_heading, "30-Day Returns.")
+    ),
+    returns_text: String(
+      getPropValue(checkoutProps.returns_text, "View our full policy")
+    ),
+    returns_link_text: String(
+      getPropValue(checkoutProps.returns_link_text, "here")
+    ),
+    returns_link_url: String(getPropValue(checkoutProps.returns_link_url, "#")),
+    show_contact_us: getPropValue(checkoutProps.show_contact_us, true),
+    contact_us_text: String(
+      getPropValue(checkoutProps.contact_us_text, "Need help? Contact us")
+    ),
+    contact_us_link_text: String(
+      getPropValue(checkoutProps.contact_us_link_text, "here")
+    ),
+    contact_us_link_url: String(
+      getPropValue(checkoutProps.contact_us_link_url, "#")
+    ),
+  };
+
   const {
     isLoading,
     isLoyaltyLoading,
@@ -60,17 +113,17 @@ export function Component({ globalConfig = {}, blocks }) {
     availableFOCount,
     applyRewardResponse,
     onApplyLoyaltyPoints,
-    onGotoCheckout = () => {},
-    onRemoveIconClick = () => {},
-    onRemoveButtonClick = () => {},
-    onWishlistButtonClick = () => {},
-    onCloseRemoveModalClick = () => {},
-    onPriceDetailsClick = () => {},
-    updateCartCheckoutMode = () => {},
-    onOpenPromoModal = () => {},
-    onClosePromoModal = () => {},
-    getFulfillmentOptions = () => {},
-    fetchProductPrice = () => {},
+    onGotoCheckout = () => { },
+    onRemoveIconClick = () => { },
+    onRemoveButtonClick = () => { },
+    onWishlistButtonClick = () => { },
+    onCloseRemoveModalClick = () => { },
+    onPriceDetailsClick = () => { },
+    updateCartCheckoutMode = () => { },
+    onOpenPromoModal = () => { },
+    onClosePromoModal = () => { },
+    getFulfillmentOptions = () => { },
+    fetchProductPrice = () => { },
   } = useCart(fpi);
 
   const cartDeliveryLocation = useCartDeliveryLocation({ fpi });
@@ -95,11 +148,11 @@ export function Component({ globalConfig = {}, blocks }) {
 
   useEffect(() => {
     if (!cartData?.id) return;
-  
+
     const savedLoyaltyChecked = localStorage.getItem(
       `isLoyaltyChecked_${cartData.id}`
     );
-  
+
     if (savedLoyaltyChecked === "true") {
       setIsLoyaltyChecked(true);
       onApplyLoyaltyPoints(true, false) // 👈 false = silent, no toast
@@ -115,7 +168,7 @@ export function Component({ globalConfig = {}, blocks }) {
         });
     }
   }, [cartData?.id]);
-  
+
   useEffect(() => {
     if (cartData?.id) {
       // Clear loyalty state from old carts
@@ -129,8 +182,8 @@ export function Component({ globalConfig = {}, blocks }) {
       });
     }
   }, [cartData?.id]);
-  
-  useEffect(() => {}, [cartData]);
+
+  useEffect(() => { }, [cartData]);
   const handleLoyaltyCheckboxChange = async (event) => {
     const checked = event.target.checked;
     setIsLoyaltyChecked(checked);
@@ -194,28 +247,26 @@ export function Component({ globalConfig = {}, blocks }) {
       <div className={styles.cartMainContainer}>
         <div className={styles.cartWrapper}>
           <div className={styles.cartItemDetailsContainer}>
-            <DeliveryLocation
+            {/* <DeliveryLocation
               {...cartDeliveryLocation}
               isGuestUser={!isLoggedIn}
               user={userDetails}
-            />
+            /> */}
             <div className={styles.cartTitleContainer}>
-              <div className={styles.bagDetailsContainer}>
-                <span className={styles.bagCountHeading}>
-                  {t("resource.section.cart.your_bag")}
+              <div
+                className={`${styles.bagDetailsContainer}`}
+                style={{ display: "flex", gap: "5px" }}
+              >
+                <span className="[font-family:'Helvetica-Bold',Helvetica] font-bold text-black text-[26px]">
+                  {"My Bag"}
+                  {/* {cartItemsArray?.length || 0} */}
                 </span>
 
-                <span className={styles.bagCount}>
+                <span className="[font-family:'Helvetica-Bold',Helvetica] font-bold text-black text-[26px]">
                   {isLoading ? (
                     <Skeleton height={17} width={60} />
                   ) : (
-                    <>
-                      ({cartItemsArray?.length || 0}
-                      {cartItemsArray?.length > 1
-                        ? ` ${t("resource.common.items")}`
-                        : ` ${t("resource.common.item")}`}
-                      )
-                    </>
+                    <>({cartItemsArray?.length || 0})</>
                   )}
                 </span>
               </div>
@@ -316,91 +367,88 @@ export function Component({ globalConfig = {}, blocks }) {
                     />
                     // )
                   );
-                  case "loyalty_points":
-                    return (
-                      <div className={styles.loyaltyWrapper}>
-                        <div className={styles.loyaltyCard}>
-                          <section className={styles.rewardsTitle}>
-                            LOYALTY BENEFITS
-                          </section>
-                          <div className={styles.rewardsContainer}>
-                            <RewardIcon className={styles.Icon} />
-                            <div>
-                              <div className={styles.loyaltyMainText}>
-                                {cartData?.breakup_values?.loyalty_points?.earn_title}
 
-                              </div>
-                              <div className={styles.loyaltySubText}>
-                                You’ll earn{" "}
-                                {cartData?.breakup_values?.loyalty_points
-                                  ?.earn_points || 0}{" "}
-                                points from this order!
-                              </div>
-                            </div>
-                          </div>
-                        </div>
+                // case "loyalty_points":
+                //   return (
+                //     <div className={styles.loyaltyWrapper}>
+                //       <div className={styles.loyaltyCard}>
+                //         <section className={styles.rewardsTitle}>
+                //           LOYALTY BENEFITS
+                //         </section>
+                //         <div className={styles.rewardsContainer}>
+                //           <RewardIcon className={styles.Icon} />
+                //           <div>
+                //             <div className={styles.loyaltyMainText}>
+                //               {
+                //                 cartData?.breakup_values?.loyalty_points
+                //                   ?.earn_title
+                //               }
+                //             </div>
+                //             <div className={styles.loyaltySubText}>
+                //               You’ll earn{" "}
+                //               {cartData?.breakup_values?.loyalty_points
+                //                 ?.earn_points || 0}{" "}
+                //               points from this order!
+                //             </div>
+                //           </div>
+                //         </div>
+                //       </div>
 
-                        <div className={styles.loyaltyCard} >
-                          <div className={styles.rewardsContainer}>
-                            <StarIcon className={styles.Icon} />
-                            <div>
-                              <div className={styles.loyaltyMainText}>
-                                You’ve{" "}
-                                {
-                                  cartData?.breakup_values?.loyalty_points
-                                    ?.total_points
-                                }{" "}
-                                points
-                              </div>
-                              <div className={styles.loyaltySubText}>
-                                Save additional ₹
-                                {
-                                  cartData?.breakup_values?.loyalty_points
-                                    ?.amount
-                                }
-                              </div>
-                            </div>
-                          </div>
+                //       <div className={styles.loyaltyCard}>
+                //         <div className={styles.rewardsContainer}>
+                //           <StarIcon className={styles.Icon} />
+                //           <div>
+                //             <div className={styles.loyaltyMainText}>
+                //               You’ve{" "}
+                //               {
+                //                 cartData?.breakup_values?.loyalty_points
+                //                   ?.total_points
+                //               }{" "}
+                //               points
+                //             </div>
+                //             <div className={styles.loyaltySubText}>
+                //               Save additional ₹
+                //               {cartData?.breakup_values?.loyalty_points?.amount}
+                //             </div>
+                //           </div>
+                //         </div>
 
-                          <label className={styles.loyaltyPointsTitle}>
-                            <input
-                              type="checkbox"
-                              checked={isLoyaltyChecked}
-                              onChange={handleLoyaltyCheckboxChange}
-                              className={styles.loyaltyCheckbox}
-                              disabled={!isLoggedIn || cartData?.breakup_values?.loyalty_points
-                                ?.total_points<=0}
-                            />
-                            Redeem all available points
-                          </label>
-                        </div>
-                        <div className={styles.loyaltyCard}>
-                          <div className={styles.rewardsContainer}>
-                            <RewardBagIcon className={styles.Icon} />
-                            <div>
-                              <div className={styles.loyaltyMainText}>
-                                {cartData?.breakup_values?.loyalty_points?.title}
-                              </div>
-                                    <div className={styles.loyaltySubText}>
-                                You’ll redeem{" "}
-                                {
-                                  cartData?.breakup_values?.loyalty_points
-                                    ?.points
-                                }{" "}
-                                points for this order and save ₹
-                                {
-                                  cartData?.breakup_values?.loyalty_points
-                                    ?.amount
-                                }
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    );
+                //         <label className={styles.loyaltyPointsTitle}>
+                //           <input
+                //             type="checkbox"
+                //             checked={isLoyaltyChecked}
+                //             onChange={handleLoyaltyCheckboxChange}
+                //             className={styles.loyaltyCheckbox}
+                //             disabled={
+                //               !isLoggedIn ||
+                //               cartData?.breakup_values?.loyalty_points
+                //                 ?.total_points <= 0
+                //             }
+                //           />
+                //           Redeem all available points
+                //         </label>
+                //       </div>
+                //       <div className={styles.loyaltyCard}>
+                //         <div className={styles.rewardsContainer}>
+                //           <RewardBagIcon className={styles.Icon} />
+                //           <div>
+                //             <div className={styles.loyaltyMainText}>
+                //               {cartData?.breakup_values?.loyalty_points?.title}
+                //             </div>
+                //             <div className={styles.loyaltySubText}>
+                //               You’ll redeem{" "}
+                //               {cartData?.breakup_values?.loyalty_points?.points}{" "}
+                //               points for this order and save ₹
+                //               {cartData?.breakup_values?.loyalty_points?.amount}
+                //             </div>
+                //           </div>
+                //         </div>
+                //       </div>
+                //     </div>
+                //   );
 
-                case "comment":
-                  return <Comment key={key} {...cartComment} />;
+                // case "comment":
+                //   return <Comment key={key} {...cartComment} />;
 
                 case "gst_card":
                   return (
@@ -470,50 +518,103 @@ export function Component({ globalConfig = {}, blocks }) {
                         </>
                       ) : (
                         <>
-                          {!isLoggedIn ? (
-                            <>
-                              <button
-                                className={styles.priceSummaryLoginButton}
-                                onClick={redirectToLogin}
-                              >
-                                {t("resource.auth.login.login_caps")}
-                              </button>
-                              {isAnonymous && (
-                                <button
-                                  className={styles.priceSummaryGuestButton}
-                                  disabled={
-                                    !isValid || isOutOfStock || isNotServicable
+                          {/* OR Divider */}
+                          {checkoutButtonSettings.show_or_divider && (
+                            <div className="flex items-center gap-3 md:gap-4 my-4 md:my-6 md:px-0 px-0 md:px-[10px]">
+                              <div className="flex-1 h-[1px] bg-[#D8D8D8]"></div>
+                              <span className="small-1 font-normal text-black">
+                                OR
+                              </span>
+                              <div className="flex-1 h-[1px] bg-[#D8D8D8]"></div>
+                            </div>
+                          )}
+
+                          <button
+                            className={`${styles.priceSummaryLoginButton} body-1 !text-white !font-[400] !tracking-[1.25px] mb-2`}
+                            disabled={
+                              !isValid || isOutOfStock || isNotServicable
+                            }
+                            onClick={onGotoCheckout}
+                          >
+                            Proceed to checkout
+                          </button>
+
+                          {/* Shipping and Returns Info */}
+                          {(checkoutButtonSettings.show_free_shipping ||
+                            checkoutButtonSettings.show_returns) && (
+                              <div className="flex flex-row items-start gap-[20px] md:gap-[30px] mt-4 mb-4 px-[10px] md:px-0 justify-center">
+                                {checkoutButtonSettings.show_free_shipping && (
+                                  <div className="flex items-start gap-2">
+                                    <SvgWrapper svgSrc="ship-icon" />
+                                    <div className="flex flex-col">
+                                      <span className="small-1 text-[#000001] !font-bold">
+                                        {
+                                          checkoutButtonSettings.free_shipping_heading
+                                        }
+                                      </span>
+                                      <span className="small-1 text-[#000001]">
+                                        {
+                                          checkoutButtonSettings.free_shipping_text
+                                        }
+                                      </span>
+                                    </div>
+                                  </div>
+                                )}
+                                {checkoutButtonSettings.show_returns && (
+                                  <div className="flex items-start gap-2">
+                                    <SvgWrapper svgSrc="return-icon" />
+                                    <div className="flex flex-col">
+                                      <span className="small-1 text-[#000001] !font-bold">
+                                        {checkoutButtonSettings.returns_heading}
+                                      </span>
+                                      <span className="small-1 text-[#000001]">
+                                        {checkoutButtonSettings.returns_text}{" "}
+                                        <a
+                                          href={
+                                            checkoutButtonSettings.returns_link_url
+                                          }
+                                          className="underline hover:no-underline"
+                                        >
+                                          {
+                                            checkoutButtonSettings.returns_link_text
+                                          }
+                                        </a>
+                                        .
+                                      </span>
+                                    </div>
+                                  </div>
+                                )}
+                              </div>
+                            )}
+
+                          {/* Contact Us */}
+                          {checkoutButtonSettings.show_contact_us && (
+                            <div className="text-center mt-3 md:mt-[13px] px-2">
+                              <p className="small-1 text-[#212529]">
+                                {checkoutButtonSettings.contact_us_text}{" "}
+                                <a
+                                  href={
+                                    checkoutButtonSettings.contact_us_link_url
                                   }
-                                  onClick={onGotoCheckout}
+                                  className="underline hover:no-underline"
                                 >
-                                  {t(
-                                    "resource.section.cart.continue_as_guest_caps"
-                                  )}
-                                </button>
-                              )}
-                            </>
-                          ) : (
-                            <button
-                              className={styles.priceSummaryLoginButton}
-                              disabled={
-                                !isValid || isOutOfStock || isNotServicable
-                              }
-                              onClick={onGotoCheckout}
-                            >
-                              {t("resource.section.cart.checkout_button_caps")}
-                            </button>
+                                  {checkoutButtonSettings.contact_us_link_text}
+                                </a>
+                                .
+                              </p>
+                            </div>
                           )}
                         </>
                       )}
                     </React.Fragment>
                   );
 
-                case "share_cart":
-                  return (
-                    <div key={key} className={styles.shareCartDesktop}>
-                      <ShareCart showCard={true} {...cartShare} />
-                    </div>
-                  );
+                // case "share_cart":
+                //   return (
+                //     <div key={key} className={styles.shareCartDesktop}>
+                //       <ShareCart showCard={true} {...cartShare} />
+                //     </div>
+                //   );
 
                 default:
                   return <BlockRenderer key={key} block={block} />;
@@ -578,7 +679,99 @@ export const settings = {
     {
       type: "price_breakup",
       name: "t:resource.sections.cart_landing.price_breakup",
-      props: [],
+      props: [
+        {
+          type: "checkbox",
+          id: "show_or_divider",
+          default: true,
+          label: "Show OR Divider",
+          info: "Display OR divider line above checkout button",
+        },
+        {
+          type: "checkbox",
+          id: "show_free_shipping",
+          default: true,
+          label: "Show Free Shipping",
+          info: "Display free shipping information",
+        },
+        {
+          type: "text",
+          id: "free_shipping_heading",
+          default: "Free Shipping.",
+          label: "Free Shipping Heading",
+          info: "Heading text for free shipping section",
+        },
+        {
+          type: "text",
+          id: "free_shipping_text",
+          default: "on orders $75+.",
+          label: "Free Shipping Text",
+          info: "Description text for free shipping",
+        },
+        {
+          type: "checkbox",
+          id: "show_returns",
+          default: true,
+          label: "Show Returns",
+          info: "Display returns information",
+        },
+        {
+          type: "text",
+          id: "returns_heading",
+          default: "30-Day Returns.",
+          label: "Returns Heading",
+          info: "Heading text for returns section",
+        },
+        {
+          type: "text",
+          id: "returns_text",
+          default: "View our full policy",
+          label: "Returns Text",
+          info: "Description text for returns",
+        },
+        {
+          type: "text",
+          id: "returns_link_text",
+          default: "here",
+          label: "Returns Link Text",
+          info: "Link text for returns policy",
+        },
+        {
+          type: "url",
+          id: "returns_link_url",
+          default: "#",
+          label: "Returns Link URL",
+          info: "URL for returns policy page",
+        },
+        {
+          type: "checkbox",
+          id: "show_contact_us",
+          default: true,
+          label: "Show Contact Us",
+          info: "Display contact us information",
+        },
+        {
+          type: "text",
+          id: "contact_us_text",
+          default: "Need help? Contact us",
+          label: "Contact Us Text",
+          info: "Text for contact us section",
+        },
+        {
+          type: "text",
+          id: "contact_us_link_text",
+          default: "here",
+          label: "Contact Us Link Text",
+          info: "Link text for contact us",
+        },
+        {
+          type: "url",
+          id: "contact_us_link_url",
+          default: "#",
+          label: "Contact Us Link URL",
+          info: "URL for contact us page",
+        },
+      ],
     },
     // {
     //   type: "order_for_customer",

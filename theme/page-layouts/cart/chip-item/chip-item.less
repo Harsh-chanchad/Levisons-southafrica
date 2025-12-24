@@ -1,0 +1,772 @@
+@import "../../../styles/main.less";
+
+.cartItemsListContainer {
+  // padding: 32px 0;
+  //   border: 1px solid @DividerStokes;
+  //   border-top: 0 solid @DividerStokes;
+
+  @media @mobile {
+    // padding: 16px 0;
+    // border-width: 0 0 1px;
+    padding: 0 10px;
+  }
+
+  .eachItemContainer {
+    display: grid;
+    grid-template-columns: calc(18% - 12px) calc(82% - 12px);
+    column-gap: 24px;
+    grid-template-rows: auto auto;
+    grid-template-areas:
+      "item_image item_details"
+      "item_image free_gift";
+
+    @media @tablet {
+      grid-template-columns: calc(30% - 12px) calc(70% - 12px);
+      column-gap: 16px;
+    }
+
+    @media @mobile {
+      grid-template-columns: calc(35% - 12px) calc(65% - 12px);
+      column-gap: 12px;
+      grid-template-areas:
+        "item_image item_details"
+        "free_gift free_gift";
+    }
+
+    .itemImageContainer {
+      grid-area: item_image;
+      box-sizing: border-box;
+      display: flex;
+
+      a {
+        width: 100%; // ← ADD THIS LINE
+        display: block; // ← ADD THIS LINE
+        img {
+          width: 100%;
+          border-radius: 4px;
+        }
+      }
+    }
+
+    .eachItemDetailsContainer {
+      grid-area: item_details;
+      position: relative;
+      line-height: 140%;
+      box-sizing: border-box;
+      width: 100%;
+
+      .removeItemSvgContainer {
+        position: absolute;
+        top: 0;
+        inset-inline-end: 0;
+        cursor: pointer;
+        z-index: 1;
+      }
+
+      .itemBrand {
+        color: var(--textHeading);
+        font-size: 14px;
+        font-weight: 600;
+
+        @media @mobile {
+          font-size: 12px;
+        }
+      }
+
+      .itemName {
+        color: @TextBody;
+        margin-top: 4px;
+        font-size: 14px;
+
+        @media @mobile {
+          font-size: 12px;
+        }
+      }
+
+      .itemSellerName {
+        color: @TextLabel;
+        padding-inline-end: 90px;
+        margin-top: 4px;
+        font-size: 12px;
+
+        @media @mobile {
+          padding-inline-end: 30px;
+        }
+      }
+
+      .itemSizeQuantityContainer {
+        display: flex;
+        align-items: center;
+        margin-top: 16px;
+        position: relative;
+        flex-wrap: wrap;
+        column-gap: 12px;
+
+        @media @mobile {
+          margin-top: 12px;
+          column-gap: 8px;
+        }
+
+        .itemSizeQuantitySubContainer {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          min-width: 0;
+
+          .sizeContainer {
+            display: flex;
+            justify-content: space-between;
+            cursor: pointer;
+            align-items: center;
+            padding: 0 16px;
+            min-width: 80px;
+            max-width: 160px;
+            height: 36px;
+            border: 1px solid @DividerStokes;
+            border-radius: 4px;
+            line-height: 140%;
+
+            @media @mobile {
+              padding: 0 10px;
+              max-width: unset;
+            }
+
+            .sizeName {
+              font-size: 12px;
+              font-weight: 600;
+              color: @TextBody;
+              white-space: nowrap;
+              overflow: hidden;
+              text-overflow: ellipsis;
+              max-width: 90%;
+              margin-inline-end: 3px;
+            }
+
+            .itemSvg {
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              cursor: pointer;
+            }
+          }
+        }
+
+        .limitedQtyBox {
+          font-size: 10px;
+          font-weight: 500;
+          padding: 4px 12px;
+          border-radius: 4px;
+          line-height: 140%;
+          color: @ErrorText;
+          background-color: @ErrorBackground;
+
+          @media @mobile {
+            margin-top: 12px;
+          }
+        }
+      }
+
+      .itemTotalContainer {
+        // display: flex;
+        // align-items: center;
+        // justify-content: space-between;
+        margin-top: 16px;
+
+        @media @tablet {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+
+        .itemPrice {
+          display: flex;
+          flex-wrap: wrap;
+          align-items: center;
+
+          .effectivePrice {
+            color: @TextHeading;
+            font-size: 16px;
+            font-weight: 600;
+            margin-inline-end: 12px;
+
+            @media @mobile {
+              font-size: 14px;
+              margin-inline-end: 8px;
+            }
+          }
+
+          .markedPrice {
+            font-size: 12px;
+            text-decoration: line-through;
+            color: @TextLabel;
+            margin-inline-end: 12px;
+
+            @media @mobile {
+              font-size: 11px;
+              margin-inline-end: 8px;
+            }
+          }
+
+          .discount {
+            font-size: 12px;
+            font-weight: 500;
+            margin-inline-end: 12px;
+            color: @SaleDiscountText;
+
+            @media @mobile {
+              font-size: 11px;
+              margin-inline-end: 8px;
+            }
+          }
+        }
+      }
+    }
+  }
+
+  .deliveryDateWrapper {
+    display: flex;
+    align-items: center;
+    margin-top: 16px;
+
+    &--desktop {
+      display: none;
+
+      @media @desktop {
+        display: flex;
+      }
+    }
+
+    &--mobile {
+      display: flex;
+
+      @media @desktop {
+        display: none;
+      }
+    }
+
+    @media @mobile {
+      margin-top: 12px;
+    }
+
+    .shippingLogo {
+      color: @TextBody;
+      display: flex;
+    }
+
+    .deliveryDate {
+      margin-left: 8px;
+      color: @TextHeading;
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 140%;
+    }
+
+    .selectedFO {
+      color: @TextLabel;
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 140%;
+      margin-left: 8px;
+    }
+
+    .changeFO {
+      color: @ButtonLink;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 140%;
+      text-transform: uppercase;
+      margin-left: 12px;
+      cursor: pointer;
+    }
+  }
+}
+
+.cartItemsListContainer:last-child {
+  @media @desktop {
+    border-radius: 0 0 8px 8px;
+  }
+}
+
+.appliedCouponRibbon {
+  display: flex;
+  align-items: center;
+  margin-bottom: 16px;
+  padding: 4px 12px;
+  color: @SuccessText;
+  line-height: 140%;
+  background: @SuccessBackground;
+  border-radius: 4px;
+  width: fit-content;
+
+  .couponText {
+    margin-inline-start: 6px;
+    font-weight: 600;
+    font-size: 10px;
+  }
+}
+
+.appliedOfferRibbon {
+  font-size: 12px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  margin-top: 12px;
+  cursor: pointer;
+  background-color: @SuccessBackground;
+  border-radius: 4px;
+  color: @SuccessText;
+  width: max-content;
+  padding: 4px 8px;
+
+  @media @mobile {
+    margin-top: 12px;
+    margin-inline-start: 0;
+  }
+
+  svg {
+    path {
+      fill: @ButtonPrimary;
+    }
+  }
+
+  .ml6 {
+    margin-inline-start: 6px;
+  }
+}
+
+.out-of-stock-chip {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 16px 24px;
+  margin-bottom: 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--errorBackground);
+  border-radius: 4px;
+  margin-bottom: 8px;
+
+  @media @mobile {
+    font-size: 10px;
+  }
+
+  .removeAction {
+    color: @ButtonLink;
+    cursor: pointer;
+  }
+}
+
+.new-cart-red-color {
+  color: @ErrorText;
+}
+
+.outOfStock {
+  opacity: 0.4;
+}
+
+.sModalContainer {
+  min-height: 100px;
+  max-height: 720px;
+  overflow: auto;
+
+  @media @desktop {
+    min-width: 500px !important;
+    max-width: 500px !important;
+  }
+
+  .sizeModalHeader {
+    background-color: unset;
+    padding: 16px;
+    align-items: flex-start;
+  }
+
+  .sizeModalTitle {
+    position: relative;
+    display: flex;
+    align-items: center;
+
+    .sizeModalDiv {
+      display: flex;
+      gap: 16px;
+
+      .sizeModalImage {
+        flex: 0 0 18%;
+
+        img {
+          width: 100%;
+          border-radius: 4px;
+        }
+      }
+
+      .sizeModalContent {
+        color: #1f1f1f;
+        line-height: 140%;
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+
+        div {
+          .sizeModalBrand {
+            margin-inline-end: 20px;
+            margin-bottom: 8px;
+            font-size: 16px;
+            font-weight: 600;
+          }
+
+          .sizeModalName {
+            margin-inline-end: 20px;
+            font-size: 16px;
+            font-weight: 400;
+          }
+        }
+
+        .sizeDiscount {
+          margin-top: 8px;
+          font-size: 14px;
+          font-weight: 600;
+        }
+      }
+    }
+
+    .modalCloseIcon {
+      position: absolute;
+      top: 24px;
+      inset-inline-end: 24px;
+      cursor: pointer;
+
+      span {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+    }
+  }
+
+  .sizeModalBody {
+    padding: 16px;
+
+    .sizeSelectHeading {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .sizeHorizontalList {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 12px;
+
+      .singleSize {
+        .singleSizeDetails {
+          color: var(--buttonPrimary);
+          border-color: var(--buttonPrimary);
+          background: #fff;
+          border: 1px solid #e2e2e2;
+          border-radius: 4px;
+          padding: 12px;
+          display: inline-block;
+          cursor: pointer;
+        }
+
+        .singleSizeSelected {
+          color: var(--buttonPrimary);
+          border-color: var(--buttonPrimary);
+        }
+
+        .sigleSizeDisabled {
+          position: relative;
+          color: var(--ButtonPrimaryL3);
+          border-color: var(--ButtonPrimaryL3);
+        }
+
+        svg {
+          position: absolute;
+          width: 100%;
+          height: 100%;
+          top: 0;
+          inset-inline-start: 0;
+
+          line {
+            stroke: @DividerStokes;
+            stroke-width: 1;
+          }
+        }
+      }
+    }
+  }
+
+  .sizeModalErrCls {
+    padding-top: 0;
+    padding-inline-end: 0;
+    padding-bottom: 4px;
+    padding-inline-start: 24px;
+    margin-top: -12px;
+    height: 22px;
+    font-weight: 600;
+    font-size: 12px;
+    color: @ErrorText;
+    line-height: 140%;
+  }
+
+  .sizeModalFooter {
+    border-top: 1px solid #f0f0f0;
+    padding: 16px 16px 24px;
+    width: 100%;
+
+    .updateSizeButton {
+      border-radius: @ButtonRadius;
+      text-transform: capitalize;
+      color: #fff;
+      background-color: var(--buttonPrimary);
+      padding: 14px 0;
+      text-align: center;
+    }
+  }
+
+  .disableBtn {
+    opacity: 0.5;
+  }
+}
+
+.selected {
+  display: flex;
+}
+
+.itemRemoveIcon,
+.itemRemoveIcon path {
+  color: var(--textHeading);
+  fill: var(--textHeading);
+}
+
+.outOfStockChip {
+  font-size: 12px;
+  font-weight: 500;
+  padding: 6px 16px 8px;
+  display: flex;
+  align-items: center;
+  color: @ErrorText;
+  background: @ErrorBackground;
+  border: 1px solid @ErrorText;
+  border-radius: 4px;
+  line-height: 140%;
+  height: 36px;
+  box-sizing: border-box;
+
+  @media @mobile {
+    font-size: 8px;
+  }
+}
+
+.promoBody {
+  padding: 24px;
+
+  .promotionWrapper {
+    display: flex;
+    background: @DialogBackground;
+    flex-direction: column;
+
+    .promoOffer {
+      display: flex;
+      font-size: 12px;
+      font-weight: 600;
+
+      .labelTextWrapper {
+        display: flex;
+        margin-inline-start: 14px;
+        flex-direction: column;
+
+        .promoLabel {
+          font-weight: 600;
+          font-size: 12px;
+          line-height: 140%;
+          margin-bottom: 4px;
+          color: @TextHeading;
+        }
+
+        .textToggleWrapper {
+          display: flex;
+
+          .promoText {
+            font-weight: 400;
+            font-size: 12px;
+            line-height: 140%;
+            color: @TextBody;
+          }
+
+          .termCondition {
+            margin-inline-start: 5px;
+            font-weight: 600;
+            font-size: 12px;
+            color: @SuccessText;
+            cursor: pointer;
+            align-self: center;
+          }
+        }
+      }
+    }
+  }
+
+  .promotionWrapper:not(:first-child) {
+    margin-top: 24px;
+  }
+
+  .htmlContent {
+    margin-top: 16px;
+    max-height: 200px;
+    overflow-y: scroll;
+    padding: 16px 30px;
+    border-radius: 4px;
+    max-width: 350px;
+  }
+}
+
+.chipModal {
+  transform: none !important;
+}
+
+.foModalContainer {
+  min-height: 100px;
+  max-height: 720px;
+  overflow: auto;
+
+  .foModalTitle {
+    color: @TextHeading;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 140%;
+
+    @media @tablet {
+      font-size: 14px;
+    }
+  }
+
+  @media @desktop {
+    min-width: 500px !important;
+    max-width: 500px !important;
+  }
+
+  .foModalHeader {
+    padding: 16px 24px;
+    align-items: flex-start;
+
+    @media @tablet {
+      padding: 16px;
+    }
+  }
+
+  .foModalBody {
+    padding: 24px;
+
+    @media @tablet {
+      padding: 16px;
+    }
+
+    .foModalWrapper {
+      display: flex;
+
+      .foModalImage {
+        width: 91px;
+        flex: 0 0 91px;
+        .aspect-ratio(0.8);
+
+        img {
+          width: 100%;
+          height: 100%;
+          object-fit: contain;
+          border-radius: 4px;
+        }
+      }
+
+      .foModalContent {
+        margin-left: 16px;
+
+        .foModalBrand {
+          color: @TextHeading;
+          font-size: 14px;
+          font-weight: 600;
+          line-height: 140%;
+        }
+
+        .foModalName {
+          color: @TextBody;
+          font-size: 14px;
+          font-weight: 400;
+          line-height: 140%;
+          margin-top: 8px;
+        }
+
+        .foSellerName {
+          color: @TextLabel;
+          font-size: 12px;
+          font-weight: 400;
+          line-height: 140%;
+          margin-top: 4px;
+        }
+      }
+    }
+
+    .foModalOption {
+      margin-top: 24px;
+
+      @media @tablet {
+        margin-top: 16px;
+      }
+
+      .deliveryLabel {
+        color: @TextHeading;
+        font-size: 12px;
+        font-weight: 600;
+        line-height: 140%;
+      }
+
+      .foList {
+        .fulfillmentOption {
+          display: flex;
+          margin-top: 8px;
+          gap: 8px;
+          cursor: pointer;
+          width: fit-content;
+
+          .foDetails {
+            .promiseLabel {
+              color: @SuccessText;
+              font-size: 14px;
+              font-weight: 600;
+              line-height: 140%;
+            }
+
+            .foLabel {
+              margin-top: 6px;
+              color: @TextBody;
+              font-size: 12px;
+              font-weight: 400;
+              line-height: 140%;
+            }
+          }
+        }
+      }
+    }
+  }
+
+  .foModalFooter {
+    border-top: 1px solid @DividerStokes;
+    padding: 24px;
+    width: 100%;
+
+    .updateSizeButton {
+      border-radius: @ButtonRadius;
+      text-transform: capitalize;
+      color: @ButtonSecondary;
+      background-color: @ButtonPrimary;
+      padding: 14px 0;
+      text-align: center;
+    }
+  }
+
+  .disableBtn {
+    opacity: 0.5;
+  }
+}
+
+.productCustomizationContainer {
+  margin-top: 16px;
+}

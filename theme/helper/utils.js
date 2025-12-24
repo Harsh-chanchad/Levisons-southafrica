@@ -718,3 +718,41 @@ export const unlockBodyScroll = () => {
   window.scrollTo(0, y);
   bodyScrollPrevTop = "0px";
 };
+
+export function priceFormatCurrencySymbol(symbol, price = 0) {
+  const hasAlphabeticCurrency = /^[A-Za-z]+$/.test(symbol);
+  let sanitizedPrice = price;
+  if (typeof price !== "string") {
+    let num = price;
+
+    if (!isNaN(price)) num = roundToDecimals(price);
+    if (num?.toString()[0] === "-") {
+      num = num?.toString()?.substring(1);
+    }
+
+    if (num) {
+      sanitizedPrice =
+        num?.toString()?.split(".")?.[0].length > 3
+          ? `${num
+              ?.toString()
+              ?.substring(0, num?.toString()?.split(".")?.[0]?.length - 3)
+              ?.replace(/\B(?=(\d{2})+(?!\d))/g, ",")},${num
+              ?.toString()
+              ?.substring(num?.toString()?.split?.(".")?.[0]?.length - 3)}`
+          : num?.toString();
+    } else {
+      sanitizedPrice = 0;
+    }
+  }
+
+  return `${price.toString()[0] === "-" ? "-" : ""}${
+    hasAlphabeticCurrency
+      ? `${symbol} ${sanitizedPrice}`
+      : `${symbol}${sanitizedPrice}`
+  }`;
+}
+
+export function roundToDecimals(number, decimalPlaces = 2) {
+  const factor = Math.pow(10, decimalPlaces);
+  return Math.round(number * factor) / factor;
+}

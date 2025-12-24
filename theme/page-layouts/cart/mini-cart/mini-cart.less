@@ -1,0 +1,260 @@
+@import "../../styles/main.less";
+
+// Overlay
+.miniCartOverlay {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  z-index: 999;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+
+  &.show {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+// Mini Cart Container
+.miniCartContainer {
+  position: fixed;
+  top: 80px; // Adjust based on header height
+  right: -500px;
+  width: 472px;
+  max-height: calc(100vh - 100px);
+  background-color: #fff;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.16);
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  transition: right 0.3s ease;
+
+  &.show {
+    right: 20px;
+  }
+}
+
+// Header
+.miniCartHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24px 32px;
+  border-bottom: 1px solid #e5e5e5;
+  position: relative;
+}
+
+.miniCartTitle {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #000;
+  margin: 0;
+}
+
+.miniCartTotal {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #000;
+  margin-left: auto;
+  margin-right: 40px;
+}
+
+.miniCartClose {
+  position: absolute;
+  top: 24px;
+  right: 32px;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+
+  svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  &:hover {
+    opacity: 0.7;
+  }
+}
+
+// Cart Items
+.miniCartItems {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px 32px;
+  max-height: 400px;
+}
+
+.emptyCart {
+  text-align: center;
+  color: #666;
+  font-size: 14px;
+  padding: 40px 0;
+}
+
+.miniCartItem {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 24px;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+}
+
+.miniCartItemImage {
+  width: 120px;
+  height: 120px;
+  flex-shrink: 0;
+  display: block;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 4px;
+  }
+}
+
+.miniCartItemDetails {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.miniCartItemName {
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: #000;
+  text-decoration: none;
+  display: block;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.miniCartItemMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.miniCartItemColor,
+.miniCartItemQty {
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: #666;
+  text-transform: uppercase;
+}
+
+.miniCartItemPrice {
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: #000;
+  margin-top: auto;
+}
+
+// Footer
+.miniCartFooter {
+  padding: 24px 32px;
+  border-top: 1px solid #e5e5e5;
+  background-color: #fff;
+}
+
+.miniCartInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.miniCartInfoItem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.miniCartInfoIcon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.miniCartInfoText {
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: #000;
+}
+
+.miniCartPaypal {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 12px;
+  background-color: #ffc439;
+  border-radius: 4px;
+  margin-bottom: 16px;
+}
+
+.miniCartPaypalLogo {
+  height: 26px;
+  width: auto;
+}
+
+.miniCartCheckout {
+  display: block;
+  width: 100%;
+  padding: 16px;
+  background-color: #000;
+  color: #fff;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 1.25px;
+  text-transform: uppercase;
+  text-decoration: none;
+  border: none;
+  cursor: pointer;
+  margin-bottom: 16px;
+  transition: background-color 0.2s ease;
+
+  &:hover {
+    background-color: #333;
+  }
+}
+
+.miniCartViewBag {
+  display: block;
+  width: 100%;
+  padding: 16px;
+  background-color: #fff;
+  color: #000;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 400;
+  text-transform: uppercase;
+  text-decoration: underline;
+  border: none;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+
+  &:hover {
+    opacity: 0.7;
+    text-decoration: none;
+  }
+}

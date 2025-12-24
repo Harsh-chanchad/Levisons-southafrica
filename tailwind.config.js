@@ -4,7 +4,77 @@ module.exports = {
   corePlugins: {
     preflight: false, // avoid clashes with Less styles
   },
+  safelist: [
+    // Text alignment
+    "desktopSmall:!text-left",
+    "desktopSmall:!text-center",
+    "desktopSmall:!text-right",
+    "tablet:text-left",
+    "tablet:text-center",
+    "tablet:text-right",
+    "mobile:text-left",
+    "mobile:text-center",
+    "mobile:text-right",
+
+    // Flex alignments
+    "desktopSmall:items-start",
+    "desktopSmall:items-center",
+    "desktopSmall:items-end",
+    "tablet:items-start",
+    "tablet:items-center",
+    "tablet:items-end",
+    "mobile:items-start",
+    "mobile:items-center",
+    "mobile:items-end",
+
+    // Positional classes
+    "desktopSmall:top-[48px]",
+    "desktopSmall:bottom-[48px]",
+    "desktopSmall:top-1/2",
+    "desktopSmall:-translate-y-1/2",
+    "tablet:top-[48px]",
+    "tablet:bottom-[48px]",
+    "tablet:top-1/2",
+    "tablet:-translate-y-1/2",
+    "mobile:top-[48px]",
+    "mobile:bottom-[48px]",
+    "mobile:top-1/2",
+    "mobile:-translate-y-1/2",
+
+    // Display classes for responsive visibility (md breakpoint = 768px)
+    "hidden",
+    "block",
+    "md:hidden",
+    "md:block",
+    "hidden md:block",
+    "block md:hidden",
+  ],
   theme: {
+    screens: {
+      mobile: "425px",
+      // => @media (min-width: 425px) { ... }
+      md: "768px",
+      // => @media (min-width: 768px) { ... } - Standard Tailwind breakpoint
+      tablet: "768px",
+      // => @media (min-width: 768px) { ... }
+
+      tabletLarge: "820px",
+
+      tabletMax: "1120px",
+
+      desktopSmall: "1024px",
+      // => @media (min-width: 1024px) { ... }
+
+      desktop: "1280px",
+      // => @media (min-width: 1280px) { ... }
+      desktopMid: "1160px",
+      desktopLarge: "1440px",
+      // => @media (min-width: 1440px) { ... }
+      desktopExtraLarge: "1920px",
+      // => @media (min-width: 1920px) { ... }
+      desktopDoubleExtraLarge: "2560px",
+      // => @media (min-width: 2560px) { ... }
+    },
     extend: {
       // Custom colors from variables.less
       colors: {
