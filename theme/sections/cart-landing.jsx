@@ -520,9 +520,9 @@ export function Component({ globalConfig = {}, blocks }) {
                         <>
                           {/* OR Divider */}
                           {checkoutButtonSettings.show_or_divider && (
-                            <div className="flex items-center gap-3 md:gap-4 my-4 md:my-6 px-0 md:px-[10px]">
+                            <div className="flex items-center gap-3 lg:gap-4 my-4 lg:my-6 px-0 lg:px-[10px]">
                               <div className="flex-1 h-[1px] bg-[#D8D8D8]"></div>
-                              <span className="small-1 font-normal text-black">
+                              <span className="text-[13px] leading-[19.5px] tracking-0% font-normal text-black">
                                 OR
                               </span>
                               <div className="flex-1 h-[1px] bg-[#D8D8D8]"></div>
@@ -542,17 +542,17 @@ export function Component({ globalConfig = {}, blocks }) {
                           {/* Shipping and Returns Info */}
                           {(checkoutButtonSettings.show_free_shipping ||
                             checkoutButtonSettings.show_returns) && (
-                              <div className="flex flex-row items-start gap-[20px] md:gap-[30px] mt-4 mb-4 px-[10px] md:px-0 justify-center">
+                              <div className="flex flex-row items-start gap-[20px] lg:gap-[30px] mt-4 mb-4 px-[10px] lg:px-0 justify-center">
                                 {checkoutButtonSettings.show_free_shipping && (
                                   <div className="flex items-start gap-2">
                                     <SvgWrapper svgSrc="ship-icon" />
                                     <div className="flex flex-col">
-                                      <span className="small-1 text-[#000001] !font-bold">
+                                      <span className="text-[13px] leading-[19.5px] tracking-0% text-[#000001] !font-bold">
                                         {
                                           checkoutButtonSettings.free_shipping_heading
                                         }
                                       </span>
-                                      <span className="small-1 text-[#000001]">
+                                      <span className="text-[13px] leading-[19.5px] tracking-0% text-[#000001]">
                                         {
                                           checkoutButtonSettings.free_shipping_text
                                         }
@@ -564,10 +564,10 @@ export function Component({ globalConfig = {}, blocks }) {
                                   <div className="flex items-start gap-2">
                                     <SvgWrapper svgSrc="return-icon" />
                                     <div className="flex flex-col">
-                                      <span className="small-1 text-[#000001] !font-bold">
+                                      <span className="text-[13px] leading-[19.5px] tracking-0% text-[#000001] !font-bold">
                                         {checkoutButtonSettings.returns_heading}
                                       </span>
-                                      <span className="small-1 text-[#000001]">
+                                      <span className="text-[13px] leading-[19.5px] tracking-0% text-[#000001]">
                                         {checkoutButtonSettings.returns_text}{" "}
                                         <a
                                           href={
@@ -589,8 +589,8 @@ export function Component({ globalConfig = {}, blocks }) {
 
                           {/* Contact Us */}
                           {checkoutButtonSettings.show_contact_us && (
-                            <div className="text-center mt-3 md:mt-[13px] px-2">
-                              <p className="small-1 text-[#212529]">
+                            <div className="text-center mt-3 lg:mt-[13px] px-2">
+                              <p className="text-[13px] leading-[19.5px] tracking-0% text-[#212529]">
                                 {checkoutButtonSettings.contact_us_text}{" "}
                                 <a
                                   href={
