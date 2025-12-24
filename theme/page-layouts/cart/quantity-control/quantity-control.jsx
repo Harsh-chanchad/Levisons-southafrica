@@ -107,6 +107,7 @@ function QuantityControl({
 
   // Generate options array (1 to 5 or maxCartQuantity)
   const maxQty = maxCartQuantity > 0 ? Math.min(maxCartQuantity, 5) : 5;
+
   const options = Array.from({ length: maxQty }, (_, i) => i + 1);
 
   return (
