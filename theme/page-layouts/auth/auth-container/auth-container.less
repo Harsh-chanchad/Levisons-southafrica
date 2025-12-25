@@ -1,13 +1,15 @@
 @import "../../../styles/main.less";
 
 .loginWrapper {
-  max-width: 1440px;
+  max-width: 1800px;
   margin: 0 auto;
   display: flex;
-  padding: 56px 0;
+  padding: 50px 0;
+  background-color: #4242420d;
+  height: auto;
 
   @media @tablet {
-    padding: 16px 0 56px;
+    padding: 40px 8px;
   }
 }
 .loginCard {
@@ -38,8 +40,8 @@
   }
 }
 .loginContent {
-  width: 50%;
-  flex: 0 0 50%;
+  width: 43%;
+  flex: 0 0 43%;
   box-sizing: border-box;
   display: flex;
   justify-content: center;
@@ -48,3 +50,8 @@
     flex: 0 0 100%;
   }
 }
+
+// // Override min-height for fdk-theme-outlet on authentication pages
+// :global(.fdk-theme-outlet) {
+//   min-height: max-content !important;
+// }

@@ -50,7 +50,7 @@ export const useAccounts = ({ fpi }) => {
     }
     navigate?.(
       "/auth/login" +
-        (queryParams?.toString() ? `?${queryParams.toString()}` : "")
+      (queryParams?.toString() ? `?${queryParams.toString()}` : "")
     );
   };
 
@@ -63,7 +63,7 @@ export const useAccounts = ({ fpi }) => {
     }
     navigate?.(
       "/auth/register" +
-        (queryParams?.toString() ? `?${queryParams.toString()}` : "")
+      (queryParams?.toString() ? `?${queryParams.toString()}` : "")
     );
   };
 
@@ -254,7 +254,7 @@ export const useAccounts = ({ fpi }) => {
         if (isRedirection) {
           navigate?.(
             "/auth/edit-profile" +
-              (location.search ? `?${location.search}` : "")
+            (location.search ? `?${location.search}` : "")
           );
         }
       } else {
@@ -273,6 +273,7 @@ export const useAccounts = ({ fpi }) => {
   };
 
   const signUp = (data) => {
+    console.log("data", data);
     // return this.$store.dispatch(SIGNUP_USER, data);
     const id = window.APP_DATA.applicationID;
     const {
@@ -297,12 +298,12 @@ export const useAccounts = ({ fpi }) => {
     if (email) {
       formRegisterRequestSchemaInput.email = email;
     }
-    if (countryCode && mobile) {
-      formRegisterRequestSchemaInput.phone = {
-        country_code: countryCode,
-        mobile,
-      };
-    }
+    // if (countryCode && mobile) {
+    formRegisterRequestSchemaInput.phone = {
+      country_code: countryCode || "",
+      mobile: mobile || "",
+    };
+    // }
     const payload = {
       platform: id,
       formRegisterRequestSchemaInput,
@@ -463,7 +464,7 @@ export const useAccounts = ({ fpi }) => {
             queryParams?.set("email", email);
             navigate?.(
               "/auth/verify-email-link" +
-                (queryParams?.toString() ? `?${queryParams.toString()}` : "")
+              (queryParams?.toString() ? `?${queryParams.toString()}` : "")
             );
           }
         } else if (isRedirection) {

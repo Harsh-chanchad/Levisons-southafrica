@@ -24,7 +24,7 @@ function Login({ fpi }) {
   );
 }
 
-Login.serverFetch = () => {};
+Login.serverFetch = () => { };
 
 Login.authGuard = loginGuard;
 

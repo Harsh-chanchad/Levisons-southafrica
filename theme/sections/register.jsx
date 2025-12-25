@@ -1,7 +1,6 @@
 import React from "react";
 import { useFPI } from "fdk-core/utils";
-import Register from "@gofynd/theme-template/pages/register/register";
-import "@gofynd/theme-template/pages/register/register.css";
+import Register from "../page-layouts/register/register-page";
 import AuthContainer from "../page-layouts/auth/auth-container/auth-container";
 import useRegister from "../page-layouts/register/useRegister";
 import { getConfigFromProps } from "../helper/utils";

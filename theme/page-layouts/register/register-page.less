@@ -1,11 +1,15 @@
 @import "../../styles/main.less";
 
 .containerWrapper {
-  width: 400px;
-  padding: 24px;
+  width: 620px;
+  // padding: 24px;
+}
+.required {
+  color: @ErrorText;
 }
 
 .registerFormWrapper {
+  margin-top: 10px;
   min-height: 417px;
 
   .title {
@@ -42,6 +46,9 @@
     width: 100%;
     &:focus-visible {
       outline: none;
+    }
+    @media @tablet {
+      font-size: 16px;
     }
   }
   .inputTitle {
@@ -188,6 +195,18 @@
     width: 100%;
     padding-inline-end: 40px;
     background-color: @PageBackground;
+  }
+}
+
+.consentWrapper {
+  .errorText {
+    display: inline-block;
+    color: @ErrorText;
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 16.8px;
+    margin-top: 8px;
   }
 }
 

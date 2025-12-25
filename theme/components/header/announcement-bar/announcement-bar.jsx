@@ -121,7 +121,7 @@ function AnnouncementBar({ announcements = [], autoplaySeconds = 5 }) {
 
   return (
     <div
-      className="bg-[#f7f5f4] text-center overflow-hidden relative w-full py-1 md:py-[2.4px]"
+      className="bg-[#f7f5f4] text-center overflow-hidden relative w-full py-1 md:py-[4px]"
       style={{
         WebkitFontSmoothing: 'antialiased',
         MozOsxFontSmoothing: 'grayscale',
@@ -148,7 +148,7 @@ function AnnouncementBar({ announcements = [], autoplaySeconds = 5 }) {
           {announcements.map((announcement, index) => (
             <span
               key={index}
-              className="font-[Poppins] font-normal not-italic text-[13px] leading-[18px] tracking-[1.08px] flex-[0_0_100%] w-full block overflow-hidden text-ellipsis whitespace-nowrap text-center align-middle uppercase text-[#424242] md:text-[12px]"
+              className="font-[Poppins] font-normal not-italic text-[13px] leading-[19.75px] tracking-[1.08px] flex-[0_0_100%] w-full block overflow-hidden text-ellipsis whitespace-nowrap text-center align-middle uppercase text-[#424242] md:text-[12px]"
               style={{
                 WebkitFontSmoothing: 'antialiased',
                 MozOsxFontSmoothing: 'grayscale',

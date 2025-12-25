@@ -92,12 +92,21 @@ body {
   top: 0;
   z-index: @header;
   border-bottom: 2px solid #f7f5f4;
+  max-width: var(--page-max-width);
+  margin: 0 auto;
 }
 
 .fdk-theme-outlet {
   width: 100vw;
   min-height: calc(100dvh - var(--headerHeight, 0px));
   background-color: @PageBackground;
+  max-width: var(--page-max-width);
+  margin: 0 auto;
+}
+
+.fdk-theme-footer {
+  max-width: var(--page-max-width);
+  margin: 0 auto;
 }
 
 input:focus,
