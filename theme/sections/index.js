@@ -65,6 +65,12 @@ const RawHtmlSectionChunk = loadable(() => import(/* webpackChunkName:"RawHtmlSe
 
 const RegisterSectionChunk = loadable(() => import(/* webpackChunkName:"RegisterSectionChunk" */ './register.jsx'));
 
+const ReturnRefundPolicySectionChunk = loadable(() => import(/* webpackChunkName:"ReturnRefundPolicySectionChunk" */ './return-refund-policy.jsx'));
+
+const ShippingPolicySectionChunk = loadable(() => import(/* webpackChunkName:"ShippingPolicySectionChunk" */ './shipping-policy.jsx'));
+
+const TermsSectionChunk = loadable(() => import(/* webpackChunkName:"TermsSectionChunk" */ './terms.jsx'));
+
 const TestimonialsSectionChunk = loadable(() => import(/* webpackChunkName:"TestimonialsSectionChunk" */ './testimonials.jsx'));
 
 const TrustMarkerSectionChunk = loadable(() => import(/* webpackChunkName:"TrustMarkerSectionChunk" */ './trust-marker.jsx'));
@@ -136,6 +142,12 @@ const getbundle = (type) => {
             return (props) => <RawHtmlSectionChunk {...props}/>;
         case 'register':
             return (props) => <RegisterSectionChunk {...props}/>;
+        case 'return-refund-policy':
+            return (props) => <ReturnRefundPolicySectionChunk {...props}/>;
+        case 'shipping-policy':
+            return (props) => <ShippingPolicySectionChunk {...props}/>;
+        case 'terms':
+            return (props) => <TermsSectionChunk {...props}/>;
         case 'testimonials':
             return (props) => <TestimonialsSectionChunk {...props}/>;
         case 'trust-marker':
@@ -179,6 +191,9 @@ export default {
         'product-listing': { ...ProductListingSectionChunk, Component: getbundle('product-listing') },
         'raw-html': { ...RawHtmlSectionChunk, Component: getbundle('raw-html') },
         'register': { ...RegisterSectionChunk, Component: getbundle('register') },
+        'return-refund-policy': { ...ReturnRefundPolicySectionChunk, Component: getbundle('return-refund-policy') },
+        'shipping-policy': { ...ShippingPolicySectionChunk, Component: getbundle('shipping-policy') },
+        'terms': { ...TermsSectionChunk, Component: getbundle('terms') },
         'testimonials': { ...TestimonialsSectionChunk, Component: getbundle('testimonials') },
         'trust-marker': { ...TrustMarkerSectionChunk, Component: getbundle('trust-marker') },
         };
