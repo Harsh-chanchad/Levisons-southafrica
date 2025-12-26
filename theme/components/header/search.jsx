@@ -77,6 +77,8 @@ function Search({
   const [isSearchFocused, setIsSearchFocused] = useState(false);
   const [hasInputValue, setHasInputValue] = useState(false); // Track if input has text immediately
   const [collectionsData, setCollectionsData] = useState([]);
+  const [recentSearches, setRecentSearches] = useState([]);
+  const [showRecentSearches, setShowRecentSearches] = useState(false);
   const navigate = useNavigate();
   const inputRef = useRef(null);
   const isDoubleRowHeader = globalConfig?.header_layout === "double";
@@ -94,10 +96,37 @@ function Search({
     };
   }, [showSearch]);
 
-  const openSearch = () => {
-    setShowSearch(!showSearch);
+  // Load recent searches from localStorage
+  useEffect(() => {
+    if (isRunningOnClient()) {
+      const stored = localStorage.getItem("recentSearches");
+      if (stored) {
+        try {
+          setRecentSearches(JSON.parse(stored));
+        } catch (e) {
+          console.error("Error parsing recent searches", e);
+        }
+      }
+    }
+  }, []);
 
-    if (!showSearch) {
+  // Save search to recent searches
+  const saveRecentSearch = useCallback((searchTerm) => {
+    if (!searchTerm || searchTerm.trim().length === 0) return;
+    setRecentSearches(prev => {
+      const updated = [searchTerm, ...prev.filter(s => s !== searchTerm)].slice(0, 3);
+      if (isRunningOnClient()) {
+        localStorage.setItem("recentSearches", JSON.stringify(updated));
+      }
+      return updated;
+    });
+  }, []);
+
+  const openSearch = () => {
+    const willOpen = !showSearch;
+    setShowSearch(willOpen);
+
+    if (willOpen) {
       setTimeout(() => {
         if (isRunningOnClient()) {
           inputRef.current?.focus();
@@ -105,8 +134,15 @@ function Search({
             searchText.length,
             searchText.length
           );
+          // Show recent searches if no text when opening
+          if (!searchText || searchText.length === 0) {
+            setShowRecentSearches(true);
+            setHasInputValue(false);
+          }
         }
       }, 100);
+    } else {
+      setShowRecentSearches(false);
     }
   };
 
@@ -115,6 +151,7 @@ function Search({
     setSearchText("");
     setIsSearchFocused(false);
     setHasInputValue(false);
+    setShowRecentSearches(false);
     if (inputRef?.current) inputRef.current.value = "";
   };
 
@@ -212,8 +249,15 @@ function Search({
   );
 
   const handleInputChange = (e) => {
+    const value = e.target.value;
     // Immediately update hasInputValue for label animation (no delay)
-    setHasInputValue(e.target.value.length > 0);
+    setHasInputValue(value.length > 0);
+    // Show/hide recent searches based on input value
+    if (value.length > 0) {
+      setShowRecentSearches(false);
+    } else {
+      setShowRecentSearches(true);
+    }
     // Call debounced search function
     setEnterSearchData(e);
   };
@@ -224,15 +268,27 @@ function Search({
     setCollectionsData([]);
     setTotalCount(0);
     setShowSearchSuggestions(false);
+    setShowRecentSearches(true); // Show recent searches when input is cleared
     if (inputRef?.current) inputRef.current.value = "";
   };
 
   const redirectToProduct = (link = "/") => {
-    if (link) navigate(link);
+    if (link) {
+      saveRecentSearch(searchText);
+      navigate(link);
+    }
     closeSearch();
     setSearchText("");
     setHasInputValue(false);
     if (inputRef?.current) inputRef.current.value = "";
+  };
+
+  const handleRecentSearchClick = (searchTerm) => {
+    setSearchText(searchTerm);
+    setHasInputValue(true);
+    setShowRecentSearches(false);
+    if (inputRef?.current) inputRef.current.value = searchTerm;
+    redirectToProduct(`/products/?q=${searchTerm}`);
   };
 
   const getProductSearchSuggestions = (results) => results?.slice(0, 6);
@@ -320,8 +376,20 @@ function Search({
                   e.target?.value &&
                   redirectToProduct(`/products/?q=${e.target?.value}`)
                 }
-                onFocus={() => setIsSearchFocused(true)}
-                onBlur={checkInput}
+                onFocus={() => {
+                  setIsSearchFocused(true);
+                  // Show recent searches when focused and no text
+                  const currentValue = inputRef.current?.value || searchText;
+                  if (!currentValue || currentValue.length === 0) {
+                    setShowRecentSearches(true);
+                  }
+                }}
+                onBlur={() => {
+                  // Delay hiding recent searches to allow click
+                  setTimeout(() => {
+                    checkInput();
+                  }, 200);
+                }}
                 aria-labelledby="search-input-label"
                 aria-label="search-input-label"
               />
@@ -359,6 +427,36 @@ function Search({
             )}
             </div>
 
+            {/* Recent Searches - Show when input is empty */}
+            {showSearch && recentSearches.length > 0 && !hasInputValue && (!searchText || searchText.length === 0) && (
+              <div
+                className={`flex justify-center items-center ${styles.search__suggestions}`}
+                style={{ display: "block" }}
+              >
+                <div className={`${styles["search__suggestions--products"]} flex flex-col`}>
+                  <div className="w-full px-[16px] py-[14px]">
+                    <div className="font-poppins font-semibold text-[14.5px] leading-[19.33px] text-[#595959] py-[6px] px-[8px]">
+                      Recent searches
+                    </div>
+                    <div className="flex flex-col">
+                      {recentSearches.map((searchTerm, index) => (
+                        <button
+                          key={index}
+                          onClick={() => handleRecentSearchClick(searchTerm)}
+                          onMouseDown={(e) => e.preventDefault()} // Prevent blur before click
+                          className="text-left px-2 py-1.5 hover:bg-[#E8e9eb] rounded text-[14.5px] font-normal leading-[20.71px] text-[#222222] font-poppins cursor-pointer"
+                        >
+                          {searchTerm}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Search Results - Show when user has typed */}
+            {showSearch && (hasInputValue || searchText?.length > 0) && (
             <div
               className={`flex justify-center items-center ${styles.search__suggestions}`}
               style={{ display: searchText?.length > 2 ? "block" : "none" }}
@@ -389,6 +487,7 @@ function Search({
                 )}
               </div>
             </div>
+            )}
           </div>
         </motion.div>
       </OutsideClickHandler>

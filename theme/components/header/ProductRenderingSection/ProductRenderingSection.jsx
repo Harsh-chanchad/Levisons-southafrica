@@ -43,42 +43,26 @@ const ProductRenderingSection = ({
     };
 
     if (!searchData || searchData.length === 0) {
-        // No Result Fallback
-        if (collectionsData?.length === 0) {
+        // No Result Fallback - only show when user has typed and there are no collections either
+        if (collectionsData?.length === 0 && searchText && searchText.length > 2) {
             return (
-                <ul>
-                    <li
-                        className={`${styles.flexAlignCenter} ${styles.noResult} fontBody`}
-                    >
-                        <ul className={styles.noResultContainer}>
-                            <li className={styles.noResultMessage}>
-                                <div>
-                                    Sorry, nothing found for{" "}
-                                    <strong>{searchText}</strong>
-                                </div>
-
-                                <FDKLink
-                                    to="/products"
-                                    onClick={() => redirectToProduct("/products")}
-                                    className={`${styles.noResultLink} btnPrimary `}
-                                    title="See all products"
-                                >
-                                    SEE ALL PRODUCTS &rarr;
-                                </FDKLink>
-                            </li>
-                        </ul>
-                    </li>
-                </ul>
+                <div className="w-[50%] px-[24px] py-[12px] flex flex-col items-start justify-center">
+                    <div className="font-poppins font-normal text-[14.5px] leading-[22.71px] text-[#222222] text-center">
+                        Sorry, nothing found for{" "}
+                        <span className="font-medium font-poppins leading-[20px] text-[#222222]">"{searchText}"</span>
+                    </div>
+                </div>
             );
         }
+        // If there are collections but no products, don't show anything (collections will show on left)
         return null;
     }
 
     const products = getProductSearchSuggestions(searchData) || [];
-    console.log("products", products);
+
 
     return (
-        <div className="w-[75%] pt-[19px] flex flex-col gap-[6px]">
+        <div className="w-[75%] pt-[19px] flex flex-col gap-[6px] flex-1">
             <div className="font-poppins font-semibold px-[24px] text-[14.5px] leading-[19.33px] align-middle text-[#595959]">
                 Products
             </div>
@@ -146,7 +130,7 @@ const ProductRenderingSection = ({
                     );
                 })}
             </div>
-            {searchData?.length > 0 && totalCount >= 4 && (
+            {searchData?.length > 0 && (
                 <div className={`text-center py-[15px] ${styles.viewAllResults}`}>
                     <FDKLink
                         to={`/products/?q=${searchText}`}
