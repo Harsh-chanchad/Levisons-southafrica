@@ -55,7 +55,7 @@ function loginPassword({
       },
       password: "",
     },
-    reValidateMode: "onChange",
+    reValidateMode: "onSubmit",
   });
 
   useEffect(() => {

@@ -21,14 +21,37 @@ function AuthContainer({
 
   return (
     <>
+      {/* <style
+        dangerouslySetInnerHTML={{
+          __html: `
+            .fdk-theme-outlet {
+              ${page?.value === "login" || page?.value === "register" || page?.value === "forgot-password"
+              ? `min-height: max-content !important; background-color: #4242420d !important;`
+              : `min-height: calc(100dvh - var(--headerHeight, 0px)) !important; background-color: #f8f8f8 !important;`
+            }
+
+          }`
+        }}
+      /> */}
+
       <style
         dangerouslySetInnerHTML={{
           __html: `
             .fdk-theme-outlet {
               ${page?.value === "login" || page?.value === "register" || page?.value === "forgot-password"
-              ? `min-height: max-content !important;`
-              : `min-height: calc(100dvh - var(--headerHeight, 0px)) !important;`
+              ? `background-color: #4242420d !important; min-height: max-content !important;`
+              : `background-color: #f8f8f8 !important; min-height: calc(100dvh - var(--headerHeight, 0px)) !important;`
             }
+            
+            @media (min-width: 1500px) {
+              .fdk-theme-outlet {
+                ${page?.value === "login" || page?.value === "register" || page?.value === "forgot-password"
+              ? `min-height: calc(100dvh - var(--headerHeight, 0px)) !important;`
+              : ``
+            }
+              }
+            }
+
           }`
         }}
       />

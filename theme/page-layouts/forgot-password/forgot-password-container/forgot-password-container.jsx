@@ -24,7 +24,7 @@ function ForgetPassword({
         setError,
         clearErrors,
         watch,
-    } = useForm({ mode: "onChange" });
+    } = useForm({ mode: "onSubmit" });
 
     useEffect(() => {
         if (error) {
@@ -48,73 +48,71 @@ function ForgetPassword({
                 className="bg-[#ffffff] lg:p-[50px] md:p-[30px] p-[14px]"
                 onSubmit={handleSubmit(onForgotPasswordSubmit)}
             >
-                <h2 className={sharedStyles.formTitle}>
+                <h2 className={`${sharedStyles.formTitle} text-[13px] md:text-[14.5px] leading-[22.72px] md:leading-[19.2px] tracking-[1.2px] md:tracking-[1.17px] font-poppins font-semibold text-[#595959]`}>
                     Reset your password
                 </h2>
-                {!isFormSubmitSuccess ? (
-                    <>
-                        <p className={sharedStyles.formDescription}>
-                            We will send you an email to reset your password.
-                        </p>
-                        <div className="mt-6 mb-8">
-                            <div className={`${sharedStyles.inputWrapper} ${errors.email ? sharedStyles.error : ""}`}>
-                                <div className={sharedStyles.inputContainer}>
-                                    {(isEmailFocused || (watch("email") && watch("email") !== "")) && (
-                                        <label
-                                            htmlFor={emailInputId}
-                                            className={`${sharedStyles.floatingLabel} ${sharedStyles.floatingLabelActive}`}
-                                        >
-                                            Email
-                                        </label>
-                                    )}
-                                    <input
-                                        id={emailInputId}
-                                        type="text"
-                                        placeholder={!(isEmailFocused || (watch("email") && watch("email") !== "")) ? "Email" : ""}
-                                        className={`${sharedStyles.inputField} ${errors.email ? sharedStyles.inputError : ""}`}
-                                        onChange={() => handleEmailChange()}
-                                        {...register("email", {
-                                            validate: (value) =>
-                                                validateEmailField(value) ||
-                                                t("resource.common.please_enter_valid_email_address"),
-                                        })}
-                                    />
-                                </div>
-                                {errors.email && (
-                                    <p className="text-xs font-normal leading-[140%] mt-2 text-red-500">
-                                        {errors.email.message}
-                                    </p>
-                                )}
+
+                {/* {!isFormSubmitSuccess && ( */}
+                <>
+
+                    {
+                        isFormSubmitSuccess && (
+                            <div className={`${sharedStyles.formSuccess}`}>
+                                <p className={sharedStyles.formSuccessMsg}>
+                                    We will send you an email to reset your password.
+                                </p>
                             </div>
+                        )
+                    }
+
+                    <div className="mt-[20px] mb-[20px]">
+                        <div className={`${sharedStyles.inputWrapper} ${errors.email ? sharedStyles.error : ""}`}>
+                            <div className={sharedStyles.inputContainer}>
+                                {(isEmailFocused || (watch("email") && watch("email") !== "")) && (
+                                    <label
+                                        htmlFor={emailInputId}
+                                        className={`${sharedStyles.floatingLabel} ${sharedStyles.floatingLabelActive}`}
+                                    >
+                                        Email
+                                    </label>
+                                )}
+                                <input
+                                    id={emailInputId}
+                                    type="text"
+                                    placeholder={!(isEmailFocused || (watch("email") && watch("email") !== "")) ? "Email" : ""}
+                                    className={`${sharedStyles.inputField} ${errors.email ? sharedStyles.inputError : ""}`}
+                                    onChange={() => handleEmailChange()}
+                                    {...register("email", {
+                                        validate: (value) =>
+                                            validateEmailField(value) ||
+                                            t("resource.common.please_enter_valid_email_address"),
+                                    })}
+                                />
+                            </div>
+                            {errors.email && (
+                                <p className="text-xs font-normal leading-[140%] mt-2 text-red-500">
+                                    {errors.email.message}
+                                </p>
+                            )}
                         </div>
-                        {/* Extension slot: above_reset_button */}
-                        <button className={sharedStyles.submitButton} type="submit">
-                            SUBMIT
-                        </button>
-                        <div className="flex items-center justify-center mt-6">
-                            <button
-                                className={sharedStyles.cancelButton}
-                                type="button"
-                                onClick={onBackToLoginClick}
-                            >
-                                CANCEL
-                            </button>
-                        </div>
-                        {/* Extension slot: below_reset_button */}
-                    </>
-                ) : (
-                    <div className={styles.submitWrapper}>
-                        <p className={styles.submitSuccessMsg}>
-                            {t("resource.common.reset_link_sent_to")} {watch("email")} {t("resource.common.email_address")}.
-                        </p>
+                    </div>
+                    {/* Extension slot: above_reset_button */}
+                    <button className={sharedStyles.submitButton} type="submit">
+                        SUBMIT
+                    </button>
+                    <div className="flex items-center justify-center mt-[30px]">
                         <button
-                            className={styles.resendBtn}
-                            onClick={() => onResendEmailClick(getValues())}
+                            className={sharedStyles.cancelButton}
+                            type="button"
+                            onClick={onBackToLoginClick}
                         >
-                            {t("resource.auth.resend_email")}
+                            CANCEL
                         </button>
                     </div>
-                )}
+                    {/* Extension slot: below_reset_button */}
+                </>
+                {/* ) */}
+                {/* } */}
             </form>
         </div>
     );

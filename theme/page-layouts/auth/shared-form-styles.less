@@ -46,14 +46,14 @@
 }
 
 .floatingLabelActive {
-  top: -8px;
+  top: -12px;
   font-size: 11px;
-  line-height: 20px;
+  line-height: 18px;
   color: #424242;
   background-color: #ffffff;
   padding: 0 4px;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
+  letter-spacing: 1.03px;
   font-weight: 400;
 
   @media (min-width: 769px) {
@@ -136,18 +136,18 @@
 .formTitle {
   font-family: "Poppins", sans-serif;
   font-weight: 500;
-  font-size: 14.5px;
-  line-height: 18.125px;
-  letter-spacing: 1.305px;
+  font-size: 13px;
+  line-height: 16.125px;
+  letter-spacing: 1.17px;
   color: #424242;
   text-transform: uppercase;
   text-align: center;
   margin-bottom: 24px;
 
   @media (min-width: 769px) {
-    font-size: 13px;
-    letter-spacing: 1.17px;
-    line-height: 16.25px;
+    font-size: 14.5px;
+    letter-spacing: 1.2px;
+    line-height: 18.25px;
   }
 }
 
@@ -180,6 +180,11 @@
   text-align: center;
   cursor: pointer;
   transition: all 0.2s ease-in-out;
+  @media (max-width: 768px) {
+    font-size: 12px;
+    line-height: 18px;
+    letter-spacing: 1.08px;
+  }
 
   &:hover {
     background-color: rgba(66, 66, 66, 0.05);
@@ -211,6 +216,11 @@
   cursor: pointer;
   position: relative;
   border-bottom: 2px solid transparent;
+  @media (max-width: 768px) {
+    font-size: 12px;
+    line-height: 18px;
+    letter-spacing: 1.08px;
+  }
 
   &::after {
     content: "";
@@ -238,5 +248,20 @@
 
   &:focus {
     outline: none;
+  }
+}
+
+// Form success message styles
+.formSuccess {
+  background-color: #ecfef0;
+  font-family: "Poppins", sans-serif;
+  font-size: 13.5px;
+  padding: 10px;
+  border-radius: 3px;
+  margin-bottom: 20px;
+
+  p {
+    color: #56ad6a;
+    margin: 0;
   }
 }

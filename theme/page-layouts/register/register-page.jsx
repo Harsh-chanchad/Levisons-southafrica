@@ -84,6 +84,7 @@ function Register({
       password: "",
       // confirmPassword: "",
     },
+    reValidateMode: "onSubmit",
   });
 
   const isEmailRequired = useMemo(() => {
