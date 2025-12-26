@@ -5,6 +5,7 @@ import SvgWrapper from "../../../../components/core/svgWrapper/SvgWrapper";
 import MobileNumber from "../../../../page-layouts/auth/mobile-number/mobile-number";
 import { useGlobalTranslation } from "fdk-core/utils";
 import styles from "./login-password.less";
+import sharedStyles from "../../../auth/shared-form-styles.less";
 
 function loginPassword({
   loginButtonText,
@@ -122,13 +123,13 @@ function loginPassword({
 
       <div className="mt-6 mb-8">
         {/* Email/Phone Input */}
-        <div className={`mb-5 ${styles.inputWrapper} ${errors?.username || errors?.phone || errors?.root ? styles.error : ""}`}>
+        <div className={`mb-5 ${sharedStyles.inputWrapper} ${errors?.username || errors?.phone || errors?.root ? sharedStyles.error : ""}`}>
           {!showInputNumber ? (
-            <div className={styles.inputContainer}>
+            <div className={sharedStyles.inputContainer}>
               {(isEmailFocused || (watch("username") && watch("username") !== "")) && (
                 <label
                   htmlFor={usernameInputId}
-                  className={`${styles.floatingLabel} ${styles.floatingLabelActive}`}
+                  className={`${sharedStyles.floatingLabel} ${sharedStyles.floatingLabelActive}`}
                 >
                   Email
                 </label>
@@ -137,7 +138,7 @@ function loginPassword({
                 id={usernameInputId}
                 type="text"
                 placeholder={!(isEmailFocused || (watch("username") && watch("username") !== "")) ? "Email" : ""}
-                className={`${styles.inputField} ${errors?.username || errors?.phone || errors?.root ? styles.inputError : ""}`}
+                className={`${sharedStyles.inputField} ${errors?.username || errors?.phone || errors?.root ? sharedStyles.inputError : ""}`}
                 onChange={() => handleEmailChange()}
                 {...register("username", {
                   validate: (value) => {
@@ -185,12 +186,12 @@ function loginPassword({
         </div>
 
         {/* Password Input */}
-        <div className={`mb-5 ${styles.inputWrapper} ${errors?.password || errors?.root ? styles.error : ""}`}>
-          <div className={styles.inputContainer}>
+        <div className={`mb-5 ${sharedStyles.inputWrapper} ${errors?.password || errors?.root ? sharedStyles.error : ""}`}>
+          <div className={sharedStyles.inputContainer}>
             {(isPasswordFocused || (watch("password") && watch("password") !== "")) && (
               <label
                 htmlFor={passwordInputId}
-                className={`${styles.floatingLabel} ${styles.floatingLabelActive}`}
+                className={`${sharedStyles.floatingLabel} ${sharedStyles.floatingLabelActive}`}
               >
                 {t("resource.auth.login.password")}
               </label>
@@ -199,7 +200,7 @@ function loginPassword({
               id={passwordInputId}
               type={isPasswordShow ? "text" : "password"}
               placeholder={!(isPasswordFocused || (watch("password") && watch("password") !== "")) ? t("resource.auth.login.password") : ""}
-              className={`${styles.inputField} ${errors?.password || errors?.root ? styles.inputError : ""}`}
+              className={`${sharedStyles.inputField} ${errors?.password || errors?.root ? sharedStyles.inputError : ""}`}
               onChange={() => handlePasswordChange()}
               {...register("password", {
                 validate: (value) =>
@@ -242,7 +243,7 @@ function loginPassword({
       {/* Create Account and Forgot Password Links */}
       <div className="flex items-center justify-center gap-[13px] mt-6">
         <button
-          className={`${styles.loginActionButton} bg-transparent border-none font-poppins font-medium text-[12px] md:text-[13px] leading-[18px] md:leading-[19.5px]  tracking-[1.08px] md:tracking-[1.17px] text-center align-middle uppercase text-[#424242] cursor-pointer focus:outline-none`}
+          className={`${sharedStyles.loginActionButton} bg-transparent border-none font-poppins font-medium text-[12px] md:text-[13px] leading-[18px] md:leading-[19.5px]  tracking-[1.08px] md:tracking-[1.17px] text-center align-middle uppercase text-[#424242] cursor-pointer focus:outline-none`}
           type="button"
           onClick={handleCreateAccountClick}
         >
@@ -251,7 +252,7 @@ function loginPassword({
         <span className="font-poppins font-normal text-[14.5px] leading-[21.75px] text-center align-middle bg-[#595959] w-1.5 h-1.5  rounded-full"></span>
         {isForgotPassword && (
           <button
-            className={`${styles.loginActionButton} bg-transparent border-none font-poppins font-medium text-[12px] md:text-[13px] leading-[18px] md:leading-[19.5px]  tracking-[1.08px] md:tracking-[1.17px] text-center align-middle uppercase text-[#424242] cursor-pointer focus:outline-none`}
+            className={`${sharedStyles.loginActionButton} bg-transparent border-none font-poppins font-medium text-[12px] md:text-[13px] leading-[18px] md:leading-[19.5px]  tracking-[1.08px] md:tracking-[1.17px] text-center align-middle uppercase text-[#424242] cursor-pointer focus:outline-none`}
             type="button"
             onClick={handleForgotPasswordClick}
           >

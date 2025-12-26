@@ -195,7 +195,7 @@
             "announcement_text3": "Delivery Alert! Due to high ",
             "announcement_autoplay_duration": 3,
             "always_on_search": true,
-            "enable_page_max_width": false
+            "enable_page_max_width": true
           }
         }
       },

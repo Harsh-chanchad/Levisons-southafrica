@@ -7,7 +7,7 @@ import { getConfigFromProps } from "../helper/utils";
 
 function Component({ props }) {
   const fpi = useFPI();
-  const registerProps = useRegister({ fpi });
+  const registerProps = useRegister({ fpi, ...props });
   const pageConfig = getConfigFromProps(props);
 
   return (
@@ -46,6 +46,18 @@ export const settings = {
       default: "",
       label: "t:resource.common.image_banner",
     },
+    {
+      type: "url",
+      id: "privacy_policy_url",
+      default: "/privacy-policy",
+      label: "Privacy Policy URL",
+    },
+    {
+      type: "url",
+      id: "terms_of_service_url",
+      default: "/terms-and-conditions",
+      label: "Terms of Service URL",
+    }
   ],
 };
 

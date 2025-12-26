@@ -14,6 +14,7 @@ module.exports = {
         "levisons-dark": "#222222",
         "levisons-white": "#ffffff",
         "levisons-black": "#000000",
+        "error-text": "#d02e2e",
       },
 
       // Custom font families from fonts.less
