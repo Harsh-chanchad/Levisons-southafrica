@@ -143,6 +143,11 @@ const AddToCart = ({
         setCurrentImageIndex(0);
     }, [productImages]);
 
+    // Reset selectedQuantity when product changes or size changes
+    useEffect(() => {
+        setSelectedQuantity(minCartQuantity || 1);
+    }, [slug, selectedSize, minCartQuantity]);
+
     const handleImageSelect = (index) => {
         setCurrentImageIndex(index);
     };
@@ -162,12 +167,13 @@ const AddToCart = ({
     const handleInputQuantityChange = (e) => {
         e.stopPropagation();
         e.preventDefault();
-        if (selectedQuantity < minCartQuantity) {
+        const inputValue = parseInt(e.target.value, 10) || minCartQuantity || 1;
+        if (inputValue < minCartQuantity) {
             setSelectedQuantity(minCartQuantity);
-        } else if (selectedQuantity > maxCartQuantity) {
+        } else if (inputValue > maxCartQuantity) {
             setSelectedQuantity(maxCartQuantity);
         } else {
-            setSelectedQuantity(selectedQuantity);
+            setSelectedQuantity(inputValue);
         }
     };
 
@@ -399,19 +405,27 @@ const AddToCart = ({
                                 {true && (
                                     <>
                                         {true && (
-                                            <QuantityControl
-                                                isCartUpdating={isCartUpdating}
-                                                count={selectedQuantity}
-                                                onDecrementClick={handleDecrementQuantity}
-                                                onIncrementClick={handleIncrementQuantity}
-                                                onQtyChange={handleInputQuantityChange}
-                                                maxCartQuantity={
-                                                    maxCartQuantity
-                                                }
-                                                minCartQuantity={minCartQuantity}
-                                                containerClassName={styles.qtyContainer}
-                                                inputClassName={styles.inputContainer}
-                                            />
+                                            <div className="flex flex-col items-start gap-[10px]">
+                                                <div className="flex items-center">
+                                                    <span className="text-[14.5px] leading-[21.75px] !font-normal font-poppins tracking-[0%] text-[#222222]">Quantity:</span>
+                                                </div>
+                                                <QuantityControl
+                                                    isCartUpdating={isCartUpdating}
+                                                    count={selectedQuantity}
+                                                    onDecrementClick={handleDecrementQuantity}
+                                                    onIncrementClick={handleIncrementQuantity}
+                                                    onQtyChange={handleInputQuantityChange}
+                                                    maxCartQuantity={
+                                                        maxCartQuantity
+                                                    }
+                                                    minCartQuantity={minCartQuantity}
+                                                    containerClassName={styles.qtyContainer}
+                                                    inputClassName={styles.inputContainer}
+
+                                                />
+
+                                            </div>
+
                                         )}
 
                                         <button
@@ -460,7 +474,7 @@ const AddToCart = ({
                         )}
                     </div>
                 </div>
-            </div>
+            </div >
         </div >
     );
 };

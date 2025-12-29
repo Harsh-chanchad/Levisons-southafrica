@@ -360,7 +360,7 @@ function PdpImageGallery({
               removeFromWishlist={removeFromWishlist}
               addToWishList={addToWishList}
               hideImagePreview={hideImagePreview}
-              showWishlist={false}
+              showWishlist={true}
               handleSearchIconClick={handleSearchIconClick}
             />
           )}

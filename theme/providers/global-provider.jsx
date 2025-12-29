@@ -42,9 +42,9 @@ export function ThemeProvider({ children }) {
   }
   const image = sanitizeHTMLTag(
     seoData?.image ||
-      seoData?.image_url ||
-      CONFIGURATION?.application?.logo?.secure_url ||
-      ""
+    seoData?.image_url ||
+    CONFIGURATION?.application?.logo?.secure_url ||
+    ""
   );
   const canonicalPath = sanitizeHTMLTag(seoData?.canonical_url);
   const { defaultCurrency } = useGlobalStore(fpi.getters.CUSTOM_VALUE);
@@ -155,7 +155,7 @@ export function ThemeProvider({ children }) {
         --buttonPrimaryL3: #${buttonPrimaryShade.tint(60).hex};
         --buttonLinkL1: #${buttonLinkShade.tint(20).hex};
         --buttonLinkL2: #${buttonLinkShade.tint(40).hex};
-        --page-max-width: ${globalConfig?.enable_page_max_width ? "1440px" : "unset"};
+        --page-max-width: ${globalConfig?.enable_page_max_width ? "1800px" : "unset"};
         --header-position: ${headerPosition};
         ${accentDarkShades?.reduce((acc, color, index) => acc.concat(`--themeAccentD${index + 1}: #${color.hex};`), "")}
         ${accentLightShades?.reduce((acc, color, index) => acc.concat(`--themeAccentL${index + 1}: #${color.hex};`), "")}

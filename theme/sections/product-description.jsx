@@ -239,7 +239,6 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
           0,
           item.lastIndexOf("_")
         );
-        console.log("itemKeyWithoutItemIndex", itemKeyWithoutItemIndex);
 
         if (itemKeyWithoutItemIndex === selectedItemKey) {
           selectedItemDetails = { ...cartItems[item], itemIndex: index };
@@ -1189,7 +1188,7 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
 
                                           {/* {
 
-                                            singleItemDetails?.article?.quantity < 10 && (
+                                            singleItemDetails?.article?.quantity < 5 && (
                                               <div className={styles.limitedQtyBox}>
                                                 {t("resource.common.hurry_only_left", {
                                                   quantity: getMaxQuantity(singleItemDetails),

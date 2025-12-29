@@ -183,23 +183,23 @@ function HeaderDesktop({
               </div>
             )}
 
-          {/* {!hideNavList && (
-            <button
-              type="button"
-              className={` ${styles["right__icons--wishlist"]}`}
-              aria-label="wishlist"
-              onClick={() => checkLogin("wishlist")}
-            >
-              <div className={styles.icon}>
-                <WishlistIcon
-                  className={`${styles.wishlist} ${styles.singleRowIcon}`}
-                />
-                {wishlistCount > 0 && LoggedIn && (
-                  <span className={styles.count}>{wishlistCount}</span>
-                )}
-              </div>
-            </button>
-          )} */}
+          {/* {!hideNavList && ( */}
+          <button
+            type="button"
+            className={` ${styles["right__icons--wishlist"]}`}
+            aria-label="wishlist"
+            onClick={() => checkLogin("wishlist")}
+          >
+            <div className={styles.icon}>
+              <WishlistIcon
+                className={`${styles.wishlist} ${styles.singleRowIcon}`}
+              />
+              {wishlistCount > 0 && LoggedIn && (
+                <span className={styles.count}>{wishlistCount}</span>
+              )}
+            </div>
+          </button>
+          {/* )} */}
           {!globalConfig?.disable_cart &&
             globalConfig?.button_options !== "none" && (
               <button

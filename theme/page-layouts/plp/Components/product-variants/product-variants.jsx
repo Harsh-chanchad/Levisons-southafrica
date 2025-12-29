@@ -87,15 +87,15 @@ function ProductVariants({
                   return variantLabel?.value && (
                     <div className={`${styles.variantTitle} flex items-center`}>
                       {variantLabel?.header && (
-                        <span className="text-[14.4px] leading-[20.71px] tracking-[0%] font-normal font-poppins uppercase text-[#222222]">
+                        <span className="text-[14.4px] leading-[20.71px] tracking-[0%] font-normal font-poppins  text-[#222222]">
                           {variantLabel.header}
                         </span>
                       )}
-                      {/* {variantLabel?.value && (
-                        <span className={`text-[14.4px] leading-[20.71px] tracking-[0%] font-normal font-poppins uppercase text-[#222222] md:text-[13px] md:leading-[19.5px] md:tracking-[0px] ml-[6px] ${styles.selectedVariant}`}>
+                      {variantLabel?.value && (
+                        <span className={`text-[14.4px] leading-[20.71px] tracking-[0%] font-normal font-poppins  text-[#222222] md:text-[13px] md:leading-[19.5px] md:tracking-[0px] ml-[6px] ${styles.selectedVariant}`}>
                           {variantLabel.value}
                         </span>
-                      )} */}
+                      )}
                     </div>
                   );
                 })()}

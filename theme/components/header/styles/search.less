@@ -227,27 +227,29 @@
       }
     }
     &__input {
-      padding: 10px;
-      // padding: 4px 16px;
-      // height: 42px;
-      // border: 1px solid @TextLabel;
-      // border-radius: 4px;
+      height: 100%;
+      width: 100%;
       background: @ThemeAccentL5;
-      @media @desktop {
-        // padding: 6px 16px;
-        // height: 48px;
-      }
+      padding: 0;
+
       &--text {
+        width: 100%;
+        padding: 0;
         background: transparent;
         border: none;
-        padding: 10px;
         height: calc(100% - 19px);
         border-radius: unset;
         position: absolute;
         bottom: 4px;
         inset-inline-start: 16px;
         z-index: 2;
-        // Remove any focus outline/ring/shadow applied globally (e.g., tailwind defaults)
+        font-size: 14.5px;
+        line-height: 20.71px;
+        letter-spacing: 0%;
+        font-weight: 400;
+        font-family: @FontFamily;
+        color: #222222;
+
         &:focus,
         &:focus-visible,
         &:active {

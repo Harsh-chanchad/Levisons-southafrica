@@ -327,7 +327,6 @@ export function Component({ props, globalConfig }) {
     } = addToCartModalProps;
 
 
-    console.log("currentSlide", currentSlide);
 
     return (
         <>

@@ -20,7 +20,7 @@ const useForgetPassword = ({ fpi }) => {
         setIsFormSubmitSuccess(false);
         setError({
           message:
-          translateDynamicLabel(err?.details?.error, t) || err?.message || t("resource.common.error_message"),
+            translateDynamicLabel(err?.details?.error, t) || err?.message || t("resource.common.error_message"),
         });
       });
   };

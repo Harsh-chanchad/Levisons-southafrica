@@ -3,13 +3,10 @@
 
 .cart {
   background-color: #fff;
-  @media @tablet {
+  @media (max-width: 1024px) {
     padding: 0px;
   }
   padding: 0px 0px 24px;
-  @media @tablet-range {
-    padding: 24px !important;
-  }
   @media (min-width: 769px) and (max-width: 1024px) {
     padding: 24px 60px 0 60px;
   }
@@ -45,7 +42,7 @@
       font-size: 12px;
       margin-inline-end: 14px;
     }
-    @media @tablet {
+    @media (max-width: 1024px) {
       border-radius: 0;
     }
   }
@@ -62,7 +59,7 @@
     @media (min-width: 1025px) {
       gap: 90px;
     }
-    @media @tablet {
+    @media (max-width: 1024px) {
       flex-direction: column;
       gap: 24px;
     }
@@ -74,7 +71,7 @@
     flex: 1;
     gap: 32px;
 
-    @media @tablet {
+    @media (max-width: 1024px) {
       gap: 16px;
     }
     .minCartContainer {
@@ -110,7 +107,7 @@
       align-items: center;
       width: 100%;
       border-radius: 8px 8px 0px 0px;
-      @media @tablet {
+      @media (max-width: 1024px) {
         border-radius: 0;
       }
       @media @mobile {
@@ -119,7 +116,7 @@
       }
       .shareCartTablet {
         display: none;
-        @media @tablet {
+        @media (max-width: 1024px) {
           display: block;
         }
       }
@@ -160,7 +157,7 @@
     max-width: 350px;
     min-width: 342px;
 
-    @media @tablet {
+    @media (max-width: 1024px) {
       max-width: 100%;
       min-width: 100%;
     }
@@ -168,7 +165,7 @@
     .buttonLoader {
       border-radius: 8px;
 
-      @media @tablet {
+      @media (max-width: 1024px) {
         display: none;
       }
     }
@@ -177,7 +174,7 @@
       border-radius: 8px;
       height: 72px;
 
-      @media @tablet-range {
+      @media (min-width: 769px) and (max-width: 1024px) {
         height: 56px;
       }
 
@@ -224,7 +221,7 @@
     }
     .priceSummaryLoginButton,
     .priceSummaryGuestButton {
-      @media @tablet {
+      @media (max-width: 1024px) {
         display: none;
       }
       &[disabled] {
@@ -233,7 +230,7 @@
       }
     }
     .shareCartDesktop {
-      @media @tablet {
+      @media (max-width: 1024px) {
         display: none;
       }
     }
@@ -249,7 +246,7 @@
       background: @PageBackground;
       border: 1px solid @DividerStokes;
 
-      @media @tablet {
+      @media (max-width: 1024px) {
         border-radius: 0px;
         margin-top: 12px;
       }

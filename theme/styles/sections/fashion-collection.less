@@ -67,6 +67,12 @@
       gap: 24px;
       width: 100%;
       padding: 36px 31px 10px 43px;
+      box-sizing: border-box;
+
+      @media @tablet-range {
+        padding: 36px 20px 10px 20px;
+        gap: 16px;
+      }
 
       @media @tablet {
         flex-direction: column;
@@ -79,6 +85,12 @@
         position: relative;
         width: 48.8%;
         flex-shrink: 0;
+        min-width: 0; // Prevent flex item overflow
+        box-sizing: border-box;
+
+        @media @tablet-range {
+          width: 45%; // Reduce width slightly for tablet range
+        }
 
         @media @tablet {
           width: 100%;
@@ -181,6 +193,7 @@
         align-items: center;
         justify-content: center;
         flex-direction: column;
+        min-width: 0; // Prevent flex item overflow
 
         // background-color: #f8f8f8;
         // min-height: 600px;
@@ -259,6 +272,8 @@
           grid-template-columns: repeat(2, 1fr);
           gap: 20px;
           width: 100%;
+          min-width: 0; // Prevent grid overflow
+          box-sizing: border-box;
 
           @media @tablet {
             gap: 16px;
@@ -266,8 +281,12 @@
 
           .gridItem {
             width: 100%;
+            min-width: 0; // Allow grid item to shrink below content size
+            max-width: 100%; // Prevent overflow
             background-color: #ffffff;
             outline: none;
+            box-sizing: border-box;
+            overflow: hidden; // Prevent content overflow
           }
         }
       }
@@ -363,9 +382,13 @@
       background: #ffffff;
       border-radius: 0;
       padding: 0;
+      min-width: 0; // Allow card to shrink
+      box-sizing: border-box;
 
       .imageContainer {
         background: #ffffff;
+        min-width: 0; // Prevent image container overflow
+        max-width: 100%;
       }
     }
 
@@ -374,6 +397,8 @@
       text-decoration: none;
       color: inherit;
       width: 100%;
+      min-width: 0; // Prevent link overflow
+      max-width: 100%;
 
       &:hover {
         text-decoration: none;

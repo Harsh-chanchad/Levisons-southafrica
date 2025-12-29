@@ -1,11 +1,16 @@
 @import "../../styles/main.less";
+@import "../auth/shared-form-styles.less";
 
 .containerWrapper {
-  width: 400px;
-  padding: 24px;
+  width: 620px;
+  // padding: 24px;
+}
+.required {
+  color: @ErrorText;
 }
 
 .registerFormWrapper {
+  margin-top: 10px;
   min-height: 417px;
 
   .title {
@@ -42,6 +47,9 @@
     width: 100%;
     &:focus-visible {
       outline: none;
+    }
+    @media @tablet {
+      font-size: 16px;
     }
   }
   .inputTitle {
@@ -191,6 +199,18 @@
   }
 }
 
+.consentWrapper {
+  .errorText {
+    display: inline-block;
+    color: @ErrorText;
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 16.8px;
+    margin-top: 8px;
+  }
+}
+
 .passwordToggle {
   height: 24px;
   width: 24px;
@@ -204,4 +224,97 @@
   &:focus-visible {
     outline: none;
   }
+}
+
+// Register-specific error styles
+.error {
+  .inputField {
+    border-color: @ErrorText;
+    background-color: @ErrorBackground;
+
+    &:focus {
+      border-color: @ErrorText;
+      background-color: @ErrorBackground;
+    }
+  }
+
+  .floatingLabel {
+    color: @ErrorText;
+  }
+}
+
+.inputError {
+  border-color: @ErrorText !important;
+  background-color: #fff6f6 !important;
+
+  &:focus {
+    border-color: @ErrorText !important;
+    background-color: #fff6f6 !important;
+  }
+}
+
+// Error box styling
+.errorBox {
+  padding: 12px;
+  margin-bottom: 20px;
+  background-color: #fef6f6; // Light red background
+  border: 1px solid @ErrorText; // Dashed red border
+  border-radius: 3px;
+}
+
+.errorList {
+  list-style: disc;
+  list-style-position: inside;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.errorItem {
+  font-size: 13.5px;
+  line-height: 19.5px;
+  font-weight: 400;
+  letter-spacing: normal;
+  color: @ErrorText; // Red text
+  font-family: "Poppins", sans-serif;
+  letter-spacing: 0.09em;
+}
+
+// Login button hover interaction - same as mega menu
+.loginActionButton {
+  position: relative;
+  border-bottom: 2px solid transparent;
+
+  // Pseudo-element for left-to-right line animation on hover
+  // and right-to-left shrink on mouseleave
+  &::after {
+    content: "";
+    position: absolute;
+    bottom: -2px;
+    right: 0;
+    left: auto;
+    width: 0;
+    height: 2px;
+    background-color: @Black;
+    opacity: 0.3;
+    transition:
+      width 0.3s ease,
+      left 0.3s ease,
+      right 0.3s ease;
+  }
+
+  &:hover {
+    // Animate line from left to right
+    &::after {
+      width: 100%;
+      left: 0;
+      right: auto;
+    }
+  }
+
+  // On mouseleave, the line shrinks from right to left
+  // This happens automatically because default state has right: 0
+  // So when hover ends, it transitions back to right: 0, width: 0
 }

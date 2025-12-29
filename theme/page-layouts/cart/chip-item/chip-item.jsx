@@ -482,7 +482,7 @@ export default function ChipItem({
                   </div>
 
                   {/* Color/Brand Info - Gray text */}
-                  <div className="small-3 text-[#707070] whitespace-nowrap">
+                  <div className="text-[10px] leading-[14px] tracking-0% text-[#707070] whitespace-nowrap">
                     {singleItemDetails?.product?.brand?.name && (
                       <>Color - {singleItemDetails?.product?.brand?.name}</>
                     )}

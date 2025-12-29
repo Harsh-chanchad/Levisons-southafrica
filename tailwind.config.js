@@ -14,6 +14,7 @@ module.exports = {
         "levisons-dark": "#222222",
         "levisons-white": "#ffffff",
         "levisons-black": "#000000",
+        "error-text": "#d02e2e",
       },
 
       // Custom font families from fonts.less
@@ -196,6 +197,60 @@ module.exports = {
           "@media (min-width: 769px)": {
             fontSize: "14px",
             lineHeight: "21px",
+          },
+        },
+
+        // Common typography utilities - Font Weight 400
+        ".levisons-dark-400": {
+          fontFamily: theme("fontFamily.poppins"),
+          fontSize: "13px",
+          lineHeight: "18px",
+          color: "#222222",
+          letterSpacing: "normal",
+          fontWeight: "400",
+          "@media (min-width: 1024px)": {
+            fontSize: "14.5px",
+            lineHeight: "20.71px",
+          },
+        },
+
+        // Common typography utilities - Font Weight 700
+        ".levisons-dark-700": {
+          fontFamily: theme("fontFamily.poppins"),
+          fontSize: "13px",
+          lineHeight: "18px",
+          color: "#222222",
+          letterSpacing: "normal",
+          fontWeight: "700",
+          "@media (min-width: 1024px)": {
+            fontSize: "14.5px",
+            lineHeight: "20.71px",
+          },
+        },
+        ".levisons-gray-400": {
+          fontFamily: theme("fontFamily.poppins"),
+          fontSize: "13px",
+          lineHeight: "18px",
+          color: "#222222",
+          letterSpacing: "normal",
+          fontWeight: "400",
+          "@media (min-width: 1024px)": {
+            fontSize: "14.5px",
+            lineHeight: "20.71px",
+          },
+        },
+
+        // Common typography utilities - Font Weight 700
+        ".levisons-gray-700": {
+          fontFamily: theme("fontFamily.poppins"),
+          fontSize: "13px",
+          lineHeight: "18px",
+          color: "#222222",
+          letterSpacing: "normal",
+          fontWeight: "700",
+          "@media (min-width: 1024px)": {
+            fontSize: "14.5px",
+            lineHeight: "20.71px",
           },
         },
       };

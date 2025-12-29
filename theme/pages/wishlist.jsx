@@ -1,13 +1,11 @@
 import React from "react";
 import useWishlist from "../page-layouts/wishlist/useWishlist";
-import styles from "../styles/wishlist.less";
-import { isLoggedIn } from "../helper/auth-guard";
-import Wishlist from "@gofynd/theme-template/pages/wishlist/wishlist";
-import "@gofynd/theme-template/pages/wishlist/wishlist.css";
+import { wishlistAuthGuard } from "../helper/auth-guard";
 import WishlistShimmer from "../components/shimmer/wishlist-shimmer";
 import { useGlobalStore, useGlobalTranslation } from "fdk-core/utils";
 import { getHelmet } from "../providers/global-provider";
 import { sanitizeHTMLTag } from "../helper/utils";
+import WishlistComponent from "../page-layouts/wishlist/wishlist-component";
 
 function WishlistPage({ fpi }) {
   const { t } = useGlobalTranslation("translation");
@@ -32,16 +30,12 @@ function WishlistPage({ fpi }) {
   return (
     <>
       {getHelmet({ seo: mergedSeo })}
-      <div className="basePageContainer margin0auto">
-        <div className={`${styles.wishlistWrap} ${styles.flexColumn}`}>
-          <Wishlist {...wishlistProps} />
-        </div>
-      </div>
+      <WishlistComponent {...wishlistProps} />
     </>
   );
 }
 
-WishlistPage.authGuard = isLoggedIn;
+WishlistPage.authGuard = wishlistAuthGuard;
 
 export const settings = JSON.stringify({
   props: [
