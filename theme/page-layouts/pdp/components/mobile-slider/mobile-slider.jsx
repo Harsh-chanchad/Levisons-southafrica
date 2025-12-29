@@ -50,9 +50,10 @@ function MobileSlider({
       {
         breakpoint: 780,
         settings: {
-          centerPadding: !slideTabCentreNone && "90px",
-          centerMode: images?.length > 1 && !slideTabCentreNone,
-          infinite: images?.length > 1,
+          arrows: false,
+          centerMode: true,
+          centerPadding: '30px',
+          slidesToShow: 1.2
         },
       },
       {
@@ -225,7 +226,7 @@ function MobileSlider({
             {/* <button
               type="button"
               aria-label="Wishlist"
-              className={`${followed ? styles.activeWishlist : ""} ${styles.wishlistIcon}`}
+              className={`${followed ? styles.activeWishlist : ""} ${styles.wishlistIcon} `}
               onClick={(e) =>
                 followed ? removeFromWishlist(e) : addToWishList(e)
               }
