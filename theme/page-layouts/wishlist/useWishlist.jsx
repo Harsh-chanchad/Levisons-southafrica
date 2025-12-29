@@ -1,10 +1,16 @@
-import React, { useEffect, useState, useMemo } from "react";
+import React, { useEffect, useState, useMemo, useRef } from "react";
 import { useGlobalStore, useGlobalTranslation } from "fdk-core/utils";
+import { useLocation } from "react-router-dom";
 import {
   FETCH_FOLLOWED_PRODUCTS,
   FOLLOWED_PRODUCTS_IDS,
 } from "../../queries/wishlistQuery";
-import { useThemeConfig, useWishlist } from "../../helper/hooks/index";
+import { PLP_PRODUCTS } from "../../queries/plpQuery";
+import {
+  useThemeConfig,
+  useWishlist,
+  useAccounts,
+} from "../../helper/hooks/index";
 import EmptyState from "../../components/empty-state/empty-state";
 import { getProductImgAspectRatio } from "../../helper/utils";
 import placeholder from "../../assets/images/placeholder3x4.png";
@@ -13,10 +19,34 @@ import useInternational from "../../components/header/useInternational";
 
 const useWishlistPage = ({ fpi }) => {
   const { t } = useGlobalTranslation("translation");
+  const location = useLocation();
   const followedlList = useGlobalStore(fpi.getters.FOLLOWED_LIST);
   const [wishListData, setWishListData] = useState({});
   const [loading, setLoading] = useState(false);
   const [isFetchingProducts, setIsFetchingProducts] = useState(false);
+  const [hiddenProducts, setHiddenProducts] = useState(new Set());
+  const [optimisticFollowedIds, setOptimisticFollowedIds] = useState(new Set());
+
+  // Check if this is a shared wishlist (has products query param)
+  const isSharedWishlist = useMemo(() => {
+    if (typeof window === "undefined") return false;
+    const urlParams = new URLSearchParams(location.search);
+    return !!urlParams.get("products");
+  }, [location.search]);
+
+  const sharedProductUids = useMemo(() => {
+    if (!isSharedWishlist) return [];
+    const urlParams = new URLSearchParams(location.search);
+    const productsParam = urlParams.get("products");
+    if (!productsParam) return [];
+
+    try {
+      const decodedUids = atob(productsParam);
+      return decodedUids.split(",").filter(Boolean);
+    } catch (error) {
+      return productsParam.split(",").filter(Boolean);
+    }
+  }, [isSharedWishlist, location.search]);
 
   const { isInternational } = useInternational({
     fpi,
@@ -53,6 +83,54 @@ const useWishlistPage = ({ fpi }) => {
     ],
     []
   );
+
+  const fetchSharedProducts = () => {
+    if (!sharedProductUids.length)
+      return Promise.resolve({ items: [], page: { item_total: 0 } });
+
+    setIsFetchingProducts(true);
+    // Build filter query for UIDs: uid:17342336:::uid:17342483
+    // Using ::: separator for multiple filter conditions
+    const filterQuery = sharedProductUids
+      .map((uid) => `uid:${uid}`)
+      .join(":::");
+
+    return fpi
+      .executeGQL(PLP_PRODUCTS, {
+        filterQuery,
+        enableFilter: false,
+        first: sharedProductUids.length,
+        pageNo: 1,
+      })
+      .then((res) => {
+        if (res?.errors) {
+          throw res?.errors?.[0];
+        }
+
+        const products = res?.data?.products?.items || [];
+        const formattedData = {
+          items: products,
+          page: {
+            item_total: products.length,
+            has_next: false,
+            has_previous: false,
+            current: 1,
+            size: products.length,
+          },
+        };
+
+        setWishListData(formattedData);
+        return formattedData;
+      })
+      .catch((err) => {
+        console.error("Error fetching shared products:", err);
+        setWishListData({ items: [], page: { item_total: 0 } });
+        return { items: [], page: { item_total: 0 } };
+      })
+      .finally(() => {
+        setIsFetchingProducts(false);
+      });
+  };
 
   const fetchProducts = (payload = {}, append = false) => {
     setIsFetchingProducts(true);
@@ -102,32 +180,169 @@ const useWishlistPage = ({ fpi }) => {
 
   useEffect(() => {
     setLoading(true);
-    fetchProducts().finally(() => {
-      setLoading(false);
-    });
-  }, []);
+    if (isSharedWishlist) {
+      fetchSharedProducts().finally(() => {
+        setLoading(false);
+      });
+    } else {
+      fetchProducts().finally(() => {
+        setLoading(false);
+      });
+    }
+  }, [isSharedWishlist, sharedProductUids.join(",")]);
 
   const EmptyStateComponent = () => (
     <EmptyState
       title={t("resource.wishlist.no_product_in_wishlist")}
-      description={t("resource.wishlist.add_products_to_wishlist")}
+      description={
+        isSharedWishlist
+          ? "This shared wishlist has no products."
+          : t("resource.wishlist.add_products_to_wishlist")
+      }
       btnTitle={t("resource.common.continue_shopping")}
     />
   );
 
-  const { removeFromWishlist } = useWishlist({ fpi });
+  const { isLoggedIn, openLogin } = useAccounts({ fpi });
+  const toggleWishlistRef = useRef(null);
 
-  const handleRemoveClick = ({ product }, index) => {
-    removeFromWishlist(product, true).then(() => {
+  const {
+    removeFromWishlist,
+    toggleWishlist,
+    followedIdList: wishlistFollowedIdList,
+    addToWishList,
+  } = useWishlist({ fpi });
+
+  toggleWishlistRef.current = toggleWishlist;
+
+  const handleUndo = (productToRestore) => {
+    setHiddenProducts((prev) => {
+      const newSet = new Set(prev);
+      newSet.delete(productToRestore?.uid);
+      return newSet;
+    });
+
+    // Restore product to wishListData if it was already removed
+    if (productToRestore) {
+      const productExists = wishListData?.items?.some(
+        (item) => item.uid === productToRestore.uid
+      );
+
+      if (!productExists) {
+        setWishListData((prevState) => {
+          const updatedItems = [...(prevState?.items || [])];
+          updatedItems.unshift(productToRestore);
+
+          return {
+            ...prevState,
+            items: updatedItems,
+            page: {
+              ...prevState.page,
+              item_total: (prevState.page?.item_total || 0) + 1,
+            },
+          };
+        });
+      }
+    }
+
+    if (productToRestore?.uid) {
+      setOptimisticFollowedIds((prev) =>
+        new Set(prev).add(productToRestore.uid)
+      );
+    }
+
+    fpi
+      .executeGQL(FOLLOWED_PRODUCTS_IDS, {
+        collectionType: "products",
+        pageSize: 500,
+      })
+      .then(() => {
+        if (productToRestore?.uid) {
+          setOptimisticFollowedIds((prev) => {
+            const newSet = new Set(prev);
+            newSet.delete(productToRestore.uid);
+            return newSet;
+          });
+        }
+      });
+
+    if (addToWishList && productToRestore) {
+      addToWishList(productToRestore, true);
+    }
+  };
+
+  const handleConfirmRemove = (product) => {
+    const productIndex = wishListData?.items?.findIndex(
+      (item) => item.uid === product.uid
+    );
+
+    if (productIndex !== -1) {
       const updatedProductList = [...wishListData?.items];
-      updatedProductList.splice(index, 1);
+      updatedProductList.splice(productIndex, 1);
 
       setWishListData((prevState) => ({
         ...prevState,
         items: updatedProductList,
+        page: {
+          ...prevState.page,
+          item_total: Math.max((prevState.page?.item_total || 1) - 1, 0),
+        },
       }));
 
-      fpi.executeGQL(FOLLOWED_PRODUCTS_IDS);
+      setHiddenProducts((prev) => {
+        const newSet = new Set(prev);
+        newSet.delete(product.uid);
+        return newSet;
+      });
+    }
+  };
+
+  const handleWishlistToggle = (data) => {
+    if (!isLoggedIn) {
+      openLogin();
+      return;
+    }
+
+    const { product, isFollowed } = data;
+
+    if (isFollowed && !isSharedWishlist) {
+      setHiddenProducts((prev) => new Set(prev).add(product.uid));
+
+      if (product?.uid) {
+        setOptimisticFollowedIds((prev) => {
+          const newSet = new Set(prev);
+          newSet.delete(product.uid);
+          return newSet;
+        });
+      }
+
+      // Remove from wishlist - the API will update the global store count after removal
+      removeFromWishlist(product, true, handleUndo, () => {
+        handleConfirmRemove(product);
+      });
+    } else {
+      toggleWishlist(data);
+    }
+  };
+
+  const handleRemoveClick = ({ product }, index) => {
+    if (isSharedWishlist) {
+      return;
+    }
+
+    setHiddenProducts((prev) => new Set(prev).add(product.uid));
+
+    if (product?.uid) {
+      setOptimisticFollowedIds((prev) => {
+        const newSet = new Set(prev);
+        newSet.delete(product.uid);
+        return newSet;
+      });
+    }
+
+    // Remove from wishlist - the API will update the global store count after removal
+    removeFromWishlist(product, true, handleUndo, () => {
+      handleConfirmRemove(product);
     });
   };
 
@@ -144,12 +359,21 @@ const useWishlistPage = ({ fpi }) => {
     ];
   }, [globalConfig?.img_hd]);
 
+  // Filter out hidden products from the display
+  const visibleProducts = useMemo(() => {
+    return (wishListData?.items || []).filter(
+      (product) => !hiddenProducts.has(product.uid)
+    );
+  }, [wishListData?.items, hiddenProducts]);
+
   return {
     loading,
     breadcrumb,
-    productList: wishListData?.items,
-    title: t("resource.common.breadcrumb.wishlist"),
-    totalCount: followedlList?.page?.item_total || 0,
+    productList: visibleProducts,
+    title: isSharedWishlist ? "Shared Wishlist" : "My Wishlist",
+    totalCount: isSharedWishlist
+      ? visibleProducts.length
+      : visibleProducts.length,
     isImageFill: globalConfig?.img_fill,
     imageBackgroundColor: globalConfig?.img_container_bg,
     isBrand: true,
@@ -161,9 +385,9 @@ const useWishlistPage = ({ fpi }) => {
     aspectRatio: getProductImgAspectRatio(globalConfig),
     isProductOpenInNewTab: false,
     listingPrice: "range",
-    hasNext: !!wishListData?.page?.has_next,
+    hasNext: isSharedWishlist ? false : !!wishListData?.page?.has_next,
     isLoading: isFetchingProducts,
-    onLoadMore: handleLoadmore,
+    onLoadMore: isSharedWishlist ? () => { } : handleLoadmore,
     EmptyStateComponent,
     onRemoveClick: handleRemoveClick,
     addToCartModalProps,
@@ -171,6 +395,21 @@ const useWishlistPage = ({ fpi }) => {
       !isInternational && show_add_to_cart && !globalConfig?.disable_cart,
     actionButtonText: card_cta_text,
     globalConfig,
+    fpi,
+    isSharedWishlist,
+    onWishlistClick: handleWishlistToggle,
+    isLoggedIn,
+    followedIdList: useMemo(() => {
+      const baseList = wishlistFollowedIdList || [];
+      const optimisticArray = Array.from(optimisticFollowedIds);
+      const mergedList = [...baseList];
+      optimisticArray.forEach((uid) => {
+        if (!mergedList.includes(uid)) {
+          mergedList.push(uid);
+        }
+      });
+      return mergedList;
+    }, [wishlistFollowedIdList, optimisticFollowedIds]),
   };
 };
 

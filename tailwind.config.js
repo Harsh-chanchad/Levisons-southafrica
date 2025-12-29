@@ -199,6 +199,60 @@ module.exports = {
             lineHeight: "21px",
           },
         },
+
+        // Common typography utilities - Font Weight 400
+        ".levisons-dark-400": {
+          fontFamily: theme("fontFamily.poppins"),
+          fontSize: "13px",
+          lineHeight: "18px",
+          color: "#222222",
+          letterSpacing: "normal",
+          fontWeight: "400",
+          "@media (min-width: 1024px)": {
+            fontSize: "14.5px",
+            lineHeight: "20.71px",
+          },
+        },
+
+        // Common typography utilities - Font Weight 700
+        ".levisons-dark-700": {
+          fontFamily: theme("fontFamily.poppins"),
+          fontSize: "13px",
+          lineHeight: "18px",
+          color: "#222222",
+          letterSpacing: "normal",
+          fontWeight: "700",
+          "@media (min-width: 1024px)": {
+            fontSize: "14.5px",
+            lineHeight: "20.71px",
+          },
+        },
+        ".levisons-gray-400": {
+          fontFamily: theme("fontFamily.poppins"),
+          fontSize: "13px",
+          lineHeight: "18px",
+          color: "#222222",
+          letterSpacing: "normal",
+          fontWeight: "400",
+          "@media (min-width: 1024px)": {
+            fontSize: "14.5px",
+            lineHeight: "20.71px",
+          },
+        },
+
+        // Common typography utilities - Font Weight 700
+        ".levisons-gray-700": {
+          fontFamily: theme("fontFamily.poppins"),
+          fontSize: "13px",
+          lineHeight: "18px",
+          color: "#222222",
+          letterSpacing: "normal",
+          fontWeight: "700",
+          "@media (min-width: 1024px)": {
+            fontSize: "14.5px",
+            lineHeight: "20.71px",
+          },
+        },
       };
 
       addUtilities(newUtilities);

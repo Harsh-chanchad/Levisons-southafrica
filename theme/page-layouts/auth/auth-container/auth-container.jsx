@@ -17,7 +17,6 @@ function AuthContainer({
 
   const { headerHeight = 0 } = useGlobalStore(fpi.getters.CUSTOM_VALUE);
   const page = useGlobalStore(fpi.getters.PAGE) || {};
-  console.log("page", page);
 
   return (
     <>
