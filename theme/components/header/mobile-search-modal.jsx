@@ -10,13 +10,15 @@ import CloseIcon from "../../assets/images/close.svg";
 import { SEARCH_PRODUCT, AUTOCOMPLETE } from "../../queries/headerQuery";
 import LeftGreyIcon from "../../assets/images/left-grey-arrow.svg";
 import styles from "./styles/mobile-search-modal.less";
+import RightBlackIcon from "../../assets/images/right-black.svg";
 
 const MobileSearchModal = ({
   isOpen,
   onClose,
   fpi,
   globalConfig,
-  screen = "mobile"
+  screen = "mobile",
+  onBackToSidebar
 }) => {
   const { t } = useGlobalTranslation("translation");
   const navigate = useNavigate();
@@ -91,7 +93,7 @@ const MobileSearchModal = ({
     if (isAlgoliaEnabled) {
       const BASE_URL = `${window.location.origin}/ext/algolia/application/api/v1.0/products`;
       const url = new URL(BASE_URL);
-      url.searchParams.append("page_size", "4");
+      url.searchParams.append("page_size", "8");
       url.searchParams.append("q", searchText);
 
       fetch(url)
@@ -101,6 +103,7 @@ const MobileSearchModal = ({
             ...item,
             media: item.medias,
           }));
+          console.log("productDataNormalization", productDataNormalization);
           if (productDataNormalization.length) {
             setSearchData(productDataNormalization);
             setTotalCount(data.page?.item_total || 0);
@@ -126,6 +129,7 @@ const MobileSearchModal = ({
       fpi
         .executeGQL(SEARCH_PRODUCT, payload, { skipStoreUpdate: true })
         .then((res) => {
+          console.log("res", res);
           setSearchData(res?.data?.products?.items || []);
           setTotalCount(res?.data?.products?.page?.item_total || 0);
         })
@@ -148,6 +152,11 @@ const MobileSearchModal = ({
       })
       .finally(() => { });
   }, [fpi, isAlgoliaEnabled]);
+
+  console.log("collectionsData", collectionsData);
+  useEffect(() => {
+    console.log("seach data", searchData);
+  }, [searchData]);
 
   const setEnterSearchData = useCallback(
     debounce((value) => {
@@ -177,7 +186,10 @@ const MobileSearchModal = ({
   };
 
   const handleBack = () => {
-    onClose();
+    // Callback to handle going back to sidebar (sidebar is already open)
+    if (onBackToSidebar) {
+      onBackToSidebar();
+    }
     setSearchText("");
     setInputValue("");
     setSearchData([]);
@@ -202,7 +214,6 @@ const MobileSearchModal = ({
     getEnterSearchData(searchTerm);
   };
 
-  const getProductSearchSuggestions = (results) => results?.slice(0, 4);
 
   const getDisplayData = (product) => {
     let displayName;
@@ -244,7 +255,6 @@ const MobileSearchModal = ({
       redirectToProduct(`/products/?q=${inputValue}`);
     }
   };
-
   if (!isOpen) return null;
   return (
     <div style={{ height: "100%", display: "flex", flexDirection: "column" }}>
@@ -258,12 +268,12 @@ const MobileSearchModal = ({
           <LeftGreyIcon />
         </button>
 
-        <div className="flex-1 relative !bg-[#FBFBFB] border border-[#22222233] rounded-[10px]">
+        <div className="flex-1 relative !bg-[#f8f8f8] border border-[#22222233] rounded-[10px]">
           <input
             ref={inputRef}
             type="text"
             placeholder="Search"
-            className={`w-full px-4 py-2.5 !bg-[#FBFBFB] rounded-[50px] text-[16px] leading-[100%] font-poppins font-regular text-[#222222] placeholder-gray-400 focus:outline-none focus:border-gray-400 ${styles.searchInput}`}
+            className={`w-full px-4 py-2.5 !bg-[#f8f8f8] rounded-[50px] text-[16px] leading-[100%] font-poppins font-regular text-[#222222] placeholder-gray-400 focus:outline-none focus:border-gray-400 ${styles.searchInput}`}
             onChange={handleInputChange}
             onKeyUp={handleKeyUp}
             value={inputValue}
@@ -283,23 +293,27 @@ const MobileSearchModal = ({
       </div>
 
       {/* Content Area */}
-      <div className="flex-1 overflow-y-auto !bg-[#FBFBFB]">
+      <div className="flex-1 overflow-y-auto !bg-[#f8f8f8]">
         {!showSearchSuggestions && inputValue.length === 0 ? (
           // Recent Searches View
-          <div className="px-2">
+          <div className="px-2 h-full">
             {recentSearches.length > 0 && (
               <>
-                <h2 className="font-poppins font-semibold text-[13px] leading-[17.33px] text-[#595959] py-[10px]">
+                <h2 className="font-poppins font-semibold text-[13px] leading-[17.33px] text-[#595959] py-[10px] text-center">
                   Recent searches
                 </h2>
-                <div className="space-y-3">
+                <div className="flex flex-col">
                   {recentSearches.map((search, index) => (
                     <div
                       key={index}
                       onClick={() => handleRecentSearchClick(search)}
-                      className="text-base text-gray-800 py-2 cursor-pointer hover:bg-gray-50 rounded px-2 -mx-2"
-                    >
-                      {search}
+                      className="block no-underline py-[6px] px-[12px] w-full box-border bg-white"
+                      style={{
+                        boxShadow: index < recentSearches.length - 1 ? 'inset 0 -1px #e1e3e5' : 'none'
+                      }}>
+                      <div className="font-poppins font-normal text-[13px] leading-[18.57px] tracking-[0%] text-[#222222] w-full">
+                        {search}
+                      </div>
                     </div>
                   ))}
                 </div>
@@ -308,103 +322,136 @@ const MobileSearchModal = ({
           </div>
         ) : showSearchSuggestions && searchData.length > 0 ? (
           // Search Results View
-          <div className="px-2 bg-[#FBFBFB]">
-            <h2 className="font-poppins font-semibold text-[13px] leading-[17.33px] text-[#595959] py-[10px] text-center">
-              Products
-            </h2>
-            <div className="grid grid-cols-2 bg-[#FFFFFF] rounded-[4px]">
-              {getProductSearchSuggestions(searchData).map((product, index) => {
-                const discount = hasDiscount(product);
-                const currentPrice = getProductPrice(product, "effective");
-                const originalPrice = discount
-                  ? getProductPrice(product, "marked")
-                  : null;
+          <div className="flex flex-col h-full relative">
+            <div className="px-2 bg-[#f8f8f8] h-[calc(100%-53px)] overflow-y-auto pb-[10px]">
+              <h2 className="font-poppins font-semibold text-[13px] leading-[17.33px] text-[#595959] py-[10px] text-center">
+                Products
+              </h2>
+              <div className="grid grid-cols-2 bg-[#FFFFFF] rounded-[4px]">
+                {searchData.map((product, index) => {
+                  const discount = hasDiscount(product);
+                  const currentPrice = getProductPrice(product, "effective");
+                  const originalPrice = discount
+                    ? getProductPrice(product, "marked")
+                    : null;
 
-                return (
-                  <FDKLink
-                    key={index}
-                    action={product.action}
-                    onClick={() =>
-                      redirectToProduct(
-                        product.action?.path || `/product/${product.slug}`
-                      )
-                    }
-                    className="block no-underline py-[10px] px-[12px]"
-                  >
-                    <div className="bg-white">
-                      <div className="relative w-full aspect-square mb-2 bg-gray-100 rounded overflow-hidden">
-                        <FyImage
-                          src={getImage(product)?.url}
-                          alt={getImage(product)?.alt}
-                          sources={[{ width: 300 }]}
-                          globalConfig={globalConfig}
-                          aspectRatio={getProductImgAspectRatio(globalConfig)}
-                        />
-                      </div>
-                      <div className="line-clamp-2 font-poppins font-normal text-[13px] leading-[18.57px] tracking-[0%] text-[#222222]
+                  return (
+                    <FDKLink
+                      key={index}
+                      action={product.action}
+                      onClick={() =>
+                        redirectToProduct(
+                          product.action?.path || `/product/${product.slug}`
+                        )
+                      }
+                      className="block no-underline py-[10px] px-[12px]"
+                    >
+                      <div className="bg-white">
+                        <div className="relative w-full aspect-square mb-2 bg-gray-100 rounded overflow-hidden">
+                          <FyImage
+                            src={getImage(product)?.url}
+                            alt={getImage(product)?.alt}
+                            sources={[{ width: 300 }]}
+                            globalConfig={globalConfig}
+                            aspectRatio={getProductImgAspectRatio(globalConfig)}
+                          />
+                        </div>
+                        <div className="line-clamp-2 font-poppins font-normal text-[13px] leading-[18.57px] tracking-[0%] text-[#222222]
                       ">
-                        {getDisplayData(product)}
-                      </div>
-                      {product.brand?.name && (
-                        <div className="
+                          {getDisplayData(product)}
+                        </div>
+                        {product.brand?.name && (
+                          <div className="
                           font-poppins font-normal text-[13px] leading-[17.33px] tracking-[0%] text-[#595959]
                         ">
-                          {product.brand.name}
+                            {product.brand.name}
+                          </div>
+                        )}
+                        <div className="flex items-center gap-2">
+                          {currentPrice && (
+                            <span className={`font-poppins font-bold text-[13px] leading-[18.57px] tracking-[0%] text-[#222222] ${discount ? styles.discountPrice : ''}
+                          `}>
+                              {currentPrice}
+                            </span>
+                          )}
+                          {originalPrice && (
+                            <span className="font-poppins font-bold text-[13px] leading-[18.57px] tracking-[0%] text-[#595959] line-through">
+                              {originalPrice}
+                            </span>
+                          )}
                         </div>
-                      )}
-                      <div className="flex items-center gap-2">
-                        {currentPrice && (
-                          <span className="font-poppins font-bold text-[13px] leading-[18.57px] tracking-[0%] text-[#DD3300]
-                          ">
-                            {currentPrice}
-                          </span>
-                        )}
-                        {originalPrice && (
-                          <span className="font-poppins font-bold text-[13px] leading-[18.57px] tracking-[0%] text-[#595959]">
-                            {originalPrice}
-                          </span>
-                        )}
                       </div>
-                    </div>
-                  </FDKLink>
-                );
-              })}
-            </div>
+                    </FDKLink>
+                  );
+                })}
+              </div>
 
-            {searchData?.length > 0 && totalCount > 4 && (
-              <div className="mt-6 text-center">
+              {
+                collectionsData.length > 0 && (
+                  <>
+                    <h2 className="font-poppins font-semibold text-[13px] leading-[17.33px] text-[#595959] py-[10px] text-center">
+                      Collections
+                    </h2>
+                    <div className="flex flex-col items-start bg-[#FFFFFF] rounded-[4px] w-full">
+                      {collectionsData.map((collection, index) => (
+                        <FDKLink
+                          key={index}
+                          action={collection.action}
+                          onClick={() =>
+                            redirectToProduct(
+                              collection.action?.path || `/collection/${collection.slug}`
+                            )
+                          }
+                          className="block no-underline py-[6px] px-[12px] w-full box-border"
+                          style={{
+                            boxShadow: index < collectionsData.length - 1 ? 'inset 0 -1px #e1e3e5' : 'none'
+                          }}>
+                          <div className="font-poppins font-normal text-[13px] leading-[18.57px] tracking-[0%] text-[#222222] w-full">
+                            {collection.display}
+                          </div>
+                        </FDKLink>
+                      ))}
+                    </div>
+                  </>
+                )
+              }
+            </div>
+            {searchData?.length > 0 && (
+              <div className="text-center py-[16px] flex justify-center items-center w-full bg-white">
                 <FDKLink
                   to={`/products/?q=${inputValue}`}
                   onClick={() => redirectToProduct()}
                   title={`See all ${totalCount} products`}
-                  className="text-sm font-normal text-gray-800 no-underline hover:text-gray-700 inline-flex items-center gap-1"
+                  className="flex justify-center items-center gap-[10px]"
                 >
-                  <span>View all results</span>
-                  <span>→</span>
+                  <span className="levisons-dark-400 ">View all results</span>
+                  <RightBlackIcon />
                 </FDKLink>
               </div>
             )}
           </div>
+
+
         ) : inputValue.length > 0 && !showSearchSuggestions ? (
           // Loading state
-          <div className="p-4 text-center text-gray-500">
+          <div className="p-4 text-center text-gray-500 h-full">
             {t("resource.common.loading")}
           </div>
         ) : inputValue.length > 0 &&
           searchData.length === 0 &&
           showSearchSuggestions ? (
           // No results
-          <div className="p-4 text-center">
+          <div className="p-4 text-center h-full">
             <div className="mb-4">
               Sorry, nothing found for <strong>{inputValue}</strong>
             </div>
-            <FDKLink
+            {/* <FDKLink
               to="/products"
               onClick={() => redirectToProduct("/products")}
               className="inline-block px-4 py-2 bg-gray-900 text-white rounded no-underline"
             >
               SEE ALL PRODUCTS →
-            </FDKLink>
+            </FDKLink> */}
           </div>
         ) : null}
       </div>

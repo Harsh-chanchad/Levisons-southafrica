@@ -625,6 +625,10 @@ function Navigation({
           <MobileSearchModal
             isOpen={showSearchModal}
             onClose={() => setShowSearchModal(false)}
+            onBackToSidebar={() => {
+              setShowSearchModal(false);
+              setShowSidebar(true);
+            }}
             fpi={fpi}
             globalConfig={globalConfig}
             screen="mobile"

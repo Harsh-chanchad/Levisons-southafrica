@@ -214,11 +214,11 @@ function Search({
       .then((res) => {
         const { items } = res?.data?.searchProduct || {};
         const filteredCollections = items
-          ?.filter((item) => 
-          //   item.type === "brand" 
-          // || 
-          // item.type === "category"
-          //  ||
+          ?.filter((item) =>
+            //   item.type === "brand" 
+            // || 
+            // item.type === "category"
+            //  ||
             item.type === "collection"
           )
           ?.map((item) => ({
@@ -230,7 +230,7 @@ function Search({
       .finally(() => { });
   };
 
-  
+
   const groupedCollections = collectionsData.reduce((acc, item) => {
     if (!acc[item.type]) acc[item.type] = [];
     acc[item.type].push(item);
@@ -361,7 +361,7 @@ function Search({
             <div className={styles.search__input}>
               <input
                 ref={inputRef}
-                className={`${styles["search__input--text"]} ${isSearchFocused ? styles["search__input--removeSpace"] : ""}`.trim()}
+                className={`${styles["search__input--text"]}`}
                 type="text"
                 id="searchInput"
                 autoComplete="off"
@@ -374,7 +374,7 @@ function Search({
                 onKeyUp={(e) =>
                   e.key === "Enter" &&
                   e.target?.value &&
-                  redirectToProduct(`/products/?q=${e.target?.value}`)
+                  redirectToProduct(`/ products /? q = ${e.target?.value}`)
                 }
                 onFocus={() => {
                   setIsSearchFocused(true);
@@ -409,23 +409,24 @@ function Search({
               >
                 {t("resource.facets.search")}
               </label> */}
+              <div className="flex flex-row gap-2 absolute right-0 top-[50%] z-10 translate-y-[-50%]">
+                {
+                  searchText?.length > 0 && (
+                    <span className="text-[14px] font-normal leading-[18px] text-[#000000] cursor-pointer" onClick={clearSearchInput}>
+                      Clear
+                    </span>
+                  )}
+
+                {showCloseButton && (
+                  <CloseIcon
+                    className={styles["search--closeIcon"]}
+                    onClick={closeSearch}
+                  />
+                )}
+              </div>
+
             </div>
 
-            <div className="flex flex-row gap-2">
-              {
-                searchText?.length > 0 && (
-              <span className="text-[14px] font-normal leading-[18px] text-[#000000] cursor-pointer" onClick={clearSearchInput}>
-                Clear
-              </span>
-              )}
-
-            {showCloseButton && (
-              <CloseIcon
-                className={styles["search--closeIcon"]}
-                onClick={closeSearch}
-              />
-            )}
-            </div>
 
             {/* Recent Searches - Show when input is empty */}
             {showSearch && recentSearches.length > 0 && !hasInputValue && (!searchText || searchText.length === 0) && (
@@ -457,36 +458,36 @@ function Search({
 
             {/* Search Results - Show when user has typed */}
             {showSearch && (hasInputValue || searchText?.length > 0) && (
-            <div
-              className={`flex justify-center items-center ${styles.search__suggestions}`}
-              style={{ display: searchText?.length > 2 ? "block" : "none" }}
-            >
-              <div className={`${styles["search__suggestions--products"]} flex flex-row justify-between items-stretch`}>
-                {showSearchSuggestions ? (
-                  <>
-                    <SideBarCollection
-                      groupedCollections={groupedCollections}
-                      redirectToProduct={redirectToProduct}
-                    />
-                    <ProductRenderingSection
-                      searchData={searchData}
-                      totalCount={totalCount}
-                      searchText={searchText}
-                      collectionsData={collectionsData}
-                      redirectToProduct={redirectToProduct}
-                      getProductSearchSuggestions={getProductSearchSuggestions}
-                      getImage={getImage}
-                      getDisplayData={getDisplayData}
-                      globalConfig={globalConfig}
-                      screen={screen}
-                      fpi={fpi}
-                    />
-                  </>
-                ) : (
-                 <Skeleton />
-                )}
+              <div
+                className={`flex justify-center items-center ${styles.search__suggestions}`}
+                style={{ display: searchText?.length > 2 ? "block" : "none" }}
+              >
+                <div className={`${styles["search__suggestions--products"]} flex flex-row justify-between items-stretch`}>
+                  {showSearchSuggestions ? (
+                    <>
+                      <SideBarCollection
+                        groupedCollections={groupedCollections}
+                        redirectToProduct={redirectToProduct}
+                      />
+                      <ProductRenderingSection
+                        searchData={searchData}
+                        totalCount={totalCount}
+                        searchText={searchText}
+                        collectionsData={collectionsData}
+                        redirectToProduct={redirectToProduct}
+                        getProductSearchSuggestions={getProductSearchSuggestions}
+                        getImage={getImage}
+                        getDisplayData={getDisplayData}
+                        globalConfig={globalConfig}
+                        screen={screen}
+                        fpi={fpi}
+                      />
+                    </>
+                  ) : (
+                    <Skeleton />
+                  )}
+                </div>
               </div>
-            </div>
             )}
           </div>
         </motion.div>
@@ -498,146 +499,3 @@ function Search({
 export default Search;
 
 
-// <div className={styles["search__suggestions--products"]}>
-//   {showSearchSuggestions ? (
-//     <>
-     
-//       {Object.keys(groupedCollections).length > 0 && (
-//         <div className={styles.collectionsSection}>
-//           {Object.entries(groupedCollections).map(
-//             ([type, items]) => (
-//               <div key={type} className={styles.collectionGroup}>
-//                 <div
-//                   className={styles["search__suggestions--title"]}
-//                 >
-//                   {type}
-//                 </div>
-//                 <ul>
-//                   {items.map((item, index) => (
-//                     <li
-//                       key={index}
-//                       className={
-//                         styles["search__suggestions--item"]
-//                       }
-//                     >
-//                       <FDKLink
-//                         action={item.action}
-//                         className={styles.linkButton}
-//                         title={item.display}
-//                         onClick={() =>
-//                           redirectToProduct(
-//                             item.action?.path || "/"
-//                           )
-//                         }
-//                       >
-//                         {item.display}
-//                       </FDKLink>
-//                     </li>
-//                   ))}
-//                 </ul>
-//               </div>
-//             )
-//           )}
-//         </div>
-//       )}
-
-//       {searchData?.length > 0 && (
-//         <>
-//           <div
-//             className={`b1 ${styles["search__suggestions--title"]} fontBody`}
-//           >
-//             Products
-//           </div>
-//           <ul>
-//             {getProductSearchSuggestions(searchData)?.map(
-//               (product, index) => {
-//                 const productUrl = `/product/${product.slug}`;
-//                 return (
-//                   <FDKLink
-//                     key={index}
-//                     action={product.action}
-//                     onClick={() =>
-//                       redirectToProduct(
-//                         product.action?.path ||
-//                         `/product/${product.slug}`
-//                       )
-//                     }
-//                     className={
-//                       styles["search__suggestions--item-link"]
-//                     }
-//                   >
-//                     <li
-//                       className={`${styles["search__suggestions--item"]} ${styles.flexAlignCenter}`}
-//                     >
-//                       <div className={styles.productThumb}>
-//                         <FyImage
-//                           src={getImage(product)?.url}
-//                           alt={getImage(product)?.alt}
-//                           sources={[{ width: 100 }]}
-//                           globalConfig={globalConfig}
-//                           aspectRatio={getProductImgAspectRatio(
-//                             globalConfig
-//                           )}
-//                         />
-//                       </div>
-//                       <div
-//                         className={`${styles.productTitle} b1 ${styles.fontBody}`}
-//                       >
-//                         {getDisplayData(product)}
-//                       </div>
-//                     </li>
-//                   </FDKLink>
-//                 );
-//               }
-//             )}
-//           </ul>
-//         </>
-//       )}
-//       {searchData?.length > 0 && totalCount > 4 && (
-//         <div className={styles["search__suggestions--button"]}>
-//           <FDKLink
-//             to={`/products/?q=${searchText}`}
-//             onClick={() => redirectToProduct()}
-//             className="btnLink fontBody"
-//             title={`See all ${totalCount} products`}
-//           >
-//             <span>SEE ALL {totalCount} PRODUCTS</span>
-//           </FDKLink>
-//         </div>
-//       )}
-      
-//       {searchData?.length === 0 &&
-//         collectionsData?.length === 0 && (
-//           <ul>
-//             <li
-//               className={`${styles.flexAlignCenter} ${styles.noResult} fontBody`}
-//             >
-//               <ul className={styles.noResultContainer}>
-//                 <li className={styles.noResultMessage}>
-//                   <div>
-//                     Sorry, nothing found for{" "}
-//                     <strong>{searchText}</strong>
-//                   </div>
-
-//                   <FDKLink
-//                     to="/products"
-//                     onClick={() => redirectToProduct("/products")}
-//                     className={`${styles.noResultLink} btnPrimary `}
-//                     title="See all products"
-//                   >
-//                     SEE ALL PRODUCTS &rarr;
-//                   </FDKLink>
-//                 </li>
-//               </ul>
-//             </li>
-//           </ul>
-//         )}
-//     </>
-//   ) : (
-//     <div
-//       className={`${styles["search__suggestions--item"]} ${styles.fontBody}`}
-//     >
-//       {t("resource.common.loading")}
-//     </div>
-//   )}
-// </div>

@@ -104,7 +104,7 @@ const ProductRenderingSection = ({
                                     </div>
                                 </div>
                                 <div className="flex-1 min-w-0">
-                                    <div className="text-[14.5px] leading-[20.71px] font-poppins font-normal text-[#222222] tracking-[0%]">
+                                    <div className="text-[13.5px] leading-[20.71px] font-poppins font-normal text-[#222222] tracking-[0%]">
                                         {getDisplayData(product)}
                                     </div>
                                     {product.brand?.name && (
@@ -114,12 +114,12 @@ const ProductRenderingSection = ({
                                     )}
                                     <div className="flex items-center gap-2">
                                         {currentPrice && (
-                                            <span className="text-[14.5px] leading-[19.33px] font-poppins font-bold text-[#DD3300] tracking-[0%]">
+                                            <span className={`text-[13.5px] leading-[19.33px] font-poppins font-bold tracking-[0%] ${styles.currentPrice} ${discount ? styles.discountPrice : ''}`}>
                                                 {currentPrice}
                                             </span>
                                         )}
                                         {originalPrice && (
-                                            <span className="text-[14.5px] leading-[20.71px] font-poppins font-bold text-[#595959] tracking-[0%] line-through">
+                                            <span className="text-[13.5px] leading-[20.71px] font-poppins font-bold text-[#595959] tracking-[0%] line-through">
                                                 {originalPrice}
                                             </span>
                                         )}
