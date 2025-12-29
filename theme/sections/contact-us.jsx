@@ -114,7 +114,6 @@ function Component({ props = {} }) {
       );
     }
   };
-  console.log(pageConfig, "pageConfig");
 
   return (
     <ContactPage

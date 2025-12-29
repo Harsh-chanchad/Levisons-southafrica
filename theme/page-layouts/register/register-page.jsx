@@ -51,8 +51,6 @@ function Register({
   const privacyPolicyUrl = props?.pageConfig?.privacy_policy_url;
   const termsOfServiceUrl = props?.pageConfig?.terms_of_service_url;
 
-  console.log("privacyPolicyUrl", privacyPolicyUrl);
-  console.log("termsOfServiceUrl", termsOfServiceUrl);
 
   const validateEmail = (value) => {
     if ((isEmail && emailLevel === "hard") || value) {
