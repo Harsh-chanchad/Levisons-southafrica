@@ -374,7 +374,7 @@ function Search({
                 onKeyUp={(e) =>
                   e.key === "Enter" &&
                   e.target?.value &&
-                  redirectToProduct(`/ products /? q = ${e.target?.value}`)
+                  redirectToProduct(`/products/?q=${encodeURIComponent(e.target.value.trim())}`)
                 }
                 onFocus={() => {
                   setIsSearchFocused(true);
