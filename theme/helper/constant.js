@@ -19,13 +19,13 @@ export const ALL_PROFILE_MENU = [
     link: "/profile/orders",
     disabled_cart: false,
   },
-  {
-    key: "phone",
-    icon: "call",
-    display: "Phone Number",
-    link: "/profile/phone",
-    disabled_cart: true,
-  },
+  // {
+  //   key: "phone",
+  //   icon: "call",
+  //   display: "Phone Number",
+  //   link: "/profile/phone",
+  //   disabled_cart: true,
+  // },
   {
     key: "email",
     icon: "email",
@@ -41,20 +41,20 @@ export const ALL_PROFILE_MENU = [
     link: "/profile/address",
     disabled_cart: false,
   },
-  {
-    key: "card",
-    icon: "card",
-    display: "My Cards",
-    link: "/profile/my-cards",
-    disabled_cart: false,
-  },
-  {
-    key: "reward_points",
-    icon: "refernearn",
-    display: "Refer and Earn",
-    link: "/profile/refer-earn",
-    disabled_cart: false,
-  },
+  // {
+  //   key: "card",
+  //   icon: "card",
+  //   display: "My Cards",
+  //   link: "/profile/my-cards",
+  //   disabled_cart: false,
+  // },
+  // {
+  //   key: "reward_points",
+  //   icon: "refernearn",
+  //   display: "Refer and Earn",
+  //   link: "/profile/refer-earn",
+  //   disabled_cart: false,
+  // },
 ];
 
 export const GENDER_OPTIONS = [

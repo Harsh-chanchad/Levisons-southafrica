@@ -756,3 +756,39 @@ export function roundToDecimals(number, decimalPlaces = 2) {
   const factor = Math.pow(10, decimalPlaces);
   return Math.round(number * factor) / factor;
 }
+
+export function deepEqual(obj1, obj2) {
+  // Check if both objects are the same reference
+  if (obj1 === obj2) {
+    return true;
+  }
+
+  // Check if both are objects and not null
+  if (
+    typeof obj1 !== "object" ||
+    obj1 === null ||
+    typeof obj2 !== "object" ||
+    obj2 === null
+  ) {
+    return false;
+  }
+
+  // Get the keys of both objects
+  let keys1 = Object.keys(obj1);
+  let keys2 = Object.keys(obj2);
+
+  // Check if both objects have the same number of keys
+  if (keys1.length !== keys2.length) {
+    return false;
+  }
+
+  // Check if all keys and their values are the same
+  for (let key of keys1) {
+    // Recursively check for nested objects
+    if (!keys2.includes(key) || !deepEqual(obj1[key], obj2[key])) {
+      return false;
+    }
+  }
+
+  return true;
+}

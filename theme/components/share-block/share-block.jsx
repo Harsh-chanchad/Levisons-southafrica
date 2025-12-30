@@ -2,7 +2,9 @@ import React from "react";
 import styles from "./share-block.less";
 import { copyToClipboard } from "../../helper/utils";
 import { useSnackbar } from "../../helper/hooks";
-import SvgWrapper from "../core/svgWrapper/SvgWrapper";
+import CopyLinkIcon from "../../assets/images/copy-link.svg";
+import GmailIcon from "../../assets/images/gmail.svg";
+import WhatsappShareIcon from "../../assets/images/wattsapp-share.svg";
 
 function ShareBlock({ shareUrl, shareDescription }) {
     const { showSnackbar } = useSnackbar();
@@ -44,7 +46,7 @@ function ShareBlock({ shareUrl, shareDescription }) {
                 aria-label={"Copy link"}
                 title={"Copy link"}
             >
-                <SvgWrapper svgSrc="copy-link" className={styles.shareIcon} />
+                <CopyLinkIcon />
             </button>
             <button
                 type="button"
@@ -53,7 +55,7 @@ function ShareBlock({ shareUrl, shareDescription }) {
                 aria-label="Share via Email"
                 title="Share via Email"
             >
-                <SvgWrapper svgSrc="gmail" className={styles.shareIcon} />
+                <GmailIcon />
             </button>
             <button
                 type="button"
@@ -62,7 +64,7 @@ function ShareBlock({ shareUrl, shareDescription }) {
                 aria-label="Share on WhatsApp"
                 title="Share on WhatsApp"
             >
-                <SvgWrapper svgSrc="whatsapp" className={styles.shareIcon} />
+                <WhatsappShareIcon />
             </button>
         </div>
     );
