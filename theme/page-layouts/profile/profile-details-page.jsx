@@ -1,6 +1,6 @@
 import React from "react";
-import ProfileDetails from "@gofynd/theme-template/pages/profile";
-import "@gofynd/theme-template/pages/profile/profile-details.css";
+import ProfileDetails from "./components/profile-details/profile-details";
+// import "@gofynd/theme-template/pages/profile/profile-details.css";
 import {
   useGlobalStore,
   useGlobalTranslation,
