@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
-import * as styles from "./email.less";
+import styles from "./email.less";
 import AddEmailModal from "../components/add-email-modal/add-email-modal";
 import FyButton from "../../../components/core/fy-button/fy-button";
 import FyInput from "../../../components/core/fy-input/fy-input";

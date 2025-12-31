@@ -4,8 +4,9 @@ import { isLoggedIn } from "../../helper/auth-guard";
 import ProfileRoot from "../../components/profile/profile-root";
 import { useSnackbar } from "../../helper/hooks";
 import { useEmail } from "./useEmail";
-import EmailPage from "@gofynd/theme-template/pages/profile/email";
-import "@gofynd/theme-template/pages/profile/email/email.css";
+import EmailPage from "../../page-layouts/profile/email/email"
+// import EmailPage from "./email/email";
+// import "@gofynd/theme-template/pages/profile/email/email.css";
 import { useGlobalTranslation } from "fdk-core/utils";
 
 function Email({ fpi }) {

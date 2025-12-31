@@ -1,0 +1,69 @@
+@import "../../styles/main.less";
+
+.addressContent {
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  margin-bottom: 12px;
+  border: 1px solid var(--dividerStokes);
+  @media @desktop {
+    border-radius: 8px;
+  }
+  &:last-child {
+    margin-bottom: 0;
+  }
+
+  @media @mobile {
+    border-width: 1px 0 !important;
+  }
+  .addressContentTop {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    .addressContentTopLeft {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      .addressName {
+        color: @levisonsDark;
+        font-style: normal;
+        font-weight: 700;
+        font-size: 14.5px;
+        line-height: 20.71px;
+        align-self: center;
+        line-height: 20.71px;
+      }
+
+      .addressType {
+        padding: 4px 12px;
+        border-radius: 4px;
+        font-size: 13px;
+        line-height: 18px;
+        font-weight: 500;
+        line-height: 20.71px;
+        background-color: @BrandColor;
+        color: @White;
+        @media @tablet {
+          font-size: 12px;
+          line-height: 16px;
+        }
+      }
+    }
+  }
+
+  .addressMid,
+  .phEnd {
+    font-weight: 400;
+    font-size: 13px;
+    line-height: 18px;
+    margin-top: 8px;
+    line-height: 140%;
+    color: @TextBody;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    @media @tablet {
+      font-size: 12px;
+      line-height: 16px;
+    }
+  }
+}

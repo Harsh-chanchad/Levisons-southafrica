@@ -7,10 +7,10 @@ import "@gofynd/theme-template/components/loader/loader.css";
 import { useSnackbar, useAddressFormSchema } from "../../helper/hooks";
 import { capitalize, resetScrollPosition } from "../../helper/utils";
 import styles from "./profile-address-page.less";
-import AddressForm from "@gofynd/theme-template/components/address-form/address-form";
-import AddressItem from "@gofynd/theme-template/components/address-item/address-item";
-import "@gofynd/theme-template/components/address-form/address-form.css";
-import "@gofynd/theme-template/components/address-item/address-item.css";
+import AddressForm from "../../components/address-form/address-form";
+import AddressItem from "../../components/address-item/address-item";
+// import "@gofynd/theme-template/components/address-form/address-form.css";
+// import "@gofynd/theme-template/components/address-item/address-item.css";
 import useInternational from "../../components/header/useInternational";
 import {
   useNavigate,
@@ -179,7 +179,7 @@ const ProfileAddressPage = ({ fpi }) => {
       } else {
         showSnackbar(
           res?.errors?.[0]?.message ??
-            t("resource.common.address.new_address_creation_failure"),
+          t("resource.common.address.new_address_creation_failure"),
           "error"
         );
       }
@@ -206,7 +206,7 @@ const ProfileAddressPage = ({ fpi }) => {
       } else {
         showSnackbar(
           res?.errors?.[0]?.message ??
-            t("resource.common.address.address_update_failure"),
+          t("resource.common.address.address_update_failure"),
           "error"
         );
       }
@@ -275,7 +275,7 @@ const ProfileAddressPage = ({ fpi }) => {
         } else {
           showSnackbar(
             res?.errors?.[0]?.message ||
-              t("resource.common.address.pincode_verification_failure"),
+            t("resource.common.address.pincode_verification_failure"),
             "error"
           );
           data.showError = true;
@@ -355,7 +355,7 @@ const ProfileAddressPage = ({ fpi }) => {
           currency: countryInfo.currency.code,
         });
       }
-    } catch (error) {}
+    } catch (error) { }
   };
 
   const handleCountrySearch = (event) => {

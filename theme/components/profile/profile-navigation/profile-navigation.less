@@ -46,17 +46,32 @@
           flex: 1;
           min-width: 0;
           .name {
+            font-size: 14.5px;
+            line-height: 20px;
             font-weight: 700;
-            color: @TextHeading;
-            .text-line-clamp(1);
-            min-height: 16px;
+            color: #222222;
+            text-overflow: ellipsis;
+            overflow: hidden;
+            white-space: nowrap;
+            max-width: 100%;
+            @media @tablet {
+              font-size: 13px;
+              line-height: 18px;
+            }
           }
 
           .editLink {
-            font-size: 14px;
-            line-height: 16px;
+            font-size: 13px;
+            line-height: 18px;
             cursor: pointer;
-            color: @ButtonLink;
+            color: #424242;
+            font-weight: 400;
+
+            @media @tablet {
+              font-size: 12px;
+              line-height: 16px;
+              font-weight: 400;
+            }
           }
         }
       }
@@ -65,14 +80,28 @@
         text-transform: uppercase;
         padding: 24px 0 8px;
         font-weight: 700;
+        font-size: 16px;
+        line-height: 22.4px;
+        color: #222222;
+        font-weight: 700;
       }
 
       .nav {
+        font-size: 14.5px;
+        line-height: 20.71px;
+        font-weight: 400;
         display: flex;
         padding: 16px 0;
         align-items: center;
         border-bottom: 1px solid @DividerStokes;
         cursor: pointer;
+        color: #424242;
+        letter-spacing: 0.09px;
+        @media @tablet {
+          font-size: 13px;
+          line-height: 18px;
+          letter-spacing: 0.08px;
+        }
 
         &.selected,
         &:hover {
@@ -99,9 +128,15 @@
         padding: 16px 0;
 
         .signOut {
-          font-weight: 600;
+          font-size: 13px;
+          line-height: 19.5px;
+          font-weight: 400;
+          color: #424242;
+          @media @tablet {
+            font-size: 12px;
+            line-height: 18px;
+          }
           cursor: pointer;
-          color: @ButtonLink;
         }
       }
     }
