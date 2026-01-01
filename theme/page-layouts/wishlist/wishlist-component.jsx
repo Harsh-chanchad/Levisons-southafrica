@@ -5,7 +5,7 @@ import InfiniteLoader from "../../components/infinite-loader/infinite-loader";
 import ProductCard from "../../components/product-card/product-card";
 import { useGlobalTranslation } from "fdk-core/utils";
 import Modal from "../../components/core/modal/modal";
-import AddToCart from "../../page-layouts/plp/Components/add-to-cart/add-to-cart";
+import AddToCartModalDesktop from "../../page-layouts/plp/Components/AddToCartModaldesktop/addToCartModalDesktop";
 import SizeGuide from "../../page-layouts/plp/Components/size-guide/size-guide";
 import { useViewport } from "../../helper/hooks";
 import useWishlistShare from "./useWishlistShare";
@@ -61,8 +61,7 @@ const Wishlist = ({
     fpi,
     productList,
   });
-  console.log("shareLink", shareLink);
-  console.log("shareDescription", shareDescription);
+
   if (!productList?.length) {
     return <EmptyStateComponent />;
   }
@@ -162,7 +161,7 @@ const Wishlist = ({
             }
             closeDialog={restAddToModalProps?.handleClose}
           >
-            <AddToCart {...restAddToModalProps} globalConfig={globalConfig} />
+            <AddToCartModalDesktop {...restAddToModalProps} globalConfig={globalConfig} />
           </Modal>
           <SizeGuide
             isOpen={showSizeGuide}
@@ -249,6 +248,7 @@ const WishlistProductCard = ({
         showAddToCart={showAddToCart}
         actionButtonText={actionButtonText ?? t("resource.common.add_to_cart")}
         handleAddToCart={handleAddToCart}
+        handleDesktopModal={handleAddToCart}
       />
     </FDKLink>
   );
