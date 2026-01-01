@@ -399,6 +399,7 @@ const useWishlistPage = ({ fpi }) => {
     isSharedWishlist,
     onWishlistClick: handleWishlistToggle,
     isLoggedIn,
+    handleDesktopModal: handleDesktopModal,
     followedIdList: useMemo(() => {
       const baseList = wishlistFollowedIdList || [];
       const optimisticArray = Array.from(optimisticFollowedIds);
