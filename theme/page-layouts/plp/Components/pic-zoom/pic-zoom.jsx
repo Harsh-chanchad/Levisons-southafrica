@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import PropTypes from "prop-types";
 import Viewer3D from "../viewer-3d/viewer-3d";
 import FyImage from "../../../../components/core/fy-image/fy-image";
@@ -6,8 +6,13 @@ import SvgWrapper from "../../../../components/core/svgWrapper/SvgWrapper";
 import styles from "./pic-zoom.less";
 import { getProductImgAspectRatio } from "../../../../helper/utils";
 import { useGlobalTranslation } from "fdk-core/utils";
+import useWishlistPage from "../../../../page-layouts/wishlist/useWishlist";
+import { useFPI } from "fdk-core/utils";
+import WishlistIcon from "../../../../assets/images/wishlist";
+import useProductListing from "../../useProductListing";
 
 function PicZoom({
+  product,
   source,
   type,
   alt,
@@ -26,6 +31,17 @@ function PicZoom({
   const [isFrameLoading, setIsFrameLoading] = useState(true);
   const [isMute, setIsMute] = useState(true);
   const [showReplayButton, setShowReplayButton] = useState(false);
+
+
+  const fpi = useFPI();
+  const { followedIdList, onWishlistClick } = useWishlistPage({ fpi });
+  const isFollowed = useMemo(() => followedIdList.includes(product?.uid), [followedIdList, product?.uid]);
+
+  const handleWishlistClick = (e) => {
+    e.stopPropagation();
+    e.preventDefault();
+    onWishlistClick({ product, isFollowed, fromWishlist: true });
+  };
 
   useEffect(() => {
     setImageFullyLoaded(true);
@@ -122,6 +138,16 @@ function PicZoom({
               isFixedAspectRatio={true}
               backgroundColor={globalConfig?.img_container_bg}
             />
+          )}
+          {true && (
+            <button
+              type="button"
+              aria-label={t("resource.common.breadcrumb.wishlist")}
+              className={`${styles.wishlistIcon} ${isFollowed ? styles.activeWishlist : ""}`}
+              onClick={handleWishlistClick}
+            >
+              <WishlistIcon isActive={isFollowed} />
+            </button>
           )}
         </div>
       )}

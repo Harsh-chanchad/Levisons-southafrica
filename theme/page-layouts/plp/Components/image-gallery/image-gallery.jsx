@@ -126,6 +126,7 @@ function ImageGallery({
           }
           <div className={styles.imageBox}>
             <PicZoom
+              product={product}
               customClass={styles.imageItem}
               source={src}
               type={type}

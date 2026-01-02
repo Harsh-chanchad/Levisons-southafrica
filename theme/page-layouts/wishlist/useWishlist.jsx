@@ -191,6 +191,54 @@ const useWishlistPage = ({ fpi }) => {
     }
   }, [isSharedWishlist, sharedProductUids.join(",")]);
 
+  // Sync wishListData when global FOLLOWED_LIST changes (e.g., when product is removed from modal)
+  // This ensures that if a product is removed via the modal, it stays removed after modal closes
+  useEffect(() => {
+    if (isSharedWishlist || !followedlList?.items) {
+      return;
+    }
+
+    const globalWishlistUids = new Set(
+      followedlList.items.map((item) => item.uid?.toString())
+    );
+
+    // Remove products from wishListData that are no longer in the global wishlist
+    if (wishListData?.items?.length) {
+      const productsToRemove = wishListData.items.filter(
+        (product) => !globalWishlistUids.has(product.uid?.toString())
+      );
+
+      if (productsToRemove.length > 0) {
+        setWishListData((prevState) => {
+          const updatedItems = prevState.items.filter((product) =>
+            globalWishlistUids.has(product.uid?.toString())
+          );
+
+          return {
+            ...prevState,
+            items: updatedItems,
+            page: {
+              ...prevState.page,
+              item_total: Math.max(
+                (prevState.page?.item_total || 0) - productsToRemove.length,
+                0
+              ),
+            },
+          };
+        });
+
+        // Also remove from hiddenProducts since they're now permanently removed
+        productsToRemove.forEach((product) => {
+          setHiddenProducts((prev) => {
+            const newSet = new Set(prev);
+            newSet.delete(product.uid);
+            return newSet;
+          });
+        });
+      }
+    }
+  }, [followedlList?.items, isSharedWishlist]);
+
   const EmptyStateComponent = () => (
     <EmptyState
       title={t("resource.wishlist.no_product_in_wishlist")}
@@ -297,7 +345,7 @@ const useWishlistPage = ({ fpi }) => {
     }
   };
 
-  const handleWishlistToggle = (data) => {
+  const handleWishlistToggle = async (data) => {
     if (!isLoggedIn) {
       openLogin();
       return;
@@ -321,8 +369,9 @@ const useWishlistPage = ({ fpi }) => {
         handleConfirmRemove(product);
       });
     } else {
-      toggleWishlist(data);
+      await toggleWishlist(data);
     }
+    await fetchProducts();
   };
 
   const handleRemoveClick = ({ product }, index) => {
@@ -344,6 +393,47 @@ const useWishlistPage = ({ fpi }) => {
     removeFromWishlist(product, true, handleUndo, () => {
       handleConfirmRemove(product);
     });
+  };
+
+  // Handler for removing from wishlist when called from modal
+  // This ensures the wishlist page's local state is updated when product is removed from modal
+  const handleRemoveFromWishlistModal = async (product) => {
+    if (!product?.uid || isSharedWishlist) {
+      return;
+    }
+
+    // Optimistically update UI - hide the product immediately
+    setHiddenProducts((prev) => new Set(prev).add(product.uid));
+
+    if (product?.uid) {
+      setOptimisticFollowedIds((prev) => {
+        const newSet = new Set(prev);
+        newSet.delete(product.uid);
+        return newSet;
+      });
+    }
+
+    // Remove from wishlist API call
+    try {
+      await removeFromWishlist(product, true);
+      // After successful removal, update local state to remove from wishListData
+      // This ensures the product stays removed even after modal closes
+      handleConfirmRemove(product);
+    } catch (error) {
+      // On error, revert optimistic update
+      setHiddenProducts((prev) => {
+        const newSet = new Set(prev);
+        newSet.delete(product.uid);
+        return newSet;
+      });
+      if (product?.uid) {
+        setOptimisticFollowedIds((prev) => {
+          const newSet = new Set(prev);
+          newSet.add(product.uid);
+          return newSet;
+        });
+      }
+    }
   };
 
   const imgSrcSet = useMemo(() => {
@@ -390,7 +480,10 @@ const useWishlistPage = ({ fpi }) => {
     onLoadMore: isSharedWishlist ? () => { } : handleLoadmore,
     EmptyStateComponent,
     onRemoveClick: handleRemoveClick,
-    addToCartModalProps,
+    addToCartModalProps: {
+      ...addToCartModalProps,
+      onRemoveFromWishlist: handleRemoveFromWishlistModal,
+    },
     showAddToCart:
       !isInternational && show_add_to_cart && !globalConfig?.disable_cart,
     actionButtonText: card_cta_text,
