@@ -1,6 +1,8 @@
 import loadable from '@loadable/component';
 import React from "react";
 
+const AboutUsSectionChunk = loadable(() => import(/* webpackChunkName:"AboutUsSectionChunk" */ './about-us.jsx'));
+
 const ApplicationBannerSectionChunk = loadable(() => import(/* webpackChunkName:"ApplicationBannerSectionChunk" */ './application-banner.jsx'));
 
 const BlogSectionChunk = loadable(() => import(/* webpackChunkName:"BlogSectionChunk" */ './blog.jsx'));
@@ -57,6 +59,8 @@ const MultiCollectionProductListSectionChunk = loadable(() => import(/* webpackC
 
 const OrderDetailsSectionChunk = loadable(() => import(/* webpackChunkName:"OrderDetailsSectionChunk" */ './order-details.jsx'));
 
+const PrivacyPolicySectionChunk = loadable(() => import(/* webpackChunkName:"PrivacyPolicySectionChunk" */ './privacy-policy.jsx'));
+
 const ProductDescriptionSectionChunk = loadable(() => import(/* webpackChunkName:"ProductDescriptionSectionChunk" */ './product-description.jsx'));
 
 const ProductListingSectionChunk = loadable(() => import(/* webpackChunkName:"ProductListingSectionChunk" */ './product-listing.jsx'));
@@ -78,7 +82,9 @@ const TrustMarkerSectionChunk = loadable(() => import(/* webpackChunkName:"Trust
 
 const getbundle = (type) => {
         switch(type) {
-            case 'application-banner':
+            case 'about-us':
+            return (props) => <AboutUsSectionChunk {...props}/>;
+        case 'application-banner':
             return (props) => <ApplicationBannerSectionChunk {...props}/>;
         case 'blog':
             return (props) => <BlogSectionChunk {...props}/>;
@@ -134,6 +140,8 @@ const getbundle = (type) => {
             return (props) => <MultiCollectionProductListSectionChunk {...props}/>;
         case 'order-details':
             return (props) => <OrderDetailsSectionChunk {...props}/>;
+        case 'privacy-policy':
+            return (props) => <PrivacyPolicySectionChunk {...props}/>;
         case 'product-description':
             return (props) => <ProductDescriptionSectionChunk {...props}/>;
         case 'product-listing':
@@ -159,7 +167,8 @@ const getbundle = (type) => {
 
 
 export default {
-            'application-banner': { ...ApplicationBannerSectionChunk, Component: getbundle('application-banner') },
+            'about-us': { ...AboutUsSectionChunk, Component: getbundle('about-us') },
+        'application-banner': { ...ApplicationBannerSectionChunk, Component: getbundle('application-banner') },
         'blog': { ...BlogSectionChunk, Component: getbundle('blog') },
         'brand-assurances': { ...BrandAssurancesSectionChunk, Component: getbundle('brand-assurances') },
         'brand-listing': { ...BrandListingSectionChunk, Component: getbundle('brand-listing') },
@@ -187,6 +196,7 @@ export default {
         'media-with-text': { ...MediaWithTextSectionChunk, Component: getbundle('media-with-text') },
         'multi-collection-product-list': { ...MultiCollectionProductListSectionChunk, Component: getbundle('multi-collection-product-list') },
         'order-details': { ...OrderDetailsSectionChunk, Component: getbundle('order-details') },
+        'privacy-policy': { ...PrivacyPolicySectionChunk, Component: getbundle('privacy-policy') },
         'product-description': { ...ProductDescriptionSectionChunk, Component: getbundle('product-description') },
         'product-listing': { ...ProductListingSectionChunk, Component: getbundle('product-listing') },
         'raw-html': { ...RawHtmlSectionChunk, Component: getbundle('raw-html') },

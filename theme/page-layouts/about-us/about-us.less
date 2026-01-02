@@ -1,0 +1,70 @@
+@import "../../styles/main.less";
+
+.wrapper {
+    margin-top: 36px;
+    margin-bottom: 36px;
+    margin-left: 88px;
+    margin-right: 88px;
+    opacity: 1;
+    background-color: #FFFFFF;
+    box-sizing: border-box;
+
+    @media screen and (min-width: 769px) and (max-width: 871px) {
+        margin-top: 20px;
+        margin-left: 16px;
+        margin-right: 16px;
+        margin-bottom: 21px;
+    }
+}
+
+.textContainer{
+    display: flex;
+    align-items: center;
+    width: 100%;
+
+    @media screen and (min-width: 769px) and (max-width: 871px) {
+        width: auto;
+    }
+
+}
+
+.heading {
+    position: static;
+    font-family: @HeadingFontFamily;
+    font-weight: 400;
+    font-size: 87px;
+    font-style: normal;
+    line-height: 108.75px;
+    color: #424242;
+    width: 100%;
+    text-box-trim: none;
+    letter-spacing: normal;
+    vertical-align: middle;
+
+    @media screen and (min-width: 769px) and (max-width: 871px) {
+        font-size: 50px;
+        width: auto;
+    }
+}
+
+.emptyState {
+    margin: 0;
+    font-size: 14px;
+    line-height: 20px;
+    color: @TextLabel;
+}
+
+// Targets only mobile devices
+@media screen and (max-width: 768px) {
+    .wrapper {
+        margin: 22px 16px; 
+        width: auto;       
+        padding: 0;
+    }
+
+    .heading {
+        font-size: 49px;   
+        line-height: 61.25px;  
+        width: 100%;       
+    }
+}
