@@ -16,7 +16,38 @@
   &__icon {
     width: 16px;
     height: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+
+    svg {
+      width: 100%;
+      height: 100%;
+      transition: transform 1s ease;
+      transform-origin: center center;
+      display: block;
+    }
   }
+
+  &__iconOpen {
+    svg {
+      transform: rotate(180deg);
+      transform-origin: center center;
+    }
+  }
+
+  &__content {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+    padding-bottom: 0;
+
+    &.accordion__contentOpen {
+      max-height: 2000px;
+    }
+  }
+
 
   .accordionHead {
     padding: 14px 0;

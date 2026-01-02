@@ -10,7 +10,18 @@ export function Component({ props = {} }) {
     "";
 
   return (
-      <ShippingPage title={heading} content={content} />
+    <>
+      <style
+          dangerouslySetInnerHTML={{
+            __html: `
+              .fdk-theme-outlet {
+                  min-height: max-content !important;
+              }
+              `
+          }}
+        />
+        <ShippingPage title={heading} content={content} />
+    </>
   );
 }
 

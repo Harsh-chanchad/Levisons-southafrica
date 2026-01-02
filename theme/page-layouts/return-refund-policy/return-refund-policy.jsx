@@ -1,5 +1,6 @@
 import React from "react";
 import styles from "./return-refund-policy.less"
+import { motion } from "framer-motion";
 
 function ReturnrefundPage({ title = "Return / Refund Policy", content = "" }) {
   const safeContent = (() => {
@@ -17,22 +18,64 @@ function ReturnrefundPage({ title = "Return / Refund Policy", content = "" }) {
     return "";
   })();
 
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: {
+        duration: 0.4,
+        ease: "easeOut",
+        staggerChildren: 0.15,
+      },
+    },
+  };
+
+  const headingVariants = {
+    hidden: { opacity: 0, y: 30 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: {
+        duration: 1.3,
+        ease: [0.25, 0.1, 0.25, 1],
+      },
+    },
+  };
+
+  const contentVariants = {
+    hidden: { opacity: 0, y: 30 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: {
+        duration: 1.3,
+        ease: [0.25, 0.1, 0.25, 1],
+      },
+    },
+  };
+
   return (
-    <div className={styles.wrapper}>
-      <div className={styles.textContainer}>
-          <h2 className={styles.heading}>{title}</h2>
-      </div>
-    
-      <div>
-          {safeContent ? (
-            <div
-              dangerouslySetInnerHTML={{ __html: safeContent }}
-            />
-          ) : (
-            <p className={styles.emptyState}>Content will appear here.</p>
-          )}
-        </div>
-    </div>
+    <motion.div
+      className={styles.wrapper}
+      variants={containerVariants}
+      initial="hidden"
+      animate="visible"
+    >
+      <motion.div
+        className={styles.textContainer}
+        variants={headingVariants}
+      >
+        <h2 className={styles.heading}>{title}</h2>
+      </motion.div>
+
+      <motion.div variants={contentVariants}>
+        {safeContent ? (
+          <div dangerouslySetInnerHTML={{ __html: safeContent }} />
+        ) : (
+          <p className={styles.emptyState}>Content will appear here.</p>
+        )}
+      </motion.div>
+    </motion.div>
   );
 }
 
