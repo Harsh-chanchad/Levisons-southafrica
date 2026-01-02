@@ -1,6 +1,7 @@
-import React, { useEffect, useId } from "react";
+import React, { useEffect, useId, useState } from "react";
 import { useForm } from "react-hook-form";
 import styles from "./verify-both.less";
+import sharedStyles from "../shared-form-styles.less";
 import { useGlobalTranslation } from "fdk-core/utils";
 import ForcedLtr from "../../../components/forced-ltr/forced-ltr";
 
@@ -56,9 +57,11 @@ function VerifyMobile({
   onResendMobileOtpClick = () => { },
 }) {
   const { t } = useGlobalTranslation("translation");
+  const [isOtpFocused, setIsOtpFocused] = useState(false);
   const {
     handleSubmit,
     register,
+    watch,
     formState: { errors, isValid },
     setError,
     clearErrors,
@@ -80,26 +83,48 @@ function VerifyMobile({
     }
   }, [error]);
 
+  const handleOtpChange = () => {
+    if (watch("otp")?.length > 0) {
+      setIsOtpFocused(true);
+    } else {
+      setIsOtpFocused(false);
+    }
+  };
+
   const resendOtp = () => {
     resetField("otp");
+    setIsOtpFocused(false);
     onResendMobileOtpClick();
   };
 
   return (
-    <div className={styles.formWrapper}>
-      <h3 className={styles.header}>{t("resource.auth.verify_mobile")}</h3>
-      <form
-        className={styles.verifyOtpForm}
-        onSubmit={handleSubmit(onVerifyMobileSubmit)}
-      >
-        <div>
-          <p
-            className={styles.otpSentMessage}
-          >{`${t("resource.common.otp_sent_to")}`}{<ForcedLtr text={submittedMobile} />}</p>
-          <div className={styles.inputGroup}>
-            <label className={styles.label} htmlFor={mobileOtpId}>
-              {t("resource.common.enter_otp")}
-            </label>
+    <form
+      className="bg-[#ffffff] lg:p-[50px] md:p-[30px] p-[14px]"
+      onSubmit={handleSubmit(onVerifyMobileSubmit)}
+    >
+      {/* VERIFY MOBILE Title */}
+      <h1 className="font-poppins font-medium text-[13px] md:text-[14.5px] leading-[16.25px] md:leading-[18.13px] tracking-[1.3px] md:tracking-[1.17px] text-center align-middle uppercase text-[#424242] mb-4 md:mb-6">
+        {t("resource.auth.verify_mobile")}
+      </h1>
+
+      <div className="mt-6 mb-4">
+        {/* OTP Sent Message */}
+        <p className="font-poppins font-normal text-[13px] md:text-[14.5px] leading-[19.5px] md:leading-[21.75px] text-center text-[#424242] mb-6">
+          {`${t("resource.common.otp_sent_to")} `}
+          <ForcedLtr text={submittedMobile} />
+        </p>
+
+        {/* OTP Input */}
+        <div className={`mb-5 ${sharedStyles.inputWrapper} ${errors?.root || errors?.otp ? sharedStyles.error : ""}`}>
+          <div className={sharedStyles.inputContainer}>
+            {(isOtpFocused || (watch("otp") && watch("otp") !== "")) && (
+              <label
+                htmlFor={mobileOtpId}
+                className={`${sharedStyles.floatingLabel} ${sharedStyles.floatingLabelActive}`}
+              >
+                {t("resource.common.enter_otp")}
+              </label>
+            )}
             <input
               id={mobileOtpId}
               type="text"
@@ -107,36 +132,55 @@ function VerifyMobile({
               pattern="\d*"
               maxLength={4}
               dir="ltr"
+              placeholder={!(isOtpFocused || (watch("otp") && watch("otp") !== "")) ? t("resource.common.enter_otp") : ""}
+              className={`${sharedStyles.inputField} ${errors?.root || errors?.otp ? sharedStyles.inputError : ""}`}
+              onFocus={() => setIsOtpFocused(true)}
+              onBlur={() => {
+                if (!watch("otp") || watch("otp") === "") {
+                  setIsOtpFocused(false);
+                }
+              }}
+              onChange={() => handleOtpChange()}
               onInput={(e) => {
                 e.target.value = e.target.value
                   .replace(/[^0-9]/g, "")
                   .slice(0, 4);
               }}
               {...register("otp", {
-                validate: (value) => /^[0-9]{4}$/.test(value),
+                validate: (value) => /^[0-9]{4}$/.test(value) || t("resource.common.enter_valid_otp"),
               })}
             />
           </div>
+          {(errors?.root || errors?.otp) && (
+            <p className="text-xs font-normal leading-[140%] mt-2 text-red-500">
+              {errors?.otp?.message || errors?.root?.message}
+            </p>
+          )}
         </div>
-        {errors.root && (
-          <div className={styles.loginAlert}>
-            <span>{errors.root.message}</span>
-          </div>
-        )}
-        <button className={styles.submitBtn} type="submit" disabled={!isValid}>
-          {t("resource.facets.submit_action")}
-        </button>
-      </form>
-      <div className={styles.resendOtpWrapper}>
+      </div>
+
+      {/* Submit Button */}
+      <button
+        className="w-full font-poppins font-medium text-[12px] md:text-[13px] leading-[18px] md:leading-[13px] tracking-[1.08px] md:tracking-[1.17px] text-center align-middle uppercase text-[#424242] bg-white py-[10px] md:py-3 rounded focus:outline-none disabled:bg-[#dde7e8] disabled:text-[#b8b29d] disabled:border-[#f8f8f8] hover:bg-[#4242420d]"
+        style={{ border: "1px solid #424242" }}
+        type="submit"
+        disabled={!isValid}
+      >
+        {t("resource.facets.submit_action")}
+      </button>
+
+      {/* Resend OTP */}
+      <div className="flex items-center justify-center mt-6">
         <button
-          className={styles.resendOtpBtn}
+          className={`${sharedStyles.loginActionButton} bg-transparent border-none font-poppins font-medium text-[12px] md:text-[13px] leading-[18px] md:leading-[19.5px] tracking-[1.08px] md:tracking-[1.17px] text-center align-middle uppercase text-[#424242] cursor-pointer focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed`}
+          type="button"
           onClick={resendOtp}
           disabled={isResendBtnDisabled}
         >
           {`${t("resource.common.resend_otp")}${isResendBtnDisabled ? ` (${mobileOtpResendTime}S)` : ""}`}
         </button>
       </div>
-    </div>
+    </form>
   );
 }
 
@@ -148,10 +192,12 @@ function VerifyEmail({
   onResendEmailOtpClick = () => { },
 }) {
   const { t } = useGlobalTranslation("translation");
+  const [isOtpFocused, setIsOtpFocused] = useState(false);
   const {
     handleSubmit,
     register,
-    formState: { errors },
+    watch,
+    formState: { errors, isValid },
     setError,
     clearErrors,
     resetField,
@@ -172,28 +218,47 @@ function VerifyEmail({
     }
   }, [error]);
 
+  const handleOtpChange = () => {
+    if (watch("otp")?.length > 0) {
+      setIsOtpFocused(true);
+    } else {
+      setIsOtpFocused(false);
+    }
+  };
+
   const resendOtp = () => {
     resetField("otp");
+    setIsOtpFocused(false);
     onResendEmailOtpClick();
   };
 
   return (
-    <div className={styles.formWrapper}>
-      <h3 className={styles.header}>{t("resource.auth.verify_email")}</h3>
-      <form
-        className={styles.verifyOtpForm}
-        onSubmit={handleSubmit(onVerifyEmailSubmit)}
-      >
-        <div>
-          <p
-            className={styles.otpSentMessage}
-          >{`${t("resource.common.otp_sent_to")} ${submittedEmail}`}</p>
-          <div
-            className={`${styles.inputGroup} ${errors?.root || errors?.otp ? styles.error : ""}`}
-          >
-            <label className={styles.label} htmlFor={emailOtpId}>
-              {t("resource.common.enter_otp")}
-            </label>
+    <form
+      className="bg-[#ffffff] lg:p-[50px] md:p-[30px] p-[14px]"
+      onSubmit={handleSubmit(onVerifyEmailSubmit)}
+    >
+      {/* VERIFY EMAIL Title */}
+      <h1 className="font-poppins font-medium text-[13px] md:text-[14.5px] leading-[16.25px] md:leading-[18.13px] tracking-[1.3px] md:tracking-[1.17px] text-center align-middle uppercase text-[#424242] mb-4 md:mb-6">
+        {t("resource.auth.verify_email")}
+      </h1>
+
+      <div className="mt-6 mb-4">
+        {/* OTP Sent Message */}
+        <p className="font-poppins font-normal text-[13px] md:text-[14.5px] leading-[19.5px] md:leading-[21.75px] text-center text-[#424242] mb-6">
+          {`${t("resource.common.otp_sent_to")} ${submittedEmail}`}
+        </p>
+
+        {/* OTP Input */}
+        <div className={`mb-5 ${sharedStyles.inputWrapper} ${errors?.root || errors?.otp ? sharedStyles.error : ""}`}>
+          <div className={sharedStyles.inputContainer}>
+            {(isOtpFocused || (watch("otp") && watch("otp") !== "")) && (
+              <label
+                htmlFor={emailOtpId}
+                className={`${sharedStyles.floatingLabel} ${sharedStyles.floatingLabelActive}`}
+              >
+                {t("resource.common.enter_otp")}
+              </label>
+            )}
             <input
               id={emailOtpId}
               type="text"
@@ -201,6 +266,15 @@ function VerifyEmail({
               pattern="\d*"
               maxLength={4}
               dir="ltr"
+              placeholder={!(isOtpFocused || (watch("otp") && watch("otp") !== "")) ? t("resource.common.enter_otp") : ""}
+              className={`${sharedStyles.inputField} ${errors?.root || errors?.otp ? sharedStyles.inputError : ""}`}
+              onFocus={() => setIsOtpFocused(true)}
+              onBlur={() => {
+                if (!watch("otp") || watch("otp") === "") {
+                  setIsOtpFocused(false);
+                }
+              }}
+              onChange={() => handleOtpChange()}
               onInput={(e) => {
                 e.target.value = e.target.value
                   .replace(/[^0-9]/g, "")
@@ -211,24 +285,36 @@ function VerifyEmail({
                   /^[0-9]{4}$/.test(value) || t("resource.common.enter_valid_otp"),
               })}
             />
-            {errors?.otp && (
-              <p className={styles.loginAlert}>{errors?.otp?.message}</p>
-            )}
           </div>
+          {(errors?.root || errors?.otp) && (
+            <p className="text-xs font-normal leading-[140%] mt-2 text-red-500">
+              {errors?.otp?.message || errors?.root?.message}
+            </p>
+          )}
         </div>
-        <button className={styles.submitBtn} type="submit">
-          <span>{t("resource.facets.submit_action")}</span>
-        </button>
-      </form>
-      <div className={styles.resendOtpWrapper}>
+      </div>
+
+      {/* Submit Button */}
+      <button
+        className="w-full font-poppins font-medium text-[12px] md:text-[13px] leading-[18px] md:leading-[13px] tracking-[1.08px] md:tracking-[1.17px] text-center align-middle uppercase text-[#424242] bg-white py-[10px] md:py-3 rounded focus:outline-none disabled:bg-[#dde7e8] disabled:text-[#b8b29d] disabled:border-[#f8f8f8] hover:bg-[#4242420d]"
+        style={{ border: "1px solid #424242" }}
+        type="submit"
+        disabled={!isValid}
+      >
+        {t("resource.facets.submit_action")}
+      </button>
+
+      {/* Resend OTP */}
+      <div className="flex items-center justify-center mt-6">
         <button
-          className={styles.resendOtpBtn}
+          className={`${sharedStyles.loginActionButton} bg-transparent border-none font-poppins font-medium text-[12px] md:text-[13px] leading-[18px] md:leading-[19.5px] tracking-[1.08px] md:tracking-[1.17px] text-center align-middle uppercase text-[#424242] cursor-pointer focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed`}
+          type="button"
           onClick={resendOtp}
           disabled={isResendBtnDisabled}
         >
           {`${t("resource.common.resend_otp")}${isResendBtnDisabled ? ` (${emailOtpResendTime}S)` : ""}`}
         </button>
       </div>
-    </div>
+    </form>
   );
 }

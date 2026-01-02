@@ -280,14 +280,14 @@ export const useAccounts = ({ fpi }) => {
       registerToken,
       firstName,
       lastName,
-      // gender,
+      gender,
       email,
       consent,
       phone: { countryCode, mobile },
       password,
     } = data;
     const formRegisterRequestSchemaInput = {
-      // gender,
+      gender,
       first_name: firstName,
       last_name: lastName,
       password,

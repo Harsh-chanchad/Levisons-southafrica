@@ -1,8 +1,9 @@
 import React from "react";
 import { useGlobalStore } from "fdk-core/utils";
 import { useAccounts } from "../../helper/hooks";
-import ProfileNavigation from "@gofynd/theme-template/components/profile-navigation/profile-navigation";
-import "@gofynd/theme-template/components/profile-navigation/profile-navigation.css";
+import ProfileNavigation from "../../components/profile/profile-navigation/profile-navigation";
+
+// import "@gofynd/theme-template/components/profile-navigation/profile-navigation.css";
 
 function ProfileRoot({ children, fpi }) {
   const { first_name, last_name, profile_pic_url, user } = useGlobalStore(
@@ -20,6 +21,7 @@ function ProfileRoot({ children, fpi }) {
       userName={userName}
       signOut={signOut}
       userProfilePicUrl={userProfilePicUrl}
+      fpi={fpi}
     >
       {children}
     </ProfileNavigation>

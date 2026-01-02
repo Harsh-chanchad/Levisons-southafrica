@@ -47,7 +47,7 @@
 
 .floatingLabelActive {
   top: -12px;
-  font-size: 11px;
+  font-size: 7px;
   line-height: 18px;
   color: #424242;
   background-color: #ffffff;
@@ -264,4 +264,40 @@
     color: #56ad6a;
     margin: 0;
   }
+}
+
+.customRadio {
+  width: 15px;
+  height: 15px;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  border: 1px solid #424242;
+  border-radius: 50%;
+  position: relative;
+  background-color: transparent;
+  background-image: none;
+  background-size: auto;
+  background-position: initial;
+  background-repeat: initial;
+  outline: none;
+}
+
+.customRadio:checked {
+  border-color: #b0974a !important;
+  background-color: #b0974a !important;
+  background-image: none;
+}
+
+.customRadio:checked::after {
+  content: "";
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  background-color: white;
+  border-radius: 50%;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
 }

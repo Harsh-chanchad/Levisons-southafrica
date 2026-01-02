@@ -45,6 +45,7 @@
       cursor: pointer;
       background-color: @PageBackground;
       border-radius: 4px;
+      border: 1px solid @BrandColor;
       &:hover {
         background-color: @HighlightColor;
       }
@@ -75,27 +76,29 @@
         align-items: center;
         gap: 8px;
         font-size: 16px;
-        font-weight: 600;
+        font-weight: 700;
         line-height: 140%;
-        color: @TextHeading;
+        color: @levisonsDark;
 
         .savedAddress {
-          color: @TextLabel;
-          font-size: 12px;
+          color: @levisonsLightBlack;
+          font-size: 13px;
+          line-height: 18px;
           font-weight: 400;
           line-height: 140%;
         }
       }
 
       .addAddr {
-        color: @ButtonPrimary;
+        color: @levisonsDark;
         cursor: pointer;
         font-weight: 600;
         line-height: 140%;
         text-transform: uppercase;
         display: flex;
         align-items: center;
-        font-size: 12px;
+        font-size: 14.5px;
+        line-height: 20.71px;
         display: flex;
         gap: 4px;
         align-items: center;
@@ -105,7 +108,7 @@
           height: 18px;
 
           path {
-            fill: @ButtonPrimary;
+            fill: @levisonsDark;
           }
         }
       }
@@ -133,7 +136,7 @@
     }
     //  width: calc(100% - 50px);
     &:hover {
-      background: @LightGray;
+      background: #f8f8f8;
     }
     .address {
       padding-top: 10px;
@@ -160,36 +163,73 @@
   justify-content: space-between;
   display: flex;
   width: 100%;
+  gap: 12px;
+  margin-top: 24px;
+
   .btn {
-    padding: 15px;
-    // border-radius: 5px;
+    padding: 18px;
     width: 49%;
-    margin-bottom: 15px;
     border: none;
-    font-weight: bold;
-    background-color: var(--secondaryColor);
-    border-radius: @ButtonRadius;
-    
+    cursor: pointer;
+    transition: all 0.4s;
+    font-family: @FontFamily;
+    font-weight: 500;
+    font-size: 12px;
+    line-height: 100%;
+    letter-spacing: 1.08px;
+    text-align: center;
+    text-transform: uppercase;
+    border-radius: 0 !important;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    @media @tablet {
+      padding: 16px;
+      font-size: 12px;
+    }
   }
+
   .cancelBtn {
-    background-color: @White;
-    color: var(--secondaryColor);
-    border: 1px solid var(--secondaryColor);
+    background-color: transparent;
+    color: #b0974a;
+    border: 1px solid #b0974a;
+
+    &:hover {
+      background-color: rgba(176, 151, 74, 0.1);
+    }
   }
+
   .commonBtn {
     text-align: center;
-    color: @White;
+    color: #ffffff;
     cursor: pointer;
-    background-color: var(--primaryColor);
+    background-color: #b0974a !important;
+    border: 0.8px solid transparent;
+    font-weight: 700;
+
+    &:hover {
+      opacity: 0.9;
+    }
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
   }
 }
 
 .defaultAdd {
   padding: 4px 12px;
   border-radius: 4px;
-  background: @HighlightColor;
-  color: @TextHeading;
-  font-size: 12px;
+  background: @BrandColor;
+  color: @White;
+  font-size: 13px;
+  line-height: 20.71px;
   font-weight: 500;
   line-height: 140%;
+  @media @tablet {
+    font-size: 12px;
+    line-height: 19.5px;
+  }
 }

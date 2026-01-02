@@ -1,14 +1,15 @@
 import React, { useMemo } from "react";
-import styles from "./wishlist.less";
+import styles from "../../styles/wishlist-component.less";
 import { FDKLink } from "fdk-core/components";
 import InfiniteLoader from "../../components/infinite-loader/infinite-loader";
-import Breadcrumb from "../../components/breadcrumb/breadcrumb";
 import ProductCard from "../../components/product-card/product-card";
 import { useGlobalTranslation } from "fdk-core/utils";
 import Modal from "../../components/core/modal/modal";
-import AddToCart from "../../page-layouts/plp/Components/add-to-cart/add-to-cart";
+import AddToCartModalDesktop from "../../page-layouts/plp/Components/AddToCartModaldesktop/addToCartModalDesktop";
 import SizeGuide from "../../page-layouts/plp/Components/size-guide/size-guide";
 import { useViewport } from "../../helper/hooks";
+import useWishlistShare from "./useWishlistShare";
+import ShareBlock from "../../components/share-block/share-block";
 
 const Wishlist = ({
   breadcrumb = [],
@@ -36,12 +37,17 @@ const Wishlist = ({
   showAddToCart = false,
   actionButtonText,
   globalConfig = {},
+  fpi,
+  isSharedWishlist = false,
+  onWishlistClick = () => { },
+  followedIdList: propFollowedIdList,
+  isLoggedIn = false,
 }) => {
-  const { t } = useGlobalTranslation("translation");
-  const countLabel =
-    totalCount > 1 ? `${totalCount} ${t("resource.common.items")}` : "";
+  const countLabel = totalCount > 1 ? `${totalCount}` : "";
 
-  const followedIdList = productList.map((m) => m.uid);
+  const followedIdList = useMemo(() => {
+    return propFollowedIdList || productList.map((m) => m.uid);
+  }, [propFollowedIdList, productList]);
   const isTablet = useViewport(0, 768);
   const {
     handleAddToCart,
@@ -51,22 +57,49 @@ const Wishlist = ({
     ...restAddToModalProps
   } = addToCartModalProps;
 
+  const { shareLink, shareDescription } = useWishlistShare({
+    fpi,
+    productList,
+  });
+
   if (!productList?.length) {
     return <EmptyStateComponent />;
   }
 
   return (
-    <div className={styles.wishlistWrapper}>
+    <div className={styles.wishlistContainer}>
       <div className={styles.contentWrapper}>
-        <div className={styles.breadcrumbWrapper}>
-          <Breadcrumb breadcrumb={breadcrumb} />
-        </div>
-        <div className={styles.titleWrapper}>
-          <h1 className={styles.title}>
-            {title || t("resource.common.breadcrumb.wishlist")}
-          </h1>
-          {countLabel && (
-            <span className={styles.wishlistCount}>{countLabel}</span>
+        <div className={styles.headerWrapper}>
+          <div
+            className={`${styles.titleWrapper} ${isLoggedIn ? styles.loggedIn : ""}`}
+          >
+            <h1 className={styles.title}>
+              {title || "My Wishlist"}
+              {countLabel && (
+                <span className={styles.wishlistCount}>{`(${countLabel})`}</span>
+              )}
+            </h1>
+
+            {/* {!isSharedWishlist && ( */}
+            <div className={styles.shareWrapper}>
+              <ShareBlock
+                shareUrl={shareLink}
+                shareDescription={shareDescription}
+              />
+            </div>
+            {/* )} */}
+          </div>
+          {!isLoggedIn && (
+            <div className={styles.signinCreateText}>
+              You can also{" "}
+              <FDKLink to="/auth/login" className={styles.loginLink}>
+                Sign In
+              </FDKLink>
+              or{"  "}
+              <FDKLink to="/auth/register" className={styles.createAccountLink}>
+                Create An Account
+              </FDKLink>
+            </div>
           )}
         </div>
 
@@ -75,7 +108,14 @@ const Wishlist = ({
           isLoading={isLoading}
           loadMore={onLoadMore}
         >
-          <div className={styles.productGrid}>
+          <div
+            className={styles.productGrid}
+            style={{
+              "--desktop-col": 3,
+              "--tablet-col": 3,
+              "--mobile-col": 2,
+            }}
+          >
             {productList.map((product, index) => (
               <WishlistProductCard
                 key={product?.uid}
@@ -99,6 +139,8 @@ const Wishlist = ({
                   showAddToCart,
                   onRemoveClick,
                   handleAddToCart,
+                  isSharedWishlist,
+                  onWishlistClick,
                 }}
               />
             ))}
@@ -119,7 +161,7 @@ const Wishlist = ({
             }
             closeDialog={restAddToModalProps?.handleClose}
           >
-            <AddToCart {...restAddToModalProps} globalConfig={globalConfig} />
+            <AddToCartModalDesktop {...restAddToModalProps} globalConfig={globalConfig} />
           </Modal>
           <SizeGuide
             isOpen={showSizeGuide}
@@ -152,6 +194,8 @@ const WishlistProductCard = ({
   showAddToCart,
   onRemoveClick = () => { },
   handleAddToCart,
+  isSharedWishlist = false,
+  onWishlistClick = () => { },
 }) => {
   const { t } = useGlobalTranslation("translation");
 
@@ -190,10 +234,11 @@ const WishlistProductCard = ({
         isBrand={isBrand}
         isPrice={isPrice}
         isSaleBadge={isSaleBadge}
-        isWishlistIcon={false}
-        isRemoveIcon={true}
+        isWishlistIcon={true}
+        // isRemoveIcon={!isSharedWishlist}
         RemoveIconComponent={RemoveIconComponent}
         onRemoveClick={(event) => onRemoveClick(event, index)}
+        onWishlistClick={onWishlistClick}
         followedIdList={followedIdList}
         isImageFill={isImageFill}
         imageBackgroundColor={imageBackgroundColor}
@@ -203,6 +248,7 @@ const WishlistProductCard = ({
         showAddToCart={showAddToCart}
         actionButtonText={actionButtonText ?? t("resource.common.add_to_cart")}
         handleAddToCart={handleAddToCart}
+        handleDesktopModal={handleAddToCart}
       />
     </FDKLink>
   );
