@@ -18,7 +18,6 @@ function Login({
   isPassword = false,
   isOtp = true,
   showLoginToggleButton = true,
-  isRegisterEnabled = true,
   registerButtonLabel,
   onLoginToggleClick = () => { },
   onRegisterButtonClick = () => { },

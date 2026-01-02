@@ -1,12 +1,93 @@
-import React from "react";
+import React, { useId } from "react";
 import { Controller } from "react-hook-form";
 import FyInput from "../core/fy-input/fy-input";
 import FyInputGroup from "../fy-input-group/fy-input-group";
 import FyDropdown from "../core/fy-dropdown/fy-dropdown-lib";
 import MobileNumber from "../../page-layouts/auth/mobile-number/mobile-number";
 import styles from "./form-input-selector.less";
+import sharedStyles from "../../page-layouts/auth/shared-form-styles.less";
 import { translateDynamicLabel, translateValidationMessages } from "../../helper/utils";
 import { useGlobalTranslation } from "fdk-core/utils";
+
+const TextInputWithFloatingLabel = ({
+  field,
+  error,
+  inputId,
+  labelText,
+  type,
+  disabled,
+  readOnly,
+  onChange,
+  formMethods,
+  className = "",
+  fieldKey = "",
+}) => {
+  const hasValue = field.value !== undefined && field.value !== null && field.value !== "";
+  const showFloatingLabel = hasValue;
+
+  return (
+    <div className={`mb-5 ${sharedStyles.inputWrapper} ${error ? sharedStyles.error : ""} ${className}`}>
+      <div className={sharedStyles.inputContainer}>
+        {showFloatingLabel && (
+          <label
+            htmlFor={inputId}
+            className={`${sharedStyles.floatingLabel} ${sharedStyles.floatingLabelActive}`}
+          >
+            {labelText}
+          </label>
+        )}
+        {type === "textarea" ? (
+          <textarea
+            id={inputId}
+            name={fieldKey}
+            value={field.value || ""}
+            placeholder={!showFloatingLabel ? labelText : ""}
+            className={`${sharedStyles.inputField} ${error ? sharedStyles.inputError : ""}`}
+            disabled={disabled}
+            readOnly={readOnly}
+            onChange={(event) => {
+              field?.onChange(event?.target?.value);
+              onChange(event?.target?.value, formMethods);
+            }}
+            onKeyDown={(event) => {
+              // Prevent form submission when Enter is pressed in textarea
+              if (event.key === "Enter") {
+                event.preventDefault();
+              }
+            }}
+            rows={5}
+          />
+        ) : (
+          <input
+            id={inputId}
+            name={fieldKey}
+            type={type}
+            value={field.value || ""}
+            placeholder={!showFloatingLabel ? labelText : ""}
+            className={`${sharedStyles.inputField} ${error ? sharedStyles.inputError : ""}`}
+            disabled={disabled}
+            readOnly={readOnly}
+            onChange={(event) => {
+              field?.onChange(event?.target?.value);
+              onChange(event?.target?.value, formMethods);
+            }}
+            onKeyDown={(event) => {
+              // Prevent form submission when Enter is pressed in input fields
+              if (event.key === "Enter" && type !== "submit") {
+                event.preventDefault();
+              }
+            }}
+          />
+        )}
+      </div>
+      {error && (
+        <p className="text-xs font-normal leading-[140%] mt-2 text-red-500">
+          {error?.message}
+        </p>
+      )}
+    </div>
+  );
+};
 
 const FormInputSelector = ({
   formData,
@@ -18,6 +99,7 @@ const FormInputSelector = ({
   formMethods = {},
 }) => {
   const { t } = useGlobalTranslation("translation");
+  const inputId = useId();
   const {
     display = "",
     enum: options = [],
@@ -34,6 +116,7 @@ const FormInputSelector = ({
     onChange = () => { },
     countryIso = "",
   } = formData;
+
   const getInput = ({ error, field }) => {
     switch (type) {
       case "checkbox":
@@ -75,52 +158,54 @@ const FormInputSelector = ({
       }
       case "mobile": {
         return (
-          <MobileNumber
-            name={key}
-            mobile={field?.value?.mobile}
-            label={translateDynamicLabel(display, t)}
-            error={error}
-            isRequired={required}
-            placeholder={placeholder}
-            countryCode={countryCode}
-            containerClassName={`${styles.customClass} ${isSingleField ? styles.singleField : ""}`}
-            labelClassName={`${styles.mobileLabel} ${labelClassName}`}
-            telInputClassName={styles.telInput}
-            {...mobileNumberProps}
-            allowDropdown={allowDropdown}
-            backgroundColor="transparent"
-            height="40px"
-            disabled={disabled}
-            inputProps={{ readOnly }}
-            countryIso={countryIso}
-            onChange={(value) => {
-              field?.onChange(value);
-              onChange(value, formMethods);
-            }}
-          />
+          <div className={`mb-5 ${sharedStyles.inputWrapper} ${error ? sharedStyles.error : ""} ${styles.customClass} ${isSingleField ? styles.singleField : ""}`}>
+            <MobileNumber
+              name={key}
+              mobile={field?.value?.mobile || ""}
+              countryCode={field?.value?.countryCode || countryCode || "91"}
+              label={translateDynamicLabel(display, t)}
+              error={error}
+              isRequired={required}
+              placeholder={placeholder}
+              containerClassName=""
+              labelClassName={`${styles.mobileLabel} ${labelClassName}`}
+              telInputClassName={styles.telInput}
+              {...mobileNumberProps}
+              allowDropdown={allowDropdown}
+              backgroundColor="transparent"
+              height="40px"
+              disabled={disabled}
+              inputProps={{ readOnly }}
+              countryIso={countryIso}
+              onChange={(value) => {
+                field?.onChange(value);
+                onChange(value, formMethods);
+              }}
+            />
+            {error && (
+              <p className="text-xs font-normal leading-[140%] mt-2 text-red-500">
+                {error?.message}
+              </p>
+            )}
+          </div>
         );
       }
       default: {
+        // Use a render function pattern to handle state
         return (
-          <FyInput
-            labelClassName={labelClassName}
-            name={key}
-            label={translateDynamicLabel(display, t)}
-            type={type}
-            multiline={type === "textarea"}
-            required={required}
-            placeholder={placeholder}
+          <TextInputWithFloatingLabel
+            field={field}
             error={error}
-            errorMessage={error?.message}
-            value={field.value}
-            inputSize="medium"
-            containerClassName={`${styles.customClass} ${isSingleField ? styles.singleField : ""}`}
+            key={key}
+            fieldKey={key}
+            inputId={inputId}
+            labelText={translateDynamicLabel(display, t)}
+            type={type}
             disabled={disabled}
             readOnly={readOnly}
-            onChange={(event) => {
-              field?.onChange(event?.target?.value);
-              onChange(event?.target?.value, formMethods);
-            }}
+            onChange={onChange}
+            formMethods={formMethods}
+            className={`${styles.customClass} ${isSingleField ? styles.singleField : ""}`}
           />
         );
       }

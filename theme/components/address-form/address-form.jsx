@@ -50,9 +50,10 @@
  *
  */
 
-import React, { useEffect, useRef, useState, useMemo } from "react";
+import React, { useEffect, useRef, useState, useMemo, useId } from "react";
 import { useForm } from "react-hook-form";
 import styles from "./address-form.less";
+import sharedStyles from "../../page-layouts/auth/shared-form-styles.less";
 import GoogleMapAddress from "../google-map/google-map";
 import FormInputSelector from "./form-input-selector";
 import FyDropdown from "../core/fy-dropdown/fy-dropdown-lib";
@@ -138,7 +139,7 @@ const defaultFormSchema = [
         validation: {
           required: "Pincode is required",
           pattern: {
-            value: /^[1-9][0-9]{5}$/,
+            value: /^[1-9][0-9]{4}$/,
             message: "Invalid pincode",
           },
           maxLength: {
@@ -346,8 +347,10 @@ const AddressForm = ({
   const formContainerRef = useRef(null);
   const [currBgColor, setCurrBgColor] = useState("#fff");
   const [showOtherText, setShowOtherText] = useState(false);
+  const otherAddressTypeId = useId();
   const address_type = watch("address_type");
   const sector = watch("sector");
+  const otherAddressTypeValue = watch("otherAddressType");
 
   useEffect(() => {
     if (addressItem) {
@@ -439,6 +442,23 @@ const AddressForm = ({
     }
   };
 
+  // Prevent form submission on Enter key press in input fields
+  // Form will only submit when the submit button is explicitly clicked
+  const handleFormKeyDown = (e) => {
+    // Only prevent if Enter is pressed and the target is an input/textarea
+    if (e.key === "Enter") {
+      const target = e.target;
+      // Allow submission only if Enter is pressed on a submit button
+      if (target.tagName === "BUTTON" && target.type === "submit") {
+        return; // Allow form submission
+      }
+      // Prevent form submission for all input/textarea fields
+      if (target.tagName === "INPUT" || target.tagName === "TEXTAREA") {
+        e.preventDefault();
+      }
+    }
+  };
+
   const handleCountryChange = (event) => {
     setI18nDetails(event);
     setValue("country", event);
@@ -478,9 +498,13 @@ const AddressForm = ({
           />
         </div>
       )}
-      <form onSubmit={handleSubmit(onSubmit)}>
+      <form
+        className="bg-[#ffffff] p-[10px]"
+        onSubmit={handleSubmit(onSubmit)}
+        onKeyDown={handleFormKeyDown}
+      >
         {internationalShipping && isNewAddress && (
-          <div className={`${styles.formGroup} ${styles.formContainer}`}>
+          <div className={`${styles.formGroup} ${styles.formContainer} mb-5`}>
             <FyDropdown
               value={selectedCountry}
               onChange={handleCountryChange}
@@ -506,7 +530,7 @@ const AddressForm = ({
                   formData={field}
                   control={control}
                   formMethods={{ setValue, getValues, setError, trigger }}
-                  allowDropdown={false}
+                  allowDropdown={true}
                 />
               ))}
             </div>
@@ -538,35 +562,45 @@ const AddressForm = ({
           )}
         </div >
         {showOtherText && (
-          <div className={styles.formItemDiv}>
-            <label
-              className={styles.formLabel}
-              style={{ backgroundColor: currBgColor }}
-            >
-              {t("resource.localization.other_address_type")} <span className={`${styles.formReq}`}>*</span>
-            </label >
-            <input
-              {...register("otherAddressType", {
-                validate: (value) => {
-                  if (!value.trim()) {
-                    return `${t("resource.common.address.address_type")} ${t("resource.common.address.is_required")}`;
+          <div className={`mb-5 ${sharedStyles.inputWrapper} ${errors.otherAddressType ? sharedStyles.error : ""}`}>
+            <div className={sharedStyles.inputContainer}>
+              {(otherAddressTypeValue && otherAddressTypeValue !== "" && otherAddressTypeValue.trim() !== "") && (
+                <label
+                  htmlFor={otherAddressTypeId}
+                  className={`${sharedStyles.floatingLabel} ${sharedStyles.floatingLabelActive}`}
+                >
+                  {t("resource.localization.other_address_type")}
+                </label>
+              )}
+              <input
+                id={otherAddressTypeId}
+                {...register("otherAddressType", {
+                  validate: (value) => {
+                    if (!value.trim()) {
+                      return `${t("resource.common.address.address_type")} ${t("resource.common.address.is_required")}`;
+                    }
+                    if (value.length < 1 || value.length > 30) {
+                      return t("resource.common.validation_length", { min: 1 || 0, max: 30 });
+                    }
+                    return true;
+                  },
+                })}
+                placeholder={!(otherAddressTypeValue && otherAddressTypeValue !== "" && otherAddressTypeValue.trim() !== "") ? t("resource.localization.other_address_type") : ""}
+                className={`${sharedStyles.inputField} ${errors.otherAddressType ? sharedStyles.inputError : ""}`}
+                onKeyDown={(event) => {
+                  // Prevent form submission when Enter is pressed in input fields
+                  if (event.key === "Enter") {
+                    event.preventDefault();
                   }
-                  if (value.length < 1 || value.length > 30) {
-                    return t("resource.common.validation_length", { min: 1 || 0, max: 30 });
-                  }
-                  return true;
-                },
-              })}
-              className={`${styles.formInputBox} ${styles.otherInput}`}
-            />
-            {
-              errors.otherAddressType && (
-                <div className={`${styles.formError}`}>
-                  {errors.otherAddressType.message}
-                </div>
-              )
-            }
-          </div >
+                }}
+              />
+            </div>
+            {errors.otherAddressType && (
+              <p className="text-xs font-normal leading-[140%] mt-2 text-red-500">
+                {errors.otherAddressType.message}
+              </p>
+            )}
+          </div>
         )}
         {!isGuestUser && (
           <div className={styles.defaultAddressContainer}>

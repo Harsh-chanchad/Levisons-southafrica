@@ -19,6 +19,7 @@ import TermPrivacy from "../../page-layouts/login/component/term-privacy/term-pr
 import SvgWrapper from "../../components/core/svgWrapper/SvgWrapper";
 import { FDKLink } from "fdk-core/components";
 import { convertUrlToAction, convertActionToUrl } from "@gofynd/fdk-client-javascript/sdk/common/Utility";
+import { GENDER_OPTIONS } from "../../helper/constant";
 function Register({
   isFormSubmitSuccess = false,
   isMobile = true,
@@ -38,14 +39,15 @@ function Register({
   const lastnameId = useId();
   const emailId = useId();
   const passwordId = useId();
-  // const confirmPasswordId = useId();
+  const confirmPasswordId = useId();
 
   const [isPasswordShow, setIsPasswordShow] = useState(false);
-  // const [isConfirmPasswordShow, setIsConfirmPasswordShow] = useState(false);
+  const [isConfirmPasswordShow, setIsConfirmPasswordShow] = useState(false);
   const [isFirstNameFocused, setIsFirstNameFocused] = useState(false);
   const [isLastNameFocused, setIsLastNameFocused] = useState(false);
   const [isEmailFocused, setIsEmailFocused] = useState(false);
   const [isPasswordFocused, setIsPasswordFocused] = useState(false);
+  const [isConfirmPasswordFocused, setIsConfirmPasswordFocused] = useState(false);
 
 
   const privacyPolicyUrl = props?.pageConfig?.privacy_policy_url;
@@ -73,14 +75,14 @@ function Register({
     defaultValues: {
       firstName: "",
       lastName: "",
-      // gender: "male",
+      gender: "male",
       consent: true,
       email: "",
       phone: {
         ...mobileInfo,
       },
       password: "",
-      // confirmPassword: "",
+      confirmPassword: "",
     },
     reValidateMode: "onSubmit",
   });
@@ -113,17 +115,19 @@ function Register({
     return "";
   }, [mobileLevel]);
 
+
+
   const togglePasswordDisplay = (e) => {
     e.stopPropagation();
     e.preventDefault();
     setIsPasswordShow((prevState) => !prevState);
   };
 
-  // const toggleConfirmPasswordDisplay = (e) => {
-  //   e.stopPropagation();
-  //   e.preventDefault();
-  //   setIsConfirmPasswordShow((prevState) => !prevState);
-  // };
+  const toggleConfirmPasswordDisplay = (e) => {
+    e.stopPropagation();
+    e.preventDefault();
+    setIsConfirmPasswordShow((prevState) => !prevState);
+  };
 
   const handleFirstNameChange = () => {
     if (watch("firstName").length > 0) {
@@ -157,6 +161,14 @@ function Register({
     }
   };
 
+  const handleConfirmPasswordChange = () => {
+    if (watch("confirmPassword")?.length > 0) {
+      setIsConfirmPasswordFocused(true);
+    } else {
+      setIsConfirmPasswordFocused(false);
+    }
+  };
+
   useEffect(() => {
     if (error) {
       setError("root", error);
@@ -172,10 +184,6 @@ function Register({
           className="bg-[#ffffff] lg:p-[50px] md:p-[30px] p-[14px]"
           onSubmit={handleSubmit(onRegisterFormSubmit)}
         >
-
-
-
-
           {/* CREATE ACCOUNT Title */}
           <h1 className="font-poppins font-medium text-[13px] md:text-[14.5px] leading-[16.25px] md:leading-[18.13px] tracking-[1.3px] md:tracking-[1.17px] text-center align-middle uppercase text-[#424242] mb-4 md:mb-6">
             CREATE ACCOUNT
@@ -302,24 +310,7 @@ function Register({
               )} */}
             </div>
 
-            {/* Gender Radio - COMMENTED OUT */}
-            {/* <div className={styles.genderRadioContainer}>
-              <label className={styles.radioContainer}>
-                {t("resource.common.male")}
-                <input type="radio" value="male" {...register("gender")} />
-                <span className={styles.checkmark} />
-              </label>
-              <label className={styles.radioContainer}>
-                {t("resource.common.female")}
-                <input type="radio" value="female" {...register("gender")} />
-                <span className={styles.checkmark} />
-              </label>
-              <label className={styles.radioContainer}>
-                {t("resource.common.other")}
-                <input type="radio" value="unisex" {...register("gender")} />
-                <span className={styles.checkmark} />
-              </label>
-            </div> */}
+
             {/* Email Input */}
             {isEmail && (
               <div className={`mb-5 ${sharedStyles.inputWrapper} ${errors.email ? sharedStyles.error : ""}`}>
@@ -363,38 +354,7 @@ function Register({
               </div>
             )}
 
-            {/* Mobile Input - COMMENTED OUT */}
-            {/* {
-              isMobile && (
-                <div className={styles.registerMobileInput}>
-                  <Controller
-                    name="phone"
-                    control={control}
-                    rules={{
-                      validate: (value) => {
-                        if (isMobileRequired === "required" || value?.mobile) {
-                          return (
-                            value.isValidNumber || t("resource.common.enter_valid_phone_number")
-                          );
-                        }
-                        return true;
-                      },
-                    }}
-                    render={({ field, fieldState: { error } }) => (
-                      <MobileNumber
-                        mobile={field.value.mobile}
-                        countryCode={field.value.countryCode}
-                        isRequired={isMobileRequired}
-                        error={error}
-                        onChange={(value) => {
-                          field.onChange(value);
-                        }}
-                      />
-                    )}
-                  />
-                </div>
-              )
-            } */}
+
             {/* Password Input */}
             <div className={`mb-5 ${sharedStyles.inputWrapper} ${errors.password || errors.root ? sharedStyles.error : ""}`}>
               <div className={sharedStyles.inputContainer}>
@@ -449,54 +409,131 @@ function Register({
               )} */}
             </div>
 
-            {/* Confirm Password Input - COMMENTED OUT */}
-            {/* <div
-              className={`${styles.registerConfirmPasswordInput} ${errors.confirmPassword ? styles.errorInput : ""
-                }`}
-            >
-              <label className={styles.inputTitle} htmlFor={confirmPasswordId}>
-                {t("resource.auth.confirm_password")}<span className={styles.required}> *</span>
-              </label >
-              <div className={styles.passwordInputWrapper}>
+            {/* Confirm Password Input */}
+            <div className={`mb-5 ${sharedStyles.inputWrapper} ${errors.confirmPassword ? sharedStyles.error : ""}`}>
+              <div className={sharedStyles.inputContainer}>
+                {(isConfirmPasswordFocused || (watch("confirmPassword") && watch("confirmPassword") !== "")) && (
+                  <label
+                    htmlFor={confirmPasswordId}
+                    className={`${sharedStyles.floatingLabel} ${sharedStyles.floatingLabelActive}`}
+                  >
+                    Confirm Password
+                  </label>
+                )}
                 <input
                   id={confirmPasswordId}
                   type={isConfirmPasswordShow ? "text" : "password"}
+                  placeholder={!(isConfirmPasswordFocused || (watch("confirmPassword") && watch("confirmPassword") !== "")) ? "Confirm Password" : ""}
+                  className={`${sharedStyles.inputField} ${errors.confirmPassword ? styles.inputError : ""}`}
+                  onChange={() => handleConfirmPasswordChange()}
                   {...register("confirmPassword", {
                     required: {
                       value: true,
-                      message: t("resource.auth.please_enter_a_valid_password"),
+                      message: "Confirm password is required",
                     },
-                    validate: (value) =>
-                      value === getValues("password") ||
-                      t("resource.auth.password_does_not_match"),
+                    validate: (value) => {
+                      if (!value) {
+                        return "Confirm password is required";
+                      }
+                      return value === getValues("password") || "Passwords do not match";
+                    },
+                    maxLength: {
+                      value: 30,
+                      message: "Confirm password must be less than 30 characters",
+                    },
                   })}
                 />
                 {watch("confirmPassword") && (
                   <button
-                    className={styles.passwordToggle}
-                    aria-label={
-                      !isConfirmPasswordShow
-                        ? t("resource.auth.show_confirm_password")
-                        : t("resource.auth.hide_confirm_password")
-                    }
+                    className="h-6 w-6 absolute top-1/2 -translate-y-1/2 right-3 cursor-pointer bg-transparent border-none focus:outline-none"
+                    type="button"
                     onClick={toggleConfirmPasswordDisplay}
+                    aria-label={!isConfirmPasswordShow ? t("resource.auth.login.show_password") : t("resource.auth.login.hide_password")}
                   >
-                    {!isConfirmPasswordShow ? (
-                      <ShowPasswordIcon />
-                    ) : (
-                      <HidePasswordIcon />
-                    )}
+                    <SvgWrapper
+                      svgSrc={!isConfirmPasswordShow ? "show-password" : "hide-password"}
+                    />
                   </button>
                 )}
               </div>
-              {
-                errors.confirmPassword && (
-                  <p className={styles.errorText}>
-                    {errors.confirmPassword.message}
-                  </p>
-                )
-              }
-            </div > */}
+              {/* {errors.confirmPassword && (
+                <p className="text-xs font-normal leading-[140%] mt-2 text-red-500">
+                  {errors.confirmPassword.message}
+                </p>
+              )} */}
+            </div>
+
+            {/* Gender Radio */}
+            <div className="mb-3 mr-6">
+              <div className="font-poppins font-normal text-[13px] md:text-[14.5px] leading-[16px] md:leading-[18px] tracking-[0.09em] md:tracking-[0.09em] text-[#424242] mb-1">
+                {t("resource.profile.gender")}{" "}
+              </div>
+              <div className="mt-1 flex justify-start items-center gap-2">
+                {GENDER_OPTIONS.map(({ value, display }) => (
+                  <div key={value} className="flex items-center justify-start gap-2 p-1.5 cursor-pointer">
+                    <input
+                      type="radio"
+                      id={`gender-${value}`}
+                      name="gender"
+                      value={value}
+                      {...register("gender", { required: true })}
+                      className={sharedStyles.customRadio}
+                    />
+                    <label
+                      className="font-poppins font-light text-sm text-[#424242] cursor-pointer"
+                      htmlFor={`gender-${value}`}
+                    >
+                      {t(display)}
+                    </label>
+                  </div>
+                ))}
+              </div>
+              {errors?.gender && (
+                <p className="text-xs font-normal leading-[140%] mt-2 text-red-500">
+                  {t("resource.common.required")}
+                </p>
+              )}
+            </div>
+
+
+            {/* Mobile Input */}
+            {isMobile && (
+              <div className={`mb-5 ${errors.phone ? sharedStyles.error : ""}`}>
+                <Controller
+                  name="phone"
+                  control={control}
+                  rules={{
+                    validate: (value) => {
+                      if (isMobileRequired === "required" || value?.mobile) {
+                        if (!value || !value.mobile) {
+                          return t("resource.common.enter_valid_phone_number");
+                        }
+                        return (
+                          value.isValidNumber || t("resource.common.enter_valid_phone_number")
+                        );
+                      }
+                      return true;
+                    },
+                  }}
+                  render={({ field, fieldState: { error } }) => (
+                    <>
+                      <MobileNumber
+                        mobile={field.value?.mobile || ""}
+                        countryCode={field.value?.countryCode || "91"}
+                        isRequired={isMobileRequired}
+                        error={error}
+                        allowDropdown={true}
+                        onChange={(value) => {
+                          field.onChange(value);
+                        }}
+                      />
+                    </>
+                  )}
+                />
+              </div>
+            )}
+
+
           </div>
 
 

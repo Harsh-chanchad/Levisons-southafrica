@@ -163,26 +163,59 @@
   justify-content: space-between;
   display: flex;
   width: 100%;
+  gap: 12px;
+  margin-top: 24px;
+
   .btn {
-    padding: 15px;
-    // border-radius: 5px;
+    padding: 18px;
     width: 49%;
-    margin-bottom: 15px;
     border: none;
-    font-weight: bold;
-    background-color: var(--secondaryColor);
-    border-radius: @ButtonRadius;
+    cursor: pointer;
+    transition: all 0.4s;
+    font-family: @FontFamily;
+    font-weight: 500;
+    font-size: 12px;
+    line-height: 100%;
+    letter-spacing: 1.08px;
+    text-align: center;
+    text-transform: uppercase;
+    border-radius: 0 !important;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    @media @tablet {
+      padding: 16px;
+      font-size: 12px;
+    }
   }
+
   .cancelBtn {
-    background-color: @White;
-    color: var(--secondaryColor);
-    border: 1px solid var(--secondaryColor);
+    background-color: transparent;
+    color: #b0974a;
+    border: 1px solid #b0974a;
+
+    &:hover {
+      background-color: rgba(176, 151, 74, 0.1);
+    }
   }
+
   .commonBtn {
     text-align: center;
-    color: @White;
+    color: #ffffff;
     cursor: pointer;
-    background-color: var(--primaryColor);
+    background-color: #b0974a !important;
+    border: 0.8px solid transparent;
+    font-weight: 700;
+
+    &:hover {
+      opacity: 0.9;
+    }
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
   }
 }
 

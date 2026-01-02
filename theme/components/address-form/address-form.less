@@ -166,12 +166,13 @@
       }
 
       &.selected {
-        color: var(--buttonPrimary);
+        color: @White;
+        background-color: @BrandColor;
         border-width: 2px;
-        border-color: var(--buttonPrimary);
+        border-color: @BrandColor;
         svg {
           path {
-            fill: var(--buttonPrimary);
+            fill: @White;
           }
         }
       }
@@ -241,10 +242,34 @@
   gap: 8px;
   margin: 20px 0 10px;
   .checkbox {
-    accent-color: var(--buttonPrimary);
     height: 13px;
     width: 13px;
     cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    border: 1px solid #424242;
+    border-radius: 2px;
+    position: relative;
+    background-color: transparent;
+    outline: none;
+
+    &:checked {
+      background-color: #b0974a !important;
+      border-color: #b0974a !important;
+
+      &::after {
+        content: "";
+        position: absolute;
+        left: 4px;
+        top: 1px;
+        width: 3px;
+        height: 6px;
+        border: solid white;
+        border-width: 0 2px 2px 0;
+        transform: rotate(45deg);
+      }
+    }
   }
 
   .label {

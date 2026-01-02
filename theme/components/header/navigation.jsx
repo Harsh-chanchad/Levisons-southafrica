@@ -16,10 +16,11 @@ import I18Dropdown from "./i18n-dropdown";
 import MegaMenuLarge from "./mega-menu-large";
 import SvgWrapper from "../core/svgWrapper/SvgWrapper";
 import ProfileBlackIcon from "../../assets/images/profile_black.svg";
-import SearchIcon from "../../assets/images/search.svg";
+import SearchIcon from "../../assets/images/search-mobile.svg";
 import Search from "./search";
 import MobileSearchModal from "./mobile-search-modal";
 import Modal from "../core/modal/modal";
+import FyImage from "../core/fy-image/fy-image";
 
 function Navigation({
   fallbackLogo,
@@ -46,6 +47,7 @@ function Navigation({
   const [isClient, setIsClient] = useState(false);
   const [showSearchModal, setShowSearchModal] = useState(false);
   const [isMobileViewport, setIsMobileViewport] = useState(false);
+  const [selectedL1Nav, setSelectedL1Nav] = useState(null);
 
   const handleMouseEnter = (index) => {
     setActiveItem(index);
@@ -76,6 +78,7 @@ function Navigation({
     setShowSidebarNav(true);
     setSidebarl2Nav({ state: false });
     setSidebarl3Nav({ state: false });
+    setSelectedL1Nav(null);
   };
 
   useEffect(() => {
@@ -157,6 +160,8 @@ function Navigation({
           title: menu.display,
           navigation: menu.sub_navigation,
         });
+        // Store the selected L1 navigation item to access its image
+        setSelectedL1Nav(menu);
       }
       if (level === "l3") {
         setSidebarl2Nav((prev) => ({ ...prev, state: false }));
@@ -177,6 +182,7 @@ function Navigation({
     if (level === "l1") {
       setSidebarl2Nav((prev) => ({ ...prev, title: false, state: false }));
       setShowSidebarNav(true);
+      setSelectedL1Nav(null);
     }
   };
 
@@ -422,7 +428,6 @@ function Navigation({
                 aria-label="Open search"
               >
                 <SearchIcon
-                  className={`${styles.menuIcon} ${styles.sidebarIcon}`}
                 />
               </button>
             </div>
@@ -491,6 +496,7 @@ function Navigation({
                 </li>
               ))}
             </ul>
+
             {sidebarl2Nav.state && (
               <ul key="l2_Nav">
                 <li
@@ -553,6 +559,25 @@ function Navigation({
                 ))}
               </ul>
             )}
+            {/* need to render image here - only show when L2 navigation is active and L1 category has an image */}
+            {sidebarl2Nav.state && selectedL1Nav?.image && (
+              <div className={styles.imageContainer}>
+                <FyImage
+                  src={selectedL1Nav.image}
+                  alt={selectedL1Nav.display}
+                  sources={[
+                    { breakpoint: { min: 1728 }, width: 725 },
+                  ]}
+                  defer={true}
+                  isLazyLoaded={false}
+                  showSkeleton={false}
+                  showOverlay={false}
+                  overlayColor="#ffffff"
+                  overlayCustomClass={""}
+                  globalConfig={globalConfig}
+                />
+              </div>
+            )}
             {sidebarl3Nav.state && (
               <ul key="l3_Nav">
                 <li
@@ -607,6 +632,7 @@ function Navigation({
               </ul>
             )}
           </nav>
+
 
         </motion.div>
       </div>

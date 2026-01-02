@@ -50,10 +50,11 @@ function MobileNumber({
     mobileNumber?.replace(new RegExp(`^\\+${dialCode}`), "");
 
   const handleChange = (phone, { country }) => {
+    const extractedMobile = getNumber(phone, country?.dialCode);
     onChange?.({
-      mobile: getNumber(phone, country?.dialCode),
+      mobile: extractedMobile,
       countryCode: country?.dialCode,
-      isValidNumber: isPhoneValid(phone),
+      isValidNumber: isPhoneValid(phone, country?.iso2?.toLowerCase()),
     });
   };
 
@@ -65,9 +66,17 @@ function MobileNumber({
 
   useEffect(() => {
     if (countryIso && phoneInputRef?.current?.setCountry) {
-      phoneInputRef?.current?.setCountry(countryIso);
+      try {
+        const currentCountry = phoneInputRef?.current?.getCountry();
+        // Only update country if it's different from the current one and countryIso actually changed
+        if (currentCountry?.iso2?.toLowerCase() !== countryIso?.toLowerCase()) {
+          phoneInputRef?.current?.setCountry(countryIso.toLowerCase());
+        }
+      } catch (error) {
+        // Silently handle if getCountry is not available
+      }
     }
-  }, [countryIso, phoneInputRef?.current, mobile]);
+  }, [countryIso]);
 
   return (
     <div
@@ -89,11 +98,13 @@ function MobileNumber({
 
       <PhoneInput
         name={name}
-        defaultCountry="in"
-        value={`+${countryCode}${mobile}`}
+        defaultCountry={countryIso?.toLowerCase() || "in"}
+        value={mobile ? `+${countryCode}${mobile}` : ""}
         onChange={handleChange}
-        forceDialCode
+        forceDialCode={false}
         ref={phoneInputRef}
+        preferredCountries={[]}
+        disableCountryGuess={true}
         style={{
           "--react-international-phone-height": height,
           "--react-international-phone-text-color": textColor,
@@ -141,7 +152,7 @@ function MobileNumber({
         showDisabledDialCodeAndPrefix={true}
         {...rest}
       />
-      {error && <span className={styles.errorText}>{error.message}</span>}
+      {/* {error && <span className={styles.errorText}>{error.message}</span>} */}
     </div>
   );
 }
