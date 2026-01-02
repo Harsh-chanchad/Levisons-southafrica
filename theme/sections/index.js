@@ -31,6 +31,8 @@ const CollectionsSectionChunk = loadable(() => import(/* webpackChunkName:"Colle
 
 const ContactUsSectionChunk = loadable(() => import(/* webpackChunkName:"ContactUsSectionChunk" */ './contact-us.jsx'));
 
+const FaqsSectionChunk = loadable(() => import(/* webpackChunkName:"FaqsSectionChunk" */ './faqs.jsx'));
+
 const FashionCollectionSectionChunk = loadable(() => import(/* webpackChunkName:"FashionCollectionSectionChunk" */ './fashion-collection.jsx'));
 
 const FeatureBlogSectionChunk = loadable(() => import(/* webpackChunkName:"FeatureBlogSectionChunk" */ './feature-blog.jsx'));
@@ -112,6 +114,8 @@ const getbundle = (type) => {
             return (props) => <CollectionsSectionChunk {...props}/>;
         case 'contact-us':
             return (props) => <ContactUsSectionChunk {...props}/>;
+        case 'faqs':
+            return (props) => <FaqsSectionChunk {...props}/>;
         case 'fashion-collection':
             return (props) => <FashionCollectionSectionChunk {...props}/>;
         case 'feature-blog':
@@ -182,6 +186,7 @@ export default {
         'collections-listing': { ...CollectionsListingSectionChunk, Component: getbundle('collections-listing') },
         'collections': { ...CollectionsSectionChunk, Component: getbundle('collections') },
         'contact-us': { ...ContactUsSectionChunk, Component: getbundle('contact-us') },
+        'faqs': { ...FaqsSectionChunk, Component: getbundle('faqs') },
         'fashion-collection': { ...FashionCollectionSectionChunk, Component: getbundle('fashion-collection') },
         'feature-blog': { ...FeatureBlogSectionChunk, Component: getbundle('feature-blog') },
         'featured-collection': { ...FeaturedCollectionSectionChunk, Component: getbundle('featured-collection') },
