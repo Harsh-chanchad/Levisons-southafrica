@@ -15,7 +15,7 @@ import { useParams } from "react-router-dom";
 import I18Dropdown from "./i18n-dropdown";
 import MegaMenuLarge from "./mega-menu-large";
 import SvgWrapper from "../core/svgWrapper/SvgWrapper";
-import ProfileBlackIcon from "../../assets/images/profile_black.svg";
+import ProfileMobileIcon from "../../assets/images/profile_mobileicon.svg";
 import SearchIcon from "../../assets/images/search-mobile.svg";
 import Search from "./search";
 import MobileSearchModal from "./mobile-search-modal";
@@ -391,9 +391,12 @@ function Navigation({
               display: "flex",
             }}
           >
-            <FDKLink link="/">
-              <ProfileBlackIcon
-                className={`${styles.profileBlackIcon}`}
+            <FDKLink to="/profile/profile-tabs" onClick={() => {
+              setShowSidebar(false);
+              closeSidebarNav();
+            }}>
+              <ProfileMobileIcon
+                className={`${styles.profileMobileIcon}`}
               />
             </FDKLink>
             <button
@@ -575,6 +578,9 @@ function Navigation({
                   overlayColor="#ffffff"
                   overlayCustomClass={""}
                   globalConfig={globalConfig}
+                  customClass={styles.imageContainer}
+                  aspectRatio={1}
+                  mobileAspectRatio={1}
                 />
               </div>
             )}
