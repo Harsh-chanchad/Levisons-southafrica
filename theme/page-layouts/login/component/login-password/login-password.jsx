@@ -55,7 +55,8 @@ function loginPassword({
       },
       password: "",
     },
-    reValidateMode: "onSubmit",
+    mode: "onBlur",
+    reValidateMode: "onChange",
   });
 
   useEffect(() => {
@@ -121,6 +122,34 @@ function loginPassword({
         {t("resource.auth.login.login_caps")}
       </h1>
 
+      {/* Display all validation errors */}
+      {(Object.keys(errors).length > 0 || errors.root) && (
+        <div className={styles.errorBox}>
+          <ul className={styles.errorList}>
+            {errors.username && (
+              <li className={styles.errorItem}>
+                {errors.username.message}
+              </li>
+            )}
+            {errors.phone && (
+              <li className={styles.errorItem}>
+                {errors.phone.message}
+              </li>
+            )}
+            {errors.password && (
+              <li className={styles.errorItem}>
+                {errors.password.message}
+              </li>
+            )}
+            {errors.root && (
+              <li className={styles.errorItem}>
+                {translateDynamicLabel(errors.root.message, t)}
+              </li>
+            )}
+          </ul>
+        </div>
+      )}
+
       <div className="mt-6 mb-8">
         {/* Email/Phone Input */}
         <div className={`mb-5 ${sharedStyles.inputWrapper} ${errors?.username || errors?.phone || errors?.root ? sharedStyles.error : ""}`}>
@@ -178,11 +207,6 @@ function loginPassword({
               )}
             />
           )}
-          {(errors?.username || errors?.phone) && (
-            <p className="text-xs font-normal leading-[140%] mt-2 text-red-500">
-              {errors?.phone?.message || errors?.username?.message}
-            </p>
-          )}
         </div>
 
         {/* Password Input */}
@@ -222,11 +246,6 @@ function loginPassword({
               </button>
             )}
           </div>
-          {(errors?.password || errors?.root) && (
-            <p className="text-xs font-normal leading-[140%] mt-2 text-red-500">
-              {errors?.password?.message || errors?.root?.message}
-            </p>
-          )}
         </div>
       </div>
 

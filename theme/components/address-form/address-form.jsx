@@ -529,6 +529,7 @@ const AddressForm = ({
                   key={field.key}
                   formData={field}
                   control={control}
+                  fieldCountryCode={field?.countryCode}
                   formMethods={{ setValue, getValues, setError, trigger }}
                   allowDropdown={true}
                 />

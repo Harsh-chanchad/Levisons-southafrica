@@ -10,9 +10,9 @@ import ReplayIcon from "../../../../assets/images/replay.svg";
 import MuteIcon from "../../../../assets/images/mute.svg";
 import UnmuteIcon from "../../../../assets/images/unmute.svg";
 import AutoRotateIcon from "../../../../assets/images/auto-rotate.svg";
-import WishlistIcon from "../../../../assets/images/wishlist";
 import useLocaleDirection from "../../../../helper/hooks/useLocaleDirection";
 import { Skeleton } from "../../../../components/core/skeletons";
+import WishlistIcon from "../../../../assets/images/wishlist";
 
 function MobileSlider({
   images,
@@ -31,6 +31,7 @@ function MobileSlider({
   // Sale tag props (configuration-based)
   showSaleTag = false,
   renderTag,
+  showWishlistIcon = true,
 }) {
   const { t } = useGlobalTranslation("translation");
   const { isRTL } = useLocaleDirection();
@@ -236,6 +237,18 @@ function MobileSlider({
           </div>
         ))}
       </Slider>
+      {
+        showWishlistIcon && (
+          <button
+            type="button"
+            aria-label={t("resource.common.breadcrumb.wishlist")}
+            className={`${styles.wishlistIcon} ${followed ? styles.activeWishlist : ""}`}
+            onClick={(e) => (followed ? removeFromWishlist(e) : addToWishList(e))}
+          >
+            <WishlistIcon isActive={followed} />
+          </button>
+        )
+      }
       {/* Removed share icon from slider */}
       {/* {showShareIcon && (
         <ShareIcon

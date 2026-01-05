@@ -15,12 +15,14 @@ import { useParams } from "react-router-dom";
 import I18Dropdown from "./i18n-dropdown";
 import MegaMenuLarge from "./mega-menu-large";
 import SvgWrapper from "../core/svgWrapper/SvgWrapper";
-import ProfileBlackIcon from "../../assets/images/profile_black.svg";
+import ProfileMobileIcon from "../../assets/images/profile_mobileicon.svg";
 import SearchIcon from "../../assets/images/search-mobile.svg";
 import Search from "./search";
 import MobileSearchModal from "./mobile-search-modal";
 import Modal from "../core/modal/modal";
 import FyImage from "../core/fy-image/fy-image";
+import ArrowRightIcon from "../../assets/images/ArrowRight.svg";
+import SingleRowWishlistIcon from "../../assets/images/single-row-wishlist.svg";
 
 function Navigation({
   fallbackLogo,
@@ -391,11 +393,31 @@ function Navigation({
               display: "flex",
             }}
           >
-            <FDKLink link="/">
-              <ProfileBlackIcon
-                className={`${styles.profileBlackIcon}`}
-              />
-            </FDKLink>
+            <div className="flex items-center gap-3">
+
+              <FDKLink to="/profile/profile-tabs" onClick={() => {
+                setShowSidebar(false);
+                closeSidebarNav();
+              }}>
+                <ProfileMobileIcon
+                  className={`${styles.profileMobileIcon}`}
+                />
+              </FDKLink>
+              <FDKLink
+                to="/wishlist"
+                onClick={() => {
+                  setShowSidebar(false);
+                  closeSidebarNav();
+                }}
+
+              >
+                <SingleRowWishlistIcon
+                  className={"w-[13px] h-[13px]"}
+                />
+              </FDKLink>
+            </div>
+
+
             <button
               type="button"
               className={styles.closeIcon}
@@ -575,7 +597,20 @@ function Navigation({
                   overlayColor="#ffffff"
                   overlayCustomClass={""}
                   globalConfig={globalConfig}
+                  customClass={styles.imageContainer}
+                  aspectRatio={1}
+                  mobileAspectRatio={1}
                 />
+                {selectedL1Nav?.tags && selectedL1Nav.tags.length > 0 && (
+                  <FDKLink action={selectedL1Nav?.action} className="py-[14px] flex justify-left items-center gap-2">
+                    {selectedL1Nav.tags.map((tag, tagIndex) => (
+                      <FDKLink key={tagIndex} action={selectedL1Nav?.action} className="text-[#D4AF37] text-sm font-normal tracking-normal leading-[140%] hover:text-[#E5C866] transition-colors duration-200 flex items-center justify-center gap-1 group">
+                        <span className="uppercase">{tag.toUpperCase()}</span>
+                        <ArrowRightIcon fill="#D4AF37" />
+                      </FDKLink>
+                    ))}
+                  </FDKLink>
+                )}
               </div>
             )}
             {sidebarl3Nav.state && (

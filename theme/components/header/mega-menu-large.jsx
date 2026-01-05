@@ -4,12 +4,14 @@ import { FDKLink } from "fdk-core/components";
 import styles from "./styles/mega-menu-large.less";
 import FyImage from "../core/fy-image/fy-image";
 import ArrowDownIcon from "../../assets/images/arrow-down.svg";
+import ArrowRightIcon from "../../assets/images/ArrowRight.svg";
 
 function MegaMenuLarge({
   headerNavigation,
   l1MenuClassName = "",
   staticHeight,
 }) {
+
   return (
     <div className={`${styles.headerNavigation}`}>
       {headerNavigation.map((menu, index) => (
@@ -103,8 +105,8 @@ const Megamenu = ({ navigation, staticHeight }) => {
             ))}
           </div>
           {!!navigation?.image && (
-            <div className={styles.navigationImage}>
-              <FDKLink action={navigation?.action} className="w-full h-full">
+            <div className={`${styles.navigationImage}`}>
+              <FDKLink action={navigation?.action} className="w-full h-full block">
                 <FyImage
                   src={navigation.image}
                   sources={[
@@ -122,7 +124,22 @@ const Megamenu = ({ navigation, staticHeight }) => {
                   alt={navigation?.display}
                   isFixedAspectRatio={false}
                 />
+                {navigation?.tags && navigation.tags.length > 0 && (
+                  <div className="p-4 flex justify-center items-center gap-2">
+                    {navigation.tags.map((tag, tagIndex) => (
+                      <FDKLink
+                        key={tagIndex}
+                        action={navigation?.action}
+                        className="text-[#D4AF37] text-sm font-normal tracking-normal leading-[140%] hover:text-[#E5C866] transition-colors duration-200 flex items-center justify-center gap-1 group"
+                      >
+                        <span className="uppercase">{tag.toUpperCase()}</span>
+                        <ArrowRightIcon fill="#D4AF37" />
+                      </FDKLink>
+                    ))}
+                  </div>
+                )}
               </FDKLink>
+
             </div>
           )}
         </div>

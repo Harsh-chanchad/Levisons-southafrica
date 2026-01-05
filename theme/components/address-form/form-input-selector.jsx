@@ -1,4 +1,4 @@
-import React, { useId } from "react";
+import React, { useId, useRef, useEffect } from "react";
 import { Controller } from "react-hook-form";
 import FyInput from "../core/fy-input/fy-input";
 import FyInputGroup from "../fy-input-group/fy-input-group";
@@ -90,6 +90,7 @@ const TextInputWithFloatingLabel = ({
 };
 
 const FormInputSelector = ({
+  fieldCountryCode,
   formData,
   control,
   allowDropdown,
@@ -138,12 +139,16 @@ const FormInputSelector = ({
         );
       }
       case "list": {
+        const selectedValue = field?.value === undefined && options?.length > 0
+          ? options[0]
+          : field?.value;
+
         return (
           <FyDropdown
             name={key}
             error={error}
             options={options}
-            value={field?.value}
+            value={selectedValue}
             required={required}
             label={translateDynamicLabel(display, t)}
             placeholder={placeholder}
@@ -162,7 +167,7 @@ const FormInputSelector = ({
             <MobileNumber
               name={key}
               mobile={field?.value?.mobile || ""}
-              countryCode={field?.value?.countryCode || countryCode || "91"}
+              countryCode={fieldCountryCode || field?.value?.countryCode || "91"}
               label={translateDynamicLabel(display, t)}
               error={error}
               isRequired={required}
