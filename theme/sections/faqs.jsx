@@ -1,23 +1,23 @@
 import React from "react";
 import { useFPI, useGlobalTranslation } from "fdk-core/utils";
 import useFaq from "../page-layouts/faq/useFaq";
+import FaqPage from "../page-layouts/faq/faq";
+
 export function Component({ props = {} }) {
   const fpi = useFPI();
   const { t } = useGlobalTranslation("translation");
   const faqProps = useFaq({ fpi });
 
-  console.log(faqProps);
-
   const heading = props?.heading?.value || "FAQS";
   const subheading = props?.subheading?.value || "Welcome to Levisons";
 
   return (
-    <>
-    <div className={styles.heading}>
-      <h1>{heading}</h1>
-      <p>{subheading}</p>
-    </div>
-    </>
+    <FaqPage
+      fpi={fpi}
+      heading={heading}
+      subheading={subheading}
+      {...faqProps}
+    />
   );
 }
 

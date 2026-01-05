@@ -108,6 +108,7 @@ function Component({ props = {}, blocks = [] }) {
       prefillData={prefillData}
       blocks={blocks || []}
       contactSubtitle={pageConfig?.contact_subtitle}
+      contactHeading={pageConfig?.contact_heading}
     />
   );
 }
@@ -115,6 +116,12 @@ function Component({ props = {}, blocks = [] }) {
 export const settings = {
   label: "Contact us Template",
   props: [
+    {
+      type: "text",
+      id: "contact_heading",
+      label: "Contact Heading",
+      default: "Contact Us",
+    },
     {
       type: "text",
       id: "contact_subtitle",

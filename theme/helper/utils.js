@@ -1,3 +1,4 @@
+import React from "react";
 import Pixelbin, { transformations } from "@pixelbin/core";
 import {
   DEFAULT_CURRENCY_LOCALE,
@@ -876,4 +877,306 @@ export const translateValidationMessages = (validationObject, t) => {
   });
 
   return updatedValidation;
+};
+
+/**
+ * Function to parse markdown links and format text
+ * @param {string} text - The text to parse
+ * @returns {Array} Array of segments with type and content
+ */
+export const parseFormattedText = (text) => {
+  if (!text) return null;
+
+  const segments = [];
+  let lastIndex = 0;
+
+  // First, process email/phone links in format: {[link](label)}
+  // Display: label (from parentheses), Link href: mailto:link or tel:link (from brackets)
+  const emailPhoneLinkRegex = /\{\[([^\]]+)\]\(([^)]+)\)\}/g;
+  const emailPhoneMatches = [];
+  let emailPhoneMatch;
+
+  while ((emailPhoneMatch = emailPhoneLinkRegex.exec(text)) !== null) {
+    const linkValue = emailPhoneMatch[1]; // Value in brackets - used for href
+    const displayLabel = emailPhoneMatch[2]; // Label in parentheses - displayed
+    
+    // Determine if it's an email (contains @) or phone (starts with + or is a number)
+    let linkUrl;
+    if (linkValue.includes('@')) {
+      // It's an email
+      linkUrl = `mailto:${linkValue}`;
+    } else {
+      // Check if it's a phone number
+      const digitsOnly = linkValue.replace(/\D/g, '');
+      // If it has digits and no @, treat it as a phone number
+      if (digitsOnly.length > 0) {
+        // Phone number: clean it for tel: link (remove spaces, dashes, parentheses)
+        linkUrl = `tel:${linkValue.replace(/[\s\-()]/g, '')}`;
+      } else {
+        // No digits found, default to mailto
+        linkUrl = `mailto:${linkValue}`;
+      }
+    }
+
+    emailPhoneMatches.push({
+      index: emailPhoneMatch.index,
+      length: emailPhoneMatch[0].length,
+      text: displayLabel, // Display the label from parentheses
+      url: linkUrl, // Link to value from brackets with mailto: or tel: prefix
+      type: 'emailPhone'
+    });
+  }
+
+  // Second, process markdown links: [link](label)
+  // Display: link (from brackets), Link to: label (from parentheses)
+  const linkRegex = /\[([^\]]+)\]\(([^)]+)\)/g;
+  const linkMatches = [];
+  let linkMatch;
+
+  while ((linkMatch = linkRegex.exec(text)) !== null) {
+    // Skip if this markdown link is inside an email/phone link
+    const isInsideEmailPhone = emailPhoneMatches.some(m => 
+      linkMatch.index >= m.index && linkMatch.index < m.index + m.length
+    );
+    if (!isInsideEmailPhone) {
+      const linkText = linkMatch[1];
+      let linkUrl = linkMatch[2];
+      
+      // Convert URL to /sections/{url} format if it doesn't start with http or /
+      if (!linkUrl.startsWith('http') && !linkUrl.startsWith('/') && !linkUrl.startsWith('mailto:') && !linkUrl.startsWith('tel:')) {
+        linkUrl = `/sections/${linkUrl.toLowerCase().replace(/\s+/g, '-')}`;
+      } else if (!linkUrl.startsWith('http') && !linkUrl.startsWith('/sections/') && !linkUrl.startsWith('mailto:') && !linkUrl.startsWith('tel:')) {
+        if (linkUrl.startsWith('/')) {
+          linkUrl = linkUrl.substring(1);
+        }
+        linkUrl = `/sections/${linkUrl.toLowerCase().replace(/\s+/g, '-')}`;
+      }
+
+      linkMatches.push({
+        index: linkMatch.index,
+        length: linkMatch[0].length,
+        text: linkText,
+        url: linkUrl,
+        type: 'link'
+      });
+    }
+  }
+
+  // Combine and sort all matches by index
+  const allMatches = [
+    ...emailPhoneMatches,
+    ...linkMatches
+  ].sort((a, b) => a.index - b.index);
+
+  // If there are no links, parse the entire text for bold
+  if (allMatches.length === 0) {
+    const boldSegments = parseBoldText(text);
+    return boldSegments.length > 0 ? boldSegments : [{ type: 'text', content: text }];
+  }
+
+  // Process matches in order
+  allMatches.forEach((match) => {
+    // Add text before the match
+    if (match.index > lastIndex) {
+      const beforeText = text.substring(lastIndex, match.index);
+      // Parse bold text in the before text
+      const boldSegments = parseBoldText(beforeText);
+      segments.push(...boldSegments);
+    }
+
+    // Add the link
+    if (match.type === 'emailPhone') {
+      segments.push({
+        type: 'emailPhone',
+        text: match.text,
+        url: match.url
+      });
+    } else {
+      segments.push({
+        type: 'link',
+        text: match.text,
+        url: match.url
+      });
+    }
+
+    lastIndex = match.index + match.length;
+  });
+
+  // Add remaining text and parse bold
+  if (lastIndex < text.length) {
+    const remainingText = text.substring(lastIndex);
+    const boldSegments = parseBoldText(remainingText);
+    segments.push(...boldSegments);
+  }
+
+  return segments.length > 0 ? segments : [{ type: 'text', content: text }];
+};
+
+/**
+ * Parse bold text marked with **text**
+ * @param {string} text - Text to parse for bold markers
+ * @returns {Array} Array of text segments with bold markers
+ */
+const parseBoldText = (text) => {
+  if (!text) return [{ type: 'text', content: '' }];
+  
+  const boldRegex = /\*\*([^*]+)\*\*/g;
+  const segments = [];
+  let lastIndex = 0;
+  let match;
+
+  while ((match = boldRegex.exec(text)) !== null) {
+    // Add text before the bold
+    if (match.index > lastIndex) {
+      segments.push({
+        type: 'text',
+        content: text.substring(lastIndex, match.index)
+      });
+    }
+
+    // Add the bold text
+    segments.push({
+      type: 'bold',
+      content: match[1]
+    });
+
+    lastIndex = match.index + match[0].length;
+  }
+
+  // Add remaining text
+  if (lastIndex < text.length) {
+    segments.push({
+      type: 'text',
+      content: text.substring(lastIndex)
+    });
+  }
+
+  return segments.length > 0 ? segments : [{ type: 'text', content: text }];
+};
+
+/**
+ * Function to convert text to URL slug
+ * @param {string} text - The text to convert
+ * @returns {string} URL slug
+ */
+export const textToUrl = (text) => {
+  return text.toLowerCase().replace(/\s+/g, '-');
+};
+
+/**
+ * Render parsed segments with React components
+ * @param {Array} segments - Parsed segments from parseFormattedText
+ * @param {React.Component} LinkComponent - The link component to use (e.g., FDKLink)
+ * @param {string} linkClassName - CSS class name for links
+ * @param {string} emailPhoneClassName - CSS class name for email/phone links
+ * @param {Object} styles - CSS module styles object
+ * @returns {Array} Array of React elements
+
+ */
+export const renderParsedText = (segments, LinkComponent, linkClassName, emailPhoneClassName, styles) => {
+  if (!segments || segments.length === 0) return null;
+
+  return segments.map((segment, index) => {
+    if (segment.type === 'link') {
+      return (
+        <LinkComponent
+          key={`link-${index}`}
+          to={segment.url}
+          className={linkClassName}
+          onClick={(e) => {
+            // Ensure link navigation works
+            e.stopPropagation();
+          }}
+        >
+          {segment.text}
+        </LinkComponent>
+      );
+    }
+    if (segment.type === 'emailPhone') {
+      return (
+        <a
+          key={`emailPhone-${index}`}
+          href={segment.url}
+          className={emailPhoneClassName || linkClassName}
+          onClick={(e) => {
+            // Ensure link navigation works
+            e.stopPropagation();
+          }}
+        >
+          {segment.text}
+        </a>
+      );
+    }
+    if (segment.type === 'bold') {
+      return <strong key={`bold-${index}`} className={styles?.supportAnswerBold}>{segment.content}</strong>;
+    }
+    return <span key={`text-${index}`}>{segment.content}</span>;
+  });
+};
+
+/**
+ * Function to render answer with link parsing
+ * @param {string} answer - The answer text to render
+ * @param {Object} options - Configuration options
+ * @param {React.Component} options.LinkComponent - The link component to use
+ * @param {Object} options.styles - CSS module styles object
+ * @returns {Array} Array of React elements
+ */
+export const renderAnswer = (answer, options = {}) => {
+  if (!answer) return null;
+
+  const { LinkComponent, styles } = options;
+
+  // Check if answer contains HTML anchor tags
+  if (answer.includes('<a href=') || answer.includes('<a>')) {
+    return <div dangerouslySetInnerHTML={{ __html: answer }} />;
+  }
+
+  // Remove literal \n text first, then split by actual newlines
+  const cleanedAnswer = answer.replace(/\\n/g, '');
+  const lines = cleanedAnswer.split('\n');
+  const elements = [];
+
+  lines.forEach((line, idx) => {
+    if (!line.trim()) {
+      // Empty line - add spacing
+      elements.push(
+        <div key={`space-${idx}`} className={styles?.supportAnswerSpacing}></div>
+      );
+      return;
+    }
+
+    // Check if line contains markdown link, email/phone link format, or bold text
+    const hasMarkdownLink = /\[([^\]]+)\]\(([^)]+)\)/.test(line);
+    const hasEmailPhoneLink = /\{\[([^\]]+)\]\(([^)]+)\)\}/.test(line);
+    const hasBoldText = /\*\*([^*]+)\*\*/.test(line);
+    
+    if (hasMarkdownLink || hasEmailPhoneLink || hasBoldText) {
+      // Parse the line for links and bold text
+      const parsedSegments = parseFormattedText(line);
+      
+      if (parsedSegments && parsedSegments.length > 0) {
+        elements.push(
+          <p key={`p-${idx}`} >
+            {renderParsedText(parsedSegments, LinkComponent, styles?.supportAnswerLink || styles?.faqAnswerLink, styles?.supportEmailPhoneLink || styles?.faqEmailPhoneLink, styles)}
+          </p>
+        );
+      } else {
+        elements.push(
+          <p key={`p-${idx}`} >
+            {line}
+          </p>
+        );
+      }
+    } else {
+      // Plain text line - render as plain text
+      elements.push(
+        <p key={`p-${idx}`} >
+          {line}
+        </p>
+      );
+    }
+  });
+
+  return elements;
 };

@@ -1,14 +1,17 @@
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useMemo, useEffect, useId } from "react";
 import styles from "./contact-us.less";
+import sharedStyles from "../auth/shared-form-styles.less";
 import { Controller, useForm } from "react-hook-form";
 import FyAccordion from "../../components/core/fy-accordion/fy-accordion";
 import { useGlobalTranslation } from "fdk-core/utils";
+import { motion } from "framer-motion";
 
 function ContactUsPage({
   handleSubmitForm = () => {},
   prefillData: { values = {}, errors: prefillErrors = {} } = {},
   blocks = [],
   contactSubtitle = "",
+  contactHeading = "Contact Us",
 }) {
   const { t } = useGlobalTranslation("translation");
   const {
@@ -18,6 +21,7 @@ function ContactUsPage({
     control,
     setError,
     trigger,
+    watch,
   } = useForm({
     defaultValues: {
       name: (values?.name || "").replace(/^"|"$/g, ""),
@@ -28,11 +32,13 @@ function ContactUsPage({
     reValidateMode: "onSubmit",
   });
 
-  useEffect(() => {
-    if (values?.comment) {
-      setText(values.comment.replace(/^"|"$/g, ""));
-    }
-  }, [values?.comment]);
+  const nameInputId = useId();
+  const emailInputId = useId();
+  const commentInputId = useId();
+  const [isNameFocused, setIsNameFocused] = useState(false);
+  const [isEmailFocused, setIsEmailFocused] = useState(false);
+  const [isCommentFocused, setIsCommentFocused] = useState(false);
+
 
   useEffect(() => {
     if (prefillErrors?.name) {
@@ -58,10 +64,32 @@ function ContactUsPage({
     }
   }, [prefillErrors, setError, t]);
 
-  const [focusedInput, setFocusedInput] = useState(null);
-  const [text, setText] = useState("");
   const [openAccordionIndex, setOpenAccordionIndex] = useState(null);
   const [isSubmitted, setIsSubmitted] = useState(false);
+
+  const handleNameChange = () => {
+    if (watch("name").length > 0) {
+      setIsNameFocused(true);
+    } else {
+      setIsNameFocused(false);
+    }
+  };
+
+  const handleEmailChange = () => {
+    if (watch("email").length > 0) {
+      setIsEmailFocused(true);
+    } else {
+      setIsEmailFocused(false);
+    }
+  };
+
+  const handleCommentChange = () => {
+    if (watch("comment").length > 0) {
+      setIsCommentFocused(true);
+    } else {
+      setIsCommentFocused(false);
+    }
+  };
   const inputFields = [
     {
       type: "text",
@@ -119,7 +147,9 @@ function ContactUsPage({
         email: "",
         comment: "",
       });
-      setText("");
+      setIsNameFocused(false);
+      setIsEmailFocused(false);
+      setIsCommentFocused(false);
       setIsSubmitted(false);
     } catch (err) {
       console.error("Form submission failed", err);
@@ -146,19 +176,66 @@ function ContactUsPage({
       .filter((item) => item && (item.title || item.description));
   }, [blocks]);
 
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: {
+        duration: 0.4,
+        ease: "easeOut",
+        staggerChildren: 0.15,
+      },
+    },
+  };
+
+  const headingVariants = {
+    hidden: { opacity: 0, y: 30 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: {
+        duration: 1.3,
+        ease: [0.25, 0.1, 0.25, 1],
+      },
+    },
+  };
+
+  const subtitleVariants = {
+    hidden: { opacity: 0, y: 30 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: {
+        duration: 1.3,
+        ease: [0.25, 0.1, 0.25, 1],
+      },
+    },
+  };
+
   return (
     <div className={`basePageContainer`}>
       {/* Section 1: Title */}
-      <div className={styles.titleSection}>
-        <p className={`${styles.pageTitle}`}>
-          Contact Us
-        </p>
+      <motion.div
+        className={styles.titleSection}
+        variants={containerVariants}
+        initial="hidden"
+        animate="visible"
+      >
+        <motion.p
+          className={`${styles.pageTitle}`}
+          variants={headingVariants}
+        >
+          {contactHeading}
+        </motion.p>
         {contactSubtitle && (
-          <p className={`${styles.contactSubtitle}`}>
+          <motion.p
+            className={`${styles.contactSubtitle}`}
+            variants={subtitleVariants}
+          >
             {contactSubtitle}
-          </p>
+          </motion.p>
         )}
-      </div>
+      </motion.div>
 
       {/* Section 2: Form */}
       <div className={styles.formSection}>
@@ -170,81 +247,167 @@ function ContactUsPage({
                 <div key={fieldName} className={styles.errorBannerItem}>
                   <span className={styles.errorBullet}>•</span>
                   <span className={styles.errorBannerText}>
-                    {error.message || inputFields.find(f => f.name === fieldName)?.errorMessage}
+                    {error.message}
                   </span>
                 </div>
               ))}
             </div>
           )}
-          {inputFields?.map((field, index) => (
-            <div className={styles.form_row} key={index}>
-              <Controller
-                name={field.name}
-                control={control}
-                rules={{
-                  required: field.required
-                    ? field.name === "email"
-                      ? t("resource.contact_us.please_enter_your_email_address")
-                      : field.name === "name"
-                      ? t("resource.contact_us.please_enter_your_name")
-                      : true
-                    : false,
-                  pattern: field.pattern,
-                  validate:
-                    field.name === "comment"
-                      ? (val) => {
-                          if (val && val.length > 500) {
-                            return t(
-                              "resource.contact_us.entered_msg_greater_than_500_char"
-                            );
-                          }
-                          return true;
-                        }
-                      : field.name === "email"
-                      ? (val) => {
-                          if (!val) return true; // required check handles empty
-                          const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
-                          if (!emailRegex.test(val)) {
-                            return t("resource.contact_us.please_enter_a_valid_email_address");
-                          }
-                          return true;
-                        }
-                      : undefined,
-                }}
-                render={({ field: { onChange, value, onBlur } }) => (
-                  <>
-                    {field.type === "textarea" ? (
-                      <textarea
-                        className={styles.inputPlaceholder}
-                        placeholder={field.label}
-                        value={value || ""}
-                        onChange={(e) => {
-                          const val = e.target.value;
-                          onChange(e);
-                          setText(val);
-                        }}
-                        onBlur={onBlur}
-                        onFocus={() => setFocusedInput(field.name)}
-                        maxLength={500}
-                        rows={10}
-                      />
-                    ) : (
-                      <input
-                        className={styles.inputPlaceholder}
-                        type={field.type}
-                        placeholder={field.label}
-                        value={value || ""}
-                        onChange={onChange}
-                        onBlur={onBlur}
-                        onFocus={() => setFocusedInput(field.name)}
-                        required={field.required}
-                      />
-                    )}
-                  </>
-                )}
-              />
-            </div>
-          ))}
+          {/* Name Input */}
+          <div className={`${sharedStyles.inputWrapper} ${styles.contactInputWrapper} ${errors?.name ? sharedStyles.error : ""}`}>
+            <Controller
+              name="name"
+              control={control}
+              rules={{
+                required: t("resource.contact_us.please_enter_your_name"),
+                pattern: {
+                  value: /^[a-zA-Z0-9 ]+$/,
+                  message: t("resource.contact_us.please_enter_a_valid_name"),
+                },
+              }}
+              render={({ field: { onChange, value, onBlur } }) => (
+                <div className={sharedStyles.inputContainer}>
+                  {(watch("name") && watch("name") !== "") && (
+                    <label
+                      htmlFor={nameInputId}
+                      className={`${sharedStyles.floatingLabel} ${sharedStyles.floatingLabelActive} ${styles.contactFloatingLabel}`}
+                    >
+                      {t("resource.common.full_name")}
+                    </label>
+                  )}
+                  <input
+                    id={nameInputId}
+                    type="text"
+                    placeholder={!(watch("name") && watch("name") !== "") ? t("resource.common.full_name") : ""}
+                    className={`${sharedStyles.inputField} ${styles.inputPlaceholder} ${errors?.name ? sharedStyles.inputError : ""}`}
+                    value={value || ""}
+                    onChange={(e) => {
+                      onChange(e);
+                      handleNameChange();
+                    }}
+                    onBlur={(e) => {
+                      onBlur();
+                      if (!value || value.length === 0) {
+                        setIsNameFocused(false);
+                      }
+                    }}
+                    onFocus={() => setIsNameFocused(true)}
+                  />
+                </div>
+              )}
+            />
+            {errors?.name && (
+              <p className="text-xs font-normal leading-[140%] mt-2 text-red-500">
+                {errors?.name?.message}
+              </p>
+            )}
+          </div>
+
+          {/* Email Input */}
+          <div className={`${sharedStyles.inputWrapper} ${styles.contactInputWrapper} ${errors?.email ? sharedStyles.error : ""}`}>
+            <Controller
+              name="email"
+              control={control}
+              rules={{
+                required: t("resource.contact_us.please_enter_your_email_address"),
+                validate: (val) => {
+                  if (!val) return true; // required check handles empty
+                  const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+                  if (!emailRegex.test(val)) {
+                    return t("resource.contact_us.please_enter_a_valid_email_address");
+                  }
+                  return true;
+                },
+              }}
+              render={({ field: { onChange, value, onBlur } }) => (
+                <div className={sharedStyles.inputContainer}>
+                  {(watch("email") && watch("email") !== "") && (
+                    <label
+                      htmlFor={emailInputId}
+                      className={`${sharedStyles.floatingLabel} ${sharedStyles.floatingLabelActive} ${styles.contactFloatingLabel}`}
+                    >
+                      {t("resource.common.email")}
+                    </label>
+                  )}
+                  <input
+                    id={emailInputId}
+                    type="email"
+                    placeholder={!(watch("email") && watch("email") !== "") ? t("resource.common.email") : ""}
+                    className={`${sharedStyles.inputField} ${styles.inputPlaceholder} ${errors?.email ? sharedStyles.inputError : ""}`}
+                    value={value || ""}
+                    onChange={(e) => {
+                      onChange(e);
+                      handleEmailChange();
+                    }}
+                    onBlur={(e) => {
+                      onBlur();
+                      if (!value || value.length === 0) {
+                        setIsEmailFocused(false);
+                      }
+                    }}
+                    onFocus={() => setIsEmailFocused(true)}
+                  />
+                </div>
+              )}
+            />
+            {errors?.email && (
+              <p className="text-xs font-normal leading-[140%] mt-2 text-red-500">
+                {errors?.email?.message}
+              </p>
+            )}
+          </div>
+
+          {/* Comment/Message Textarea */}
+          <div className={`${sharedStyles.inputWrapper} ${styles.contactInputWrapper} ${errors?.comment ? sharedStyles.error : ""}`}>
+            <Controller
+              name="comment"
+              control={control}
+              rules={{
+                validate: (val) => {
+                  if (val && val.length > 500) {
+                    return t("resource.contact_us.entered_msg_greater_than_500_char");
+                  }
+                  return true;
+                },
+              }}
+              render={({ field: { onChange, value, onBlur } }) => (
+                <div className={sharedStyles.inputContainer}>
+                  {(watch("comment") && watch("comment") !== "") && (
+                    <label
+                      htmlFor={commentInputId}
+                      className={`${sharedStyles.floatingLabel} ${sharedStyles.floatingLabelActive} ${styles.contactFloatingLabel}`}
+                    >
+                      {t("resource.contact_us.message")}
+                    </label>
+                  )}
+                  <textarea
+                    id={commentInputId}
+                    placeholder={!(watch("comment") && watch("comment") !== "") ? t("resource.contact_us.message") : ""}
+                    className={`${sharedStyles.inputField} ${styles.inputPlaceholder} ${errors?.comment ? sharedStyles.inputError : ""}`}
+                    value={value || ""}
+                    onChange={(e) => {
+                      onChange(e);
+                      handleCommentChange();
+                    }}
+                    onBlur={(e) => {
+                      onBlur();
+                      if (!value || value.length === 0) {
+                        setIsCommentFocused(false);
+                      }
+                    }}
+                    onFocus={() => setIsCommentFocused(true)}
+                    maxLength={500}
+                    rows={10}
+                  />
+                </div>
+              )}
+            />
+            {errors?.comment && (
+              <p className="text-xs font-normal leading-[140%] mt-2 text-red-500">
+                {errors?.comment?.message}
+              </p>
+            )}
+          </div>
           <button
             type="submit"
             className={styles.btn_submit}
