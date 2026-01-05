@@ -4,6 +4,9 @@ import styles from "./verify-both.less";
 import sharedStyles from "../shared-form-styles.less";
 import { useGlobalTranslation } from "fdk-core/utils";
 import ForcedLtr from "../../../components/forced-ltr/forced-ltr";
+import Loader from "../../../components/loader/loader";
+import { translateDynamicLabel } from "../../../helper/utils";
+import { useSnackbar } from "../../../helper/hooks";
 
 function VerifyBoth({
   isShowMobileOtp = true,
@@ -18,30 +21,39 @@ function VerifyBoth({
   onResendMobileOtpClick = () => { },
   onVerifyEmailSubmit = () => { },
   onResendEmailOtpClick = () => { },
+  isVerifying = false,
 }) {
   return (
     <div className={styles.verifyBoth}>
-      {isShowMobileOtp && (
-        <VerifyMobile
-          error={mobileFormError}
-          {...{
-            submittedMobile,
-            mobileOtpResendTime,
-            onVerifyMobileSubmit,
-            onResendMobileOtpClick,
-          }}
-        />
-      )}
-      {isShowEmailOtp && (
-        <VerifyEmail
-          error={emailFormError}
-          {...{
-            submittedEmail,
-            emailOtpResendTime,
-            onVerifyEmailSubmit,
-            onResendEmailOtpClick,
-          }}
-        />
+      {isVerifying ? (
+        <div className={styles.loaderContainer}>
+          <Loader customClassName={styles.loaderWrapper} />
+        </div>
+      ) : (
+        <>
+          {isShowMobileOtp && (
+            <VerifyMobile
+              error={mobileFormError}
+              {...{
+                submittedMobile,
+                mobileOtpResendTime,
+                onVerifyMobileSubmit,
+                onResendMobileOtpClick,
+              }}
+            />
+          )}
+          {isShowEmailOtp && (
+            <VerifyEmail
+              error={emailFormError}
+              {...{
+                submittedEmail,
+                emailOtpResendTime,
+                onVerifyEmailSubmit,
+                onResendEmailOtpClick,
+              }}
+            />
+          )}
+        </>
       )}
     </div>
   );
@@ -70,6 +82,8 @@ function VerifyMobile({
     defaultValues: {
       otp: "",
     },
+    mode: "onBlur",
+    reValidateMode: "onChange",
   });
   const mobileOtpId = useId();
 
@@ -106,6 +120,24 @@ function VerifyMobile({
       <h1 className="font-poppins font-medium text-[13px] md:text-[14.5px] leading-[16.25px] md:leading-[18.13px] tracking-[1.3px] md:tracking-[1.17px] text-center align-middle uppercase text-[#424242] mb-4 md:mb-6">
         {t("resource.auth.verify_mobile")}
       </h1>
+
+      {/* Display all validation errors */}
+      {(Object.keys(errors).length > 0 || errors.root) && (
+        <div className={styles.errorBox}>
+          <ul className={styles.errorList}>
+            {errors.otp && (
+              <li className={styles.errorItem}>
+                {errors.otp.message}
+              </li>
+            )}
+            {errors.root && (
+              <li className={styles.errorItem}>
+                {translateDynamicLabel(errors.root.message, t)}
+              </li>
+            )}
+          </ul>
+        </div>
+      )}
 
       <div className="mt-6 mb-4">
         {/* OTP Sent Message */}
@@ -151,20 +183,14 @@ function VerifyMobile({
               })}
             />
           </div>
-          {(errors?.root || errors?.otp) && (
-            <p className="text-xs font-normal leading-[140%] mt-2 text-red-500">
-              {errors?.otp?.message || errors?.root?.message}
-            </p>
-          )}
         </div>
       </div>
 
       {/* Submit Button */}
       <button
-        className="w-full font-poppins font-medium text-[12px] md:text-[13px] leading-[18px] md:leading-[13px] tracking-[1.08px] md:tracking-[1.17px] text-center align-middle uppercase text-[#424242] bg-white py-[10px] md:py-3 rounded focus:outline-none disabled:bg-[#dde7e8] disabled:text-[#b8b29d] disabled:border-[#f8f8f8] hover:bg-[#4242420d]"
+        className="w-full font-poppins font-medium text-[12px] md:text-[13px] leading-[18px] md:leading-[13px] tracking-[1.08px] md:tracking-[1.17px] text-center align-middle uppercase text-[#424242] bg-white py-[10px] md:py-3 rounded focus:outline-none hover:bg-[#4242420d]"
         style={{ border: "1px solid #424242" }}
         type="submit"
-        disabled={!isValid}
       >
         {t("resource.facets.submit_action")}
       </button>
@@ -205,6 +231,8 @@ function VerifyEmail({
     defaultValues: {
       otp: "",
     },
+    mode: "onBlur",
+    reValidateMode: "onChange",
   });
   const emailOtpId = useId();
 
@@ -212,9 +240,9 @@ function VerifyEmail({
 
   useEffect(() => {
     if (error) {
-      setError("otp", error);
+      setError("root", error);
     } else {
-      clearErrors("otp");
+      clearErrors("root");
     }
   }, [error]);
 
@@ -241,6 +269,24 @@ function VerifyEmail({
       <h1 className="font-poppins font-medium text-[13px] md:text-[14.5px] leading-[16.25px] md:leading-[18.13px] tracking-[1.3px] md:tracking-[1.17px] text-center align-middle uppercase text-[#424242] mb-4 md:mb-6">
         {t("resource.auth.verify_email")}
       </h1>
+
+      {/* Display all validation errors */}
+      {(Object.keys(errors).length > 0 || errors.root) && (
+        <div className={styles.errorBox}>
+          <ul className={styles.errorList}>
+            {errors.otp && (
+              <li className={styles.errorItem}>
+                {errors.otp.message}
+              </li>
+            )}
+            {errors.root && (
+              <li className={styles.errorItem}>
+                {translateDynamicLabel(errors.root.message, t)}
+              </li>
+            )}
+          </ul>
+        </div>
+      )}
 
       <div className="mt-6 mb-4">
         {/* OTP Sent Message */}
@@ -286,11 +332,6 @@ function VerifyEmail({
               })}
             />
           </div>
-          {(errors?.root || errors?.otp) && (
-            <p className="text-xs font-normal leading-[140%] mt-2 text-red-500">
-              {errors?.otp?.message || errors?.root?.message}
-            </p>
-          )}
         </div>
       </div>
 
@@ -299,7 +340,7 @@ function VerifyEmail({
         className="w-full font-poppins font-medium text-[12px] md:text-[13px] leading-[18px] md:leading-[13px] tracking-[1.08px] md:tracking-[1.17px] text-center align-middle uppercase text-[#424242] bg-white py-[10px] md:py-3 rounded focus:outline-none disabled:bg-[#dde7e8] disabled:text-[#b8b29d] disabled:border-[#f8f8f8] hover:bg-[#4242420d]"
         style={{ border: "1px solid #424242" }}
         type="submit"
-        disabled={!isValid}
+      // disabled={!isValid}
       >
         {t("resource.facets.submit_action")}
       </button>
@@ -310,7 +351,7 @@ function VerifyEmail({
           className={`${sharedStyles.loginActionButton} bg-transparent border-none font-poppins font-medium text-[12px] md:text-[13px] leading-[18px] md:leading-[19.5px] tracking-[1.08px] md:tracking-[1.17px] text-center align-middle uppercase text-[#424242] cursor-pointer focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed`}
           type="button"
           onClick={resendOtp}
-          disabled={isResendBtnDisabled}
+        // disabled={isResendBtnDisabled}
         >
           {`${t("resource.common.resend_otp")}${isResendBtnDisabled ? ` (${emailOtpResendTime}S)` : ""}`}
         </button>

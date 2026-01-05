@@ -51,17 +51,17 @@ export const useAddressFormSchema = ({
 
   const handleFieldChange =
     ({ next, slug }) =>
-    (_, { setValue, getValues }) => {
-      if (!next) return;
-      const key = next === "pincode" ? "area_code" : next;
-      resetNextFieldRecursively(next, setValue);
-      getLocalityValues(
-        next,
-        key,
-        createLocalitiesPayload(slug, addressFieldsMap, getValues())
-      );
-      setDisableField((prev) => ({ ...prev, [key]: false }));
-    };
+      (_, { setValue, getValues }) => {
+        if (!next) return;
+        const key = next === "pincode" ? "area_code" : next;
+        resetNextFieldRecursively(next, setValue);
+        getLocalityValues(
+          next,
+          key,
+          createLocalitiesPayload(slug, addressFieldsMap, getValues())
+        );
+        setDisableField((prev) => ({ ...prev, [key]: false }));
+      };
 
   const getLocality = (posttype, postcode) => {
     return fpi
@@ -111,10 +111,22 @@ export const useAddressFormSchema = ({
   };
 
   const handlePinChange = async (value, { setValue, setError, trigger }) => {
-    const isPinValid = await trigger("area_code");
+    // Allow validation when pincode length is >= 4 and < 6
+    // This provides better UX by allowing API call before user completes 6 digits
+    const pincodeLength = value?.display_name?.length || value?.length || 0;
 
-    if (!isPinValid) {
-      return;
+    if (pincodeLength < 4 || pincodeLength >= 6) {
+      // If less than 4 digits, don't validate yet
+      // If 6 or more digits, use the standard validation
+      if (pincodeLength >= 6) {
+        const isPinValid = await trigger("area_code");
+        if (!isPinValid) {
+          return;
+        }
+      } else {
+        // Less than 4 digits, don't proceed with validation
+        return;
+      }
     }
 
     const validatePin = async () => {
@@ -172,7 +184,7 @@ export const useAddressFormSchema = ({
       disabled: addressItem?.[key]
         ? !addressItem[key]
         : locationDetails?.country_iso_code === countryIso &&
-            locationDetails?.[slug]
+          locationDetails?.[slug]
           ? !locationDetails?.[slug]
           : !!prev,
       readOnly: !edit,
@@ -182,7 +194,7 @@ export const useAddressFormSchema = ({
     }
     if (slug === "phone") {
       formField.countryCode = countryCode?.replace("+", "");
-      // formField.countryIso = countryIso?.toLowerCase();
+      formField.countryIso = countryIso?.toLowerCase();
     }
     if (type === "list") {
       if (!prev || !!addressItem?.[key] || isFieldAvailable({ key })) {
@@ -233,7 +245,7 @@ export const useAddressFormSchema = ({
           });
         }
       });
-    } catch (error) {}
+    } catch (error) { }
   };
 
   const renderTemplate = (template) => {
@@ -343,10 +355,10 @@ export const useAddressFormSchema = ({
     defaultAddressItem:
       selectedAddress && !selectedAddress.id
         ? {
-            ...defaultAddressItem,
-            ...selectedAddress,
-            ...(isLoggedIn && { is_default_address: true }),
-          }
+          ...defaultAddressItem,
+          ...selectedAddress,
+          ...(isLoggedIn && { is_default_address: true }),
+        }
         : null,
   };
 };

@@ -1,6 +1,6 @@
 import React, { useId, useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
-import { validateEmailField } from "../../../helper/utils";
+import { validateEmailField, translateDynamicLabel } from "../../../helper/utils";
 import styles from "./forgot-password-container.less";
 import sharedStyles from "../../auth/shared-form-styles.less";
 import { useGlobalTranslation } from "fdk-core/utils";
@@ -19,18 +19,21 @@ function ForgetPassword({
     const {
         register,
         handleSubmit,
-        formState: { errors, isValid },
+        formState: { errors, isValid, isSubmitted },
         getValues,
         setError,
         clearErrors,
         watch,
-    } = useForm({ mode: "onSubmit" });
+    } = useForm({
+        mode: "onBlur",
+        reValidateMode: "onChange",
+    });
 
     useEffect(() => {
         if (error) {
-            setError("email", error);
+            setError("root", error);
         } else {
-            clearErrors("email");
+            clearErrors("root");
         }
     }, [error]);
 
@@ -51,6 +54,24 @@ function ForgetPassword({
                 <h2 className={`${sharedStyles.formTitle} text-[13px] md:text-[14.5px] leading-[22.72px] md:leading-[19.2px] tracking-[1.2px] md:tracking-[1.17px] font-poppins font-semibold text-[#595959]`}>
                     Reset your password
                 </h2>
+
+                {/* Display all validation errors */}
+                {(Object.keys(errors).length > 0 || errors.root) && (
+                    <div className={styles.errorBox}>
+                        <ul className={styles.errorList}>
+                            {errors.email && (
+                                <li className={styles.errorItem}>
+                                    {errors.email.message}
+                                </li>
+                            )}
+                            {errors.root && (
+                                <li className={styles.errorItem}>
+                                    {translateDynamicLabel(errors.root.message, t)}
+                                </li>
+                            )}
+                        </ul>
+                    </div>
+                )}
 
                 {/* {!isFormSubmitSuccess && ( */}
                 <>
@@ -89,11 +110,6 @@ function ForgetPassword({
                                     })}
                                 />
                             </div>
-                            {errors.email && (
-                                <p className="text-xs font-normal leading-[140%] mt-2 text-red-500">
-                                    {errors.email.message}
-                                </p>
-                            )}
                         </div>
                     </div>
                     {/* Extension slot: above_reset_button */}

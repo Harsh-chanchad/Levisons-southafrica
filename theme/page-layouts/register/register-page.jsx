@@ -67,10 +67,11 @@ function Register({
     handleSubmit,
     watch,
     control,
-    formState: { errors },
+    formState: { errors, isSubmitted },
     getValues,
     setError,
     clearErrors,
+    trigger,
   } = useForm({
     defaultValues: {
       firstName: "",
@@ -84,7 +85,8 @@ function Register({
       password: "",
       confirmPassword: "",
     },
-    reValidateMode: "onSubmit",
+    mode: "onBlur",
+    reValidateMode: "onChange",
   });
 
   const isEmailRequired = useMemo(() => {
@@ -177,6 +179,15 @@ function Register({
     }
   }, [error]);
 
+  // Re-validate confirmPassword when password or confirmPassword changes
+  const passwordValue = watch("password");
+  const confirmPasswordValue = watch("confirmPassword");
+  useEffect(() => {
+    if (confirmPasswordValue) {
+      trigger("confirmPassword");
+    }
+  }, [passwordValue, confirmPasswordValue, trigger]);
+
   return (
     <div className={styles.containerWrapper}>
       {!isFormSubmitSuccess ? (
@@ -191,6 +202,12 @@ function Register({
 
 
           {/* Display all validation errors */}
+
+          {console.log("errors", errors)}
+          {
+            console.log("error.root", errors.root)
+          }
+
           {(Object.keys(errors).length > 0 || errors.root) && (
             <div className={styles.errorBox}>
               <ul className={styles.errorList}>
@@ -214,6 +231,21 @@ function Register({
                     {errors.password.message}
                   </li>
                 )}
+                {errors.confirmPassword && (
+                  <li className={styles.errorItem}>
+                    {errors.confirmPassword.message}
+                  </li>
+                )}
+                {errors.phone && (
+                  <li className={styles.errorItem}>
+                    {errors.phone.message}
+                  </li>
+                )}
+                {isMobileRequired === "required" && !errors.phone && isSubmitted && !watch("phone")?.mobile && (
+                  <li className={styles.errorItem}>
+                    {t("resource.common.enter_valid_phone_number")}
+                  </li>
+                )}
                 {errors.root && (
                   <li className={styles.errorItem}>
                     {translateDynamicLabel(errors.root.message, t)}
@@ -223,6 +255,7 @@ function Register({
             </div>
           )}
 
+          {/* Form fields container - error box is above this, not inside */}
           <div className="mt-6 mb-4">
             {/* First Name Input */}
             <div className={`mb-5 ${sharedStyles.inputWrapper} ${errors.firstName ? sharedStyles.error : ""}`}>
@@ -356,7 +389,7 @@ function Register({
 
 
             {/* Password Input */}
-            <div className={`mb-5 ${sharedStyles.inputWrapper} ${errors.password || errors.root ? sharedStyles.error : ""}`}>
+            <div className={`mb-5 ${sharedStyles.inputWrapper} ${errors.password ? sharedStyles.error : ""}`}>
               <div className={sharedStyles.inputContainer}>
                 {(isPasswordFocused || (watch("password") && watch("password") !== "")) && (
                   <label
@@ -381,7 +414,7 @@ function Register({
                       if (!value) {
                         return "Password is required";
                       }
-                      return validatePassword(value) || "Please enter a valid password";
+                      return validatePassword(value) || "Password must be at least 8 characters long and contain one capital letter, one number, and one special character";
                     },
                     maxLength: {
                       value: 30,
