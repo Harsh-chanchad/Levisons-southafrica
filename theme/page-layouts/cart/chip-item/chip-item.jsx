@@ -13,7 +13,7 @@ import Modal from "../../../components/core/modal/modal";
 import { useMobile, useSnackbar } from "../../../helper/hooks";
 import FreeGiftItem from "../../../components/free-gift-item/free-gift-item";
 import RadioIcon from "../../../assets/images/radio";
-import Accordion from "../../../components/accordion/accordion";
+import Accordion from "../../../page-layouts/accordian/accordian";
 import { useNavigate } from "react-router-dom";
 import { useGlobalStore, useFPI, useGlobalTranslation } from "fdk-core/utils";
 import ChipImage from "../chip-image/chip-image";
@@ -44,7 +44,7 @@ export default function ChipItem({
   availableFOCount,
   isPromoModalOpen,
   isSoldBy = false,
-  onRemoveIconClick = () => { },
+  onRemoveIconClick = () => {},
   onOpenPromoModal,
   onClosePromoModal,
   getFulfillmentOptions,
@@ -413,8 +413,6 @@ export default function ChipItem({
     });
   };
 
-  console.log("Product images:", singleItemDetails?.product?.images);
-
   return (
     <>
       <div className={styles.cartItemsListContainer} key={itemIndex}>
@@ -456,9 +454,9 @@ export default function ChipItem({
         <div className="flex gap-4 relative">
           {/* Image Container with Save Button */}
           <div
-            className={`${styles.itemImageContainer} w-full h-full lg:max-w-[30%] md:max-w-[26%] max-w-[124px]`}
+            className={`${styles.itemImageContainer} w-full max-h-[155px] max-w-[124px]`}
           >
-            <FDKLink to={singleItemDetails?.product?.url}>
+            <FDKLink to={`/product/${singleItemDetails?.product?.slug}`}>
               <ChipImage
                 product={singleItemDetails?.product}
                 type={singleItemDetails?.item_type}
@@ -471,57 +469,29 @@ export default function ChipItem({
           <div className="flex flex-col justify-between w-full">
             {/* Item Details Container */}
             <div
-              className={`${styles.eachItemDetailsContainer} flex flex-col md:flex-row items-start justify-between h-full`}
+              className={`${styles.eachItemDetailsContainer} flex flex-col md:flex-row items-start justify-between`}
             >
-              <div className="flex flex-col justify-between h-full">
+              <div>
                 {/* Product Name as Main Heading */}
-                <div className="flex items-start justify-between flex-col">
-
-                  <div className="text-[15px] font-normal leading-[21px] text-black mb-1">
+                <FDKLink to={`/product/${singleItemDetails?.product?.slug}`}>
+                  <div className={`${styles.productName} ${styles.productNameLink} font-normal leading-[21px] text-black mb-1`}>
                     {singleItemDetails?.product?.name}
                   </div>
+                </FDKLink>
 
-                  {/* Color/Brand Info - Gray text */}
-                  <div className="text-[10px] leading-[14px] tracking-0% text-[#707070] whitespace-nowrap">
-                    {singleItemDetails?.product?.brand?.name && (
-                      <>Color - {singleItemDetails?.product?.brand?.name}</>
-                    )}
+                {/* Color/Brand Info - Gray text */}
+                <FDKLink to={`/product/${singleItemDetails?.product?.slug}`}>
+                  <div className={`${styles.colorBrandInfo} ${styles.colorBrandInfoLink} text-[#707070] whitespace-nowrap`}>
+                    <>
+                      Color -{" "}
+                      {singleItemDetails?.product?.attributes?.primary_color}
+                    </>
                   </div>
-                </div>
-
-                {/* Save/Wishlist Button */}
-                <button
-                  className="flex gap-1.5 text-[13px] font-normal text-black hover:opacity-70 transition-opacity underline items-start"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    if (isInWishlist) {
-                      removeFromWishlist(e);
-                    } else {
-                      addToWishList(e);
-                    }
-                  }}
-                >
-                  <svg
-                    width="16"
-                    height="16"
-                    viewBox="0 0 24 24"
-                    fill={isInWishlist ? "currentColor" : "none"}
-                    xmlns="http://www.w3.org/2000/svg"
-                  >
-                    <path
-                      d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"
-                      stroke="currentColor"
-                      strokeWidth="1.5"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                  {isInWishlist ? "Saved" : "Save"}
-                </button>
+                </FDKLink>
               </div>
 
               {/* Quantity + Price + Remove Button Row */}
-              <div className="flex w-full  gap-0 md:gap-[30px] justify-between md:!justify-end items-start pt-[14px] md:pt-0">
+              <div className="flex w-full md:w-[70%] gap-0 md:gap-[30px] justify-between md:!justify-end items-start pt-[14px] md:pt-0">
                 {/* Left: Quantity Control */}
                 <div className="flex items-center">
                   {!isOutOfStock && isServiceable ? (
@@ -574,37 +544,37 @@ export default function ChipItem({
                 </div>
 
                 {/* Right: Price + Remove Button */}
-                <div className="flex items-center gap-[30px] md:gap-[10px] lg:gap-[30px]">
+                <div className="flex items-center gap-[30px]">
                   {/* Price */}
                   <div className="flex flex-col items-end">
                     <span
-                      className={`text-[15px] font-normal leading-[21px] text-black ${isOutOfStock ? "opacity-50" : ""} pt-[5px]`}
+                      className={`${styles.markedPriceText}  text-[15px] font-normal leading-[21px] text-black ${isOutOfStock ? "opacity-50" : ""} pt-[5px]`}
                     >
                       {currencyFormat(
                         numberWithCommas(
                           singleItemDetails?.price?.converted?.effective ??
-                          singleItemDetails?.price?.base?.effective
+                            singleItemDetails?.price?.base?.effective
                         ),
                         singleItemDetails?.price?.converted?.currency_symbol ??
-                        singleItemDetails?.price?.base?.currency_symbol,
+                          singleItemDetails?.price?.base?.currency_symbol,
                         formatLocale(locale, countryCode, true)
                       )}
                     </span>
                     {singleItemDetails?.price?.converted?.effective <
                       singleItemDetails?.price?.converted?.marked && (
-                        <span className="text-[13px] text-[#707070] line-through">
-                          {currencyFormat(
-                            numberWithCommas(
-                              singleItemDetails?.price?.converted?.marked ??
+                      <span className={styles.markedPrice}>
+                        {currencyFormat(
+                          numberWithCommas(
+                            singleItemDetails?.price?.converted?.marked ??
                               singleItemDetails?.price?.base?.marked
-                            ),
-                            singleItemDetails?.price?.converted
-                              ?.currency_symbol ??
+                          ),
+                          singleItemDetails?.price?.converted
+                            ?.currency_symbol ??
                             singleItemDetails?.price?.base?.currency_symbol,
-                            formatLocale(locale, countryCode, true)
-                          )}
-                        </span>
-                      )}
+                          formatLocale(locale, countryCode, true)
+                        )}
+                      </span>
+                    )}
                   </div>
                   {/* Remove Button */}
                   <button
@@ -687,7 +657,7 @@ export default function ChipItem({
                 )}
 
               {/* Delivery Promise - Desktop */}
-              {/* {isDeliveryPromise &&
+              {isDeliveryPromise &&
                 !isOutOfStock &&
                 isServiceable &&
                 singleItemDetails?.delivery_promise?.iso?.max && (
@@ -704,7 +674,7 @@ export default function ChipItem({
                       </span>
                     )}
                   </div>
-                )} */}
+                )}
 
               {/* Applied Promotions */}
               {singleItemDetails?.promotions_applied?.length > 0 &&
@@ -730,7 +700,35 @@ export default function ChipItem({
                 </div>
               )}
             </div>
-
+            {/* Save/Wishlist Button */}
+            <button
+              className={`${styles.saveWishlistButton} flex gap-1.5 font-normal text-black hover:opacity-70 transition-opacity underline items-start`}
+              onClick={(e) => {
+                e.preventDefault();
+                if (isInWishlist) {
+                  removeFromWishlist(e);
+                } else {
+                  addToWishList(e);
+                }
+              }}
+            >
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill={isInWishlist ? "currentColor" : "none"}
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+              {isInWishlist ? "Saved" : "Save"}
+            </button>
           </div>
 
           {/* Free Gift Item */}
@@ -845,9 +843,9 @@ export default function ChipItem({
                   src={
                     sizeModalItemValue?.product?.images?.length > 0
                       ? sizeModalItemValue?.product?.images[0]?.url?.replace(
-                        "original",
-                        "resize-w:250"
-                      )
+                          "original",
+                          "resize-w:250"
+                        )
                       : undefined
                   }
                 />
@@ -866,11 +864,11 @@ export default function ChipItem({
                     numberWithCommas(
                       sizeModalItemValue?.article?.price?.converted
                         ?.effective ??
-                      sizeModalItemValue?.article?.price?.base?.effective
+                        sizeModalItemValue?.article?.price?.base?.effective
                     ),
                     sizeModalItemValue?.article?.price?.converted
                       ?.currency_symbol ??
-                    sizeModalItemValue?.article?.price?.base?.effective,
+                      sizeModalItemValue?.article?.price?.base?.effective,
                     formatLocale(locale, countryCode, true)
                   )}
                 </div>
@@ -903,11 +901,13 @@ export default function ChipItem({
                       }}
                     >
                       <div
-                        className={`${styles.singleSizeDetails} ${(isEarlierSelectedSize || isCurrentSelectedSize) &&
+                        className={`${styles.singleSizeDetails} ${
+                          (isEarlierSelectedSize || isCurrentSelectedSize) &&
                           styles.singleSizeSelected
-                          }
-                          ${!singleSize?.is_available &&
-                          styles.sigleSizeDisabled
+                        }
+                          ${
+                            !singleSize?.is_available &&
+                            styles.sigleSizeDisabled
                           }
                           `}
                         onClick={(e) => {
@@ -915,8 +915,9 @@ export default function ChipItem({
                           if (!singleSize?.is_available) return;
                           if (singleSize?.value && !isEarlierSelectedSize) {
                             setSizeModalErr(null);
-                            const newSizeModalValue = `${sizeModal?.split("_")[0]
-                              }_${singleSize?.value}_${sizeModal?.split("_")[2]}`;
+                            const newSizeModalValue = `${
+                              sizeModal?.split("_")[0]
+                            }_${singleSize?.value}_${sizeModal?.split("_")[2]}`;
                             setCurrentSizeModalSize(newSizeModalValue);
                           }
                         }}

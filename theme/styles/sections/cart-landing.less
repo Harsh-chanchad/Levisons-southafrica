@@ -3,19 +3,19 @@
 
 .cart {
   background-color: #fff;
-  @media (max-width: 1024px) {
-    padding: 0px;
+  @media (max-width: 768px) {
+    padding: 0px 12px 0 12px;
   }
   padding: 0px 0px 24px;
   @media (min-width: 769px) and (max-width: 1024px) {
-    padding: 24px 60px 0 60px;
+    padding: 24px 60px 100px 60px;
   }
 
   @media (min-width: 1025px) and (max-width: 1300px) {
-    padding: 36px 60px 0 60px;
+    padding: 36px 60px 100px 60px;
   }
   @media (min-width: 1301px) {
-    padding: 48px 172px 0 172px;
+    padding: 48px 172px 100px 172px;
   }
 }
 
@@ -102,6 +102,7 @@
       //   padding: 16px;
       // }
       // margin-top: 16px;
+      padding: 16px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -110,9 +111,8 @@
       @media (max-width: 1024px) {
         border-radius: 0;
       }
-      @media @mobile {
-        padding: 16px;
-        border-width: 1px 0;
+      @media (max-width: 768px) {
+        border-bottom: 1px solid #d8d8d8;
       }
       .shareCartTablet {
         display: none;
@@ -330,4 +330,68 @@
   font-size: 12px;
   margin-left: 32px;
   color: @SuccessText;
+}
+
+.bagDetailsHeading{
+  font-size: 26px;
+  font-weight: 600;
+  font-family: 'Poppins';
+  line-height: 29.9px;
+
+  @media (max-width: 769px) {
+    font-size: 20px;
+    line-height: 24px;
+  }
+}
+
+.bagDetailscountHeading{
+  font-size: 26px;
+  font-weight: 600;
+  font-family: 'Poppins';
+  line-height: 29.9px;
+
+  @media (max-width: 769px) {
+    font-size: 20px;
+    line-height: 24px;
+  }
+}
+
+.bagCountParanthesis{
+  font-size: 22px;
+  font-weight: 600;
+  @media (max-width: 769px) {
+    font-size: 16px;
+  }
+}
+
+.infoHeading{
+  font-size: 12px;
+  font-weight: 700;
+  font-family: 'Poppins';
+  line-height: 16.8px;
+  letter-spacing: 0.2px;
+}
+
+.infoText, .contactUsText{
+  font-size: 12px;
+  font-weight: 400;
+  font-family: 'Poppins';
+  line-height: 16.8px;
+  letter-spacing: 0.2px;
+}
+
+.orDividerText{
+  font-family: 'Poppins';
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 12px;
+  letter-spacing: 1.25px;
+}
+
+.orDivider{
+  margin: 16px 0;
+
+  @media (max-width: 769px) {
+    margin: 8px 0 12px;
+  }
 }

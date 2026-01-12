@@ -1180,3 +1180,47 @@ export const renderAnswer = (answer, options = {}) => {
 
   return elements;
 };
+
+/**
+ * Get return status from shipment_status.value
+ * Maps RTO flow statuses to display labels
+ * @param {Object} shipmentStatus - Shipment status object with value property
+ * @returns {string|null} Mapped return status or null if not a return status
+ */
+export const getReturnStatusFromShipmentStatus = (shipmentStatus) => {
+  if (!shipmentStatus?.value) {
+    return null;
+  }
+
+  const statusValue = shipmentStatus.value.toLowerCase();
+
+  // RTO status mapping: API status value -> Display status
+  const normalizeStatus = (status) => status.replace(/_/g, " ").toLowerCase();
+
+  const rtoStatusMapping = {
+    return_processing: "rto initiated", // RETURN DP ASSIGNED
+    return_product_picked: "rto delivered", // RETURN BAG DELIVERED
+    return_accepted: "refunded", // RETURN ACKNOWLEDGED
+    refund_done: "refunded", // REFUND COMPLETED
+  };
+
+  // Check if it's a mapped RTO status (normalize for comparison)
+  const normalizedStatusValue = normalizeStatus(statusValue);
+  for (const [key, mappedValue] of Object.entries(rtoStatusMapping)) {
+    if (normalizedStatusValue === normalizeStatus(key)) {
+      return mappedValue;
+    }
+  }
+
+  // Check if it's any return-related status
+  const returnStatusKeywords = ["return", "refund", "rto"];
+  const isReturnStatus = returnStatusKeywords.some((keyword) =>
+    statusValue.includes(keyword)
+  );
+
+  if (isReturnStatus) {
+    return "processing return";
+  }
+
+  return null;
+};

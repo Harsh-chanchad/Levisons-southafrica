@@ -172,11 +172,11 @@ function PriceBreakup({
             >
               {index !== breakUpValuesList.length - 1 ? (
                 <>
-                  <div className="body-1 text-black">
+                  <div className={styles.smallText}>
                     {translateDynamicLabel(item?.display, t)}
                   </div>
                   <div
-                    className={`${Number(item.value) < 0 ? styles.discount : ""} body-1`}
+                    className={`${Number(item.value) < 0 ? styles.discount : ""} ${styles.smallText}`}
                   >
                     {priceFormatCurrencySymbol(
                       item?.currency_symbol,
@@ -186,10 +186,10 @@ function PriceBreakup({
                 </>
               ) : (
                 <>
-                  <div className="product-heading-text text-black !font-bold">
+                  <div className={styles.productHeadingText}>
                     {translateDynamicLabel(item?.display, t)}
                   </div>
-                  <div>
+                  <div className={styles.productHeadingText}>
                     {priceFormatCurrencySymbol(
                       item?.currency_symbol,
                       item?.value
@@ -211,7 +211,7 @@ function PriceBreakup({
       {/* TODO: make this dynamic and changable */}
       {/* Affirm Payment Info */}
       <div className="pt-[18px] pb-[10px] text-center">
-        <p className="small-1 text-black">
+        <p className={styles.affirmPaymentText}>
           Starting at $32/mo with <span className="font-semibold">affirm</span>.{" "}
           <a href="#" className="underline hover:no-underline">
             Learn more

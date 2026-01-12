@@ -3,7 +3,7 @@ import { useFPI, useGlobalTranslation, useNavigate } from "fdk-core/utils";
 import { BlockRenderer } from "fdk-core/components";
 // import PriceBreakup from "@gofynd/theme-template/components/price-breakup/price-breakup";
 import DeliveryLocation from "@gofynd/theme-template/page-layouts/cart/Components/delivery-location/delivery-location";
-// import Coupon from "@gofynd/theme-template/page-layouts/cart/Components/coupon/coupon";
+// import Coupon from "@gofynd/theme-template/page-layouts/cart/Compproonents/coupon/coupon";
 import Coupon from "../page-layouts/cart/coupon/coupon";
 // import Comment from "@gofynd/theme-template/page-layouts/cart/Components/comment/comment";
 import GstCard from "@gofynd/theme-template/page-layouts/cart/Components/gst-card/gst-card";
@@ -113,17 +113,17 @@ export function Component({ globalConfig = {}, blocks }) {
     availableFOCount,
     applyRewardResponse,
     onApplyLoyaltyPoints,
-    onGotoCheckout = () => { },
-    onRemoveIconClick = () => { },
-    onRemoveButtonClick = () => { },
-    onWishlistButtonClick = () => { },
-    onCloseRemoveModalClick = () => { },
-    onPriceDetailsClick = () => { },
-    updateCartCheckoutMode = () => { },
-    onOpenPromoModal = () => { },
-    onClosePromoModal = () => { },
-    getFulfillmentOptions = () => { },
-    fetchProductPrice = () => { },
+    onGotoCheckout = () => {},
+    onRemoveIconClick = () => {},
+    onRemoveButtonClick = () => {},
+    onWishlistButtonClick = () => {},
+    onCloseRemoveModalClick = () => {},
+    onPriceDetailsClick = () => {},
+    updateCartCheckoutMode = () => {},
+    onOpenPromoModal = () => {},
+    onClosePromoModal = () => {},
+    getFulfillmentOptions = () => {},
+    fetchProductPrice = () => {},
   } = useCart(fpi);
 
   const cartDeliveryLocation = useCartDeliveryLocation({ fpi });
@@ -183,7 +183,7 @@ export function Component({ globalConfig = {}, blocks }) {
     }
   }, [cartData?.id]);
 
-  useEffect(() => { }, [cartData]);
+  useEffect(() => {}, [cartData]);
   const handleLoyaltyCheckboxChange = async (event) => {
     const checked = event.target.checked;
     setIsLoyaltyChecked(checked);
@@ -257,16 +257,23 @@ export function Component({ globalConfig = {}, blocks }) {
                 className={`${styles.bagDetailsContainer}`}
                 style={{ display: "flex", gap: "5px" }}
               >
-                <span className="font-poppins font-normal text-black text-[32px] leading-[40px] tracking-0%">
+                <span className={styles.bagDetailsHeading}>
                   {"My Bag"}
                   {/* {cartItemsArray?.length || 0} */}
                 </span>
 
-                <span className="font-poppins font-normal text-black text-[32px] leading-[40px] tracking-0%">
+                <span className={styles.bagDetailscountHeading}>
                   {isLoading ? (
                     <Skeleton height={17} width={60} />
                   ) : (
-                    <>({cartItemsArray?.length || 0})</>
+                    <>
+                      <span className={styles.bagCountParanthesis}>(</span>
+                      {cartData?.items?.reduce(
+                        (total, item) => total + (item?.quantity || 0),
+                        0
+                      ) || 0}
+                      <span className={styles.bagCountParanthesis}>)</span>
+                    </>
                   )}
                 </span>
               </div>
@@ -277,9 +284,9 @@ export function Component({ globalConfig = {}, blocks }) {
               )}
             </div>
             {isLoading ? (
-              Array(Math.max(cartItemsArray?.length || 2, 2))
+              Array(2)
                 .fill()
-                .map((_, index) => <ChipItemSkeleton key={`skeleton-${index}`} />)
+                .map((_) => <ChipItemSkeleton />)
             ) : (
               <>
                 {cartItemsArray?.length > 0 && (
@@ -309,7 +316,19 @@ export function Component({ globalConfig = {}, blocks }) {
                       //   );
 
                       const currentSize = singleItem?.split("_")[1];
+                      const isLastItem =
+                        itemIndex === cartItemsArray.length - 1;
                       return (
+                        <div
+                          key={`${singleItemDetails?.key}_${singleItemDetails?.article?.store?.uid}_${singleItemDetails?.article?.item_index}`}
+                          style={{
+                            paddingTop: "32px",
+                            paddingBottom: "32px",
+                            borderBottom: isLastItem
+                              ? "none"
+                              : "1px dashed #D8D8D8",
+                          }}
+                        >
                         <ChipItem
                           key={`${singleItemDetails?.key}_${singleItemDetails?.article?.store?.uid}_${singleItemDetails?.article?.item_index}`}
                           isCartUpdating={isCartUpdating}
@@ -344,6 +363,7 @@ export function Component({ globalConfig = {}, blocks }) {
                             getFormattedPromise(promise?.iso)
                           }
                         />
+                        </div>
                       );
                     })}
                   </>
@@ -520,9 +540,9 @@ export function Component({ globalConfig = {}, blocks }) {
                         <>
                           {/* OR Divider */}
                           {checkoutButtonSettings.show_or_divider && (
-                            <div className="flex items-center gap-3 lg:gap-4 my-4 lg:my-6 px-0 lg:px-[10px]">
+                            <div className={`${styles.orDivider} flex items-center gap-3 md:gap-4 my-4 md:my-6 md:px-0 px-0 md:px-[10px]`}>
                               <div className="flex-1 h-[1px] bg-[#D8D8D8]"></div>
-                              <span className="text-[13px] leading-[19.5px] tracking-0% font-normal text-black">
+                              <span className={`${styles.orDividerText} font-normal text-black`}>
                                 OR
                               </span>
                               <div className="flex-1 h-[1px] bg-[#D8D8D8]"></div>
@@ -542,55 +562,55 @@ export function Component({ globalConfig = {}, blocks }) {
                           {/* Shipping and Returns Info */}
                           {(checkoutButtonSettings.show_free_shipping ||
                             checkoutButtonSettings.show_returns) && (
-                              <div className="flex flex-row items-start gap-[20px] lg:gap-[30px] mt-4 mb-4 px-[10px] lg:px-0 justify-center">
-                                {checkoutButtonSettings.show_free_shipping && (
-                                  <div className="flex items-start gap-2">
-                                    <SvgWrapper svgSrc="ship-icon" />
-                                    <div className="flex flex-col">
-                                      <span className="text-[13px] leading-[19.5px] tracking-0% text-[#000001] !font-bold">
-                                        {
-                                          checkoutButtonSettings.free_shipping_heading
-                                        }
-                                      </span>
-                                      <span className="text-[13px] leading-[19.5px] tracking-0% text-[#000001]">
-                                        {
-                                          checkoutButtonSettings.free_shipping_text
-                                        }
-                                      </span>
-                                    </div>
+                            <div className="flex flex-row items-start gap-[20px] md:gap-[30px] mt-4 mb-4 px-[10px] md:px-0 justify-center">
+                              {checkoutButtonSettings.show_free_shipping && (
+                                <div className="flex items-start gap-2">
+                                  <SvgWrapper svgSrc="ship-icon" />
+                                  <div className="flex flex-col">
+                                    <span className={styles.infoHeading}>
+                                      {
+                                        checkoutButtonSettings.free_shipping_heading
+                                      }
+                                    </span>
+                                    <span className={styles.infoText}>
+                                      {
+                                        checkoutButtonSettings.free_shipping_text
+                                      }
+                                    </span>
                                   </div>
-                                )}
-                                {checkoutButtonSettings.show_returns && (
-                                  <div className="flex items-start gap-2">
-                                    <SvgWrapper svgSrc="return-icon" />
-                                    <div className="flex flex-col">
-                                      <span className="text-[13px] leading-[19.5px] tracking-0% text-[#000001] !font-bold">
-                                        {checkoutButtonSettings.returns_heading}
-                                      </span>
-                                      <span className="text-[13px] leading-[19.5px] tracking-0% text-[#000001]">
-                                        {checkoutButtonSettings.returns_text}{" "}
-                                        <a
-                                          href={
-                                            checkoutButtonSettings.returns_link_url
-                                          }
-                                          className="underline hover:no-underline"
-                                        >
-                                          {
-                                            checkoutButtonSettings.returns_link_text
-                                          }
-                                        </a>
-                                        .
-                                      </span>
-                                    </div>
+                                </div>
+                              )}
+                              {checkoutButtonSettings.show_returns && (
+                                <div className="flex items-start gap-2">
+                                  <SvgWrapper svgSrc="return-icon" />
+                                  <div className="flex flex-col">
+                                    <span className={styles.infoHeading}>
+                                      {checkoutButtonSettings.returns_heading}
+                                    </span>
+                                    <span className={styles.infoText}>
+                                      {checkoutButtonSettings.returns_text}{" "}
+                                      <a
+                                        href={
+                                          checkoutButtonSettings.returns_link_url
+                                        }
+                                        className="underline hover:no-underline"
+                                      >
+                                        {
+                                          checkoutButtonSettings.returns_link_text
+                                        }
+                                      </a>
+                                      .
+                                    </span>
                                   </div>
-                                )}
-                              </div>
-                            )}
+                                </div>
+                              )}
+                            </div>
+                          )}
 
                           {/* Contact Us */}
                           {checkoutButtonSettings.show_contact_us && (
-                            <div className="text-center mt-3 lg:mt-[13px] px-2">
-                              <p className="text-[13px] leading-[19.5px] tracking-0% text-[#212529]">
+                            <div className="text-center mt-3 md:mt-[13px] px-2">
+                              <p className={styles.contactUsText}>
                                 {checkoutButtonSettings.contact_us_text}{" "}
                                 <a
                                   href={

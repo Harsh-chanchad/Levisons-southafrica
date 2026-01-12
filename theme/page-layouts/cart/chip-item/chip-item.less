@@ -2,8 +2,8 @@
 
 .cartItemsListContainer {
   // padding: 32px 0;
-  //   border: 1px solid @DividerStokes;
-  //   border-top: 0 solid @DividerStokes;
+//   border: 1px solid @DividerStokes;
+//   border-top: 0 solid @DividerStokes;
 
   @media @mobile {
     // padding: 16px 0;
@@ -39,8 +39,8 @@
       display: flex;
 
       a {
-        width: 100%; // ← ADD THIS LINE
-        display: block; // ← ADD THIS LINE
+        width: 100%;  // ← ADD THIS LINE
+        display: block;  // ← ADD THIS LINE
         img {
           width: 100%;
           border-radius: 4px;
@@ -67,7 +67,7 @@
         color: var(--textHeading);
         font-size: 14px;
         font-weight: 600;
-
+        
         @media @mobile {
           font-size: 12px;
         }
@@ -77,7 +77,7 @@
         color: @TextBody;
         margin-top: 4px;
         font-size: 14px;
-
+        
         @media @mobile {
           font-size: 12px;
         }
@@ -101,7 +101,7 @@
         position: relative;
         flex-wrap: wrap;
         column-gap: 12px;
-
+        
         @media @mobile {
           margin-top: 12px;
           column-gap: 8px;
@@ -187,21 +187,9 @@
             font-size: 16px;
             font-weight: 600;
             margin-inline-end: 12px;
-
+            
             @media @mobile {
               font-size: 14px;
-              margin-inline-end: 8px;
-            }
-          }
-
-          .markedPrice {
-            font-size: 12px;
-            text-decoration: line-through;
-            color: @TextLabel;
-            margin-inline-end: 12px;
-
-            @media @mobile {
-              font-size: 11px;
               margin-inline-end: 8px;
             }
           }
@@ -211,7 +199,7 @@
             font-weight: 500;
             margin-inline-end: 12px;
             color: @SaleDiscountText;
-
+            
             @media @mobile {
               font-size: 11px;
               margin-inline-end: 8px;
@@ -769,4 +757,65 @@
 
 .productCustomizationContainer {
   margin-top: 16px;
+}
+
+
+// .eachItemDetailsContainer{
+//   @media @tablet {
+//     flex-direction: row;
+//   }
+// }
+
+.colorBrandInfo{
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 1px;
+  line-height: 13.5px;
+}
+
+.colorBrandInfoLink {
+  cursor: pointer;
+  transition: opacity 0.2s ease, text-decoration 0.2s ease;
+  
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.productName{
+  font-size: 18px;
+  line-height: 25.2px;
+  letter-spacing: 0.2px;
+  font-family: 'Poppins';
+}
+
+.productNameLink {
+  cursor: pointer;
+  transition: opacity 0.2s ease, text-decoration 0.2s ease;
+  
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.markedPriceText{
+  font-size: 15px;
+  line-height: 21px;
+  letter-spacing: 0.2px;
+  font-family: 'Poppins';
+}
+
+.markedPrice {
+  font-size: 15px;
+  line-height: 21px;
+  letter-spacing: 0.2px;
+  font-family: 'Poppins';
+  text-decoration: line-through;
+}
+
+.saveWishlistButton{
+  font-size: 14px;
+  line-height: 19.6px;
+  letter-spacing: 0.2px;
+  font-family: 'Poppins';
 }

@@ -125,7 +125,7 @@ function QuantityControl({
         }}
       >
         {options.map((num) => (
-          <option key={num} value={num} className="body-2">
+          <option key={num} value={num} className={styles.quantityOption}>
             {num}
           </option>
         ))}
