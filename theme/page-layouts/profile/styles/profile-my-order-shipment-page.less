@@ -1,7 +1,7 @@
 @import "../../../styles/main.less";
 
 .error {
-  background-color: @PageBackground;
+  background-color: @HeaderBackground;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -38,27 +38,123 @@
 .updateDisable {
   opacity: 0.4;
 }
-.viewMore,
-.showLess {
+.viewMore {
+  background-color: #F7F7F7;
   text-align: center;
   padding-inline-end: 30px;
   padding-top: 5px;
+  padding-bottom: 16px;
   cursor: pointer;
   color: @ButtonLink;
+
+  @media @mobile {
+    padding-inline-end: 0;
+    margin-inline: 16px;
+    border-inline: 1px solid #D8D8D8;
+
+    &.lastShipment {
+      border-bottom: 1px solid #D8D8D8;
+    }
+
+    &.cancelState {
+      border-bottom: none;
+    }
+  }
+
+  &.cancelState {
+    padding-bottom: 20px;
+    background-color: transparent;
+    border-inline: none;
+    border-bottom: none;
+  }
+}
+.showLess {
+  background-color: #F7F7F7;
+  text-align: center;
+  padding-inline-end: 30px;
+  padding-top: 5px;
+  padding-bottom: 16px;
+  cursor: pointer;
+  color: @ButtonLink;
+
+  @media @mobile {
+    padding-inline-end: 0;
+    margin-inline: 16px;
+    border-inline: 1px solid #D8D8D8;
+    border-bottom: 1px solid #D8D8D8;
+
+    &:not(.lastShipment) {
+      border-bottom: none;
+    }
+
+    &.cancelState {
+      border-bottom: none;
+    }
+  }
+
+  &.cancelState {
+    background-color: transparent;
+    border-inline: none;
+    border-bottom: none;
+  }
 }
 .shipmentWrapper {
+
+  .shipmentContainer {
+    border-inline: 1px solid #D8D8D8;
+    border-bottom: 1px solid #D8D8D8;
+
+    @media @mobile {
+      border-inline: none;
+    }
+
+    @media @tablet-strict {
+      margin-inline: 16px;
+    }
+
+    &:not(.lastShipment) {
+      border-bottom: none;
+    }
+
+    &.cancelState {
+      border: none;
+      border-inline: none;
+      border-bottom: none;
+    }
+
+    &.lastShipment:not(.cancelState) {
+      border-bottom: 1px solid #D8D8D8;
+      @media @mobile {
+        border-bottom: none;
+      }
+    }
+    
+    &.lastShipment.cancelState {
+      @media @mobile {
+        border-bottom: none;
+      }
+    }
+  }
+
   .shipmentHeader {
     width: 100%;
     display: flex;
     flex-direction: row;
     align-items: center;
     gap: 16px;
-    padding: 20px 0;
+    padding: 20px 0 30px 0;
 
-    @media @tablet {
-      padding: 16px 16px 0;
-      gap: 8px;
+    @media @mobile {
+      padding: 0 16px 24px 16px;
+      gap: 20px;
+      flex-direction: column;
+      align-items: start;
     }
+
+    @media @tablet-strict {
+     margin-inline: 16px;
+    }
+
 
     .title {
       font-size: 18px;
@@ -88,13 +184,111 @@
         font-size: 10px;
       }
     }
+
+    .orderDetails {
+      @media @mobile {
+        font-weight: 400;
+        font-size: 14px;
+      }
+
+      .orderId, .orderDate {
+        margin-left: 4px;
+      }
+    }
   }
+
   .shipmentBagItem {
+    background-color: #F7F7F7;
+    padding: 16px;
     width: 100%;
     position: relative;
+    box-sizing: border-box;
 
-    > div {
-      margin-bottom: 16px;
+    @media @mobile {
+      border-inline: 1px solid #D8D8D8;
+      margin-inline: 16px;
+      width: calc(100% - 32px);
+
+      &.lastShipment {
+        border-bottom: 1px solid #D8D8D8;
+      }
+    }
+
+    &.cancelState {
+      background-color: transparent;
+      padding: 0;
+
+      @media @mobile {
+        border-inline: none;
+      }
+    }
+
+    .selectAllContainer {
+      margin-bottom: 20px;
+      background-color: white;
+      
+
+      .checkboxWrapper {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        position: relative;
+
+        .checkboxInput {
+          position: absolute;
+          opacity: 0;
+          cursor: pointer;
+          width: 0;
+          height: 0;
+        }
+
+        .checkboxLabel {
+          position: relative;
+          display: inline-block;
+          width: 20px;
+          height: 20px;
+          min-width: 20px;
+          min-height: 20px;
+          border: 2px solid @TextHeading;
+          border-radius: 0;
+          cursor: pointer;
+          background-color: transparent;
+
+          &::after {
+            content: "";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(45deg);
+            width: 5px;
+            height: 10px;
+            border: solid white;
+            border-width: 0 2px 2px 0;
+            opacity: 0;
+          }
+        }
+
+        .checkboxInput:checked + .checkboxLabel {
+          background-color: #000000;
+          border-color: #000000;
+
+          &::after {
+            opacity: 1;
+          }
+        }
+
+        .selectAllText {
+          cursor: pointer;
+          font-size: 16px;
+          font-weight: 400;
+          color: #000000;
+          margin: 0;
+        }
+      }
+    }
+
+    > div:not(.selectAllContainer) {
+      margin-bottom: 20px;
 
       &:last-child {
         margin-bottom: 0;
@@ -104,40 +298,232 @@
     .bagItem {
       flex: 0 1 50%;
     }
-    @media (max-width: 861px) {
+
+    .separator {
+      height: 1px;
+      border: none;
+      border-top: 1px dotted black;
       width: 100%;
-      margin: 20px 0;
-      flex-direction: column;
+      margin: 0;
+      padding: 0;
+      
+
+      &.cancelState {
+       display: none;
+      }
     }
-    @media @tablet {
-      width: 100%;
-      margin: 16px 0;
-      padding: 0 16px;
+
+    .accordionTitle {
+      font-weight: 700;
+    }
+
+    .downloadInvoiceContainer {
+      &.cancelState {
+        display: none;
+      }
+      display: flex;
+      justify-content: flex-end;
+
+      .downloadInvoiceButton {
+        background-color: #000000;
+        color: #FFFFFF;
+        padding: 10px 16px;
+        font-size: 14px;
+        font-weight: 400;
+        text-transform: uppercase;
+        cursor: pointer;
+        display: inline-block;
+        transition: all 0.2s ease;
+
+        &:hover {
+          background-color: #333333;
+        }
+
+        @media @mobile {
+          width: 100%;
+          text-align: center;
+        }
+      }
+    }
+
+  }
+
+  .orderTotal {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+
+    @media @tablet-strict {
+      margin-inline: 16px;
+    }
+
+    .orderTotalDetails {
+      display: flex;
       flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .boldsm {
+      font-weight: 700;
+      font-size: 18px;
+      @media @mobile {
+        font-size: 16px;
+      }
+    }
+
+    .orderTotalLogo {
+      img {
+        height: 10px;
+        width: auto;
+        object-fit: contain;
+      }
+    }
+
+    @media @mobile {
+      padding: 0 16px 16px 16px;
     }
   }
-  .shipment {
-    border-radius: 4px;
-    border: 1px solid @DividerStokes;
-    margin: 16px 0;
-    &.shipmentTracking {
+
+    .shipmentBreakup {
+      background-color: #F7F7F7;
+      border: 1px solid #D8D8D8;
+      padding: 16px;
+      margin-bottom: 30px;
+      @media @tablet {
+        margin: 16px;
+      }
+      
+    }
+
+    .paymentDetails {
+      background-color: #F7F7F7;    
+      border: 1px solid #D8D8D8;
+      padding: 16px;
+      margin-block: 30px;
       @media @tablet {
         margin: 16px;
       }
     }
 
+  .shipmentSeparatorWrapper {
+    padding: 48px 16px;
+    background-color: #F7F7F7;
+    box-sizing: border-box;
+
     @media @mobile {
-      margin: 8px 0;
-      border-radius: 0;
-      border: none;
-      border-top: 1px solid @DividerStokes;
-      :first-child {
-        border-top: unset;
-        border-bottom: unset;
-      }
-      border-bottom: 1px solid @DividerStokes;
+      padding: 16px;
+      margin-inline: 16px;
+      border-inline: 1px solid #D8D8D8;
     }
   }
+
+  .shipmentSeparator {
+    background-color: #F7F7F7;
+    height: 2px;
+    border: none;
+    border-top: 2px solid #00000066;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+  }
+
+  .shipment {
+    background-color: #F7F7F7;
+    padding: 16px 0 20px 0;
+
+
+    &.shipmentAddress {
+     border-inline: 1px solid #D8D8D8;
+     border-top: 1px solid #D8D8D8;
+
+      @media @tablet-strict {
+        margin-inline: 16px;
+      }
+    }
+    
+    &.shipmentTracking {
+      padding: 16px 0;
+
+      @media @mobile {
+        &.isFirstShipment {
+          padding: 0 16px 16px 16px;
+        }
+        padding: 16px;
+        border-inline: 1px solid #D8D8D8;
+      }
+
+      .shipmentTitleContainer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0 16px;
+
+        @media @mobile {
+          padding: 0;
+      }
+
+        .shipmentTitle {
+          display: flex;
+          font-weight: 700;
+          font-size: 22px;
+          color: #000000;
+          margin-bottom: 20px;
+
+          @media @mobile {
+            margin-bottom: 4px;
+            font-size: 20px;
+            flex-direction: column;
+          }
+        }
+
+        .shipmentNumber {
+          margin-left: 4px;
+
+          @media @mobile {
+            margin-left: 0;
+            font-weight: 700;
+            font-size: 14px;
+          }
+        }
+
+        .shipmentTitleButtons {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+        }
+
+        .cancelItemButton {
+          padding: 8px 16px;
+          border: 1px solid #000000;
+          background-color: transparent;
+          color: #000000;
+          font-weight: 400;
+          font-size: 14px;
+          cursor: pointer;
+          border-radius: 0;
+          transition: all 0.2s ease;
+
+          &:hover {
+            background-color: #000000;
+            color: #ffffff;
+          }
+
+          @media @mobile {
+            padding: 8px;
+            font-size: 12px;
+          }
+        }
+      }
+
+
+    }
+
+    @media @mobile {
+      margin-inline: 16px;
+    }
+  }
+  
   .mediaPreview {
     padding: 16px;
 
@@ -174,19 +560,24 @@
     }
   }
 }
+
+
+
 .btndiv {
   display: flex;
   justify-content: center;
+  margin-bottom: 40px;
+  @media @tablet {
+    padding: 16px;
+  }
   .updateBtns {
     width: 100%;
     display: flex;
-    justify-content: center;
-    margin-top: 16px;
-    gap: 10px;
+    justify-content: space-between;
+    gap: 16px;
     @media @tablet {
-      margin-top: 0;
-      gap: 12px;
-      padding: 0 16px;
+      gap: 16px;
+      padding: 0;
     }
 
     button[disabled] {
@@ -196,8 +587,8 @@
 
     .btn {
       padding: 15px;
-      border-radius: @ButtonRadius;
-      width: 100%;
+      flex: 1;
+      max-width: 150px;
       font-weight: 800;
       text-transform: uppercase;
       color: @ButtonSecondary;
@@ -212,8 +603,8 @@
     }
     .cancelBtn {
       padding: 15px;
-      border-radius: @ButtonRadius;
-      width: 100%;
+      flex: 1;
+      max-width: 150px;
       border: none;
       font-weight: 800;
       text-transform: uppercase;
@@ -228,7 +619,6 @@
     }
     .commonBtn {
       text-align: center;
-      border-radius: @ButtonRadius;
       @media @mobile {
         margin: 0;
       }
@@ -432,3 +822,45 @@
   align-items: center;
   justify-content: center;
 }
+
+
+.orderHeader {
+  padding: 0px 0px 20px 0px;
+  display: flex;
+  align-items: center;
+  flex: 0.9;
+
+  @media @mobile {
+    flex-direction: column;
+    align-items: normal;
+  }
+
+  @media @tablet {
+    padding: 16px;
+    flex-direction: column;
+    align-items: normal;
+  }
+
+  .boldmd {
+    font-weight: 700;
+    font-size: 26px;
+    line-height: 29.9px;
+    letter-spacing: 0.2px;
+    
+    @media @mobile {
+      font-size: 20px;
+      line-height: 24px;
+    }
+  }
+
+  .title {
+    font-style: normal;
+    font-weight: 600;
+    line-height: 140%;
+    color: @TextHeading;
+
+    @media @mobile {
+      font-size: 20px;
+      line-height: 24px;
+    }
+  }}

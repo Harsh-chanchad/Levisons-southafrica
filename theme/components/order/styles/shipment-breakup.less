@@ -1,0 +1,129 @@
+@import "../../../styles/main.less";
+
+.title {
+    font-weight: 700;
+    font-size: 22px;
+    color: #000000;
+    margin-bottom: 20px;
+
+    @media @mobile {
+      font-size: 20px;
+    }
+}
+.lightmd {
+  font-weight: 400;
+  font-size: 16px;
+}
+.boldsm {
+  font-weight: 700;
+  font-size: 16px;
+  @media @tablet {
+    font-size: 14px;
+  }
+  @media @mobile {
+    font-size: 14px;
+  }
+}
+.billing {
+  .values {
+    font-weight: 400;
+  }
+
+  .total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-block: 1px dotted #000000;
+    font-weight: 700;
+    padding-block: 20px;
+
+    .values {
+      font-weight: 700;
+    }
+  }
+
+  .shipmentSummaryTotal {
+    padding-bottom: 0 !important;
+  }
+
+  .savings {
+    border-top: 1px dotted #000000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding-top: 20px;
+    font-weight: 400;
+    font-size: 16px;
+    gap: 6px;
+
+    .savingsValue {
+      color: #FF0000;
+    }
+  }
+
+  .mrp {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+
+  .subtotal {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+
+  .discount {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+
+    .discountValue {
+      color: #057550;
+      font-weight: 400;
+    }
+  }
+
+  .coupon {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+
+    .discountValue {
+      color: #057550;
+      font-weight: 400;
+    }
+  }
+
+  .promotion {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+
+    .discountValue {
+      color: #057550;
+      font-weight: 400;
+    }
+  }
+}
+.paymentDetails {
+  display: flex;
+  align-items: center;
+  .paymentLogo {
+    margin: 0px !important;
+    img {
+      width: 50px;
+    }
+  }
+  .rightAlign {
+    position: relative;
+    margin-inline-start: auto;
+    margin-inline-end: 10px;
+    inset-inline-end: 0px;
+  }
+}

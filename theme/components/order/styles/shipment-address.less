@@ -1,0 +1,54 @@
+@import "../../../styles/main.less";
+
+.title {
+  color: #000000;
+  margin-bottom: 20px;
+}
+
+.subtitle {
+  margin-bottom: 10px;
+}
+
+.addressContainer {
+  display: flex;
+  flex-direction: row;
+  gap: 100px;
+  
+  @media @mobile {
+    gap: 40px;
+  }
+
+  @media (max-width: 425px) {
+    gap: 20px;
+    flex-direction: column;
+  }
+}
+
+.lightsm {
+  font-weight: 300;
+  font-size: 16px;
+  @media @tablet {
+    font-size: 14px;
+  }
+  @media @mobile {
+    font-size: 14px;
+  }
+}
+.boldsm {
+  font-weight: 700;
+  font-size: 16px;
+}
+.address {
+  padding-inline: 16px;
+}
+.boldmd {
+  font-weight: 700;
+  font-size: 22px;
+  line-height: 100%;
+  color: #000000;
+  
+  @media @mobile {
+    font-size: 20px;
+    line-height: 24px;
+  }
+}

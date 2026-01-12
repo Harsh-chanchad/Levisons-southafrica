@@ -1,0 +1,126 @@
+@import "../../../styles/main.less";
+
+.paymentMode {
+
+
+  .wrapperflex {
+    display: flex;
+    align-items: center;
+  }
+  .header {
+    font-weight: 700;
+    font-size: 22px;
+    color: #000000;
+    margin-bottom: 20px;
+
+    @media @mobile {
+      font-size: 20px;
+    }
+  }
+  .boldsm {
+    font-weight: 700;
+    font-size: 16px;
+  }
+  .boldmd {
+    font-weight: 700;
+    font-size: 26px;
+    line-height: 29.9px;
+    letter-spacing: 0.2px;
+    
+    @media @mobile {
+      font-size: 20px;
+      line-height: 24px;
+    }
+  }
+  .lightsm {
+    font-weight: 300;
+    font-size: 16px;
+    @media @tablet {
+      font-size: 14px;
+    }
+    @media @mobile {
+      font-size: 14px;
+    }
+  }
+  .columnsContainer {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    width: 100%;
+
+    @media @tablet {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+
+    @media @mobile {
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+  }
+
+  .paymentColumn {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .addressColumn {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .addressTitle {
+    font-weight: 700;
+    font-size: 16px;
+    color: #000000;
+    margin-bottom: 4px;
+
+    @media @mobile {
+      font-size: 14px;
+    }
+  }
+
+  .addressDetails {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .addressLine {
+    font-weight: 400;
+    font-size: 14px;
+    color: #000000;
+    line-height: 1.4;
+
+    @media @mobile {
+      font-size: 13px;
+    }
+  }
+
+  .info {
+    display: flex;
+    width: 100%;
+    justify-content: space-between;
+    .icon {
+      display: inline-block;
+      max-width: 32px;
+      img {
+        max-width: 32px;
+      }
+    }
+    .desc {
+      .regularxs {
+        font-weight: 400;
+        font-size: 14px;
+        @media @mobile {
+          font-size: 13px;
+        }
+      }
+      .subText {
+        display: block;
+      }
+    }
+  }
+}

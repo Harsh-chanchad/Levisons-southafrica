@@ -1,0 +1,28 @@
+@import "../../../styles/main.less";
+
+.shipmentStatusChip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 16px;
+  border: 1px solid;
+  border-radius: 0;
+  font-family: 'Poppins';
+  font-weight: 400;
+  font-size: 14.5px;
+  line-height: 20.71px;
+  letter-spacing: 0;
+  white-space: nowrap;
+  text-transform: uppercase;
+  
+  @media (max-width: 768px) {
+    font-size: 14px;
+    line-height: 20px;
+  }
+}
+
+@media @mobile {
+  font-size: 12px;
+  padding: 6px 12px;
+}
+

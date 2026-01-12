@@ -1,0 +1,391 @@
+@import "../../../styles/main.less";
+
+.orderItem {
+  color: @Mako;
+  border: 1px solid #D8D8D8;
+
+  .orderHeader {
+    cursor: pointer;
+    position: relative;
+    background-color: #0000000A;
+    padding: 16px;
+
+    &.isOpen {
+      padding-bottom: 12px;
+    }
+   
+    .orderHeaderContent {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    .filter {
+      position: absolute;
+      inset-inline-end: 0px;
+    }
+    .filterArrowUp {
+      margin-inline-start: auto;
+      transform: rotate(180deg);
+    }
+    .filterArrowDown {
+      margin-inline-start: auto;
+    }
+
+    .orderId {
+      margin-bottom: 2px;
+    }
+
+    .orderId,
+    .orderTime {
+      font-family: 'Poppins';
+      font-weight: 400;
+      color: #222222;
+      font-size: 14.5px;
+      line-height: 20.71px;
+      letter-spacing: 0;
+      
+      @media (max-width: 768px) {
+        font-size: 14px;
+        line-height: 20px;
+      }
+    }
+
+    .viewDetailsButton {
+      height: 40px;
+      padding: 0 24px;
+      font-family: 'Poppins';
+      font-weight: 400;
+      font-size: 14.5px;
+      line-height: 20.71px;
+      letter-spacing: 0;
+      cursor: pointer;
+      border: 1px solid #D8D8D8;
+      background-color: #000000;
+      color: #FFFFFF;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+
+      &:hover {
+        opacity: 0.8;
+      }
+
+      @media (max-width: 768px) {
+        font-size: 14px;
+        line-height: 20px;
+      }
+
+      @media @mobile {
+        padding: 0 10px;
+        height: 32px;
+      }
+
+      @media (max-width: 425px) {
+        padding: 0 6px;
+        height: 30px;
+      }
+    }
+  }
+
+  .shipmentData {
+    animation: fadeIn 0.5s ease;
+    padding: 16px;
+    display: flex;
+    align-items: stretch;
+    position: relative;
+
+    @media @mobile {
+    flex-direction: column;
+    gap: 18px;
+    }
+
+    .shipmentContent {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      flex: 1;
+      position: relative;
+      margin-inline-end: 16px;
+      gap: 8px;
+
+      @media @mobile {
+        margin-inline-end: 0;
+        gap: 4px;
+      }
+
+      .shipmentImagesWrapper {
+        max-width: 390px;
+
+        @media (max-width: 1439px) {
+          max-width: 260px;
+        }
+
+        @media @mobile {
+          max-width: 290px;
+        }
+
+        @media (max-width: 425px) {
+          max-width: 190px;
+        }
+
+        .shipmentImagesContainer {
+          display: flex;
+          gap: 8px;
+          align-items: flex-start;
+          overflow-x: auto;
+          overflow-y: hidden;
+          scrollbar-width: thin;
+          scrollbar-color: #D8D8D8 transparent;
+
+          @media @tablet-range {
+            max-width: 260px;
+          }
+
+          @media @mobile {
+            max-width: 290px;
+          }
+
+          @media (max-width: 425px) {
+            max-width: 190px;
+          }
+
+          // Webkit scrollbar styling for Chrome, Safari, Edge
+          &::-webkit-scrollbar {
+            height: 6px;
+          }
+
+
+          &::-webkit-scrollbar-track {
+            background: transparent;
+          }
+
+          &::-webkit-scrollbar-thumb {
+            background-color: #D8D8D8;
+            border-radius: 3px;
+          }
+
+          &::-webkit-scrollbar-thumb:hover {
+            background-color: #B8B8B8;
+          }
+
+          .shipmentImageLink {
+            display: block;
+            flex-shrink: 0;
+            text-decoration: none;
+          }
+
+          .shipmentImage {
+            width: 124px;
+            height: 168px;
+            object-fit: cover;
+            flex-shrink: 0;
+            display: block;
+
+            @media @mobile {
+              width: 90px;
+              height: 120px;
+            }
+          }
+        }
+      }
+
+      .scrollRightArrow {
+        background-color: rgba(255, 255, 255, 0.95);
+        border: 1px solid #D8D8D8;
+        border-radius: 4px;
+        width: 32px;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        padding: 0;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        transition: all 0.2s ease;
+        flex-shrink: 0;
+
+        @media @mobile {
+          width: 28px;
+          height: 28px;
+        }
+
+        &:hover {
+          background-color: rgba(255, 255, 255, 1);
+          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        &:active {
+          transform: scale(0.95);
+        }
+
+        svg {
+          width: 16px;
+          height: 16px;
+          display: block;
+
+          @media @mobile {
+            width: 14px;
+            height: 14px;
+          }
+        }
+      }
+    }
+
+    .shipmentAmountContainer {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      min-width: 120px;
+      position: relative;
+
+      @media @mobile {
+        align-items: flex-start;
+      }
+
+      .shipmentPriceWrapper {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 4px;
+        margin-bottom: 8px;
+
+        @media @mobile {
+          align-items: flex-start;
+        }
+      }
+
+      .shipmentAmount {
+        font-family: 'Poppins';
+        font-weight: 400;
+        font-size: 17px;
+        line-height: 17px;
+        letter-spacing: 1.58px;
+        color: #424242;
+
+        @media (max-width: 768px) {
+          font-size: 16px;
+          line-height: 16px;
+          letter-spacing: 1.44px;
+        }
+      }
+
+      .shipmentMarkedPrice {
+        font-size: 14px;
+        font-weight: 400;
+        line-height: 140%;
+        text-decoration: line-through;
+        color: @TextLabel;
+      }
+
+      .shipmentId {
+        font-family: 'Poppins';
+        font-weight: 400;
+        font-size: 13px;
+        line-height: 19.5px;
+        letter-spacing: 1.17px;
+        color: #595959;
+        text-align: end;
+
+        @media (max-width: 768px) {
+          font-size: 12px;
+          line-height: 18px;
+          letter-spacing: 1.08px;
+        }
+      }
+
+      .statusChipContainer {
+        position: absolute;
+        bottom: 0;
+        inset-inline-end: 0;
+
+        @media @mobile {
+          position: static;
+          margin-top: 10px;
+        }
+      }
+    }
+    .bold {
+      font-weight: 700;
+      font-size: 14px;
+    }
+    .light {
+      font-weight: 300;
+      font-size: 16px;
+      @media @tablet {
+        font-size: 14px;
+      }
+      @media @mobile {
+        font-size: 14px;
+      }
+    }
+  }
+
+  .shipmentSeparator {
+    height: 1px;
+    background: #D8D8D8;
+    margin: 0;
+
+    @media @mobile {
+      margin: 0 16px;
+    }
+  }
+
+  .buttons {
+    display: flex;
+    .ordercheckout {
+      width: 100%;
+      height: 40px;
+      border-radius: @ButtonRadius;
+      font-weight: 700;
+      background-color: @TextHeading;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      text-align: center;
+      color: @ThemeAccentL5;
+      cursor: pointer;
+      .reorderIcon {
+        margin-inline-end: 10px;
+        position: relative;
+        top: -2px;
+      }
+    }
+  }
+
+  .showAccordionBody {
+    display: block;
+  }
+
+  .hideAccordionBody {
+    display: none;
+  }
+
+  .viewMoreContainer {
+    padding: 16px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    .viewMoreButton {
+      padding: 0;
+      background: none;
+      border: none;
+      color: #000000;
+      font-size: 14px;
+      font-weight: 400;
+      cursor: pointer;
+      text-decoration: underline;
+      transition: opacity 0.2s ease;
+
+      &:hover {
+        opacity: 0.7;
+      }
+    }
+  }
+}
+
+.productCustomizationContainer{
+  margin-bottom: 16px;
+}

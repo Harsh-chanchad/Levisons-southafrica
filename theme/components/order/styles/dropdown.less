@@ -1,0 +1,39 @@
+@import "../../../styles/main.less";
+
+.selected {
+  .flex-center();
+  cursor: pointer;
+  margin-inline-start: 10px;
+  position: relative;
+  font-weight: 400;
+  font-family: 'Poppins';
+  color: #222222;
+  font-size: 14.5px;
+  line-height: 20.71px;
+  letter-spacing: 0;
+  
+  @media (max-width: 768px) {
+    font-size: 14px;
+    line-height: 20px;
+  }
+  
+  .menu {
+    box-shadow: 0 2px 16px 0 rgba(0, 0, 0, 0.1);
+    background-color: @ThemeAccentL5;
+    position: absolute;
+    top: 40px;
+    white-space: nowrap;
+    z-index: @layer;
+    padding: 10px 0px;
+    @media @mobile {
+      inset-inline-end: 0;
+    }
+
+    li {
+      display: flex;
+      align-items: center;
+      padding: 5px 15px;
+      gap: 10px;
+    }
+  }
+}

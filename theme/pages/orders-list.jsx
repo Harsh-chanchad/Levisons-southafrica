@@ -3,21 +3,21 @@ import { motion } from "framer-motion";
 import { useGlobalStore, useGlobalTranslation } from "fdk-core/utils";
 import styles from "../styles/order-list.less";
 import useOrdersListing from "../page-layouts/orders/useOrdersListing";
-import OrdersHeader from "@gofynd/theme-template/components/order-header/order-header";
-import "@gofynd/theme-template/components/order-header/order-header.css";
-import OrderShipment from "@gofynd/theme-template/components/order-shipment/order-shipment";
-import "@gofynd/theme-template/components/order-shipment/order-shipment.css";
+import OrdersHeader from "../components/order/order-header";
+import OrderShipment from "../components/order/order-shipment";
 import Loader from "../components/loader/loader";
 import ProfileRoot from "../components/profile/profile-root";
 import EmptyState from "../components/empty-state/empty-state";
 import { isLoggedIn } from "../helper/auth-guard";
 import { getGroupedShipmentBags } from "../helper/utils";
 import { useThemeConfig } from "../helper/hooks";
+import useShipmentDetails from "../page-layouts/orders/useShipmentDetails";
 
 function OrdersList({ fpi }) {
   const { globalConfig } = useThemeConfig({ fpi });
   const { t } = useGlobalTranslation("translation");
   const { isLoading, orders, handelBuyAgain } = useOrdersListing(fpi);
+  const { shipmentDetails } = useShipmentDetails(fpi);
   const { fulfillment_option } = useGlobalStore(fpi.getters.APP_FEATURES);
   const orderShipments = orders;
   const getOrdersCount = () => {
