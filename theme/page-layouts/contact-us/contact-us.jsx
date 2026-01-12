@@ -398,6 +398,7 @@ function ContactUsPage({
                     onFocus={() => setIsCommentFocused(true)}
                     maxLength={500}
                     rows={10}
+                    style={{ resize: "none" }}
                   />
                 </div>
               )}
