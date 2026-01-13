@@ -33,6 +33,7 @@ import ChipItemSkeleton from "../components/cart/chip-item-skeleton";
 import { useGlobalStore } from "fdk-core/utils";
 import PriceBreakup from "../components/price-breakup/price-breakup";
 import SvgWrapper from "../components/core/svgWrapper/SvgWrapper";
+import { FDKLink } from "fdk-core/components";
 
 export function Component({ globalConfig = {}, blocks }) {
   const { t } = useGlobalTranslation("translation");
@@ -230,6 +231,10 @@ export function Component({ globalConfig = {}, blocks }) {
     return !!blocks?.find((block) => block?.type === "share_cart");
   }, [blocks]);
 
+  const subTotalValue = useMemo(() => {
+    return breakUpValues?.display?.find((val) => val.key === "subtotal")?.value;
+  }, [breakUpValues]);
+  
   if (cartData?.items?.length === 0) {
     return (
       <EmptyState
@@ -277,11 +282,15 @@ export function Component({ globalConfig = {}, blocks }) {
                   )}
                 </span>
               </div>
-              {isShareCart && (
+              <span className={styles.subtotalDisplay}>
+                  <span>:</span>
+                  <span>{subTotalValue}</span>
+              </span>
+              {/* {isShareCart && (
                 <div className={styles.shareCartTablet}>
                   <ShareCart {...cartShare} />
                 </div>
-              )}
+              )} */}
             </div>
             {isLoading ? (
               Array(2)
@@ -321,12 +330,11 @@ export function Component({ globalConfig = {}, blocks }) {
                       return (
                         <div
                           key={`${singleItemDetails?.key}_${singleItemDetails?.article?.store?.uid}_${singleItemDetails?.article?.item_index}`}
+                          className={styles.cartItemWrapper}
                           style={{
-                            paddingTop: "32px",
-                            paddingBottom: "32px",
                             borderBottom: isLastItem
                               ? "none"
-                              : "1px dashed #D8D8D8",
+                              : "1px dashed #949494",
                           }}
                         >
                         <ChipItem
@@ -539,18 +547,18 @@ export function Component({ globalConfig = {}, blocks }) {
                       ) : (
                         <>
                           {/* OR Divider */}
-                          {checkoutButtonSettings.show_or_divider && (
+                          {/* {checkoutButtonSettings.show_or_divider && (
                             <div className={`${styles.orDivider} flex items-center gap-3 md:gap-4 my-4 md:my-6 md:px-0 px-0 md:px-[10px]`}>
                               <div className="flex-1 h-[1px] bg-[#D8D8D8]"></div>
-                              <span className={`${styles.orDividerText} font-normal text-black`}>
+                              <span className={`${styles.orDividerText} font-normal`}>
                                 OR
                               </span>
                               <div className="flex-1 h-[1px] bg-[#D8D8D8]"></div>
                             </div>
-                          )}
+                          )} */}
 
                           <button
-                            className={`${styles.priceSummaryLoginButton} body-1 !text-white !font-[400] !tracking-[1.25px] mb-2`}
+                            className={`${styles.priceSummaryLoginButton} body-1 !text-white !font-[400] !tracking-[1.25px] mb-2 mt-4 md:mx-0 mx-3`}
                             disabled={
                               !isValid || isOutOfStock || isNotServicable
                             }
@@ -589,16 +597,14 @@ export function Component({ globalConfig = {}, blocks }) {
                                     </span>
                                     <span className={styles.infoText}>
                                       {checkoutButtonSettings.returns_text}{" "}
-                                      <a
-                                        href={
-                                          checkoutButtonSettings.returns_link_url
-                                        }
+                                      <FDKLink
+                                        to="/sections/return-refund-policy"
                                         className="underline hover:no-underline"
                                       >
                                         {
                                           checkoutButtonSettings.returns_link_text
                                         }
-                                      </a>
+                                      </FDKLink>
                                       .
                                     </span>
                                   </div>
@@ -612,14 +618,12 @@ export function Component({ globalConfig = {}, blocks }) {
                             <div className="text-center mt-3 md:mt-[13px] px-2">
                               <p className={styles.contactUsText}>
                                 {checkoutButtonSettings.contact_us_text}{" "}
-                                <a
-                                  href={
-                                    checkoutButtonSettings.contact_us_link_url
-                                  }
+                                <FDKLink
+                                  to="/sections/contactus"
                                   className="underline hover:no-underline"
                                 >
                                   {checkoutButtonSettings.contact_us_link_text}
-                                </a>
+                                </FDKLink>
                                 .
                               </p>
                             </div>
@@ -642,7 +646,7 @@ export function Component({ globalConfig = {}, blocks }) {
             })}
           </div>
         </div>
-        <StickyFooter
+        {/* <StickyFooter
           isLoggedIn={isLoggedIn}
           isValid={isValid}
           isOutOfStock={isOutOfStock}
@@ -653,7 +657,7 @@ export function Component({ globalConfig = {}, blocks }) {
           onLoginClick={redirectToLogin}
           onCheckoutClick={onGotoCheckout}
           onPriceDetailsClick={onPriceDetailsClick}
-        />
+        /> */}
         <RemoveCartItem
           isOpen={isRemoveModalOpen}
           cartItem={removeItemData?.item}

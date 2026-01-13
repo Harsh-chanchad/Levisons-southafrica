@@ -146,10 +146,13 @@ import rightArrowWhite from "../assets/images/right-arrow-white.svg";
 import ReturnIcon from "../assets/images/Frame.svg";
 import ShipIcon from "../assets/images/ship.svg";
 import SlideArrowRight from "../assets/images/slide-arrow-right.svg";
+import PromotionIcon from "../assets/images/icon-apply-promo-filled.svg";
+
 export const svgTitleComponentsMappings = {
   "accordion-arrow": AccordionArrow,
   "arrow-down": ArrowDown,
   "arrow-right": ArrowRight,
+  "promo-icon": PromotionIcon,
   "one-number": oneNumber,
   "slide-arrow-right": SlideArrowRight,
   "two-number": twoNumber,

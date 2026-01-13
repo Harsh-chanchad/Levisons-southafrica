@@ -79,6 +79,15 @@ function Coupon({
   function handleCouponCodeSubmit({ couponInput }) {
     const trimmedInput = couponInput.trim();
 
+    // Validate empty input
+    if (!trimmedInput) {
+      setError("root", {
+        type: "manual",
+        message: "Please enter a coupon code",
+      });
+      return;
+    }
+
     if (errors?.root && lastSubmittedCoupon === trimmedInput) {
       return;
     }
@@ -94,9 +103,9 @@ function Coupon({
   }, [error]);
 
   useEffect(() => {
-    if (error) {
+    if (error && errors?.root?.type !== "manual") {
       setError("root", error);
-    } else {
+    } else if (!error && errors?.root?.type !== "manual") {
       clearErrors("root");
     }
   }, [error]);
@@ -117,16 +126,14 @@ function Coupon({
         className={`${styles.couponBoxContainer} ${isCheckout ? "bg-[#fff] tablet:!p-6 rounded-lg !p-3" : "bg-[#F7F7F7] px-3 py-6"}`}
       >
         {/* Title with Arrow */}
-        <div
-          className={`flex items-center justify-between ${isCheckout ? "mb-4" : "mb-[36px]"}`}
-        >
+        <div className={`flex items-center justify-between mb-4`}>
           <p
             className={`${styles.couponBoxTitle} flex items-center gap-2`}
           >
-            {isCheckout && <SvgWrapper svgSrc="promo-icon" />}
-            {isCheckout ? "Apply Coupons" : "Apply Coupons & Rewards"}
+            <SvgWrapper svgSrc="promo-icon" />
+            {"Apply Coupons"}
           </p>
-          {!isCheckout && (
+          {/* {!isCheckout && (
             <button
               className="w-6 h-6 flex items-center justify-center"
               onClick={onCouponBoxClick}
@@ -148,7 +155,7 @@ function Coupon({
                 />
               </svg>
             </button>
-          )}
+          )} */}
         </div>
 
         {/* Inline Input Field */}
@@ -158,18 +165,17 @@ function Coupon({
         >
           <input
             type="text"
-            placeholder="Enter coupon code"
+            placeholder="Enter Coupon code"
             {...register("couponInput")}
-            className={`${isCheckout ? "h-[48px]" : "h-[40px]"} px-4 border w-full ${
+            className={`h-[40px] px-4 border w-full ${
               errors?.root ? "border-red-500" : "border-[#D8D8D8]"
-            } bg-white ${isCheckout ? "text-[14px]" : "text-[15px]"} font-normal text-black placeholder:text-[#999999] focus:outline-none focus:ring-1 focus:ring-black ${isCheckout ? "rounded" : "rounded-[2px]"}`}
-          />
+            } bg-white text-[15px] font-normal text-[#222222] placeholder:text-[#595959] focus:outline-none focus:ring-1 focus:ring-[#222222] rounded-[2px]`}
+            />
           <button
             disabled={
-              !watch("couponInput") ||
               (errors?.root && lastSubmittedCoupon === watch("couponInput"))
             }
-            className={`${isCheckout ? "h-[48px] px-6" : "h-[40px] px-8"} bg-black text-white text-[14px] font-normal uppercase tracking-[1.25px] disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-800 transition-colors ${isCheckout ? "rounded" : "rounded-[2px]"}`}
+            className={`px-4 h-[40px] bg-[#000001] text-white text-[12px] font-normal uppercase tracking-[1.25px] disabled:cursor-not-allowed hover:bg-gray-800 transition-colors rounded-[2px]`}
             type="submit"
           >
             APPLY
@@ -179,9 +185,10 @@ function Coupon({
         {/* Error Message */}
         {errors?.root && (
           <div className="mt-3 text-[13px] text-red-600">
-            {successCoupon?.message
+             {/* {successCoupon?.message
               ? successCoupon?.message
-              : translateDynamicLabel(errors?.root?.message, t)}
+              : translateDynamicLabel(errors?.root?.message, t)} */}
+            {translateDynamicLabel(errors?.root?.message, t)}
           </div>
         )}
 
@@ -190,14 +197,16 @@ function Coupon({
           <div
           className={`mt-4 flex items-center justify-between ${isCheckout ? "p-4" : "p-3"} bg-white border border-[#E0E0E0] ${isCheckout ? "rounded" : "rounded-[2px]"}`}
         >
-          <div className="flex items-center gap-3">
-            <span className="text-[14px] font-bold text-black uppercase tracking-wide">
+          <div className="flex flex-col">
+          <div className="flex items-center gap-1">
+            <span className="text-[14px] font-bold text-[#222222] uppercase tracking-wide">
               {couponCode}
             </span>
-            <span className="text-[14px] font-bold text-black">
+            <span className="text-[14px] font-bold text-[#222222]">
               {t("resource.common.applied_caps")}
             </span>
-            <span className="text-[14px] font-normal text-black">
+            </div>
+            <div className="text-[14px] font-normal text-[#222222]">
                 {t("resource.cart.you_have_saved")}{" "}
                 <ForcedLtr
                   text={currencyFormat(
@@ -206,11 +215,11 @@ function Coupon({
                     formatLocale(locale, countryCode, true)
                   )}
                 />
-              </span>
+              </div>
             </div>
             <button
               onClick={handleRemoveCoupon}
-              className="w-6 h-6 flex items-center justify-center hover:opacity-70 transition-opacity ml-2"
+              className="w-6 h-6 flex items-center justify-center hover:opacity-70 transition-opacity ml-2 absolute top-2 right-2"
               aria-label={t("resource.cart.remove_coupon")}
             >
               <svg

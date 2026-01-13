@@ -64,7 +64,7 @@
       }
 
       .itemBrand {
-        color: var(--textHeading);
+        color: #222222;
         font-size: 14px;
         font-weight: 600;
         
@@ -74,7 +74,7 @@
       }
 
       .itemName {
-        color: @TextBody;
+        color: #424242;
         margin-top: 4px;
         font-size: 14px;
         
@@ -84,7 +84,7 @@
       }
 
       .itemSellerName {
-        color: @TextLabel;
+        color: #424242;
         padding-inline-end: 90px;
         margin-top: 4px;
         font-size: 12px;
@@ -134,7 +134,7 @@
             .sizeName {
               font-size: 12px;
               font-weight: 600;
-              color: @TextBody;
+              color: #424242;
               white-space: nowrap;
               overflow: hidden;
               text-overflow: ellipsis;
@@ -183,7 +183,7 @@
           align-items: center;
 
           .effectivePrice {
-            color: @TextHeading;
+            color: #222222;
             font-size: 16px;
             font-weight: 600;
             margin-inline-end: 12px;
@@ -236,20 +236,20 @@
     }
 
     .shippingLogo {
-      color: @TextBody;
+      color: #424242;
       display: flex;
     }
 
     .deliveryDate {
       margin-left: 8px;
-      color: @TextHeading;
+      color: #222222;
       font-size: 14px;
       font-weight: 500;
       line-height: 140%;
     }
 
     .selectedFO {
-      color: @TextLabel;
+      color: #424242;
       font-size: 14px;
       font-weight: 500;
       line-height: 140%;
@@ -386,7 +386,7 @@
       }
 
       .sizeModalContent {
-        color: #1f1f1f;
+        color: #222222;
         line-height: 140%;
         display: flex;
         flex-direction: column;
@@ -398,12 +398,14 @@
             margin-bottom: 8px;
             font-size: 16px;
             font-weight: 600;
+            color: #222222;
           }
 
           .sizeModalName {
             margin-inline-end: 20px;
             font-size: 16px;
             font-weight: 400;
+            color: #424242;
           }
         }
 
@@ -411,6 +413,7 @@
           margin-top: 8px;
           font-size: 14px;
           font-weight: 600;
+          color: #222222;
         }
       }
     }
@@ -435,6 +438,7 @@
     .sizeSelectHeading {
       font-size: 14px;
       font-weight: 600;
+      color: #222222;
     }
 
     .sizeHorizontalList {
@@ -567,7 +571,7 @@
           font-size: 12px;
           line-height: 140%;
           margin-bottom: 4px;
-          color: @TextHeading;
+          color: #222222;
         }
 
         .textToggleWrapper {
@@ -577,7 +581,7 @@
             font-weight: 400;
             font-size: 12px;
             line-height: 140%;
-            color: @TextBody;
+            color: #424242;
           }
 
           .termCondition {
@@ -617,7 +621,7 @@
   overflow: auto;
 
   .foModalTitle {
-    color: @TextHeading;
+    color: #222222;
     font-size: 16px;
     font-weight: 600;
     line-height: 140%;
@@ -668,14 +672,14 @@
         margin-left: 16px;
 
         .foModalBrand {
-          color: @TextHeading;
+          color: #222222;
           font-size: 14px;
           font-weight: 600;
           line-height: 140%;
         }
 
         .foModalName {
-          color: @TextBody;
+          color: #424242;
           font-size: 14px;
           font-weight: 400;
           line-height: 140%;
@@ -683,7 +687,7 @@
         }
 
         .foSellerName {
-          color: @TextLabel;
+          color: #424242;
           font-size: 12px;
           font-weight: 400;
           line-height: 140%;
@@ -700,7 +704,7 @@
       }
 
       .deliveryLabel {
-        color: @TextHeading;
+        color: #222222;
         font-size: 12px;
         font-weight: 600;
         line-height: 140%;
@@ -724,7 +728,7 @@
 
             .foLabel {
               margin-top: 6px;
-              color: @TextBody;
+              color: #424242;
               font-size: 12px;
               font-weight: 400;
               line-height: 140%;
@@ -771,6 +775,7 @@
   font-weight: 400;
   letter-spacing: 1px;
   line-height: 13.5px;
+  color: #424242;
 }
 
 .colorBrandInfoLink {
@@ -787,6 +792,7 @@
   line-height: 25.2px;
   letter-spacing: 0.2px;
   font-family: 'Poppins';
+  color: #222222;
 }
 
 .productNameLink {
@@ -803,6 +809,7 @@
   line-height: 21px;
   letter-spacing: 0.2px;
   font-family: 'Poppins';
+  color: #222222;
 }
 
 .markedPrice {
@@ -811,6 +818,7 @@
   letter-spacing: 0.2px;
   font-family: 'Poppins';
   text-decoration: line-through;
+  color: #424242;
 }
 
 .saveWishlistButton{
@@ -818,4 +826,9 @@
   line-height: 19.6px;
   letter-spacing: 0.2px;
   font-family: 'Poppins';
+  color: #222222;
+
+    @media (max-width: 768px) {
+      margin-top: 12px;
+    }
 }

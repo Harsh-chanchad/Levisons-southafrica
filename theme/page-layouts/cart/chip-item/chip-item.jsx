@@ -415,7 +415,7 @@ export default function ChipItem({
 
   return (
     <>
-      <div className={styles.cartItemsListContainer} key={itemIndex}>
+      {/* <div className={styles.cartItemsListContainer} key={itemIndex}>
         {isOutOfStock && (
           <div
             className={`${styles["out-of-stock-chip"]} ${styles["new-cart-red-color"]}`}
@@ -443,7 +443,11 @@ export default function ChipItem({
               </span>
             )}
           </div>
-        )}
+        )} */}
+        <div
+          className={`${styles.cartItemsListContainer} ${isOutOfStock ? "opacity-50 pointer-events-none" : ""}`}
+          key={itemIndex}
+        >
         {couponText.length > 0 && (
           <div className={styles.appliedCouponRibbon}>
             <SvgWrapper svgSrc="applied-coupon-small" />
@@ -454,8 +458,8 @@ export default function ChipItem({
         <div className="flex gap-4 relative">
           {/* Image Container with Save Button */}
           <div
-            className={`${styles.itemImageContainer} w-full max-h-[155px] max-w-[124px]`}
-          >
+            className={`${styles.itemImageContainer} w-full max-h-[155px] max-w-[124px] relative`}
+            >
             <FDKLink to={`/product/${singleItemDetails?.product?.slug}`}>
               <ChipImage
                 product={singleItemDetails?.product}
@@ -464,6 +468,17 @@ export default function ChipItem({
                 globalConfig={globalConfig}
               />
             </FDKLink>
+            {/* Out of Stock Overlay on Image */}
+            {isOutOfStock && (
+              <div className="absolute inset-0 flex items-center justify-center bg-[#000000] bg-opacity-75 !w-full">
+                <span
+                  className="text-[14px] font-semibold py-1 text-white flex justify-center"
+                  style={{ width: "100%", backgroundColor: "#000000" }}
+                >
+                  Unavailable
+                </span>
+              </div>
+            )}
           </div>
 
           <div className="flex flex-col justify-between w-full">
@@ -471,17 +486,16 @@ export default function ChipItem({
             <div
               className={`${styles.eachItemDetailsContainer} flex flex-col md:flex-row items-start justify-between`}
             >
-              <div>
+              <div className="w-full md:w-auto pr-8 md:pr-0">
                 {/* Product Name as Main Heading */}
                 <FDKLink to={`/product/${singleItemDetails?.product?.slug}`}>
-                  <div className={`${styles.productName} ${styles.productNameLink} font-normal leading-[21px] text-black mb-1`}>
+                  <div className={`${styles.productName} ${styles.productNameLink} font-normal leading-[21px] mb-1`}>
                     {singleItemDetails?.product?.name}
                   </div>
                 </FDKLink>
-
                 {/* Color/Brand Info - Gray text */}
                 <FDKLink to={`/product/${singleItemDetails?.product?.slug}`}>
-                  <div className={`${styles.colorBrandInfo} ${styles.colorBrandInfoLink} text-[#707070] whitespace-nowrap`}>
+                  <div className={`${styles.colorBrandInfo} ${styles.colorBrandInfoLink} whitespace-nowrap`}>
                     <>
                       Color -{" "}
                       {singleItemDetails?.product?.attributes?.primary_color}
@@ -533,9 +547,11 @@ export default function ChipItem({
                       isIncrDisabled={isMaxQuantityAddedInCart}
                     />
                   ) : isOutOfStock ? (
-                    <div className="text-[13px] text-red-600 font-medium">
-                      {t("resource.common.out_of_stock")}
-                    </div>
+                    <> 
+                    {/* <div className="text-[13px] text-red-600 font-medium">
+                        {t("resource.common.out_of_stock")}
+                    </div> */}
+                    </>
                   ) : !isServiceable ? (
                     <div className="text-[13px] text-red-600 font-medium">
                       {t("resource.cart.item_not_deliverable")}
@@ -548,7 +564,7 @@ export default function ChipItem({
                   {/* Price */}
                   <div className="flex flex-col items-end">
                     <span
-                      className={`${styles.markedPriceText}  text-[15px] font-normal leading-[21px] text-black ${isOutOfStock ? "opacity-50" : ""} pt-[5px]`}
+                      className={`${styles.markedPriceText}  text-[15px] font-normal leading-[21px] ${isOutOfStock ? "opacity-50" : ""} pt-[5px]`}
                     >
                       {currencyFormat(
                         numberWithCommas(
@@ -578,7 +594,7 @@ export default function ChipItem({
                   </div>
                   {/* Remove Button */}
                   <button
-                    className="w-6 h-6 md:flex hidden items-center justify-center hover:opacity-70 transition-opacity"
+                    className={`w-6 h-6 md:flex hidden items-center justify-center hover:opacity-70 transition-opacity ${isOutOfStock ? "pointer-events-auto opacity-100" : ""}`}
                     onClick={() =>
                       onRemoveIconClick({
                         item: singleItemDetails,
@@ -661,7 +677,7 @@ export default function ChipItem({
                 !isOutOfStock &&
                 isServiceable &&
                 singleItemDetails?.delivery_promise?.iso?.max && (
-                  <div className="hidden md:flex items-center gap-2 mt-4 text-[13px] text-[#707070]">
+                  <div className="hidden md:flex items-center gap-2 mt-4 text-[13px] text-[#424242]">
                     <SvgWrapper svgSrc="truck" className="w-4 h-4" />
                     <span>
                       {getDeliveryPromise?.(
@@ -702,7 +718,7 @@ export default function ChipItem({
             </div>
             {/* Save/Wishlist Button */}
             <button
-              className={`${styles.saveWishlistButton} flex gap-1.5 font-normal text-black hover:opacity-70 transition-opacity underline items-start`}
+              className={`${styles.saveWishlistButton} flex gap-1.5 font-normal hover:opacity-70 transition-opacity underline items-start`}
               onClick={(e) => {
                 e.preventDefault();
                 if (isInWishlist) {
@@ -746,7 +762,7 @@ export default function ChipItem({
           !isOutOfStock &&
           isServiceable &&
           singleItemDetails?.delivery_promise?.iso?.max && (
-            <div className="flex md:hidden items-center gap-2 mt-3 text-[13px] text-[#707070] px-6">
+            <div className="flex md:hidden items-center gap-2 mt-3 text-[13px] text-[#424242] px-6">
               <SvgWrapper svgSrc="truck" className="w-4 h-4" />
               {/* <span>
                 {getDeliveryPromise?.(singleItemDetails?.delivery_promise)}
