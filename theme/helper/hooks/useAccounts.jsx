@@ -372,9 +372,10 @@ export const useAccounts = ({ fpi }) => {
         showSnackbar(t("resource.common.failed_to_send_reset_link"), "error");
         throw res?.errors?.[0];
       }
-      if (res?.data?.sendResetPasswordEmail?.status === "success") {
-        showSnackbar(t("resource.common.reset_link_sent"), "success");
-      }
+      // Success message is shown inline in the form, no need for snackbar
+      // if (res?.data?.sendResetPasswordEmail?.status === "success") {
+      //   showSnackbar(t("resource.common.reset_link_sent"), "success");
+      // }
       return res?.data?.sendResetPasswordEmail;
     });
   };

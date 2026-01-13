@@ -111,8 +111,8 @@ function PriceBreakup({
   }, [breakUpValues]);
 
   return (
-    <div 
-      className={`${styles.priceSummaryContainer} ${isCheckout ? "p-6 bg-[#fff] rounded-lg" : "bg-[#f7f7f7] py-6 px-3"}`}
+    <div
+      className={`${styles.priceSummaryContainer} ${isCheckout ? "bg-[#fff] p-6 rounded-lg" : "bg-[#f7f7f7] py-6 px-3"}`}
       style={cssVar}
       id="price-breakup-container-id"
     >
@@ -254,10 +254,10 @@ function PriceBreakup({
             ))}
 
             {/* Info Message */}
-            <div className="flex items-center gap-1.5 py-[10px] rounded-[2px] mb-[30px] border border-[#D8D8D8] justify-center h-[37px]">
+            <div className="flex items-center gap-2 py-[10px] rounded-[2px] mb-[30px] border border-[#D8D8D8] justify-center h-[37px]">
               <SvgWrapper
                 svgSrc="info-icon"
-                className="w-5 h-5 flex-shrink-0"
+                className="w-5 h-5 mt-0.5 flex-shrink-0"
               />
               <p className="text-[12px] text-[#666] leading-[140%]">
                 Items in the bag are not held and may sell out
@@ -265,75 +265,73 @@ function PriceBreakup({
             </div>
           </div>
         )}
-
-        {isLoading ? (
-          <>
-            {priceBreakupLoaderWidth.map((width, index) => (
-              <div
-                className={`${
-                  index !== priceBreakupLoaderWidth.length - 1
-                    ? styles.priceSummaryItem
-                    : styles.priceSummaryItemTotal
-                }`}
-              >
-                <Skeleton
-                  width={width}
-                  height={22}
-                  className={styles.priceLoading}
-                />
-                <Skeleton
-                  width={index !== priceBreakupLoaderWidth.length - 1 ? 40 : 50}
-                  height={22}
-                  className={styles.priceLoading}
-                />
-              </div>
-            ))}
-          </>
-        ) : (
-          <>
-            {breakUpValuesList?.map((item, index) => (
-              <div
-                className={`fontBody ${
-                  index !== breakUpValuesList.length - 1
-                    ? styles.priceSummaryItem
-                    : styles.priceSummaryItemTotal
-                } ${customClassName}`}
-                key={item?.key}
-              >
-                {index !== breakUpValuesList.length - 1 ? (
-                  <>
-                    <div className="body-1 text-black">
-                      {item?.display === "Total MRP"
-                        ? "Total Price"
-                        : translateDynamicLabel(item?.display, t)}
-                    </div>
-                    <div
-                      className={`${Number(item.value) < 0 ? styles.discount : ""} body-1`}
-                    >
-                      {priceFormatCurrencySymbol(
-                        item?.currency_symbol,
-                        item?.value
-                      )}
-                    </div>
-                  </>
-                ) : (
-                  <>
-                    <div className="product-heading-text text-black !font-bold">
-                      {translateDynamicLabel(item?.display, t)}
-                    </div>
-                    <div>
-                      {priceFormatCurrencySymbol(
-                        item?.currency_symbol,
-                        item?.value
-                      )}
-                    </div>
-                  </>
-                )}
-              </div>
-            ))}
-          </>
-        )}
-
+      {isLoading ? (
+        <>
+          {priceBreakupLoaderWidth.map((width, index) => (
+            <div
+              className={`${
+                index !== priceBreakupLoaderWidth.length - 1
+                  ? styles.priceSummaryItem
+                  : styles.priceSummaryItemTotal
+              }`}
+            >
+              <Skeleton
+                width={width}
+                height={22}
+                className={styles.priceLoading}
+              />
+              <Skeleton
+                width={index !== priceBreakupLoaderWidth.length - 1 ? 40 : 50}
+                height={22}
+                className={styles.priceLoading}
+              />
+            </div>
+          ))}
+        </>
+      ) : (
+        <>
+          {breakUpValuesList?.map((item, index) => (
+            <div
+              className={`fontBody ${
+                index !== breakUpValuesList.length - 1
+                  ? styles.priceSummaryItem
+                  : styles.priceSummaryItemTotal
+              } ${customClassName}`}
+              key={item?.key}
+            >
+              {index !== breakUpValuesList.length - 1 ? (
+                <>
+                  <div className="body-1 text-black">
+                    {item?.display === "Total MRP"
+                      ? "Total Price"
+                      : translateDynamicLabel(item?.display, t)}
+                  </div>
+                  <div
+                    className={`${Number(item.value) < 0 ? styles.discount : ""} body-1`}
+                  >
+                    {priceFormatCurrencySymbol(
+                      item?.currency_symbol,
+                      item?.value
+                    )}
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="product-heading-text text-black !font-bold">
+                    {translateDynamicLabel(item?.display, t)}
+                  </div>
+                  <div>
+                    {priceFormatCurrencySymbol(
+                      item?.currency_symbol,
+                      item?.value
+                    )}
+                  </div>
+                </>
+              )}
+            </div>
+          ))}
+        </>
+      )}
         {/* TODO: make this dynamic and changable */}
         {/* Affirm Payment Info */}
         <div className="pt-[18px] pb-[10px] text-center">

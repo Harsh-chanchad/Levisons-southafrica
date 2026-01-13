@@ -204,11 +204,13 @@ import EmailLarge from "../assets/images/icons/email-large.svg";
 import PhoneLarge from "../assets/images/icons/phone-large.svg";
 import OrderMedium from "../assets/images/icons/order-medium.svg";
 import ContactUsMedium from "../assets/images/icons/contact-us-medium.svg";
+import PromotionIcon from "../assets/images/icon-apply-promo-filled.svg";
 
 export const svgTitleComponentsMappings = {
   "accordion-arrow": AccordionArrow,
   "arrow-down": ArrowDown,
   "arrow-right": ArrowRight,
+  "promo-icon": PromotionIcon,
   "one-number": oneNumber,
   "slide-arrow-right": SlideArrowRight,
   "two-number": twoNumber,

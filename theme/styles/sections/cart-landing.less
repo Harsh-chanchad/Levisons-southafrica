@@ -4,7 +4,7 @@
 .cart {
   background-color: #fff;
   @media (max-width: 768px) {
-    padding: 0px 12px 0 12px;
+    padding: 0px;
   }
   padding: 0px 0px 24px;
   @media (min-width: 769px) and (max-width: 1024px) {
@@ -69,10 +69,18 @@
     display: flex;
     flex-direction: column;
     flex: 1;
-    gap: 32px;
 
-    @media (max-width: 1024px) {
-      gap: 16px;
+    // @media (max-width: 1024px) {
+    //   gap: 16px;
+    // }
+    .cartItemWrapper {
+      padding-top: 1.5rem;
+      padding-bottom: 1.5rem;
+
+      @media (min-width: 768px) {
+        padding-top: 2rem;
+        padding-bottom: 2rem;
+      }
     }
     .minCartContainer {
       padding: 24px;
@@ -113,6 +121,7 @@
       }
       @media (max-width: 768px) {
         border-bottom: 1px solid #d8d8d8;
+        justify-content: center;
       }
       .shareCartTablet {
         display: none;
@@ -125,7 +134,7 @@
         align-items: center;
 
         .bagCountHeading {
-          color: @TextHeading;
+          color: #222222;
           line-height: 140%;
           font-size: 18px;
           font-weight: 600;
@@ -136,7 +145,7 @@
           }
         }
         .bagCount {
-          color: @TextLabel;
+          color: #424242;
           line-height: 140%;
           margin-inline-start: 12px;
           font-size: 14px;
@@ -201,6 +210,10 @@
       display: flex;
       justify-content: center;
       align-items: center;
+
+      @media (max-width: 768px) {
+        font-size: 14px;
+       }
     }
     .priceSummaryGuestButton {
       cursor: pointer;
@@ -221,11 +234,14 @@
     }
     .priceSummaryLoginButton,
     .priceSummaryGuestButton {
+      @media (max-width: 768px) { 
+        width: auto;
+      }
       @media (max-width: 1024px) {
         display: none;
       }
       &[disabled] {
-        color: #898a93;
+        color: #595959;
         cursor: default;
       }
     }
@@ -239,7 +255,7 @@
       align-items: center;
       font-size: 12px;
       font-weight: 600;
-      color: @TextHeading;
+      color: #222222;
       padding: 24px;
       line-height: 140%;
       border-radius: 8px;
@@ -285,7 +301,7 @@
 .rewardsTitle {
   font-size: 12px;
   font-weight: 600;
-  color: var(--text-heading, #1f1f1f);
+  color: var(--text-heading, #222222);
 }
 
 .rewardsContainer {
@@ -303,13 +319,13 @@
 .loyaltyMainText {
   font-size: 14px;
   font-weight: 600;
-  color: var(--text-heading, #1f1f1f);
+  color: var(--text-heading, #222222);
   margin-bottom: 8px;
 }
 
 .loyaltySubText {
   font-size: 14px;
-  color: var(--text-body, #4f4f4f);
+  color: var(--text-body, #424242);
 }
 
 .loyaltyPointsTitle {
@@ -318,6 +334,7 @@
   font-size: 14px;
   font-weight: 500;
   gap: 12px;
+  color: #222222;
 }
 
 .loyaltyCheckbox {
@@ -337,6 +354,7 @@
   font-weight: 600;
   font-family: 'Poppins';
   line-height: 29.9px;
+  color: #222222;
 
   @media (max-width: 769px) {
     font-size: 20px;
@@ -349,6 +367,7 @@
   font-weight: 600;
   font-family: 'Poppins';
   line-height: 29.9px;
+  color: #222222;
 
   @media (max-width: 769px) {
     font-size: 20px;
@@ -370,6 +389,7 @@
   font-family: 'Poppins';
   line-height: 16.8px;
   letter-spacing: 0.2px;
+  color: #222222;
 }
 
 .infoText, .contactUsText{
@@ -378,6 +398,7 @@
   font-family: 'Poppins';
   line-height: 16.8px;
   letter-spacing: 0.2px;
+  color: #424242;
 }
 
 .orDividerText{
@@ -386,6 +407,7 @@
   font-weight: 400;
   line-height: 12px;
   letter-spacing: 1.25px;
+  color: #222222;
 }
 
 .orDivider{
@@ -393,5 +415,20 @@
 
   @media (max-width: 769px) {
     margin: 8px 0 12px;
+  }
+}
+
+.subtotalDisplay {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: 5px;
+  font-family: 'Poppins';
+  font-weight: 700;
+  color: #222222;
+  font-size: 20px;
+
+  @media (min-width: 768px) {
+    display: none;
   }
 }

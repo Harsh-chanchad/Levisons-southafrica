@@ -2,9 +2,11 @@ import { useState, useMemo, useEffect, useRef } from "react";
 import { useAccounts } from "../../helper/hooks";
 import { useGlobalTranslation } from "fdk-core/utils";
 import { translateDynamicLabel } from "../../helper/utils";
+import { useSnackbar } from "../../helper/hooks";
 
 const useVerifyDetails = ({ fpi, verifyBothData }) => {
   const { t } = useGlobalTranslation("translation");
+  const { showSnackbar } = useSnackbar();
   const [mobileFormError, setMobileFormError] = useState(null);
   const [isValidMobileOtp, setIsValidMobileOtp] = useState(false);
   const [mobileOtpResendTime, setMobileOtpResendTime] = useState(30);
@@ -30,24 +32,19 @@ const useVerifyDetails = ({ fpi, verifyBothData }) => {
   );
 
   const isShowMobileOtp = useMemo(() => {
-    if (isShowVerifyMobile) {
-      return !isValidMobileOtp;
-    }
-    return false;
-  }, [isShowVerifyMobile, isValidMobileOtp]);
+    return isShowVerifyMobile;
+  }, [isShowVerifyMobile]);
 
   const isShowVerifyEmail = useMemo(
     () => !!verifyBothData?.verify_email_otp,
     [verifyBothData]
   );
 
+  console.log("isShowVerifyEmail", isShowVerifyEmail);
+
   const isShowEmailOtp = useMemo(() => {
-    if (isShowVerifyEmail) {
-      return !isValidEmailOtp;
-    }
-    // setIsShowEmail(false);
-    return false;
-  }, [isShowVerifyEmail, isValidEmailOtp]);
+    return isShowVerifyEmail;
+  }, [isShowVerifyEmail]);
 
   const mobileTimer = (time) => {
     if (mobileTimerRef.current) {
@@ -140,6 +137,7 @@ const useVerifyDetails = ({ fpi, verifyBothData }) => {
     verifyEmailOtp(payload)
       .then(() => {
         setIsValidEmailOtp(true);
+        showSnackbar("email verified successfully", "success");
       })
       .catch((err) => {
         setIsValidEmailOtp(false);
@@ -188,6 +186,8 @@ const useVerifyDetails = ({ fpi, verifyBothData }) => {
     submittedEmail: verifyBothData?.email || "",
     emailOtpResendTime,
     emailFormError,
+    isValidMobileOtp,
+    isValidEmailOtp,
     onVerifyMobileSubmit: handleVerifyMobile,
     onResendMobileOtpClick: handleResendMobileOtp,
     onVerifyEmailSubmit: handleVerifyEmail,
