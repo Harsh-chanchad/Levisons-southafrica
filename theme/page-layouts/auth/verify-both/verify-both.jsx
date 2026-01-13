@@ -17,6 +17,8 @@ function VerifyBoth({
   submittedEmail = "",
   emailOtpResendTime = 0,
   emailFormError = null,
+  isValidMobileOtp = false,
+  isValidEmailOtp = false,
   onVerifyMobileSubmit = () => { },
   onResendMobileOtpClick = () => { },
   onVerifyEmailSubmit = () => { },
@@ -34,6 +36,7 @@ function VerifyBoth({
           {isShowMobileOtp && (
             <VerifyMobile
               error={mobileFormError}
+              isSubmitted={isValidMobileOtp}
               {...{
                 submittedMobile,
                 mobileOtpResendTime,
@@ -45,6 +48,7 @@ function VerifyBoth({
           {isShowEmailOtp && (
             <VerifyEmail
               error={emailFormError}
+              isSubmitted={isValidEmailOtp}
               {...{
                 submittedEmail,
                 emailOtpResendTime,
@@ -65,6 +69,7 @@ function VerifyMobile({
   submittedMobile = "",
   mobileOtpResendTime = 0,
   error = null,
+  isSubmitted = false,
   onVerifyMobileSubmit = () => { },
   onResendMobileOtpClick = () => { },
 }) {
@@ -188,11 +193,41 @@ function VerifyMobile({
 
       {/* Submit Button */}
       <button
-        className="w-full font-poppins font-medium text-[12px] md:text-[13px] leading-[18px] md:leading-[13px] tracking-[1.08px] md:tracking-[1.17px] text-center align-middle uppercase text-[#424242] bg-white py-[10px] md:py-3 rounded focus:outline-none hover:bg-[#4242420d]"
+        className="w-full font-poppins font-medium text-[12px] md:text-[13px] leading-[18px] md:leading-[13px] tracking-[1.08px] md:tracking-[1.17px] text-center align-middle uppercase text-[#424242] bg-white py-[10px] md:py-3 rounded focus:outline-none hover:bg-[#4242420d] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-white transition-all duration-300"
         style={{ border: "1px solid #424242" }}
         type="submit"
+        disabled={isSubmitted}
       >
-        {t("resource.facets.submit_action")}
+        <div className={styles.submitButtonContent}>
+          {isSubmitted ? (
+            <div className={styles.submittingContent}>
+              {/* <div className={styles.buttonLoader}>
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 50 50"
+                  style={{ animation: 'spin 1s linear infinite' }}
+                >
+                  <circle
+                    cx="25"
+                    cy="25"
+                    r="20"
+                    fill="none"
+                    stroke="#424242"
+                    strokeWidth="4"
+                    strokeDasharray="80, 200"
+                    strokeLinecap="round"
+                  />
+                </svg>
+              </div> */}
+              <span className={styles.submittingText}>
+                Submitting...
+              </span>
+            </div>
+          ) : (
+            t("resource.facets.submit_action")
+          )}
+        </div>
       </button>
 
       {/* Resend OTP */}
@@ -201,7 +236,7 @@ function VerifyMobile({
           className={`${sharedStyles.loginActionButton} bg-transparent border-none font-poppins font-medium text-[12px] md:text-[13px] leading-[18px] md:leading-[19.5px] tracking-[1.08px] md:tracking-[1.17px] text-center align-middle uppercase text-[#424242] cursor-pointer focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed`}
           type="button"
           onClick={resendOtp}
-          disabled={isResendBtnDisabled}
+          disabled={isResendBtnDisabled || isSubmitted}
         >
           {`${t("resource.common.resend_otp")}${isResendBtnDisabled ? ` (${mobileOtpResendTime}S)` : ""}`}
         </button>
@@ -214,6 +249,7 @@ function VerifyEmail({
   submittedEmail = "",
   emailOtpResendTime = 0,
   error = null,
+  isSubmitted = false,
   onVerifyEmailSubmit = () => { },
   onResendEmailOtpClick = () => { },
 }) {
@@ -337,12 +373,41 @@ function VerifyEmail({
 
       {/* Submit Button */}
       <button
-        className="w-full font-poppins font-medium text-[12px] md:text-[13px] leading-[18px] md:leading-[13px] tracking-[1.08px] md:tracking-[1.17px] text-center align-middle uppercase text-[#424242] bg-white py-[10px] md:py-3 rounded focus:outline-none disabled:bg-[#dde7e8] disabled:text-[#b8b29d] disabled:border-[#f8f8f8] hover:bg-[#4242420d]"
+        className="w-full font-poppins font-medium text-[12px] md:text-[13px] leading-[18px] md:leading-[13px] tracking-[1.08px] md:tracking-[1.17px] text-center align-middle uppercase text-[#424242] bg-white py-[10px] md:py-3 rounded focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-white hover:bg-[#4242420d] transition-all duration-300"
         style={{ border: "1px solid #424242" }}
         type="submit"
-      // disabled={!isValid}
+        disabled={isSubmitted}
       >
-        {t("resource.facets.submit_action")}
+        <div className={styles.submitButtonContent}>
+          {isSubmitted ? (
+            <div className={styles.submittingContent}>
+              {/* <div className={styles.buttonLoader}>
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 50 50"
+                  style={{ animation: 'spin 1s linear infinite' }}
+                >
+                  <circle
+                    cx="25"
+                    cy="25"
+                    r="20"
+                    fill="none"
+                    stroke="#424242"
+                    strokeWidth="4"
+                    strokeDasharray="80, 200"
+                    strokeLinecap="round"
+                  />
+                </svg>
+              </div> */}
+              <span className={styles.submittingText}>
+                Submitting...
+              </span>
+            </div>
+          ) : (
+            t("resource.facets.submit_action")
+          )}
+        </div>
       </button>
 
       {/* Resend OTP */}
@@ -351,7 +416,7 @@ function VerifyEmail({
           className={`${sharedStyles.loginActionButton} bg-transparent border-none font-poppins font-medium text-[12px] md:text-[13px] leading-[18px] md:leading-[19.5px] tracking-[1.08px] md:tracking-[1.17px] text-center align-middle uppercase text-[#424242] cursor-pointer focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed`}
           type="button"
           onClick={resendOtp}
-        // disabled={isResendBtnDisabled}
+          disabled={isResendBtnDisabled || isSubmitted}
         >
           {`${t("resource.common.resend_otp")}${isResendBtnDisabled ? ` (${emailOtpResendTime}S)` : ""}`}
         </button>

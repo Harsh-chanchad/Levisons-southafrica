@@ -186,16 +186,15 @@ function HeaderDesktop({
           {/* {!hideNavList && ( */}
           <button
             type="button"
-            className={` ${styles["right__icons--wishlist"]}`}
+            className={`${styles.icon} ${styles["right__icons--bag"]}`}
             aria-label="wishlist"
             onClick={() => checkLogin("wishlist")}
           >
-            <div className={styles.icon}>
-              <WishlistIcon
-                className={`${styles.wishlist} ${styles.singleRowIcon}`}
-              />
+            <div className={styles.iconWrapper}>
+              <WishlistIcon className="w-[25px] h-[25px]" />
+
               {wishlistCount > 0 && LoggedIn && (
-                <span className={styles.count}>{wishlistCount}</span>
+                <span className="text-[14px] leading-[21.75px] translate-[0%] font-normal text-levisons-black">{wishlistCount}</span>
               )}
             </div>
           </button>
@@ -212,11 +211,11 @@ function HeaderDesktop({
                   {
                     cartItemCount > 0 ? (
                       <FillCartIcon
-                        className={`${styles.cart} ${styles.singleRowIcon}`}
+                      // className={`${styles.cart} ${styles.singleRowIcon}`}
                       />
                     ) : (
                       <CartIcon
-                        className={`${styles.cart} ${styles.singleRowIcon}`}
+                      // className={`${styles.cart} ${styles.singleRowIcon}`}
                       />
                     )
                   }
