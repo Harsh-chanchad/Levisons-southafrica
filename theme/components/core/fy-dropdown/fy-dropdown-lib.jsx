@@ -43,7 +43,7 @@ const FyDropdown = ({
   value,
   disabled = false,
   // optionLabel = "display",
-  onChange = (value) => { },
+  onChange = (value) => {},
   dataKey = "key",
   getOptionLabel = (option) => option.display ?? option,
 }) => {
@@ -55,14 +55,20 @@ const FyDropdown = ({
   const dropdownList = useRef(null);
   const [dropdownStyles, setDropdownStyles] = useState({});
 
-  const [query, setQuery] = useState(getOptionLabel(value || {}) || "");
+  const [query, setQuery] = useState(() => {
+    const label = getOptionLabel(value || {}) || "";
+    // If label is an object (like [object Object]), return empty string
+    return typeof label === "string" ? label : "";
+  });
   const [filteredOptions, setFilteredOptions] = useState([]);
   //   const [selectedOption, setSelectedOption] = useState(null);
   const dropdownRef = useRef(null);
 
   useEffect(() => {
     // setSelectedValue(options?.find((option) => option[dataKey] === value[dataKey]));
-    setQuery(getOptionLabel(value || {}) || "");
+    const label = getOptionLabel(value || {}) || "";
+    // If label is an object (like [object Object]), return empty string
+    setQuery(typeof label === "string" ? label : "");
   }, [value]);
 
   useEffect(() => {
@@ -180,7 +186,8 @@ const FyDropdown = ({
 
   const handleBlur = () => {
     if (value) {
-      setQuery(getOptionLabel(value || {}) || "");
+      const label = getOptionLabel(value || {}) || "";
+      setQuery(typeof label === "string" ? label : "");
     }
   };
 
@@ -236,37 +243,56 @@ const FyDropdown = ({
             </span>
           )} */}
 
-          <ArrowDownIcon
-            className={`${styles.dropdownIcon} ${isOpen ? styles.open : ""}`}
-          />
+          {error ? (
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 20 20"
+              fill="none"
+              className={styles.errorIcon}
+            >
+              <circle cx="10" cy="10" r="9" stroke="#d93131" strokeWidth="2" />
+              <path
+                d="M13 7L7 13M7 7L13 13"
+                stroke="#d93131"
+                strokeWidth="2"
+                strokeLinecap="round"
+              />
+            </svg>
+          ) : (
+            <ArrowDownIcon
+              className={`${styles.dropdownIcon} ${isOpen ? styles.open : ""}`}
+            />
+          )}
         </div>
-        {isRunningOnClient() && createPortal(
-          <ul
-            className={`${styles.dropdownList}  ${isOpen ? styles.open : ""}`}
-            ref={dropdownList}
-            style={dropdownStyles}
-          >
-            <div className={`fydrop ${styles.listWrapper}`}>
-              {filteredOptions.length ? (
-                filteredOptions?.map((option, index) => (
-                  <li
-                    className={`${styles.dropdownOption} ${styles.hover}`}
-                    key={option?.[dataKey] || index}
-                    onClick={() => handleChange(option)}
-                  >
-                    {/* {option?.[optionLabel]} */}
-                    {getOptionLabel(option)}
+        {isRunningOnClient() &&
+          createPortal(
+            <ul
+              className={`${styles.dropdownList}  ${isOpen ? styles.open : ""}`}
+              ref={dropdownList}
+              style={dropdownStyles}
+            >
+              <div className={`fydrop ${styles.listWrapper}`}>
+                {filteredOptions.length ? (
+                  filteredOptions?.map((option, index) => (
+                    <li
+                      className={`${styles.dropdownOption} ${styles.hover}`}
+                      key={option?.[dataKey] || index}
+                      onClick={() => handleChange(option)}
+                    >
+                      {/* {option?.[optionLabel]} */}
+                      {getOptionLabel(option)}
+                    </li>
+                  ))
+                ) : (
+                  <li className={`${styles.dropdownOption} ${styles.noOption}`}>
+                    {t("resource.common.no_options")}
                   </li>
-                ))
-              ) : (
-                <li className={`${styles.dropdownOption} ${styles.noOption}`}>
-                  {t("resource.common.no_options")}
-                </li>
-              )}
-            </div>
-          </ul>,
-          document.body
-        )}
+                )}
+              </div>
+            </ul>,
+            document.body
+          )}
       </div>
       {isOpen && (
         <div className={styles.emptyDiv} onClickCapture={toggleDropdown}></div>

@@ -2,27 +2,28 @@
 
 .priceSummaryContainer {
 //   border: 1px solid @DividerStokes;
-  background-color: #f7f7f7;
+  // background-color: #f7f7f7;
   line-height: 140%;
-  padding: 24px 12px;
+  // padding: 24px 12px;
   display: flex;
   flex-direction: column;
   @media @mobile {
     padding: 16px 12px;
+    gap: 16px;
   }
   .priceSummaryHeading {
     display: flex;
-    gap: 8px;
+    // gap: 8px;
     align-items: center;
     font-size: 12px;
     font-weight: 500;
     color: @TextHeading;
     padding: 0;
     margin-bottom: 14px;
-    // @media @mobile {
-    //   padding: 0;
-    //   margin-bottom: 16px;
-    // }
+    @media @mobile {
+      // padding: 0;
+      margin-bottom: 0;
+    }
 
     .priceSummaryLabel {
         flex-shrink: 0;
@@ -42,9 +43,9 @@
     justify-content: space-between;
     padding: 0;
     margin-bottom: 19px;
-    // @media @tablet {
-    //   margin-bottom: 12px;
-    // }
+    @media @tablet {
+      margin-bottom: 16px;
+    }
   }
   .priceSummaryItemTotal {
     color: @TextHeading;

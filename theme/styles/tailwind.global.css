@@ -1,1 +1,222 @@
-/* @import "tailwindcss"; */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer components {
+  .flex-center {
+    @apply flex items-center justify-center;
+  }
+
+  .shadow-subtle {
+    box-shadow: 0 4px 7px -2px rgba(0, 0, 0, 0.16);
+  }
+
+  .cta-button {
+    @apply text-[16px] outline-none tablet:text-[14px] desktopLarge:text-[24px] leading-[18px] font-bold py-4 tablet:py-[10px] tablet:h-8 desktopLarge:h-12 px-6 uppercase cursor-pointer border-2 border-transparent box-border flex-center;
+  }
+
+  .cta-button-cp {
+    @apply flex items-center justify-center box-border cursor-pointer border-2 border-transparent py-[0.313rem] px-[0.750rem] text-[16px] font-bold uppercase leading-[18px] outline-2 outline-transparent outline-offset-2;
+  }
+
+  @media (min-width: 768px) {
+    .cta-button-cp {
+      @apply h-8 py-4 pl-6 pr-0 text-[14px];
+    }
+  }
+
+  @media (min-width: 1440px) {
+    .cta-button-cp {
+      @apply h-12 text-[24px];
+    }
+  }
+
+  .cta-button-small {
+    @apply text-[14px] outline-none tablet:text-[14px] desktopLarge:text-[24px] leading-[18px] font-bold py-[5px] tablet:py-[10px] tablet:h-8 desktopLarge:h-12 px-6 uppercase cursor-pointer border-2 border-transparent box-border flex-center;
+  }
+
+  .cta-button-small-cp {
+    @apply text-[14px] outline-none tablet:text-[14px] desktopLarge:text-[24px] leading-[18px] font-bold py-[5px] tablet:py-[10px] tablet:h-8 desktopLarge:h-12 pl-6 uppercase cursor-pointer border-2 border-transparent box-border flex-center;
+  }
+
+  .full-max-width {
+    @apply max-w-[1440px] mx-auto;
+  }
+
+  .custom-text-12 {
+    @apply text-[12px] leading-[1.25];
+  }
+
+  .animation-fill-forward {
+    animation-fill-mode: forwards;
+  }
+
+  .list-style-disc {
+    list-style: inside !important;
+  }
+
+  .disable {
+    pointer-events: none;
+  }
+
+  .scroll-up-transition {
+    animation: fadeEffect 1s linear forwards;
+  }
+  .movable-arrow-animation {
+    opacity: 0;
+    transition: 0.3s all;
+  }
+
+  /* contact us style */
+
+  .floating-select-label {
+    @apply absolute left-[9px] top-0 -translate-y-1/2 text-[#000] text-[10px] desktop:text-[12px] leading-[1.25] px-[5px] bg-[#fff] peer-focus:top-0 peer-focus:left-[9px] duration-300 transition-all peer-focus:text-[10px] desktop:peer-focus:text-[12px] peer-focus:leading-[1.25] peer-focus:px-[5px] peer-[.not-touched]:top-1/2 peer-[.not-touched]:left-4 peer-[.not-touched]:text-[16px];
+  }
+
+  .floating-select-label-v2 {
+    @apply absolute left-[9px] top-0 -translate-y-1/2 text-[#000] text-[10px] desktop:text-[12px] leading-[1.25] px-[5px] bg-[#fff] duration-300 transition-all peer-focus:px-[5px] peer-[.not-touched]:top-1/2 peer-[.not-touched]:left-4 peer-[.not-touched]:text-[16px];
+  }
+
+  .floating-input-label-without-color {
+    @apply absolute left-[9px] top-0 -translate-y-1/2 text-[10px] desktop:text-[12px] leading-[1.25] px-[5px] bg-white peer-focus:top-0 peer-focus:left-[9px] duration-300 transition-all peer-focus:text-[10px] desktop:peer-focus:text-[12px] peer-focus:leading-[1.25] peer-focus:px-[5px] peer-focus:bg-white peer-placeholder-shown:left-4 peer-placeholder-shown:top-1/2 peer-placeholder-shown:text-[16px] peer-placeholder-shown:leading-5 peer-placeholder-shown:bg-transparent peer-placeholder-shown:p-0;
+  }
+
+  .floating-textarea-label-without-color {
+    @apply absolute left-[9px] top-0 -translate-y-1/2 text-[10px] desktop:text-[12px] leading-[1.25] px-[5px] bg-white peer-focus:top-0 peer-focus:left-[9px] duration-300 transition-all peer-focus:text-[10px] desktop:peer-focus:text-[12px] peer-focus:leading-[1.25] peer-focus:px-[5px] peer-focus:bg-white peer-placeholder-shown:left-4 peer-placeholder-shown:top-[24px] peer-placeholder-shown:text-[16px] peer-placeholder-shown:leading-5 peer-placeholder-shown:bg-transparent peer-placeholder-shown:p-0;
+  }
+
+  .error-text {
+    @apply text-[12px] desktop:text-[14px] font-normal text-[#8b161e] block leading-[1.25];
+  }
+
+  .input-style {
+    @apply w-full border p-[13px_12px] caret-black focus:outline-dotted focus:outline-black h-12;
+
+    &:-webkit-autofill ~ label {
+      @apply top-0 left-[9px] text-[10px] desktop:text-[12px];
+    }
+  }
+
+  .input-style-v2 {
+    @apply w-full border bg-white border-[#b7b7b7] p-[13px_12px] caret-black focus:outline-dotted focus:outline-[#999] text-[#999] h-12;
+    &:-webkit-autofill ~ label {
+      @apply top-0 left-[9px] text-[10px] desktop:text-[12px];
+    }
+  }
+
+  .select-style {
+    @apply w-full border p-[13px_12px] h-12 focus:outline-none;
+    appearance: none;
+  }
+
+  .textarea-style {
+    @apply w-full border p-[13px_12px] caret-black focus:outline-dotted focus:outline-black min-h-[180px] h-[180px] placeholder-shown:min-h-12 placeholder-shown:h-12 focus:min-h-[180px] overflow-y-scroll;
+
+    &:-webkit-autofill ~ label {
+      @apply top-0 left-[9px] text-[10px] desktop:text-[12px];
+    }
+  }
+
+  @keyframes arrow-move {
+    from {
+      transform: translate3d(-1.5625rem, 0, 0);
+    }
+
+    to {
+      transform: none;
+    }
+  }
+
+  @keyframes slide-right {
+    from {
+      width: 0;
+    }
+
+    to {
+      width: 100%;
+    }
+  }
+
+  @keyframes fadeEffect {
+    0% {
+      visibility: visible; /* Start with visible */
+      opacity: 1; /* Fully opaque */
+    }
+    50% {
+      opacity: 0; /* Fade out to invisible */
+    }
+    100% {
+      visibility: hidden; /* Set visibility to hidden at the end */
+      opacity: 0; /* Remain at opacity 0 */
+    }
+  }
+}
+@layer base {
+  :root {
+    /* -webkit-font-smoothing: antialiased; */
+
+    --brand-color: #000;
+    --navbar-bg-color: #000;
+    --navbar-flyout-color: #1c1c1c;
+    --navbar-text-color: #fff;
+    --navbar-desktop-text-color: #fff;
+
+    --plp-filter-bar: #000;
+    --plp-filter-text: #fff;
+    --plp-filter-button-bg: #fff;
+    --plp-filter-button-text: #000;
+    --plp-filter-bar-active-icon: #fff;
+    --plp-range-slider-color: #000;
+
+    --themeAccentL5: #000;
+
+    --headerHeightMobile: 120px;
+    --headerHeightDesktop: 80px;
+  }
+
+  @font-face {
+    font-family: "Helvetica Neue LT Pro";
+    src: url("../assets/fonts/HelveticaNeueLTPro/HelveticaNeueLTProLt.otf")
+      format("opentype");
+    font-weight: 300;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  @font-face {
+    font-family: "Helvetica Neue LT Pro";
+    src: url("../assets/fonts/HelveticaNeueLTPro/HelveticaNeueLTProRoman.otf")
+      format("opentype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  @font-face {
+    font-family: "Helvetica Neue LT Pro";
+    src: url("../assets/fonts/HelveticaNeueLTPro/HelveticaNeueLTProMd.otf")
+      format("opentype");
+    font-weight: 500;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  @font-face {
+    font-family: "Helvetica Neue LT Pro";
+    src: url("../assets/fonts/HelveticaNeueLTPro/HelveticaNeueLTProBd.otf")
+      format("opentype");
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+  }
+
+  *,
+  *::after,
+  *::before,
+  button,
+  input,
+  span,
+  div {
+    font-family: "Helvetica Neue LT Pro", sans-serif !important;
+  }
+}

@@ -1,21 +1,27 @@
 @import "../../../styles/main.less";
 
 .couponBoxContainer {
-  background: #f7f7f7;
-  padding: 1.5rem 0.75rem 1rem;
-  margin-bottom: 0.5rem;
-  min-width: 342px;
+// background: #f7f7f7;
+// padding: 1.5rem .75rem 1rem;
+margin-bottom: .5rem;
+min-width: 342px;
   @media @desktop {
     // border-radius: 8px;
   }
   @media @tablet-range {
     padding: 16px;
   }
-  //   border: 1px solid @DividerStokes;
+//   border: 1px solid @DividerStokes;
   @media @tablet {
     min-width: 100%;
     padding: 16px;
-    border-width: 1px 0;
+    // border-width: 1px 0;
+  }
+  .couponBoxTitle {
+    font-weight: 500;
+    font-size: 12px;
+    line-height: 140%;
+    color: @TextHeading;
   }
   .couponBoxTitle {
     font-weight: 500;
@@ -139,19 +145,26 @@
         }
       }
       .checkBtn {
-        // border: 1px solid @ButtonPrimary;
-        // border-radius: @ButtonRadius;
-        color: @ButtonPrimary;
+        border: 1px solid @ButtonPrimary;
+        border-radius: @ButtonRadius;
+        background: @ButtonPrimary;
+        color: @DialogBackground;
         text-transform: uppercase;
         font-size: 14px;
         font-weight: 600;
         padding: 0px 13px;
         cursor: pointer;
-        position: absolute;
-        inset-inline-end: 5%;
-      }
-      .checkBtn:disabled {
-        opacity: 0.5;
+        white-space: nowrap;
+        transition: opacity 0.2s;
+
+        &:hover:not(:disabled) {
+          opacity: 0.9;
+        }
+
+        &:disabled {
+          opacity: 0.5;
+          cursor: not-allowed;
+        }
       }
     }
     .couponListTitle {
