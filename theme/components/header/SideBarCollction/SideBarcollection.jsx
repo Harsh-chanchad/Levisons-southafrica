@@ -12,7 +12,7 @@ const SideBarcollection = ({ groupedCollections, redirectToProduct }) => {
                 ([type, items]) => (
                     <div key={type} className="flex flex-col gap-[10px]">
                         <div className=" font-semibold text-[14.5px] leading-[19.33px] align-middle text-[#595959]">
-                            {type}
+                            {type.charAt(0).toUpperCase() + type.slice(1)}
                         </div>
                         <ul className="list-none p-0 m-0">
                             {items.map((item, index) => (

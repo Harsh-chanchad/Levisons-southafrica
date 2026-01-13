@@ -57,3 +57,77 @@
   font-family: "Poppins", sans-serif;
   letter-spacing: 0.09em;
 }
+
+// Submit button animations
+.submitButtonContent {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all 0.3s ease;
+}
+
+.submittingContent {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  animation: fadeInScale 0.4s ease-out;
+}
+
+.submittingText {
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+.buttonLoader {
+  display: inline-flex;
+  animation: fadeIn 0.3s ease-out;
+
+  :global(.loader) {
+    width: 20px !important;
+    height: 20px !important;
+  }
+}
+
+// Keyframe animations
+@keyframes fadeInScale {
+  0% {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes fadeIn {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.6;
+  }
+}
+
+// Global spin animation for the loader
+:global {
+  @keyframes spin {
+    0% {
+      transform: rotate(0deg);
+    }
+    100% {
+      transform: rotate(360deg);
+    }
+  }
+}
