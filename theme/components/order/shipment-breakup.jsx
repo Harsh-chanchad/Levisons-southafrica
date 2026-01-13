@@ -1,0 +1,208 @@
+/**
+ * ShipmentBreakup is a React functional component that displays the breakup of a shipment.
+ *
+ * @param {Object} props - The properties object.
+ * @param {Array} props.breakup - An array of objects representing the breakup details of the shipment.
+ * * @param {string} [props.type] - Optional type prop. When set to "shipment summary", hides the title div.
+
+ * @returns {JSX.Element} A JSX element that renders the shipment breakup details.
+ */
+
+import React, { useMemo } from "react";
+import styles from "./styles/shipment-breakup.less";
+import {
+  priceFormatCurrencySymbol,
+  translateDynamicLabel,
+} from "../../helper/utils";
+import { useGlobalTranslation } from "fdk-core/utils";
+
+function ShipmentBreakup({ breakup, type }) {
+  const { t } = useGlobalTranslation("translation");
+  const getPriceFormat = (symbol, price) => {
+    return priceFormatCurrencySymbol(symbol, price);
+  };
+
+  console.log("breakup", breakup);
+
+  const result = useMemo(() => {
+    if (!Array.isArray(breakup)) {
+      return {
+        subtotal: null,
+        total: null,
+        discount: null,
+        mrp: null,
+        coupon: null,
+        promotion: null,
+        delivery_charge: null,
+        cod_charges: null,
+      };
+    }
+
+    const map = {};
+
+    for (const item of breakup) {
+      const key = item.key || item.name;
+
+      if (
+        [
+          "discount",
+          "coupon",
+          "promotion",
+          "mrp_total",
+          "sub_total",
+          "total",
+          "delivery_charge",
+          "cod_charges",
+        ].includes(key)
+      ) {
+        if (item.value !== 0) {
+          map[key] = item;
+        }
+      }
+    }
+
+    const discount = map.discount ?? null;
+    const coupon = map.coupon ?? null;
+    const promotion = map.promotion ?? null;
+    const total = map.total ?? null;
+
+    let totalDiscount = 0;
+    let currencySymbol = null;
+
+    if (discount) {
+      totalDiscount += Math.abs(discount.value || 0);
+      currencySymbol = discount.currency_symbol;
+    }
+    if (coupon) {
+      totalDiscount += Math.abs(coupon.value || 0);
+      currencySymbol = coupon.currency_symbol || currencySymbol;
+    }
+    if (promotion) {
+      totalDiscount += Math.abs(promotion.value || 0);
+      currencySymbol = promotion.currency_symbol || currencySymbol;
+    }
+
+    return {
+      mrp: map.mrp_total ?? null,
+      subtotal: map.sub_total ?? null,
+      discount,
+      coupon,
+      promotion,
+      total,
+      delivery_charge: map.delivery_charge ?? null,
+      cod_charges: map.cod_charges ?? null,
+      totalDiscount: totalDiscount > 0 ? { value: totalDiscount, currency_symbol: currencySymbol }: null,
+    };
+  }, [breakup]);
+
+  return (
+    <div className={`${styles.billing} `}>
+      {type !== "shipment summary" && (
+        <div className={`${styles.title}`}>{"Order Summary"}</div>
+      )}
+      {result.mrp && (
+        <div className={`${styles.mrp} ${styles.lightmd}`}>
+          <span className={`${styles.label}`}>{"Total Price"}</span>
+          <span className={`${styles.values}`}>
+            {getPriceFormat(
+              result.mrp.currency_symbol,
+              Number(result.mrp.value.toString().replace(/,/g, ""))
+            )}
+          </span>
+        </div>
+      )}
+      {result.discount && (
+        <div className={`${styles.discount} ${styles.lightmd}`}>
+          <span className={`${styles.label}`}>
+            {translateDynamicLabel(result.discount.display, t) ||
+              t("resource.common.discount")}
+          </span>
+          <span className={`${styles.values} ${styles.discountValue}`}>
+            {getPriceFormat(
+              result.discount.currency_symbol,
+              result.discount.value
+            )}
+          </span>
+        </div>
+      )}
+      {result.coupon && (
+        <div className={`${styles.coupon} ${styles.lightmd}`}>
+          <span className={`${styles.label}`}>
+            {translateDynamicLabel(result.coupon.display, t) ||
+              t("resource.common.coupon")}
+          </span>
+          <span className={`${styles.values} ${styles.discountValue}`}>
+            {getPriceFormat(result.coupon.currency_symbol, result.coupon.value)}
+          </span>
+        </div>
+      )}
+      {result.promotion && (
+        <div className={`${styles.promotion} ${styles.lightmd}`}>
+          <span className={`${styles.label}`}>
+            {translateDynamicLabel(result.promotion.display, t) ||
+              t("resource.common.promotion")}
+          </span>
+          <span className={`${styles.values} ${styles.discountValue}`}>
+            {getPriceFormat(
+              result.promotion.currency_symbol,
+              result.promotion.value
+            )}
+          </span>
+        </div>
+      )}
+      {result.delivery_charge && (
+        <div className={`${styles.delivery_charge} ${styles.lightmd}`}>
+          <span className={`${styles.label}`}>
+            {translateDynamicLabel(result.delivery_charge.display, t)}
+          </span>
+        </div>
+      )}
+      {result.cod_charges && (
+        <div className={`${styles.cod_charges} ${styles.lightmd}`}>
+          <span className={`${styles.label}`}>
+            {translateDynamicLabel(result.cod_charges.display, t)}
+          </span>
+        </div>
+      )}
+      {result.subtotal && (
+        <div className={`${styles.subtotal} ${styles.lightmd}`}>
+          <span className={`${styles.label}`}>{"Subtotal"}</span>
+          <span className={`${styles.values}`}>
+            {getPriceFormat(
+              result.subtotal.currency_symbol,
+              Number(result.subtotal.value.toString().replace(/,/g, ""))
+            )}
+          </span>
+        </div>
+      )}
+      {result.total && (
+        <div
+          className={`${styles.total} ${styles.lightmd} ${type === "shipment summary" ? styles.shipmentSummaryTotal : ""}`}
+        >          <span className={styles.label}>
+            {translateDynamicLabel(result.total.display, t)}
+          </span>
+          <span className={`${styles.values}`}>
+            {getPriceFormat(
+              result.total.currency_symbol,
+              Number(result.total.value.toString().replace(/,/g, ""))
+            )}
+          </span>
+        </div>
+      )}
+
+{result.totalDiscount && type !== "shipment summary" && (
+        <div className={`${styles.savings} ${styles.lightmd}`}>
+          You saved
+          <span className={styles.savingsValue}>
+            {getPriceFormat(
+            result.totalDiscount.currency_symbol,
+              result.totalDiscount.value
+            )}
+          </span>
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default ShipmentBreakup;

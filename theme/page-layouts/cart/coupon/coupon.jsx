@@ -26,15 +26,15 @@ function Coupon({
   isCouponListModalOpen = false,
   isCouponSuccessModalOpen = false,
   availableCouponList = [],
-  onCouponBoxClick = () => { },
-  onCouponListCloseModalClick = () => { },
-  onCouponSuccessCloseModalClick = () => { },
-  onApplyCouponClick = () => { },
-  onRemoveCouponClick = () => { },
+  onCouponBoxClick = () => {},
+  onCouponListCloseModalClick = () => {},
+  onCouponSuccessCloseModalClick = () => {},
+  onApplyCouponClick = () => {},
+  onRemoveCouponClick = () => {},
   handleRemoveQr = null,
   currentStepIdx,
-  setShowPayment = () => { },
-  getTotalValue = () => { },
+  setShowPayment = () => {},
+  getTotalValue = () => {},
   isCheckout = false, // New prop to identify checkout context
 }) {
   const { t } = useGlobalTranslation("translation");
@@ -215,7 +215,7 @@ function Coupon({
                     formatLocale(locale, countryCode, true)
                   )}
                 />
-              </div>
+              </span>
             </div>
             <button
               onClick={handleRemoveCoupon}
@@ -328,8 +328,9 @@ function CouponItem({
   const { t } = useGlobalTranslation("translation");
   return (
     <div
-      className={`${styles.couponItem} ${!isApplicable ? styles.opacity02 : ""
-        }`}
+      className={`${styles.couponItem} ${
+        !isApplicable ? styles.opacity02 : ""
+      }`}
     >
       <div>
         <div className={styles.couponCode}>{couponCode}</div>
@@ -356,7 +357,7 @@ function CouponSuccessModal({
   coupon = {},
   currencySymbol = "₹",
   couponSuccessGif = "",
-  closeDialog = () => { },
+  closeDialog = () => {},
 }) {
   const { t } = useGlobalTranslation("translation");
   const fpi = useFPI();

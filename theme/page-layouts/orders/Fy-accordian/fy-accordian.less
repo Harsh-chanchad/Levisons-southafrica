@@ -1,0 +1,104 @@
+@import "../../../styles/main.less";
+
+.accordion {
+  width: 100%;
+  overflow: hidden;
+  border-bottom: 1px solid #d4d1d1;
+  // &:last-child {
+  //   border-bottom: none;
+  // }
+
+  @media @tablet {
+    width: 100%;
+  }
+
+  &__icon {
+    width: 16px;
+    height: 16px;
+    transition: transform 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    &Open {
+      transform: rotate(180deg);
+    }
+  }
+
+  .accordionHead {
+    padding: 16px 0;
+    cursor: pointer;
+    width: 100%;
+
+    &Open {
+      padding-bottom: 0;
+    }
+
+    // Accordion title styles
+    :global {
+      .h5 {
+        font-weight: 400;
+        font-size: 14px;
+        line-height: 19.6px;
+        letter-spacing: 0.2px;
+      }
+    }
+
+    // Also target direct div children that might contain the title
+    > div:first-child {
+      :global {
+        .h5 {
+          font-weight: 400;
+          font-size: 14px;
+          line-height: 19.6px;
+          letter-spacing: 0.2px;
+        }
+      }
+    }
+  }
+
+  &__content {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease-out;
+    
+    &Open {
+      max-height: 5000px;
+      transition: max-height 0.3s ease-in;
+    }
+
+    &Closed {
+      max-height: 0;
+    }
+
+    &Inner {
+      padding-top: 0;
+      opacity: 0;
+      transition: opacity 0.2s ease-out;
+    }
+  }
+
+  &__contentOpen &__contentInner {
+    opacity: 1;
+    transition: opacity 0.3s ease-in 0.1s;
+    padding: 8px 0px;
+  }
+
+
+  // Styles for shipment summary accordion
+  &[data-custom-class="shipment-summary-accordion"] {
+    &[data-accordion-open="true"] {
+      border-bottom: none;
+
+      .accordionHeadOpen {
+        padding-bottom: 16px;
+        border-bottom: 1px solid #d4d1d1;
+      }
+
+      .accordion__contentInner {
+        padding: 20px 0 0 0;
+      }
+    }
+  }
+  
+}

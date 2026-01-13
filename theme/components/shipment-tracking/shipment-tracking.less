@@ -1,0 +1,452 @@
+@import "../../styles/main.less";
+
+.title {
+  font-weight: bold;
+  color: #000000;
+  opacity: 1 !important;
+}
+
+.shipmentTracking {
+  padding: 16px 0;
+
+  @media @mobile {
+    padding: 16px 0 0 0;
+  }
+
+  .shipmentTitle {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+
+    .foName {
+      color: @TextLabel;
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 140%;
+    }
+
+    span {
+      font-weight: 300 !important;
+    }
+  }
+
+  .boldsm {
+    font-weight: 700;
+    font-size: 16px;
+    @media @tablet {
+      font-size: 14px;
+    }
+    @media @mobile {
+      font-size: 14px;
+    }
+  }
+  .awbText {
+    margin-top: 6px;
+  }
+
+  .awbLink {
+    text-decoration: underline;
+    color: inherit;
+    cursor: pointer;
+
+    &:hover {
+      opacity: 0.8;
+    }
+  }
+  .lightxxs {
+    font-weight: 300;
+    font-size: 13px;
+    @media @tablet {
+      font-size: 12px;
+    }
+    @media @mobile {
+      font-size: 12px;
+    }
+  }
+  .status {
+    display: flex;
+    position: relative;
+    align-items: center;
+    padding: 0 0 16px;
+    margin: 0 16px;
+
+    @media @mobile {
+      margin: 0;
+      padding: 0 0 20px 0;
+    }
+
+    .shipmentInfoContainer {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      width: 100%;
+
+      @media @mobile {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+      }
+    }
+
+    .deliveryDateText {
+      font-weight: 400;
+      font-size: 16px;
+      line-height: 21px;
+      letter-spacing: 0px;
+      align-self: center;
+
+      @media @mobile {
+        font-size: 14px;
+        align-self: flex-start;
+      }
+    }
+
+    .subTitle {
+      margin-top: 10px;
+    }
+
+    .info {
+      position: absolute;
+      inset-inline-end: 20px;
+      text-align: center;
+      color: @White;
+      padding: 10px;
+      display: inline-flex;
+      border-radius: 3px;
+    }
+  }
+
+  .trackingItemContainer {
+    display: flex;
+    justify-content: center;
+    padding: 24px 16px;
+    border-top: none;
+    border-bottom: none;
+  }
+
+  .progressLine {
+    min-width: 350px;
+    max-width: 500px;
+    display: flex;
+    align-items: flex-start;
+    position: relative;
+    width: 100%;
+    padding: 0 8px;
+    gap: 0;
+
+    @media (min-width: 1920px) {
+      min-width: 500px;
+      max-width: 800px;
+    }
+  }
+
+  .trackingItemContainerMobile {
+    display: flex;
+    justify-content: flex-start;
+    border-top: none;
+    border-bottom: none;
+  }
+
+  .progressLineMobile {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    position: relative;
+    width: 100%;
+    gap: 0;
+  }
+
+  .milestoneWrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 1;
+    position: relative;
+    z-index: 2;
+
+    &.firstMilestone,
+    &.lastMilestone {
+      flex: 0.5;
+    }
+  }
+
+  .milestoneWrapperMobile {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    gap: 12px;
+  }
+
+  .dotContainer {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    position: relative;
+  }
+
+  .dotContainerMobile {
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    justify-content: center;
+    position: relative;
+    flex-shrink: 0;
+    width: 20px;
+  }
+
+  .milestoneDot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: @DividerStokes;
+    border: 2px solid @DividerStokes;
+    position: relative;
+    flex-shrink: 0;
+    z-index: 2;
+    transition: all 0.3s ease;
+    margin-inline: 4px;
+
+    &.completed {
+      background-color: @Mako;
+      border-color: @Mako;
+    }
+
+    &.current {
+      background-color: @Mako;
+      border-color: @Mako;
+    }
+
+    &.pending {
+      background-color: transparent;
+      border-color: @DividerStokes;
+    }
+  }
+
+  .milestoneWrapperMobile .milestoneDot {
+    margin-inline: 0;
+    margin-top: 0;
+    margin-bottom: 0;
+
+    &.firstDotMobile {
+      margin-bottom: 4px;
+    }
+
+    &.lastDotMobile {
+      margin-top: 4px;
+    }
+
+    &.middleDotMobile {
+      margin-block: 4px;
+    }
+  }
+
+  .progressLineSegment {
+    height: 2px;
+    background-color: @DividerStokes;
+    transition: background-color 0.3s ease;
+    flex: 1;
+
+    &.completed {
+      background-color: @Mako;
+    }
+
+    &.leftLine {
+      margin-right: -1px;
+    }
+
+    &.rightLine {
+      margin-left: -1px;
+    }
+  }
+
+  .progressLineSegmentMobile {
+    width: 2px;
+    background-color: @DividerStokes;
+    transition: background-color 0.3s ease;
+    flex: 1;
+    min-height: 35px;
+
+    &.completed {
+      margin-left: 3px;
+      background-color: @Mako;
+    }
+
+    &.topLine {
+      margin-left: 3px;
+      margin-bottom: -1px;
+    }
+
+    &.bottomLine {
+      margin-top: -1px;
+      margin-left: 3px;
+    }
+  }
+
+  .milestoneLabel {
+    margin-bottom: 12px;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 140%;
+    transition: color 0.3s ease;
+    word-break: break-word;
+    max-width: 80px;
+
+    @media @mobile {
+      font-size: 11px;
+      max-width: 70px;
+    }
+
+    &.firstLabel {
+      text-align: start;
+      align-self: flex-start;
+      margin-inline-start: 0;
+    }
+
+    &.lastLabel {
+      text-align: end;
+      align-self: flex-end;
+      margin-inline-end: 0;
+    }
+
+    &.activeLabel {
+      color: @Mako;
+      font-weight: 600;
+    }
+
+    &.inactiveLabel {
+      color: @TextLabel;
+      opacity: 0.6;
+    }
+  }
+
+  .milestoneLabelMobile {
+    text-align: left;
+    font-size: 12px;
+    font-weight: 500;
+    transition: color 0.3s ease;
+    word-break: break-word;
+    flex: 1;
+    padding-top: 2px;
+    align-self: center;
+
+    &.firstLabelMobile {
+      padding-top: 0;
+      align-self: flex-start;
+    }
+
+    &.lastLabelMobile {
+      padding-bottom: 0;
+      align-self: flex-end;
+    }
+
+    &.activeLabel {
+      color: @TextHeading;
+      font-weight: 600;
+    }
+
+    &.inactiveLabel {
+      color: @TextLabel;
+      opacity: 0.6;
+    }
+  }
+
+  .trackItem {
+    display: flex;
+    margin: 16px 0;
+    opacity: 0.5;
+
+    .trackInfo {
+      margin-inline-start: 20px;
+      .boldsm {
+        font-weight: 700;
+        font-size: 14px;
+      }
+      .time {
+        margin-top: 5px;
+      }
+      .lightxxs {
+        font-weight: 300;
+        font-size: 13px;
+        @media @tablet {
+          font-size: 12px;
+        }
+        @media @mobile {
+          font-size: 12px;
+        }
+      }
+    }
+    .inTransitItem,
+    .trackingDetails {
+      display: flex;
+      width: 100%;
+    }
+    .dropdownArrow {
+      margin-inline-start: auto;
+    }
+  }
+  .title {
+    font-weight: bold;
+    color: #000000;
+    opacity: 1 !important;
+  }
+  .detailedTracking {
+    cursor: pointer;
+    transition: all 0.2s;
+    .inTransitItem,
+    .trackingDetails {
+      display: flex;
+      width: 100%;
+    }
+    .inTransitItem {
+      flex-direction: column;
+      .trackingItem {
+        display: flex;
+        padding: 10px 20px;
+        border-bottom: 1px solid @Gray;
+        &:first-child {
+          margin-top: 10px;
+        }
+      }
+    }
+  }
+  .hover {
+    &:hover {
+      background: @LightGray;
+    }
+  }
+  .links {
+    display: flex;
+    justify-content: center;
+    color: @TextHeading;
+    padding-top: 16px;
+    margin: 0 16px;
+
+    div,
+    a {
+      flex: 1;
+      justify-content: center;
+      display: flex;
+      cursor: pointer;
+      text-align: center;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 140%;
+      border-inline-end: 1px solid @DividerStokes;
+      color: @ButtonLink;
+
+      &:last-child {
+        border-inline-end: none;
+      }
+
+      &:hover {
+        color: @ButtonLinkL2;
+      }
+    }
+  }
+}

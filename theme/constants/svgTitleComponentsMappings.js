@@ -210,6 +210,7 @@ export const svgTitleComponentsMappings = {
   "arrow-down": ArrowDown,
   "arrow-right": ArrowRight,
   "one-number": oneNumber,
+  "slide-arrow-right": SlideArrowRight,
   "two-number": twoNumber,
   "three-number": threeNumber,
   "arrow-left": ArrowLeft,
@@ -285,6 +286,9 @@ export const svgTitleComponentsMappings = {
   "share-twitter": shareTwitter,
   "error-info-icon": errorInfoIcon,
   "info-grey": infoGrey,
+  "return-icon": ReturnIcon,
+  "ship-icon": ShipIcon,
+
   coupon,
   locate,
   homeType,

@@ -115,12 +115,14 @@ const useOrdersListing = (fpi) => {
         fetchCartDetails(fpi);
       } else {
         showSnackbar(
-          translateDynamicLabel(outRes?.data?.addItemsToCart?.message, t) || t("resource.common.add_cart_failure"),
+          translateDynamicLabel(outRes?.data?.addItemsToCart?.message, t) ||
+            t("resource.common.add_cart_failure"),
           "error"
         );
       }
     });
   };
+
   return {
     isLoading,
     orders,

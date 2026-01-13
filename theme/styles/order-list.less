@@ -2,7 +2,6 @@
 
 .header {
   padding: 0 0 24px !important;
-  border-bottom: 1px solid @DividerStokes;
 
   @media @tablet {
     padding: 16px !important;
@@ -10,14 +9,13 @@
 }
 
 .error {
-  background-color: @PageBackground;
+  background-color: @HeaderBackground;
   display: flex;
   flex-direction: column;
   align-items: center;
   padding: 20px;
   justify-content: center;
   height: 100%;
-  min-height: 75vh;
   .bold {
     font-size: 32px;
     line-height: 42px;
@@ -47,10 +45,18 @@
 .myOrders {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  padding: 24px 0;
+  gap: 40px;
+  padding: 0 0 24px 0;
+  margin-inline: 0;
 
-  @media @tablet {
-    padding: 16px;
+  @media @mobile {
+    gap: 16px;
+    padding-inline: 16px;
+    padding-bottom: 16px;
+      margin-inline: 0;
+  }
+
+  @media @tablet-strict {
+    margin-inline: 16px;
   }
 }

@@ -1,7 +1,7 @@
 import React from "react";
 import { getProductImgAspectRatio } from "../../../helper/utils";
 import styles from "./chip-image.less";
-import FyImage from "../../../components/core/fy-image/fy-image";
+import FyImage from "../fy-image/fy-image";
 
 export default function ChipImage({ product, type, imageWidth, globalConfig }) {
   const aspectRatio = getProductImgAspectRatio(globalConfig);
@@ -48,8 +48,8 @@ export default function ChipImage({ product, type, imageWidth, globalConfig }) {
       src={primaryImage}
       alt={product?.name || "Product"}
       sources={[{ width: imageWidth || 250 }]}
-      aspectRatio={1}
-      mobileAspectRatio={1}
+      aspectRatio={aspectRatio || 0.8}
+      mobileAspectRatio={aspectRatio || 0.8}
       globalConfig={globalConfig}
       isImageCover={true} // ← Changed from isImageFill
       showSkeleton={false}

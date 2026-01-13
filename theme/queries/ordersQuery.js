@@ -236,21 +236,53 @@ export const ORDER_BY_ID = `query order($orderId: String!) {
         quantity
         returnable_date
         seller_identifier
-        item {
-          code
-          id
-          image
-          l1_categories
-          l2_categories
-          l3_category_name
-          name
-          seller_identifier
-          size
-          slug_key
-          brand {
-            logo
-            name
+        applied_promos {
+          amount
+          article_quantity
+          mrp_promotion
+          promo_id
+          promotion_name
+          promotion_type
+          applied_free_articles {
+            article_id
+            free_gift_item_details
+            parent_item_identifier
+            quantity
           }
+        }
+        current_status {
+          journey_type
+          name
+          status
+          updated_at
+        }
+        financial_breakup {
+          added_to_fynd_cash
+          amount_paid
+          amount_paid_roundoff
+          brand_calculated_amount
+          cashback
+          cashback_applied
+          cod_charges
+          coupon_effective_discount
+          coupon_value
+          delivery_charge
+          discount
+          fynd_credits
+          gst_fee
+          gst_tag
+          gst_tax_percentage
+          hsn_code
+          item_name
+          price_effective
+          price_marked
+          promotion_effective_discount
+          refund_amount
+          refund_credit
+          size
+          total_units
+          transfer_price
+          value_of_good
         }
         bundle_details {
           bundle_group_id
@@ -266,8 +298,25 @@ export const ORDER_BY_ID = `query order($orderId: String!) {
           article_bundle_id
           bundle_count
           bundle_article_quantity
+          size
           return_config {
             allow_partial_return
+          }
+        }
+        item {
+          code
+          id
+          image
+          l1_categories
+          l2_categories
+          l3_category_name
+          name
+          seller_identifier
+          size
+          slug_key
+          brand {
+            logo
+            name
           }
         }
         prices {
@@ -302,10 +351,105 @@ export const ORDER_BY_ID = `query order($orderId: String!) {
         name
         value
       }
+      delivery_address {
+        address
+        address1
+        address2
+        address_category
+        address_type
+        area
+        city
+        contact_person
+        country
+        country_iso_code
+        country_phone_code
+        created_at
+        email
+        landmark
+        latitude
+        longitude
+        name
+        phone
+        pincode
+        state
+        updated_at
+        version
+        display_address
+      }
+      fulfilling_company {
+        id
+        name
+      }
+      invoice {
+        invoice_url
+        label_url
+        updated_date
+      }
+      fulfilling_store {
+        code
+        company_id
+        company_name
+        id
+        name
+      }
+      promise {
+        show_promise
+        timestamp {
+          max
+          min
+        }
+      }
+      prices {
+        added_to_fynd_cash
+        amount_paid
+        amount_paid_roundoff
+        brand_calculated_amount
+        cashback
+        cashback_applied
+        cod_charges
+        coupon_effective_discount
+        coupon_value
+        currency_code
+        currency_symbol
+        delivery_charge
+        discount
+        fynd_credits
+        gst_tax_percentage
+        price_effective
+        price_marked
+        promotion_effective_discount
+        refund_amount
+        refund_credit
+        transfer_price
+        value_of_good
+      }
+      payment {
+        display_name
+        logo
+        mode
+        mop
+        payment_mode
+        status
+        amount
+      }
       shipment_status {
         hex_code
         title
         value
+      }
+      total_details {
+        pieces
+        sizes
+        total_price
+      }
+      payment_info {
+          display_name
+          logo
+          mode
+          mop
+          payment_mode
+          status
+          amount
       }
       tracking_details {
         is_current

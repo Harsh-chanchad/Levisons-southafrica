@@ -1,16 +1,13 @@
 import React, { useState, useMemo, useEffect } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation, useParams } from "react-router-dom";
 import { BlockRenderer } from "fdk-core/components";
-import ShipmentItem from "@gofynd/theme-template/components/shipment-item/shipment-item";
-import "@gofynd/theme-template/components/shipment-item/shipment-item.css";
-import ShipmentTracking from "@gofynd/theme-template/components/shipment-tracking/shipment-tracking";
-import "@gofynd/theme-template/components/shipment-tracking/shipment-tracking.css";
-import ShipmentBreakup from "@gofynd/theme-template/components/shipment-breakup/shipment-breakup";
-import "@gofynd/theme-template/components/shipment-breakup/shipment-breakup.css";
-import ShipmentAddress from "@gofynd/theme-template/components/shipment-address/shipment-address";
-import "@gofynd/theme-template/components/shipment-address/shipment-address.css";
-import PaymentDetailCard from "@gofynd/theme-template/components/payment-detail-card/payment-detail-card";
-import "@gofynd/theme-template/components/payment-detail-card/payment-detail-card.css";
+import ShipmentItem from "../components/shipment-item/shipment-item";
+import ShipmentTracking from "../components/shipment-tracking/shipment-tracking";
+import ShipmentBreakup from "../components/order/shipment-breakup";
+import ShipmentAddress from "../components/order/shipment-address";
+import PaymentDetailCard from "../components/order/payment-detail-card";
+import ShipmentStatusChip from "../components/order/shipment-status-chip";
+import FyAccordion from "../page-layouts/orders/Fy-accordian/fy-accordian";
 import styles from "../page-layouts/profile/styles/profile-my-order-shipment-page.less";
 import useShipmentDetails from "../page-layouts/orders/useShipmentDetails";
 import EmptyState from "../components/empty-state/empty-state";
@@ -20,77 +17,91 @@ import {
   useNavigate,
   useGlobalStore,
 } from "fdk-core/utils";
-import OrderDeliveryIcon from "../assets/images/order-delivery.svg";
 import CrossIcon from "../assets/images/cross-black.svg";
 import DefaultImage from "../assets/images/default-image.svg";
-import OrderPendingIcon from "../assets/images/order-pending.svg";
-import { getGroupedShipmentBags } from "../helper/utils";
-
+import {
+  convertUTCDateToLocalDate,
+  getGroupedShipmentBags,
+  priceFormatCurrencySymbol,
+  getReturnStatusFromShipmentStatus,
+} from "../helper/utils";
+import { ORDER_BY_ID } from "../queries/ordersQuery";
+import { useSnackbar } from "../helper/hooks";
 import "@gofynd/theme-template/components/core/modal/modal.css";
+import useHeader from "../components/header/useHeader";
 
 const Modal = React.lazy(
   () => import("@gofynd/theme-template/components/core/modal/modal")
 );
 
-function ShipmentPolling() {
-  const { t } = useGlobalTranslation("translation");
-  return (
-    <EmptyState
-      description={t("resource.order.polling.description")}
-      Icon={<OrderPendingIcon />}
-      title={t("resource.order.polling.pending")}
-      btnLink="/profile/orders"
-      btnTitle={t("resource.common.continue_shopping")}
-    />
-  );
-}
+// function ShipmentPolling() {
+//   const { t } = useGlobalTranslation("translation");
+//   return (
+//     <EmptyState
+//       description={t("resource.order.polling.description")}
+//       Icon={<OrderPendingIcon />}
+//       title={t("resource.order.polling.pending")}
+//       btnLink="/profile/orders"
+//       btnTitle={t("resource.common.continue_shopping")}
+//     />
+//   );
+// }
 
 export function Component({ blocks, globalConfig, fpi }) {
   const { t } = useGlobalTranslation("translation");
   const navigate = useNavigate();
   const location = useLocation();
+  const params = useParams();
   const { fulfillment_option } = useGlobalStore(fpi.getters.APP_FEATURES);
-  const {
-    isLoading,
-    shipmentDetails,
-    invoiceDetails,
-    getInvoice,
-    showPolling,
-    attempts,
-  } = useShipmentDetails(fpi);
+  const { isLoading, shipmentDetails, orderData } = useShipmentDetails(fpi);
+  const { appInfo } = useHeader(fpi);
+  const { showSnackbar } = useSnackbar();
   const [initial, setInitial] = useState(true);
   const [show, setShow] = useState(false);
   const [selectId, setSelectId] = useState("");
+  const [selectedIds, setSelectedIds] = useState([]);
+  const [selectAll, setSelectAll] = useState(false);
   const [goToLink, setGoToLink] = useState("");
+  const [selectedShipmentForCancel, setSelectedShipmentForCancel] =
+    useState(null);
+  const [priceSummaryData, setPriceSummaryData] = useState([]);
+  const [shipmentVAT, setShipmentVAT] = useState([]);
 
   const [selectedMedia, setSelectedMedia] = useState(null);
   const [isMediaModalOpen, setIsMediaModalOpen] = useState(false);
   const [mediaLoadError, setMediaLoadError] = useState(false);
 
-  useEffect(() => {
-    if (
-      shipmentDetails?.shipment_id &&
-      shipmentDetails?.show_download_invoice === true
-    ) {
-      getInvoice({
-        shipmentId: shipmentDetails.shipment_id,
-      });
+  // Get shipments to display - shipmentDetails is now an array
+  const shipmentsToDisplay = useMemo(() => {
+    const allShipments =
+      shipmentDetails && shipmentDetails.length > 0 ? shipmentDetails : [];
+    if (!initial && selectedShipmentForCancel) {
+      return [selectedShipmentForCancel];
     }
-  }, [shipmentDetails?.shipment_id, shipmentDetails?.show_download_invoice]);
+    return allShipments;
+  }, [shipmentDetails, initial, selectedShipmentForCancel]);
 
-  const {
-    bags: shipmentBags,
-    bundleGroups,
-    bundleGroupArticles,
-  } = useMemo(() => {
-    return getGroupedShipmentBags(shipmentDetails?.bags, {
-      isPartialCheck: !!(shipmentDetails?.can_return && !initial),
-    });
-  }, [shipmentDetails?.bags, shipmentDetails?.can_return, initial]);
+  const firstShipment = useMemo(() => {
+    return shipmentsToDisplay.length > 0 ? shipmentsToDisplay[0] : null;
+  }, [shipmentsToDisplay]);
 
-  const getSlicedGroupedShipmentBags = () => {
-    return shipmentBags.slice(0, show ? shipmentBags.length : 1 * 2);
-  };
+  const getShopLogo = () =>
+    appInfo?.logo?.secure_url?.replace("original", "resize-h:165");
+
+  useEffect(() => {
+    if (orderData) {
+      setPriceSummaryData(orderData?.breakup_values || []);
+      setShipmentVAT(orderData?.shipments || []);
+    } else if (firstShipment?.order_id) {
+      fpi
+        .executeGQL(ORDER_BY_ID, { orderId: firstShipment?.order_id })
+        .then((res) => {
+          setPriceSummaryData(res?.data?.order?.breakup_values || []);
+          setShipmentVAT(res?.data?.order?.shipments || []);
+        })
+        .catch((err) => console.error("Error fetching order:", err));
+    }
+  }, [orderData, firstShipment?.order_id, fpi]);
 
   const toggelInit = (item) => {
     setInitial(!initial);
@@ -98,9 +109,35 @@ export function Component({ blocks, globalConfig, fpi }) {
   };
 
   const goToReasons = () => {
-    if (shipmentDetails?.can_cancel || shipmentDetails?.can_return) {
+    // Check if any shipment allows cancel or return
+    const canCancelOrReturn = shipmentsToDisplay.some(
+      (shipment) => shipment?.can_cancel || shipment?.can_return
+    );
+    if (canCancelOrReturn) {
       const querParams = new URLSearchParams(location.search);
-      querParams.set("selectedBagId", selectId);
+      const bagIdToPass = initial
+        ? selectId
+        : selectedIds.length > 0
+          ? selectedIds.join(",")
+          : "";
+      querParams.set("selectedBagId", bagIdToPass);
+
+      if (params.shipmentId) {
+        querParams.set("shipmentIds", params.shipmentId);
+      } else if (
+        shipmentDetails &&
+        Array.isArray(shipmentDetails) &&
+        shipmentDetails.length > 0
+      ) {
+        const shipmentIds = shipmentDetails
+          .map((s) => s.shipment_id)
+          .filter(Boolean)
+          .join(",");
+        if (shipmentIds) {
+          querParams.set("shipmentIds", shipmentIds);
+        }
+      }
+
       navigate(
         goToLink + (querParams?.toString() ? `?${querParams.toString()}` : "")
       );
@@ -111,9 +148,61 @@ export function Component({ blocks, globalConfig, fpi }) {
     setSelectId(id);
   };
 
+  const onSelectItem = (id, checked) => {
+    let newSelectedIds;
+    if (checked) {
+      newSelectedIds = [...selectedIds, id];
+    } else {
+      newSelectedIds = selectedIds.filter((itemId) => itemId !== id);
+    }
+    setSelectedIds(newSelectedIds);
+
+    // Check if all eligible items are selected
+    if (selectedShipmentForCancel) {
+      const { bags } = getGroupedShipmentBags(selectedShipmentForCancel?.bags, {
+        isPartialCheck: !!(selectedShipmentForCancel?.can_return && !initial),
+      });
+      const eligibleBags = bags
+        .filter(
+          (bag) =>
+            (bag.can_cancel || bag.can_return) &&
+            bag.current_status?.status !== "cancelled" &&
+            bag.current_status?.status !== "CANCELLED"
+        )
+        .map((bag) => bag.id)
+        .filter(Boolean);
+
+      setSelectAll(
+        newSelectedIds.length === eligibleBags.length && eligibleBags.length > 0
+      );
+    }
+  };
+
+  const onSelectAll = (checked) => {
+    if (checked && selectedShipmentForCancel) {
+      const { bags } = getGroupedShipmentBags(selectedShipmentForCancel?.bags, {
+        isPartialCheck: !!(selectedShipmentForCancel?.can_return && !initial),
+      });
+      const eligibleBags = bags
+        .filter(
+          (bag) =>
+            (bag.can_cancel || bag.can_return) &&
+            bag.current_status?.status !== "cancelled" &&
+            bag.current_status?.status !== "CANCELLED"
+        )
+        .map((bag) => bag.id)
+        .filter(Boolean);
+      setSelectedIds(eligibleBags);
+      setSelectAll(true);
+    } else {
+      setSelectedIds([]);
+      setSelectAll(false);
+    }
+  };
+
   const btndisable = useMemo(() => {
-    return !!selectId;
-  }, [selectId]);
+    return initial ? !!selectId : selectedIds.length > 0;
+  }, [selectId, selectedIds, initial]);
 
   const showMore = () => {
     setShow(true);
@@ -141,18 +230,72 @@ export function Component({ blocks, globalConfig, fpi }) {
     setMediaLoadError(true);
   };
 
+  const getTotalPrice = (breakup_values) => {
+    if (!breakup_values || breakup_values.length === 0) {
+      // Fallback to priceSummaryData if breakup_values not available
+      const totalValue = priceSummaryData.find((item) => item.name === "total");
+      if (totalValue) {
+        return priceFormatCurrencySymbol(
+          totalValue.currency_symbol,
+          totalValue.value
+        );
+      }
+      return null;
+    }
+    const totalValue = breakup_values.find((item) => item.name === "total");
+    if (totalValue) {
+      return priceFormatCurrencySymbol(
+        totalValue.currency_symbol,
+        totalValue.value
+      );
+    }
+    return null;
+  };
+
+  // Check if shipment is cancelled based on tracking_details
+  const isShipmentCancelled = (trackingDetails) => {
+    if (!trackingDetails || !Array.isArray(trackingDetails)) {
+      return false;
+    }
+        
+    const returnStatuses = [
+      "return processing",
+      "return product picked",
+      "refund processing",
+    ];
+
+    const checkTrackingDetails = (details) => {
+      if (!details || !Array.isArray(details)) {
+        return false;
+      }
+
+      return details.some((detail) => {
+        const status = detail?.status?.toLowerCase() || "";
+        const isCancelled =
+          status === "cancelled" && detail?.is_current === true;
+        const isReturn = returnStatuses.some(
+          (returnStatus) => status === returnStatus
+        );
+
+        // Check nested tracking_details recursively
+        const hasNestedReturn = detail?.tracking_details
+          ? checkTrackingDetails(detail.tracking_details)
+          : false;
+
+        return isCancelled || isReturn || hasNestedReturn;
+      });
+    };
+
+    return checkTrackingDetails(trackingDetails);
+  };
+
   return (
     <>
       {isLoading ? (
         <Loader />
       ) : (
         <div className="basePageContainer">
-          {showPolling && (
-            <div className={`${styles.error}`}>
-              <ShipmentPolling />
-            </div>
-          )}
-          {!shipmentDetails && !showPolling && !isLoading && (
+          {!firstShipment && !isLoading && (
             <div className={`${styles.error}`}>
               <EmptyState
                 title={t("resource.section.order.empty_state_title")}
@@ -162,98 +305,344 @@ export function Component({ blocks, globalConfig, fpi }) {
               />
             </div>
           )}
+
           <div>
-            {shipmentDetails && (
+            {firstShipment && (
               <div className={`${styles.shipmentWrapper}`}>
-                {blocks?.map((block, index) => {
-                  const key = `${block.type}_${index}`;
-                  switch (block.type) {
-                    case "order_header":
-                      return (
-                        <div className={`${styles.shipmentHeader}`} key={key}>
-                          <div className="flexCenter">
-                            <OrderDeliveryIcon />
+                {/* Order Header - shown once */}
+                {blocks?.some((block) => block.type === "order_header") && (
+                  <>
+                    <div className={`${styles.orderHeader}`}>
+                      <div className={`${styles.title} ${styles.boldmd}`}>
+                        {initial
+                          ? "Order Details"
+                          : firstShipment?.can_cancel
+                            ? "Cancel this item?"
+                            : "Return this item?"}
+                      </div>
+                    </div>
+                    {initial && (
+                      <>
+                        <div className={`${styles.orderTotal}`}>
+                          <div className={styles.orderTotalDetails}>
+                            <span className={`${styles.boldsm} `}>
+                              {"Order Total"}
+                            </span>
+                            <span>
+                              {getTotalPrice(
+                                priceSummaryData.length > 0
+                                  ? priceSummaryData
+                                  : firstShipment?.breakup_values
+                              )}
+                            </span>
                           </div>
-                          <div className={styles.title}>
-                            {shipmentDetails?.shipment_id}
-                          </div>
-                          {shipmentDetails?.shipment_status && (
-                            <div className={`${styles.status}`}>
-                              {shipmentDetails?.shipment_status.title}
+                          {getShopLogo() && (
+                            <div className={styles.orderTotalLogo}>
+                              <img src={getShopLogo()} alt="Logo" />
                             </div>
                           )}
                         </div>
-                      );
+                        <div className={`${styles.shipmentHeader}`}>
+                          <div
+                            className={`flex-column flexOne ${styles.orderDetails}`}
+                          >
+                            <div className="flex-row">
+                              <span className="flexCenter">
+                                {"ORDER NUMBER:"}
+                              </span>
+                              <p className={styles.orderId}>
+                                {firstShipment?.order_id}
+                              </p>
+                            </div>
+                            <div className="flex-row">
+                              <span className="flexCenter">
+                                {"ORDER DATE:"}
+                              </span>
+                              <p className={styles.orderDate}>
+                                {convertUTCDateToLocalDate(
+                                  orderData?.order_created_ts,
+                                  {
+                                    year: "numeric",
+                                    month: "long",
+                                    day: "numeric",
+                                  },
+                                  "en-US"
+                                )}
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                      </>
+                    )}
+                  </>
+                )}
 
-                    case "shipment_items":
-                      return (
-                        <React.Fragment key={key}>
-                          <div className={`${styles.shipmentBagItem}`}>
-                            {getSlicedGroupedShipmentBags()?.map(
-                              (item, index) => (
-                                <div
-                                  key={item.item.brand.name + index}
-                                  className={
-                                    !(item.can_cancel || item.can_return)
-                                      ? `${styles.updateDisable}`
-                                      : ""
+                {/* Shipment Address - shown once at top */}
+                {initial &&
+                  blocks?.some((block) => block.type === "shipment_address") &&
+                  firstShipment?.delivery_address && (
+                    <div
+                      className={`${styles.shipment} ${styles.shipmentAddress}`}
+                    >
+                      <ShipmentAddress
+                        address={firstShipment?.delivery_address}
+                      ></ShipmentAddress>
+                    </div>
+                  )}
+
+                {/* For each shipment: Tracking + Items + Medias */}
+                {shipmentsToDisplay.map((shipment, shipmentIndex) => {
+                  const {
+                    bags: currentShipmentBags,
+                    bundleGroups: currentBundleGroups,
+                    bundleGroupArticles: currentBundleGroupArticles,
+                  } = getGroupedShipmentBags(shipment?.bags, {
+                    isPartialCheck: !!(shipment?.can_return && !initial),
+                  });
+
+                  const getSlicedBags = () => {
+                    return currentShipmentBags.slice(
+                      0,
+                      show ? currentShipmentBags.length : 1 * 2
+                    );
+                  };
+
+                  const isLastShipment =
+                    shipmentIndex === shipmentsToDisplay.length - 1;
+                  return (
+                    <div
+                      key={`shipment-${shipmentIndex}`}
+                      className={`${styles.shipmentContainer} ${!initial ? styles.cancelState : ""} ${isLastShipment ? styles.lastShipment : ""}`}
+                    >
+                      {shipmentIndex > 0 && (
+                        <div className={styles.shipmentSeparatorWrapper}>
+                          <div className={styles.shipmentSeparator}></div>
+                        </div>
+                      )}
+
+                      {/* Shipment Tracking */}
+                      {initial &&
+                        blocks?.some(
+                          (block) => block.type === "shipment_tracking"
+                        ) && (
+                          <div
+                            className={`${styles.shipment} ${styles.shipmentTracking}`}
+                          >
+                            <div className={`${styles.shipmentTitleContainer}`}>
+                              <span className={`${styles.shipmentTitle}`}>
+                                {"Items for delivery"}
+                                <span className={styles.shipmentNumber}>
+                                  (Shipment {shipmentIndex + 1} of{" "}
+                                  {shipmentsToDisplay.length})
+                                </span>
+                              </span>
+
+                              <div className={styles.shipmentTitleButtons}>
+                                {isShipmentCancelled(
+                                  shipment?.tracking_details
+                                ) &&
+                                shipment?.shipment_status &&
+                                (() => {
+                                  const returnStatus =
+                                    getReturnStatusFromShipmentStatus(
+                                      shipment?.shipment_status
+                                    );
+                                  const statusToDisplay = returnStatus
+                                    ? {
+                                        ...shipment.shipment_status,
+                                        value: returnStatus,
+                                      }
+                                    : shipment.shipment_status;
+                                  return (                                    
+                                  <ShipmentStatusChip
+                                    shipmentStatus={statusToDisplay}
+                                  />
+                                );
+                              })()}                       
+                              {(shipment?.can_cancel ||
+                                  shipment?.can_return) && (
+                                  <button
+                                    type="button"
+                                    className={styles.cancelItemButton}
+                                    onClick={() => {
+                                      setSelectedShipmentForCancel(shipment);
+                                      setInitial(false);
+                                      const cancelLink = shipment?.can_cancel
+                                        ? `/profile/orders/shipment/update/${shipment.shipment_id}/cancel`
+                                        : `/profile/orders/shipment/update/${shipment.shipment_id}/return`;
+                                      setGoToLink(cancelLink);
+                                    }}
+                                  >
+                                    {shipment?.can_cancel
+                                      ? "CANCEL ITEM"
+                                      : "START A RETURN"}
+                                  </button>
+                                )}
+                              </div>
+                            </div>
+
+                            <ShipmentTracking
+                              tracking={shipment?.tracking_details}
+                              shipmentInfo={shipment}
+                              changeinit={toggelInit}
+                              bagLength={currentShipmentBags?.length}
+                              availableFOCount={fulfillment_option?.count || 1}
+                              hideCancelReturn={true}
+                            ></ShipmentTracking>
+                          </div>
+                        )}
+
+                      {/* Shipment Items - below tracking */}
+                      {blocks?.some(
+                        (block) => block.type === "shipment_items"
+                      ) && (
+                        <div
+                          className={`${styles.shipmentBagItem} ${!initial ? styles.cancelState : ""} ${isLastShipment && currentShipmentBags.length <= 2 ? styles.lastShipment : ""}`}
+                        >
+                          {!initial && (
+                            <div className={styles.selectAllContainer}>
+                              <div className={styles.checkboxWrapper}>
+                                <input
+                                  type="checkbox"
+                                  id="selectAll"
+                                  checked={selectAll}
+                                  onChange={(e) =>
+                                    onSelectAll(e.target.checked)
                                   }
+                                  className={styles.checkboxInput}
+                                />
+                                <label
+                                  htmlFor="selectAll"
+                                  className={styles.checkboxLabel}
+                                ></label>
+                                <span
+                                  className={styles.selectAllText}
+                                  onClick={() => onSelectAll(!selectAll)}
                                 >
+                                  Select all eligible items
+                                </span>
+                              </div>
+                            </div>
+                          )}
+                          {getSlicedBags()?.map((item, index) => {
+                            // Don't show cancelled items or apply disabled styles
+                            const isCancelled =
+                              item.current_status?.status === "cancelled" ||
+                              item.current_status?.status === "CANCELLED";
+
+                            if (isCancelled) {
+                              return null;
+                            }
+
+                            return (
+                              <>
+                                <div key={item.item.brand.name + index}>
                                   <ShipmentItem
                                     key={item.item.brand.name + index}
                                     bag={item}
-                                    bundleGroups={bundleGroups}
-                                    bundleGroupArticles={bundleGroupArticles}
+                                    bundleGroups={currentBundleGroups}
+                                    bundleGroupArticles={
+                                      currentBundleGroupArticles
+                                    }
                                     initial={initial}
                                     onChangeValue={onselectreason}
+                                    onSelectItem={onSelectItem}
                                     shipment={{
-                                      traking_no: shipmentDetails?.traking_no,
-                                      track_url: shipmentDetails?.track_url,
+                                      traking_no: shipment?.traking_no,
+                                      track_url: shipment?.track_url,
                                     }}
-                                    deliveryAddress={
-                                      shipmentDetails?.delivery_address
-                                    }
+                                    deliveryAddress={shipment?.delivery_address}
                                     selectId={selectId}
+                                    selectedIds={selectedIds}
                                     type="my-orders"
                                     globalConfig={globalConfig}
                                   ></ShipmentItem>
                                 </div>
-                              )
-                            )}
-                          </div>
-                          {shipmentBags.length > 2 && (
-                            <div>
-                              {!show && (
-                                <div
-                                  className={`${styles.viewMore} `}
-                                  onClick={showMore}
-                                >
-                                  {`+ ${shipmentBags.length - 2} ${t("resource.facets.view_more_lower")}`}
-                                </div>
-                              )}
-                              {show && (
-                                <div
-                                  className={`${styles.showLess} `}
-                                  onClick={showLess}
-                                >
-                                  {t("resource.facets.view_less")}
-                                </div>
-                              )}
+                                {index < getSlicedBags().length - 1 && (
+                                  <div
+                                    className={`${styles.separator} ${!initial ? styles.cancelState : ""}`}
+                                  ></div>
+                                )}
+                              </>
+                            );
+                          })}
+                          {initial && shipment?.breakup_values && (
+                            <div
+                              className={`${!initial ? styles.cancelState : ""}`}
+                            >
+                              <FyAccordion
+                                isOpen={false}
+                                customClass="shipment-summary-accordion"
+                              >
+                                {[
+                                  <div className={styles.accordionTitle}>
+                                    {"Summary"}
+                                  </div>,
+                                  <ShipmentBreakup
+                                    breakup={shipment.breakup_values}
+                                    type="shipment summary"
+                                  />,
+                                ]}
+                              </FyAccordion>
                             </div>
                           )}
-                        </React.Fragment>
-                      );
+                          <div
+                            className={`${styles.downloadInvoiceContainer} ${!initial ? styles.cancelState : ""}`}
+                          >
+                            <button
+                              className={styles.downloadInvoiceButton}
+                              onClick={() => {
+                                if (shipment?.invoice?.invoice_url) {
+                                  window.open(
+                                    `${shipment?.invoice?.invoice_url}`,
+                                    "_blank"
+                                  );
+                                } else {
+                                  showSnackbar("No invoice available", "error");
+                                }
+                              }}
+                            >
+                              {"DOWNLOAD INVOICE"}
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                      {currentShipmentBags.length > 2 &&
+                        blocks?.some(
+                          (block) => block.type === "shipment_items"
+                        ) && (
+                          <div>
+                            {!show && (
+                              <div
+                                className={`${styles.viewMore} ${!initial ? styles.cancelState : ""} ${isLastShipment ? styles.lastShipment : ""}`}
+                                onClick={showMore}
+                              >
+                                {`+ ${currentShipmentBags.length - 2} ${t("resource.facets.view_more_lower")}`}
+                              </div>
+                            )}
+                            {show && (
+                              <div
+                                className={`${styles.showLess} ${!initial ? styles.cancelState : ""} ${isLastShipment ? styles.lastShipment : ""}`}
+                                onClick={showLess}
+                              >
+                                {t("resource.facets.view_less")}
+                              </div>
+                            )}
+                          </div>
+                        )}
 
-                    case "shipment_medias":
-                      return (
-                        !!shipmentDetails?.return_meta?.images?.length && (
-                          <div className={styles.shipment} key={key}>
+                      {/* Shipment Medias */}
+                      {blocks?.some(
+                        (block) => block.type === "shipment_medias"
+                      ) &&
+                        !!shipment?.return_meta?.images?.length && (
+                          <div className={styles.shipment}>
                             <div className={styles.mediaPreview}>
                               <div className={styles.previewTitle}>
                                 {t("resource.order.uploaded_media")}
                               </div>
                               <ul className={styles.fileList}>
-                                {shipmentDetails.return_meta.images.map(
+                                {shipment.return_meta.images.map(
                                   (file, index) => (
                                     <li key={index} className={styles.fileItem}>
                                       {isVideo(file.url) ? (
@@ -338,69 +727,64 @@ export function Component({ blocks, globalConfig, fpi }) {
                               </ul>
                             </div>
                           </div>
-                        )
-                      );
-
-                    case "shipment_tracking":
-                      return (
-                        initial && (
-                          <div
-                            className={`${styles.shipment} ${styles.shipmentTracking}`}
-                            key={key}
-                          >
-                            <ShipmentTracking
-                              tracking={shipmentDetails?.tracking_details}
-                              shipmentInfo={shipmentDetails}
-                              changeinit={toggelInit}
-                              invoiceDetails={invoiceDetails}
-                              bagLength={shipmentBags?.length}
-                              availableFOCount={fulfillment_option?.count || 1}
-                            ></ShipmentTracking>
-                          </div>
-                        )
-                      );
-
-                    case "shipment_address":
-                      return (
-                        initial && (
-                          <div className={`${styles.shipment}`} key={key}>
-                            <ShipmentAddress
-                              address={shipmentDetails?.delivery_address}
-                            ></ShipmentAddress>
-                          </div>
-                        )
-                      );
-
-                    case "payment_details_card":
-                      return (
-                        initial &&
-                        shipmentDetails?.payment_info?.length > 0 && (
-                          <div className={`${styles.shipment}`} key={key}>
-                            <PaymentDetailCard
-                              breakup={shipmentDetails?.breakup_values}
-                              paymentDetails={shipmentDetails?.payment_info}
-                            />
-                          </div>
-                        )
-                      );
-
-                    case "shipment_breakup":
-                      return (
-                        initial && (
-                          <div className={`${styles.shipment}`} key={key}>
-                            <ShipmentBreakup
-                              fpi={fpi}
-                              breakup={shipmentDetails?.breakup_values}
-                              shipmentInfo={shipmentDetails}
-                            ></ShipmentBreakup>
-                          </div>
-                        )
-                      );
-
-                    default:
-                      return <BlockRenderer block={block} key={key} />;
-                  }
+                        )}
+                    </div>
+                  );
                 })}
+
+                {/* Payment Details Card - shown once */}
+                {initial &&
+                  blocks?.some(
+                    (block) => block.type === "payment_details_card"
+                  ) &&
+                  firstShipment?.payment_info?.length > 0 && (
+                    <div className={`${styles.paymentDetails}`}>
+                      <PaymentDetailCard
+                        paymentInfo={firstShipment?.payment_info}
+                        billingAddress={firstShipment?.billing_address}
+                        deliveryAddress={firstShipment?.delivery_address}
+                      />
+                    </div>
+                  )}
+
+                {/* Shipment Breakup - shown once */}
+                {initial &&
+                  blocks?.some(
+                    (block) => block.type === "shipment_breakup"
+                  ) && (
+                    <div className={`${styles.shipmentBreakup}`}>
+                      <ShipmentBreakup
+                        fpi={fpi}
+                        breakup={
+                          priceSummaryData.length > 0
+                            ? priceSummaryData
+                            : firstShipment?.breakup_values
+                        }
+                        shipmentInfo={firstShipment}
+                      ></ShipmentBreakup>
+                    </div>
+                  )}
+
+                {/* Render any other blocks that don't match above cases */}
+                {blocks
+                  ?.filter(
+                    (block) =>
+                      ![
+                        "order_header",
+                        "shipment_items",
+                        "shipment_medias",
+                        "shipment_tracking",
+                        "shipment_address",
+                        "payment_details_card",
+                        "shipment_breakup",
+                      ].includes(block.type)
+                  )
+                  .map((block, index) => (
+                    <BlockRenderer
+                      key={`${block.type}_${index}`}
+                      block={block}
+                    />
+                  ))}
               </div>
             )}
           </div>
@@ -411,9 +795,15 @@ export function Component({ blocks, globalConfig, fpi }) {
                 <button
                   type="button"
                   className={`${styles.commonBtn} ${styles.cancelBtn}`}
-                  onClick={() => setInitial(!initial)}
+                  onClick={() => {
+                    setInitial(true);
+                    setSelectedShipmentForCancel(null);
+                    setSelectId("");
+                    setSelectedIds([]);
+                    setSelectAll(false);
+                  }}
                 >
-                  {t("resource.facets.cancel")}
+                  No
                 </button>
                 <button
                   type="button"
@@ -421,7 +811,7 @@ export function Component({ blocks, globalConfig, fpi }) {
                   disabled={!btndisable}
                   onClick={goToReasons}
                 >
-                  {t("resource.common.continue")}
+                  Yes
                 </button>
               </div>
             </div>
