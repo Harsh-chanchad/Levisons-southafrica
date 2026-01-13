@@ -24,6 +24,7 @@ function ForgetPassword({
         setError,
         clearErrors,
         watch,
+        reset,
     } = useForm({
         mode: "onBlur",
         reValidateMode: "onChange",
@@ -45,11 +46,17 @@ function ForgetPassword({
         }
     };
 
+    const handleFormSubmit = (data) => {
+        onForgotPasswordSubmit(data);
+        reset();
+        setIsEmailFocused(false);
+    };
+
     return (
         <div className={styles.forgetPasswordWrapper}>
             <form
                 className="bg-[#ffffff] lg:p-[50px] md:p-[30px] p-[14px]"
-                onSubmit={handleSubmit(onForgotPasswordSubmit)}
+                onSubmit={handleSubmit(handleFormSubmit)}
             >
                 <h2 className={`${sharedStyles.formTitle} text-[13px] md:text-[14.5px] leading-[22.72px] md:leading-[19.2px] tracking-[1.2px] md:tracking-[1.17px] font-poppins font-semibold text-[#595959]`}>
                     Reset your password
