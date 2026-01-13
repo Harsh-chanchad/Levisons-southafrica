@@ -138,10 +138,11 @@
       padding: 12px 16px 0;
     }
   }
-}
-.discount {
-  color: @SuccessText;
-  font-family: 'Poppins', sans-serif;
+
+  .discount {
+    color: #1c958f !important;
+    font-family: 'Poppins', sans-serif;
+  }
 }
 
 // Utility class styles for Poppins font and colors
@@ -153,6 +154,11 @@
     letter-spacing: 0.2px !important;
     font-weight: 400 !important;
     color: #424242 !important;
+    text-transform: none !important;
+  }
+  
+  .discount:global(.body-1) {
+    color: #1c958f !important;
   }
 
   :global(.product-heading-2) {
