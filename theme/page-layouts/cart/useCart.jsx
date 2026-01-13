@@ -79,7 +79,7 @@ const useCart = (fpi, isActive = true) => {
 
   const isAnonymous = appFeatures?.landing_page?.continue_as_guest;
   const isGstInput =
-    appFeatures?.cart?.gst_input && countryDetails?.iso2 === "IN";
+    appFeatures?.cart?.gst_input && countryDetails?.iso2 === "ZA";
   // disabling isPlacingForCustomer feature now as flow is not decided yet, please remove && false once need to be enabled.
   const isPlacingForCustomer = appFeatures?.cart?.placing_for_customer;
   const checkoutMode = cart_items?.checkout_mode ?? "";

@@ -62,7 +62,7 @@ const useRegister = ({ fpi }) => {
     isMobile,
     mobileLevel,
     mobileInfo: {
-      countryCode: countryDetails?.phone_code?.replace("+", "") ?? "91",
+      countryCode: countryDetails?.phone_code?.replace("+", "") ?? "27",
       mobile: "",
       isValidNumber: false,
     },

@@ -38,11 +38,14 @@ import LocationPinIcon from "../../assets/images/location-pin.svg";
 import FyDropdown from "../../components/core/fy-dropdown/fy-dropdown-lib";
 import SvgWrapper from "../../components/core/svgWrapper/SvgWrapper";
 import { FDKLink } from "fdk-core/components";
+import HomeIcon from "../../assets/images/home-type.svg";
+import OfficeIcon from "../../assets/images/office-type.svg";
+import FriendsFamilyIcon from "../../assets/images/friends-family.svg";
 
 const defaultFormSchema = [
   {
-    group: "addressInfo", 
-    groupLabel: "Address Information", 
+    group: "addressInfo", // Group identifier
+    groupLabel: "Address Information", // Label for the group
     fields: [
       {
         key: "email",
@@ -261,6 +264,30 @@ const defaultFormSchema = [
   },
 ];
 
+const addressTypes = [
+  {
+    label: "resource.common.breadcrumb.home",
+    value: "Home",
+    icon: <HomeIcon className={styles.typeIcon} />,
+  },
+  {
+    label: "resource.common.work",
+    value: "Work",
+    icon: <OfficeIcon className={styles.typeIcon} />,
+  },
+  {
+    label: "resource.common.friends_&_family",
+    value: "Friends & Family",
+    icon: <FriendsFamilyIcon className={styles.typeIcon} />,
+  },
+  {
+    label: "resource.common.other",
+    value: "Other",
+    // icon: <OtherIcon className={styles.typeIcon} />,
+  },
+  // Add more address types as needed
+];
+
 const AddressForm = forwardRef(
   (
     {
@@ -275,10 +302,12 @@ const AddressForm = forwardRef(
       onGetLocality = () => {},
       isGuestUser = false,
       user = null,
+      customFooter,
       setI18nDetails,
       handleCountrySearch,
       getFilteredCountries,
       selectedCountry,
+      countryDetails,
       onClose = () => {},
       isBillingAddressForm = false,
     },
@@ -317,13 +346,16 @@ const AddressForm = forwardRef(
           addressItem && isOtherAddressType ? addressItem?.address_type : "",
         geo_location: { latitude: "", longitude: "" },
         country: selectedCountry || t("resource.localization.india"),
+        // Auto-fill user data using memoized utility function
         ...userAutofillData,
+        // area_code: addressItem?.area_code || defaultPincode || "",
       },
     });
     const formContainerRef = useRef(null);
     const [currBgColor, setCurrBgColor] = useState("#fff");
     const [showOtherText, setShowOtherText] = useState(false);
     const [showManualEntry, setShowManualEntry] = useState(true); // Changed to true to show all fields by default
+    // const [focusedInput, setFocusedInput] = useState(null);
     const isMapAvailable = isMap && !!mapApiKey;
     const [isMapView, setIsMapView] = useState(() => {
       const isMapAvailable = isMap && !!mapApiKey;
@@ -383,10 +415,12 @@ const AddressForm = forwardRef(
           otherAddressType:
             addressItem && isOtherAddressType ? addressItem?.address_type : "",
         });
+        // Show manual entry fields if editing existing address
         setShowManualEntry(true);
       } else {
         setValue("is_default_address", true);
         setValue("address_type", "Home");
+        // Auto-fill user data when creating new address using memoized data
         if (userAutofillData.name) {
           const nameParts = userAutofillData.name.split(" ");
           const firstName = nameParts[0] || "";
@@ -453,7 +487,6 @@ const AddressForm = forwardRef(
 
     const onSubmit = (data) => {
       let payload = { ...data };
-      console.log("payload",payload);
 
       // Combine firstName and lastName into name for API
       if (payload.firstName && payload.lastName) {
@@ -483,8 +516,20 @@ const AddressForm = forwardRef(
         payload.address_type = payload?.otherAddressType || "Other";
       }
       delete payload?.otherAddressType;
-      // Remove email_consent as it's not part of the Address2Input schema
+      
+      // Remove email_consent as it's not a valid field for Address2Input
       delete payload?.email_consent;
+      
+      // Convert country display name to country_iso_code if available
+      // Only convert if country_iso_code is not already set
+      if (payload.country && !payload.country_iso_code && (countryDetails?.iso2 || selectedCountry?.iso2)) {
+        payload.country_iso_code = countryDetails?.iso2 || selectedCountry?.iso2;
+        delete payload.country; // Remove the display name, use ISO code instead
+      } else if (payload.country && !payload.country_iso_code) {
+        // If we can't convert, remove the country field to avoid invalid field error
+        delete payload.country;
+      }
+      
       if (isNewAddress) {
         onAddAddress(removeNullValues(payload));
       } else {
@@ -519,6 +564,19 @@ const AddressForm = forwardRef(
           })
         );
       }, 0);
+    };
+
+    const selectAddress = (data) => {
+      //setResetStatus(false);
+      reset(data);
+      formSchema?.forEach((group) =>
+        group?.fields?.forEach(({ type, key }) => {
+          if (type === "list") {
+            setValue(key, "");
+          }
+        })
+      );
+      setIsMapView(false);
     };
 
     const displayAddress = useMemo(() => {
@@ -612,9 +670,6 @@ const AddressForm = forwardRef(
           fields: fieldMap.phone ? [fieldMap.phone] : [],
         },
       ].filter((group) => group.fields && group.fields.length > 0);
-      console.log("basicFields",basicFields);
-      console.log("manualFields",manualFields);
-      console.log("phoneField",phoneField);
 
       // Return basic fields + manual fields (if shown) + phone field
       return [
@@ -624,7 +679,7 @@ const AddressForm = forwardRef(
       ];
     }, [formSchema, showManualEntry]);
 
-    console.log("reorderedFormSchema",reorderedFormSchema);
+    console.log("reorderedFormSchemaaaaaa", reorderedFormSchema);
 
     return (
       <div className={styles.formWrapper}>
@@ -653,9 +708,9 @@ const AddressForm = forwardRef(
                     </p>
                   </div>
                 ) : (
-                  <div className="!bg-[#fff] px-6 tablet:mb-6 flex items-center justify-center gap-2 rounded-lg h-[48px] w-full">
+                  <div className="!bg-[#fff] px-6 flex items-center justify-center gap-2 rounded-lg h-[48px] w-full">
                     <SvgWrapper svgSrc="profile-user" />
-                    <p className="body-2 text-black leading-[100%]">
+                    <p className=".body-2 text-black leading-[100%]">
                       Already have an account?{" "}
                       <FDKLink
                         to="auth/login"
@@ -719,7 +774,7 @@ const AddressForm = forwardRef(
             onSubmit={handleSubmit(onSubmit)}
           >
             {internationalShipping && isNewAddress && (
-              <div className={`${styles.formGroup} ${styles.formContainer} formContainer`}>
+              <div className={`${styles.formGroup} ${styles.formContainer}`}>
                 <FyDropdown
                   value={selectedCountry}
                   onChange={handleCountryChange}
@@ -755,9 +810,9 @@ const AddressForm = forwardRef(
                 {/* Add email consent checkbox after email field */}
                 {group.group === "emailGroup" && (
                   <div
-                    className="flex items-start gap-3 mb-6"
+                    className="flex items-start gap-3"
                     style={{
-                      paddingTop: "16px",
+                      padding: "20px 0 8px 0",
                     }}
                   >
                     <input
@@ -806,7 +861,34 @@ const AddressForm = forwardRef(
                   )}
               </React.Fragment>
             ))}
-
+            {/* <div className={styles.addressTypeContainer}>
+            <label className={styles.addressTypeHeader}>
+              {t("resource.common.save_as")}
+              <span className={styles.required}> *</span>
+            </label>
+            <div className={styles.typeWrap}>
+              {addressTypes?.map((type) => (
+                <button
+                  type="button"
+                  key={type.value}
+                  onClick={() => setValue("address_type", type.value)}
+                  className={`${styles.typeBtn} ${watch("address_type") === type.value ? styles.selected : ""}`}
+                >
+                  {type.icon}
+                  <span>{t(type.label)}</span>
+                </button>
+              ))}
+            </div>
+            <input
+              type="hidden"
+              {...register("address_type", { required: true })}
+            />
+            {errors.address_type && (
+              <span className={`${styles.formError}`}>
+                {t("resource.common.field_required")}
+              </span>
+            )}
+          </div> */}
             {showOtherText && (
               <div className={styles.formItemDiv}>
                 <label
@@ -840,7 +922,40 @@ const AddressForm = forwardRef(
                 )}
               </div>
             )}
-        
+            {/* SMS Consent Checkbox */}
+            {/* <div
+              className="flex items-start gap-3 mb-4"
+              style={{
+                paddingTop: "8px",
+              }}
+            >
+              <input
+                id="sms_consent"
+                type="checkbox"
+                className="w-5 h-5 mt-0.5 accent-black cursor-pointer flex-shrink-0 rounded-[6px]"
+                {...register("sms_consent")}
+              />
+              <label
+                htmlFor="sms_consent"
+                className="text-[14px] text-[#000] leading-[140%] cursor-pointer"
+              >
+                Sign up to receive text messages By checking this box, you agree
+                to receive recurring automated promotional and personalized
+                marketing text messages (e.g. cart reminders) from Coach at the
+                cell number used when signing up. Consent is not a condition of
+                any purchase. Reply HELP for help and STOP to cancel. Msg
+                frequency varies. Msg & data rates may apply. View{" "}
+                <a href="#" className="underline hover:no-underline">
+                  Terms
+                </a>{" "}
+                &{" "}
+                <a href="#" className="underline hover:no-underline">
+                  Privacy
+                </a>
+                .
+              </label>
+            </div> */}
+
             {!isGuestUser && (
               <div className="flex items-center gap-3 my-4">
                 <input

@@ -217,7 +217,7 @@ function Checkout({
         />
 
         {/* Free Shipping and Returns Info static for now */}
-        <div className="hidden tablet:flex items-start gap-[20px] md:gap-[64px] mt-4 mb-4 px-[10px] md:px-0 justify-center">
+        <div className="flex items-start gap-[20px] md:gap-[64px] mt-4 mb-4 px-[10px] md:px-0 justify-center">
           <div className="flex items-start gap-2">
             <SvgWrapper svgSrc="ship-icon" />
             <div className="flex flex-col">

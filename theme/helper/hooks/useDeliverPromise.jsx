@@ -27,9 +27,9 @@ export const useDeliverPromise = ({ fpi }) => {
   const { globalConfig } = useThemeConfig({ fpi });
 
   const isClient = typeof window !== "undefined";
-  const { language, countryCode = "IN" } = isClient
+  const { language, countryCode = "ZA" } = isClient
     ? useGlobalStore(fpi?.getters?.i18N_DETAILS)
-    : { language: { locale: "en" }, countryCode: "IN" };
+    : { language: { locale: "en" }, countryCode: "ZA" };
   const locale = language?.locale || "en";
 
   const {

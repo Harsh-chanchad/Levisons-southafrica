@@ -42,6 +42,7 @@ module.exports = {
     screens: {
       mobile: "425px",
       // => @media (min-width: 425px) { ... }
+      md:"768px",
       tablet: "768px",
       // => @media (min-width: 768px) { ... }
 

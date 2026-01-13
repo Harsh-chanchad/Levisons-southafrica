@@ -822,7 +822,7 @@ export const getUserPrimaryPhone = (user) => {
   const primaryPhone = user.phone_numbers.find((phone) => phone.primary);
   if (!primaryPhone) return null;
 
-  const countryCode = primaryPhone.country_code?.toString() || "91";
+  const countryCode = primaryPhone.country_code?.toString() || "27";
   const mobile = primaryPhone.phone || "";
 
   return {

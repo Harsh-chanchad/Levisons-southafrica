@@ -146,7 +146,7 @@ function CheckoutPayment({
             <div className="bg-white rounded-lg">
               <div className="flex items-center gap-3 mb-4">
                 <div className="w-8 h-8 rounded-full flex items-center justify-center">
-                  <span className="w-6 h-6 rounded-full bg-black text-white flex items-center justify-center font-bold text-sm leading-[normal] pt-1">
+                  <span className="w-6 h-6 rounded-full bg-black text-white flex items-center justify-center font-bold text-sm leading-[normal]">
                     2
                   </span>
                 </div>
@@ -160,7 +160,7 @@ function CheckoutPayment({
             // Enabled state header
             <div className="bg-white rounded-t-lg">
               <div className="flex items-center gap-3">
-                <span className="w-6 h-6 rounded-full bg-black text-white flex items-center justify-center font-bold text-sm leading-[normal] pt-1">
+                <span className="w-6 h-6 rounded-full bg-black text-white flex items-center justify-center font-bold text-sm leading-[normal]">
                   2
                 </span>
                 <p className="product-heading-2 text-[#000]">Payment</p>

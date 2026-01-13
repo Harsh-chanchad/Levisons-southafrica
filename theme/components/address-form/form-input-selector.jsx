@@ -167,7 +167,7 @@ const FormInputSelector = ({
             <MobileNumber
               name={key}
               mobile={field?.value?.mobile || ""}
-              countryCode={fieldCountryCode || field?.value?.countryCode || "91"}
+              countryCode={fieldCountryCode || field?.value?.countryCode || "27"}
               label={translateDynamicLabel(display, t)}
               error={error}
               isRequired={required}

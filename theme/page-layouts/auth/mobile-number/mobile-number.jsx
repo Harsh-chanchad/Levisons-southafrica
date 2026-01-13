@@ -8,7 +8,7 @@ import { useGlobalTranslation } from "fdk-core/utils";
 function MobileNumber({
   name = "",
   mobile = "",
-  countryCode = "91",
+  countryCode = "27",
   disable = false,
   isShowLabel = true,
   isRequired,
@@ -98,8 +98,8 @@ function MobileNumber({
 
       <PhoneInput
         name={name}
-        defaultCountry={countryIso?.toLowerCase() || "in"}
-        value={mobile ? `+${countryCode}${mobile}` : ""}
+        defaultCountry={countryIso?.toLowerCase() || "za"}
+        value={mobile ? `+${countryCode}${mobile}` : "+27"}
         onChange={handleChange}
         forceDialCode={false}
         ref={phoneInputRef}

@@ -1,5 +1,5 @@
 import React from "react";
-import AddressItem from "../../../components/address-item/address-item";
+import AddressItem from "../../../components/address-item-checkout/address-item-checkout";
 import SvgWrapper from "../../../components/core/svgWrapper/SvgWrapper";
 import styles from "./single-address-content.less";
 import { useNavigate, useGlobalTranslation } from "fdk-core/utils";
@@ -17,21 +17,29 @@ function AddressRight({
   return (
     <>
       {selectedAddressId == addressItem?.id && (
-        <div className={styles.contentTopRight}>
-          <span
-            className="text-[#000] text-base font-normal underline hover:no-underline transition-all cursor-pointer"
-            onClick={() => editAddress(addressItem)}
+        <>
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              editAddress(addressItem);
+            }}
+            className="w-[70px] py-[6px] bg-[#3333331F] text-[#333333] border-none rounded text-sm font-normal cursor-pointer hover:bg-[#3333331F] transition-colors"
           >
             Edit
-          </span>
-          <span>|</span>
-          <span
-            className="text-[#000] text-base font-normal underline hover:no-underline transition-all cursor-pointer"
-            onClick={() => removeAddress()}
-          >
-            {t("resource.facets.remove")}
-          </span>
-        </div>
+          </button>
+          {/* Only show Remove button for non-default addresses */}
+          {!addressItem?.is_default_address && (
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                removeAddress();
+              }}
+              className="w-[70px] py-[6px] bg-[#FFE4E1] text-[#EE0011] border-none rounded text-sm font-normal cursor-pointer hover:bg-[#FFE4E1] transition-colors"
+            >
+              {t("resource.facets.remove")}
+            </button>
+          )}
+        </>
       )}
     </>
   );
@@ -100,6 +108,7 @@ function SingleAddressContent({
   addressLoading = false,
   editAddress,
   removeAddress,
+  setAddressAsDefault,
   addressLoader,
   selectAddress,
   invalidAddressError,
@@ -138,123 +147,127 @@ function SingleAddressContent({
       allAddresses.length &&
       !(addressLoader || addressLoading || isApiLoading) ? (
         <div
-          className={`${styles.addressContentConitainer} bg-white rounded-lg px-3 pt-3 pb-6`}
+          className={`${styles.addressContentConitainer} bg-white rounded-lg`}
         >
           {getDefaultAddress.length > 0 ? (
             <div className={styles.address}>
               {/* <div className={styles.heading}>
                 {t("resource.common.address.default_address")}
               </div> */}
-              <div className="flex items-center justify-between mb-4">
-                <div className="flex items-center gap-3">
-                  <div className="w-6 h-6 rounded-full bg-black text-white flex items-center justify-center font-bold text-sm leading-[normal] pt-1">
-                    1
+              {/* Header Section with its own padding */}
+              <div className="tablet:p-[20px] p-4 border-b border-[#E1E1E1]">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="w-6 h-6 rounded-full bg-black text-white flex items-center justify-center font-bold text-sm leading-[normal] pt-1">
+                      1
+                    </div>
+                    <p className="product-heading-2 text-[#000]">
+                      Delivery Details
+                    </p>
                   </div>
-                  <p className="product-heading-2 text-[#000]">
-                    Delivery Details
-                  </p>
+                  <button
+                    onClick={showAddNewAddressModal}
+                    className="h-[36px] tablet:px-6 px-4 bg-black text-white tablet:text-[14px] text-[11px] font-normal uppercase tracking-[1.25px] disabled:cursor-not-allowed hover:bg-gray-800 transition-colors rounded-[2px] whitespace-nowrap"
+                  >
+                    + ADD NEW ADDRESS
+                  </button>
                 </div>
-                <button
-                  onClick={showAddNewAddressModal}
-                  className="text-[#000] text-base font-normal underline hover:no-underline transition-all cursor-pointer"
-                >
-                  + ADD NEW ADDRESS
-                </button>
               </div>
-              {getDefaultAddress.map((item, index) => {
-                return (
-                  <AddressItem
-                    containerClassName={styles.customAddressItem}
-                    key={`${item?.id}_#${index}`}
-                    addressItem={item}
-                    onAddressSelect={selectAdd}
-                    showAddressSelectionCheckbox={true}
-                    selectedAddressId={selectedAddressId}
-                    belowAddressSlot={
-                      <>
-                        <div
-                          className={`${styles.addressActions} absolute top-0 right-3`}
-                        >
-                          <AddressRight
-                            selectedAddressId={selectedAddressId}
-                            addressItem={item}
-                            editAddress={editAddress}
-                            removeAddress={removeAddress}
-                          />
-                        </div>
-                        {invalidAddressError?.id === item?.id &&
-                          selectedAddressId === item?.id && (
-                            <InvalidAddress
-                              errorMessage={invalidAddressError.message}
-                            />
-                          )}
-                        {/* <DeliverBtn
+
+              {/* Content Section with its own padding */}
+              <div className="tablet:p-[20px] p-4 ">
+                {getDefaultAddress.map((item, index) => {
+                  return (
+                    <AddressItem
+                      containerClassName={styles.customAddressItem}
+                      key={`${item?.id}_#${index}`}
+                      addressItem={item}
+                      onAddressSelect={selectAdd}
+                      showAddressSelectionCheckbox={false}
+                      selectedAddressId={selectedAddressId}
+                      onSetAsDefault={setAddressAsDefault}
+                      headerRightSlot={
+                        <AddressRight
+                          selectedAddressId={selectedAddressId}
+                          addressItem={item}
+                          editAddress={editAddress}
+                          removeAddress={removeAddress}
+                        />
+                      }
+                      belowAddressSlot={
+                        <>
+                          {invalidAddressError?.id === item?.id &&
+                            selectedAddressId === item?.id && (
+                              <InvalidAddress
+                                errorMessage={invalidAddressError.message}
+                              />
+                            )}
+                          {/* <DeliverBtn
                           selectedAddressId={selectedAddressId}
                           id={item?.id}
                           selectAddress={selectAddress}
                           getTotalValue={getTotalValue}
                           showPaymentOptions={showPaymentOptions}
                         /> */}
-                      </>
-                    }
-                  ></AddressItem>
-                );
-              })}
+                        </>
+                      }
+                    ></AddressItem>
+                  );
+                })}
+              </div>
             </div>
           ) : null}
 
           {getOtherAddress.length > 0 ? (
             <div className={styles.address}>
-              <div className={styles.heading}>
-                {t("resource.common.address.other_address")}
-              </div>
-              {/* <div className="flex items-center gap-3">
-                <div className="w-6 h-6 rounded-full bg-black text-white flex items-center justify-center font-bold text-sm leading-[normal] pt-1">
-                  1
+              {/* Other Address Heading with padding */}
+              <div className="px-8">
+                <div className={styles.heading}>
+                  {t("resource.common.address.other_address")}
                 </div>
-                <p className="product-heading-2 text-[#000]">
-                  Delivery Details
-                </p>
-              </div> */}
-              {getOtherAddress.map((item, index) => {
-                return (
-                  <AddressItem
-                    containerClassName={styles.customAddressItem}
-                    key={`${item?.id}_#${index}`}
-                    addressItem={item}
-                    onAddressSelect={selectAdd}
-                    showAddressSelectionCheckbox={true}
-                    selectedAddressId={selectedAddressId}
-                    belowAddressSlot={
-                      <>
-                        <div
-                          className={`${styles.addressActions} absolute top-0 right-3`}
-                        >
-                          <AddressRight
-                            selectedAddressId={selectedAddressId}
-                            addressItem={item}
-                            editAddress={editAddress}
-                            removeAddress={removeAddress}
-                          />
-                        </div>
-                        {invalidAddressError?.id === item?.id &&
-                          selectedAddressId === item?.id && (
-                            <InvalidAddress
-                              errorMessage={invalidAddressError.message}
-                            />
-                          )}
-                        {/* <DeliverBtn
+              </div>
+
+              {/* Other Address Content with padding */}
+              <div className="tablet:p-[20px] p-4 tablet:pt-0 pt-0 flex flex-col gap-3">
+                {getOtherAddress.map((item, index) => {
+                  return (
+                    <AddressItem
+                      containerClassName={styles.customAddressItem}
+                      key={`${item?.id}_#${index}`}
+                      addressItem={item}
+                      onAddressSelect={selectAdd}
+                      showAddressSelectionCheckbox={false}
+                      selectedAddressId={selectedAddressId}
+                      onSetAsDefault={setAddressAsDefault}
+                      headerRightSlot={
+                        <AddressRight
+                          selectedAddressId={selectedAddressId}
+                          addressItem={item}
+                          editAddress={editAddress}
+                          removeAddress={removeAddress}
+                        />
+                      }
+                      belowAddressSlot={
+                        <>
+                          {invalidAddressError?.id === item?.id &&
+                            selectedAddressId === item?.id && (
+                              <InvalidAddress
+                                errorMessage={invalidAddressError.message}
+                              />
+                            )}
+                          {/* <DeliverBtn
                           selectedAddressId={selectedAddressId}
                           id={item?.id}
                           selectAddress={selectAddress}
                           getTotalValue={getTotalValue}
                           showPaymentOptions={showPaymentOptions}
                         /> */}
-                      </>
-                    }
-                  ></AddressItem>
-                );
-              })}
+                        </>
+                      }
+                    ></AddressItem>
+                  );
+                })}
+              </div>
             </div>
           ) : null}
         </div>

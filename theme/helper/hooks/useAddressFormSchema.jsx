@@ -152,7 +152,7 @@ export const useAddressFormSchema = ({
     if (
       isServiceability &&
       isCheckoutMap &&
-      countryIso === "IN" &&
+      countryIso === "ZA" &&
       ["pincode", "state", "city"].includes(slug)
     ) {
       return;

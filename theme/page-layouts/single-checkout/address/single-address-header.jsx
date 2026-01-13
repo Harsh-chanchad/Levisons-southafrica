@@ -44,71 +44,105 @@ function SinglesAddressHeader({
       {shouldShowDeliveryDetails ? (
         <>
           {/* New Figma Design - Delivery Details */}
-          <div className="bg-white rounded-lg px-3 pt-3 pb-6">
-            <div className="flex items-start justify-between mb-4">
-              <div className="flex items-center gap-3">
-                <div className="w-6 h-6 rounded-full bg-black text-white flex items-center justify-center font-bold text-sm leading-[normal] pt-1">
-                  1
+          <div className="bg-white rounded-lg ">
+            <div className="p-[20px] border-b border-[#E1E1E1]">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="w-6 h-6 rounded-full bg-black text-white flex items-center justify-center font-bold text-sm leading-[normal]">
+                    1
+                  </div>
+                  <p className="product-heading-2 text-[#000]">
+                    Delivery Details
+                  </p>
                 </div>
-                <p className="product-heading-2 text-[#000]">
-                  Delivery Details
-                </p>
+                <button
+                  onClick={() => {
+                    // If we're on payment/shipment step, go back to address selection
+                    if (showPayment || showShipment) {
+                      backToEdit();
+                    }
+                  }}
+                  className="h-[36px] px-6 bg-black text-white tablet:text-[14px] text-[11px] font-normal uppercase tracking-[1.25px] disabled:cursor-not-allowed hover:bg-gray-800 transition-colors rounded-[2px] whitespace-nowrap"
+                >
+                  CHANGE ADDRESS
+                </button>
               </div>
-              <button
-                onClick={() => {
-                  // If we're on payment/shipment step, go back to address selection
-                  if (showPayment || showShipment) {
-                    backToEdit();
-                  }
-                  // Trigger edit for the selected address
-                  if (editAddress && selectedAddress?.fullItem) {
-                    editAddress(selectedAddress.fullItem);
-                  }
-                }}
-                className="text-[#000] text-base font-normal underline hover:no-underline transition-all"
-              >
-                Edit
-              </button>
             </div>
 
-            {/* Address Details */}
-            <div className="text-[#000]">
-              {/* Name */}
-              <div className="body-1">{selectedAddress?.name}</div>
-
-              {/* Full Address */}
-              <div className="body-1">
-                {selectedAddress?.address && (
-                  <div>{selectedAddress.address}</div>
-                )}
-                {(selectedAddress?.city ||
-                  selectedAddress?.state ||
-                  selectedAddress?.pincode) && (
-                  <div>
-                    {[
-                      selectedAddress?.city,
-                      selectedAddress?.state,
-                      selectedAddress?.pincode,
-                    ]
-                      .filter(Boolean)
-                      .join(", ")}
+            {/* Content Section with its own padding */}
+            <div className="p-[20px]">
+              {/* Address Card - Matching AddressItem component design */}
+              <div
+                className="p-4 rounded-lg relative border border-[#F0F0F0]"
+                style={{
+                  boxShadow: "0px 0px 31px 0px rgba(216, 216, 216, 0.1)",
+                }}
+              >
+                {/* DEFAULT Badge */}
+                {selectedAddress?.fullItem?.is_default_address && (
+                  <div className="inline-block bg-[#00A650] text-white px-2 py-1 text-[10px] font-[400] rounded mb-3 leading-[100%]">
+                    DEFAULT
                   </div>
                 )}
-              </div>
 
-              {/* Phone */}
-              {selectedAddress?.phone && (
-                <div className="body-1">{selectedAddress.phone}</div>
-              )}
+                {/* Address Type - Bold and Uppercase */}
+                {selectedAddress?.fullItem?.address_type && (
+                  <div className="text-[14px] font-bold text-black uppercase">
+                    {selectedAddress.fullItem.address_type}
+                  </div>
+                )}
 
-              {/* Email */}
-              {selectedAddress?.email && (
-                <div className="body-1">{selectedAddress.email}</div>
-              )}
+                <div className="space-y-[10px]">
+                  {/* Full Address */}
+                  <div className="text-[14px] text-[#575757] mb-1">
+                    {selectedAddress?.address && (
+                      <div>{selectedAddress.address}</div>
+                    )}
+                    {(selectedAddress?.city ||
+                      selectedAddress?.state ||
+                      selectedAddress?.pincode) && (
+                        <div>
+                          {[
+                            selectedAddress?.city,
+                            selectedAddress?.state,
+                            selectedAddress?.pincode,
+                          ]
+                            .filter(Boolean)
+                            .join(", ")}
+                        </div>
+                      )}
+                  </div>
 
-              {/* Delivery Method - You can customize this based on your data */}
-              <div className="body-1 mt-4">
-                STANDARD - Within 3-5 Business Days - FREE
+                  {/* Phone */}
+                  {selectedAddress?.phone && (
+                    <div className="text-[14px] text-[#575757] mb-1">
+                      +{selectedAddress.fullItem?.country_phone_code || "27"}-
+                      {selectedAddress.phone}
+                    </div>
+                  )}
+
+                  {/* Email */}
+                  {selectedAddress?.email && (
+                    <div className="text-[14px] text-[#575757] mb-1">
+                      {selectedAddress.email}
+                    </div>
+                  )}
+                </div>
+
+                {/* Edit Button - Bottom Right */}
+                {/* <div className="flex absolute right-4 bottom-4 gap-2">
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    if (editAddress && selectedAddress?.fullItem) {
+                      editAddress(selectedAddress.fullItem);
+                    }
+                  }}
+                  className="w-[70px] py-[6px] bg-[#E0E0E0] text-black border-none rounded text-sm font-normal cursor-pointer hover:bg-[#D0D0D0] transition-colors"
+                >
+                  Edit
+                </button>
+              </div> */}
               </div>
             </div>
           </div>

@@ -311,6 +311,8 @@ const AddressForm = ({
     addressItem?.address_type
   );
 
+  console.log("schemaaaaaaaa", formSchema);
+
   const { autofillData: userAutofillData } = useAddressAutofill(
     user,
     isGuestUser

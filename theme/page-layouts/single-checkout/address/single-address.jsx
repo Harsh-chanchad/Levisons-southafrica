@@ -77,6 +77,7 @@ const SingleAddress = forwardRef(
       getFilteredCountries,
       selectedCountry,
       countryDetails,
+      setAddressAsDefault,
     } = address;
 
     function backToEdit() {
@@ -92,9 +93,7 @@ const SingleAddress = forwardRef(
 
     // Determine if this is editing an existing address or adding a new one
     // If there's a pre-filled address from URL or addressItem, it's an update
-    const isEditingExistingAddress = !!(
-      selectedAddressForForm && selectedAddressForForm.id
-    );
+    const isEditingExistingAddress = !isNewAddress;
 
     // Show form when: editing (openModal) or no addresses exist
     const shouldShowInlineForm =
@@ -169,6 +168,7 @@ const SingleAddress = forwardRef(
               addressLoading={isAddressLoading}
               editAddress={editAddress}
               removeAddress={removeAddress}
+              setAddressAsDefault={setAddressAsDefault}
               addressLoader={addressLoader}
               selectAddress={selectAddress}
               invalidAddressError={invalidAddressError}

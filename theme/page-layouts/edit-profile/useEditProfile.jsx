@@ -69,7 +69,7 @@ const useEditProfile = (fpi) => {
       gender: userInfo?.gender || "male",
       email: primaryEmail?.email || "",
       phone: {
-        countryCode: primaryPhone?.country_code || "91",
+        countryCode: primaryPhone?.country_code || "27",
         mobile: primaryPhone?.phone || "",
         isValidNumber: primaryPhone?.verified || false,
       },
