@@ -190,7 +190,6 @@ import ReturnIcon from "../assets/images/frame.svg";
 import ShipIcon from "../assets/images/ship.svg";
 import ProfileUser from "../assets/images/icon-profile-large.svg";
 import LargeLeftArrow from "../assets/images/icons/large-left-arrow.svg";
-import PromotionIcon from "../assets/images/icon-apply-promo-filled.svg";
 import Radio from "../assets/images/radio.svg";
 import RadioSelected from "../assets/images/radio-selected.svg";
 import InfoRectangle from "../assets/images/icons/info-rectangle.svg";
