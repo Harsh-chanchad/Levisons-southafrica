@@ -512,6 +512,7 @@ export default function ChipItem({
                     <QuantityControl
                       isCartUpdating={isCartUpdating}
                       count={singleItemDetails?.quantity || 0}
+                      hasQuantityDropdown={true}
                       onDecrementClick={(e) =>
                         cartUpdateHandler(
                           e,

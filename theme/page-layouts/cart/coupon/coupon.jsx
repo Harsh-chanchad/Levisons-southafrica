@@ -166,8 +166,8 @@ function Coupon({
             type="text"
             placeholder="Enter Coupon code"
             {...register("couponInput")}
-            className={`h-[40px] px-4 border w-full ${
-              errors?.root ? "border-red-500" : "border-[#D8D8D8]"
+            className={`h-[40px] px-4 border-[1px] border-solid w-full ${
+              errors?.root ? "!border-red-500 focus:!border-red-500" : "!border-[#D8D8D8] focus:!border-[#222222]"
             } bg-white text-[15px] font-normal text-[#222222] placeholder:text-[#595959] focus:outline-none focus:ring-1 focus:ring-[#222222] rounded-[2px]`}
             />
           <button
@@ -194,7 +194,7 @@ function Coupon({
         {/* Applied Coupon Display */}
         {hasCancel && couponValue > 0 && (
           <div
-          className={`mt-4 flex items-center justify-between ${isCheckout ? "p-4" : "p-3"} bg-white border border-[#E0E0E0] ${isCheckout ? "rounded" : "rounded-[2px]"}`}
+          className={`mt-4 ${isCheckout ? "p-4" : "p-3"} !border-[1px] !border-solid !border-green-200 bg-green-50 rounded-md ${isCheckout ? "rounded" : "rounded-[2px]"} relative`}
         >
           <div className="flex flex-col">
           <div className="flex items-center gap-1">
