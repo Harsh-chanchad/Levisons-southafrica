@@ -72,6 +72,7 @@ export const useWishlist = ({ fpi }) => {
   }
 
   function toggleWishlist({ product, isFollowed }) {
+    console.log("data inside toggleWishlist", product, isFollowed);
     if (isLoading) {
       return;
     }

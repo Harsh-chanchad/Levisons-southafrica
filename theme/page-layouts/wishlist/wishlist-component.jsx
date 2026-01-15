@@ -46,7 +46,12 @@ const Wishlist = ({
   const countLabel = totalCount > 1 ? `${totalCount}` : "";
 
   const followedIdList = useMemo(() => {
-    return propFollowedIdList || productList.map((m) => m.uid);
+    if (propFollowedIdList) {
+      return propFollowedIdList;
+    }
+    return (productList || [])
+      .filter((m) => m && m.uid)
+      .map((m) => m.uid);
   }, [propFollowedIdList, productList]);
   const isTablet = useViewport(0, 768);
   const {

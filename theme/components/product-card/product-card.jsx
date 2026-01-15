@@ -336,18 +336,21 @@ const ProductCard = ({
   }, [displayedProduct, product]);
 
   const isFollowed = useMemo(() => {
-    return !!followedIdList?.includes(product?.uid);
-  }, [followedIdList, product]);
+    return !!followedIdList?.includes(currentShade?.uid);
+  }, [followedIdList, currentShade]);
+
 
   const handleWishlistClick = (e) => {
     e.stopPropagation();
     e.preventDefault();
-    onWishlistClick({ product, isFollowed });
+    console.log("currentShade", currentShade, isFollowed);
+    onWishlistClick({ currentShade, isFollowed });
   };
 
   const handleRemoveClick = (e) => {
     e.stopPropagation();
     e.preventDefault();
+
     onRemoveClick({ product, isFollowed });
   };
 
