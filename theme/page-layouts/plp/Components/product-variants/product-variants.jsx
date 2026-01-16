@@ -14,6 +14,7 @@ function ProductVariants({
   preventRedirect = false,
   setSlug,
 }) {
+
   const { t } = useGlobalTranslation("translation");
   const isProductSet = product.is_set;
   const getVariantSetText = () => (isProductSet ? t("resource.common.size") : t("resource.common.set"));
@@ -27,6 +28,12 @@ function ProductVariants({
     }
     return "";
   };
+
+  const getVariantColor = (item) => {
+    // Return the color hex code
+    console.log("item", item?.value, item?.color);
+    return item?.value || item?.color || '';
+  }
 
   const isVariantSelected = (item) => {
     if (currentSlug) {
@@ -113,25 +120,30 @@ function ProductVariants({
                             handleLink(event, variant?.slug);
                           }}
                         >
-                          <FyImage
-                            src={getImageURL(variant)}
-                            sources={[{ width: 52 }]}
-                            alt={variant?.name}
-                            globalConfig={globalConfig}
-                          />
+                          <div
+                            style={{
+                              width: '30px',
+                              height: '30px',
+                              borderRadius: '50%',
+                              backgroundColor: `${isVariantSelected(variant) ? `#${getVariantColor(variant)}` : 'transparent'}`, // outer hex color
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                            }}
+                          >
+                            <div
+                              style={{
+                                width: '28px',
+                                height: '28px',
+                                borderRadius: '50%',
+                                backgroundColor: `#${getVariantColor(variant)}`, // inner hex color
+                                border: '2px solid white',
+                                boxSizing: 'border-box',
+                              }}
+                            />
+                          </div>
+
                         </FDKLink>
-                        <div
-                          className={`${isVariantSelected(variant)
-                            ? styles.selectedOverlay
-                            : styles.overlay
-                            }`}
-                        ></div>
-                        <span>
-                          <SvgWrapper
-                            className={styles.selectedIcon}
-                            svgSrc="check"
-                          />
-                        </span>
                       </div>
                     ))}
                   </div>

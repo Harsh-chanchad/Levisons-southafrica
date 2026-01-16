@@ -34,7 +34,7 @@ function FilterList({
   };
 
   const expandFilter = () => {
-    if (filter.key.name === "category" || filter.key.name === "brand") {
+    if (filter.key.name === "category") {
       setShowPopup(true);
       return;
     }
@@ -103,11 +103,7 @@ function FilterList({
   }, [groupedValues]);
 
   function getFilteredValues() {
-    let filteredItem = getFilteredItems(searchText);
-    if (!showViewMore) {
-      return filteredItem;
-    }
-    return isExpanded ? filteredItem : filteredItem.slice(0, MAX_ITEM_COUNT);
+    return getFilteredItems(searchText);
   }
 
   const filterClicked = (item) => {
@@ -174,90 +170,71 @@ function FilterList({
       {filter.key.kind === "multivalued" && (
         <div>
 
-          <div className={styles["filter-items-container"]}>
-            <ul className={`${styles["filter__list--items"]}`} id="scroll-bar">
-              {getFilteredValues()?.length ? (
-                getFilteredValues().map((filterItem, index) => (
-                  <li
-                    key={`filter-${index}`}
-                    className={styles["filter__list--item"]}
-                  >
-                    <div
-                      className={`${styles["filter__item"]} ${styles.flexAlignCenter} ${styles["caption-normal"]}`}
-                      onClick={() => filterClicked(filterItem)}
-                    >
-                      <>
-                        {isFilterSelected(filterItem) ? (
-                          <SvgWrapper
-                            className={`${styles.icon} ${styles["checkbox-icon"]} ${styles.selected}`}
-                            svgSrc="checkbox-selected"
-                          ></SvgWrapper>
-                        ) : (
-                          <SvgWrapper
-                            svgSrc="checkbox"
-                            className={`${styles.icon} ${styles["checkbox-icon"]}`}
-                          ></SvgWrapper>
-                        )}
-                      </>
-                      {/* {filter.key.name === "primary_color" && (
-                        <div
-                          className={`
-                  ${styles["filter__item--color"]} ${filterItem.value.toLowerCase() === "none"
-                              ? styles.multiIcon
-                              : ""
-                            }
-                `}
-                          style={{ backgroundColor: `#${filterItem.value}` }}
-                        ></div>
-                      )} */}
-                      <div className="flex items-center gap-2 w-full justify-between">
-                        <div
-                          className={`${styles["filter__item--value"]} ${styles["caption-normal"]
-                            } ${isFilterSelected(filterItem) ? styles.active : ""}`}
-                        >
-                          {filterItem.display}
-                        </div>
-                        <div
-                          className={`${styles["filter__item--count"]} ${styles["caption-normal"]}`}
-                        >
-                          ({filterItem.count || 0})
-                        </div>
-                      </div>
-
-                    </div>
-                  </li>
-                ))
-              ) : (
+          <ul className={`${styles["filter__list--items"]} ${styles["scrollable-list"]}`} id="scroll-bar">
+            {getFilteredValues()?.length ? (
+              getFilteredValues().map((filterItem, index) => (
                 <li
-                  key={`filter-empty`}
+                  key={`filter-${index}`}
                   className={styles["filter__list--item"]}
                 >
                   <div
-                    className={`${styles["filter__item"]} ${styles.flexCenter} ${styles["caption-normal"]}`}
+                    className={`${styles["filter__item"]} ${styles.flexAlignCenter} ${styles["caption-normal"]}`}
+                    onClick={() => filterClicked(filterItem)}
                   >
-                    {t("resource.common.empty_state")}
+                    <>
+                      {isFilterSelected(filterItem) ? (
+                        <SvgWrapper
+                          className={`${styles.icon} ${styles["checkbox-icon"]} ${styles.selected}`}
+                          svgSrc="checkbox-selected"
+                        ></SvgWrapper>
+                      ) : (
+                        <SvgWrapper
+                          svgSrc="checkbox"
+                          className={`${styles.icon} ${styles["checkbox-icon"]}`}
+                        ></SvgWrapper>
+                      )}
+                    </>
+                    {/* {filter.key.name === "primary_color" && (
+                      <div
+                        className={`
+                ${styles["filter__item--color"]} ${filterItem.value.toLowerCase() === "none"
+                            ? styles.multiIcon
+                            : ""
+                          }
+              `}
+                        style={{ backgroundColor: `#${filterItem.value}` }}
+                      ></div>
+                    )} */}
+                    <div className="flex items-center gap-2 w-full justify-between">
+                      <div
+                        className={`${styles["filter__item--value"]} ${styles["caption-normal"]
+                          } ${isFilterSelected(filterItem) ? styles.active : ""}`}
+                      >
+                        {filterItem.display}
+                      </div>
+                      <div
+                        className={`${styles["filter__item--count"]} ${styles["caption-normal"]}`}
+                      >
+                        ({filterItem.count || 0})
+                      </div>
+                    </div>
+
                   </div>
                 </li>
-              )}
-              { }
-            </ul>
-          </div>
-          {showViewMore && (
-            <div
-              className={`${styles["view-more"]} ${styles.flexAlignCenter}`}
-              onClick={expandFilter}
-            >
-              <span className={styles.label}>
-                {isExpanded && <span>{t("resource.facets.view_less")}</span>}
-                {!isExpanded && <span>{t("resource.facets.view_more")}</span>}
-              </span>
-              <SvgWrapper
-                className={`${styles["arrow-icon"]} ${isExpanded ? styles.expanded : ""
-                  }`}
-                svgSrc="arrow-down"
-              ></SvgWrapper>
-            </div>
-          )}
+              ))
+            ) : (
+              <li
+                key={`filter-empty`}
+                className={styles["filter__list--item"]}
+              >
+                <div
+                  className={`${styles["filter__item"]} ${styles.flexCenter} ${styles["caption-normal"]}`}
+                >
+                  {t("resource.common.empty_state")}
+                </div>
+              </li>
+            )}
+          </ul>
         </div>
       )
       }

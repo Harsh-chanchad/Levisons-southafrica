@@ -204,7 +204,18 @@ const MobileSearchModal = ({
       saveRecentSearch(searchText);
       navigate(link);
     }
-    handleBack();
+    // Close the modal without going back to sidebar when navigating
+    if (onClose) {
+      onClose();
+    }
+    // Reset search state
+    setSearchText("");
+    setInputValue("");
+    setSearchData([]);
+    setCollectionsData([]);
+    setTotalCount(0);
+    setShowSearchSuggestions(false);
+    if (inputRef?.current) inputRef.current.value = "";
   };
 
   const handleRecentSearchClick = (searchTerm) => {
@@ -268,7 +279,7 @@ const MobileSearchModal = ({
           <LeftGreyIcon />
         </button>
 
-        <div className="flex-1 relative !bg-[#f8f8f8] border border-[#22222233] rounded-[10px]">
+        <div className="flex-1 relative !bg-[#f8f8f8] rounded-[10px]">
           <input
             ref={inputRef}
             type="text"
@@ -434,24 +445,28 @@ const MobileSearchModal = ({
 
         ) : inputValue.length > 0 && !showSearchSuggestions ? (
           // Loading state
-          <div className="p-4 text-center text-gray-500 h-full">
-            {t("resource.common.loading")}
+          <div className="flex items-center justify-center min-h-0 flex-1 text-gray-500">
+            <div className="p-4 text-center">
+              {t("resource.common.loading")}
+            </div>
           </div>
         ) : inputValue.length > 0 &&
           searchData.length === 0 &&
           showSearchSuggestions ? (
           // No results
-          <div className="p-4 text-center h-full">
-            <div className="mb-4">
-              Sorry, nothing found for <strong>{inputValue}</strong>
+          <div className="flex items-center justify-center min-h-0 flex-1">
+            <div className="p-4 text-center">
+              <div className="mb-4">
+                Sorry, nothing found for <strong>{inputValue}</strong>
+              </div>
+              {/* <FDKLink
+                to="/products"
+                onClick={() => redirectToProduct("/products")}
+                className="inline-block px-4 py-2 bg-gray-900 text-white rounded no-underline"
+              >
+                SEE ALL PRODUCTS →
+              </FDKLink> */}
             </div>
-            {/* <FDKLink
-              to="/products"
-              onClick={() => redirectToProduct("/products")}
-              className="inline-block px-4 py-2 bg-gray-900 text-white rounded no-underline"
-            >
-              SEE ALL PRODUCTS →
-            </FDKLink> */}
           </div>
         ) : null}
       </div>

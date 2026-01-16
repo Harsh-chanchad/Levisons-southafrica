@@ -434,7 +434,7 @@ function Search({
                 className={`flex justify-center items-center ${styles.search__suggestions}`}
                 style={{ display: "block" }}
               >
-                <div className={`${styles["search__suggestions--products"]} flex flex-col`}>
+                <div className={`${styles["search__suggestions--products"]} flex flex-col`} style={{ maxWidth: "300px" }} >
                   <div className="w-full px-[16px] py-[14px]">
                     <div className="font-poppins font-semibold text-[14.5px] leading-[19.33px] text-[#595959] py-[6px] px-[8px]">
                       Recent searches
@@ -492,7 +492,7 @@ function Search({
           </div>
         </motion.div>
       </OutsideClickHandler>
-    </div>
+    </div >
   );
 }
 
