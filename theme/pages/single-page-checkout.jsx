@@ -1,8 +1,9 @@
 import React, { useEffect, useState, useMemo } from "react";
 import { useGlobalStore, useGlobalTranslation } from "fdk-core/utils";
 import { useSearchParams } from "react-router-dom";
-import CheckoutPage from "@gofynd/theme-template/pages/checkout/checkout";
-import "@gofynd/theme-template/pages/checkout/checkout.css";
+// import CheckoutPage from "@gofynd/theme-template/pages/checkout/checkout";
+// import "@gofynd/theme-template/pages/checkout/checkout.css";
+import CheckoutPage from "../page-layouts/checkout/checkout";
 import { CHECKOUT_LANDING, PAYMENT_OPTIONS } from "../queries/checkoutQuery";
 import { useGoogleMapConfig, useDeliverPromise } from "../helper/hooks";
 import useAddress from "../page-layouts/single-checkout/address/useAddress";
@@ -11,7 +12,6 @@ import useCart from "../page-layouts/cart/useCart";
 import Loader from "../components/loader/loader";
 import useCartCoupon from "../page-layouts/cart/useCartCoupon";
 import useCartComment from "../page-layouts/cart/useCartComment";
-import styles from "../styles/singlePageCheckout.less";
 
 function SingleCheckoutPage({ fpi }) {
   const { t } = useGlobalTranslation("translation");
@@ -97,7 +97,7 @@ function SingleCheckoutPage({ fpi }) {
 
       const paymentPayload = {
         pincode: localStorage?.getItem("pincode") || "",
-        cartId: cart_id,
+        cartId: cart_id || cartData?.id,
         checkoutMode: "self",
         amount: finalAmount ? finalAmount * 100 : 0,
       };
@@ -144,7 +144,8 @@ function SingleCheckoutPage({ fpi }) {
         // If amount is negative, set to 0
         amount = amount < 0 ? 0 : amount;
         setCheckoutAmount(amount);
-        if ((error || transactionFailed) && amount) {
+        // Load payment options on initial load to show them in disabled state
+        if (amount) {
           showPaymentOptions(amount);
         }
       } catch (err) {
@@ -228,6 +229,7 @@ function SingleCheckoutPage({ fpi }) {
         setShowShipment={showShipmentHandler}
         onPriceDetailsClick={onPriceDetailsClick}
         shipments={shipments}
+        bagItems={bagData?.items || []}
         isShipmentLoading={isShipmentLoading}
         showPaymentOptions={() => {
           showPaymentOptions();
@@ -237,7 +239,7 @@ function SingleCheckoutPage({ fpi }) {
         showGoogleMap={isCheckoutMap}
         mapApiKey={mapApiKey}
         getDeliveryPromise={(promise) => getFormattedPromise(promise?.iso)}
-        loader={<Loader customClassName={styles.customizedLoader} />}
+        loader={<Loader />}
         buybox={buybox}
         isCartValid={isCartValid}
         redirectPaymentOptions={redirectPaymentOptions}

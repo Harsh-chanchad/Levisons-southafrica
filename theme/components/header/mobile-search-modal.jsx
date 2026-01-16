@@ -25,7 +25,7 @@ const MobileSearchModal = ({
   const inputRef = useRef(null);
   const i18nDetails = useGlobalStore(fpi?.getters?.i18N_DETAILS) || {};
   const locale = i18nDetails?.language?.locale || "en";
-  const countryCode = i18nDetails?.countryCode || "IN";
+  const countryCode = i18nDetails?.countryCode || "ZA";
 
   const [searchText, setSearchText] = useState("");
   const [inputValue, setInputValue] = useState("");

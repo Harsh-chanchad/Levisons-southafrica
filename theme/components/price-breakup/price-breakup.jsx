@@ -123,7 +123,7 @@ function PriceBreakup({
         {isCheckout ? (
           <>
             {/* Mobile: Collapsible Header with Total and Chevron */}
-            <div className="flex items-center justify-between w-full md:hidden">
+            <div className="flex items-center justify-between w-full tablet:hidden">
               <span className="product-heading-2">Order Summary</span>
               <button
                 onClick={() => setIsExpanded(!isExpanded)}
@@ -154,7 +154,7 @@ function PriceBreakup({
             </div>
 
             {/* Desktop: Show Title and Bag Info */}
-            <div className="hidden md:block w-full">
+            <div className="hidden tablet:block w-full">
               <span className="product-heading-2 block">Order Summary</span>
               {isLoading ? (
                 <Skeleton width={66} height={15} />
@@ -187,11 +187,11 @@ function PriceBreakup({
 
       {/* Mobile: Collapsible Content */}
       <div
-        className={`${isCheckout ? "md:block" : ""} ${isCheckout && !isExpanded ? "hidden md:block" : ""}`}
+        className={`${isCheckout ? "tablet:block" : ""} ${isCheckout && !isExpanded ? "hidden tablet:block" : ""}`}
       >
         {/* Mobile: Edit Bag button when expanded */}
         {isCheckout && isExpanded && (
-          <div className="flex items-center justify-between w-full mt-4 md:hidden">
+          <div className="flex items-center justify-between w-full mt-4 tablet:hidden">
             <span className="text-[14px] text-[#666] font-normal">
               Bag ({cartItemCount})
             </span>
@@ -372,7 +372,7 @@ function PriceBreakup({
         {isCheckout && isExpanded && (
           <button
             onClick={() => setIsExpanded(false)}
-            className="w-full text-right py-3 text-[14px] text-black underline hover:no-underline md:hidden"
+            className="w-full text-right py-3 text-[14px] text-black underline hover:no-underline tablet:hidden"
           >
             Hide Details
           </button>

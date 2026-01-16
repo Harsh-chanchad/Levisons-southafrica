@@ -4,9 +4,58 @@
   padding-bottom: 16px;
 }
 
+.formContainer div{
+    margin-bottom: 0 !important;
+}
+.formHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  // margin-bottom: 24px;
+
+  .stepIndicator {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    .stepNumber {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #000000;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 14px;
+      font-family: inherit;
+      line-height: normal;
+    }
+
+    .stepTitle {
+      font-size: 20px;
+      font-weight: 600;
+      color: #000001;
+      // line-height: 1.2;
+      font-family: Helvetica, sans-serif;
+
+      @media @mobile {
+        font-size: 16px;
+      }
+    }
+  }
+
+  .requiredText {
+    font-size: 14px;
+    // color: #d93131;
+    font-weight: 400;
+  }
+}
+
 .formGroup {
   &:not(:first-child) {
-    margin-top: 12px;
+    margin-top: 16px;
   }
   .groupLabel {
     font-size: 12px;
@@ -100,13 +149,18 @@
 .formItemDiv:has(input[type="hidden"]) {
   margin-bottom: 0;
 }
-.addressFormWrapper {
+
   .formContainer {
     display: flex;
-    flex-wrap: wrap;
+    // flex-wrap: wrap;
     box-sizing: border-box;
     width: 100%;
-    justify-content: space-between;
+    gap: 16px;
+
+    @media @mobile {
+      flex-direction: column;
+    }
+    // justify-content: space-between;
     .labelClassName {
       span {
         color: @ErrorText;
@@ -155,7 +209,7 @@
       padding: 8px;
       white-space: nowrap;
       border-radius: 6px;
-      margin-inline-end: 16px;
+      margin-right: 16px;
       border: 1px solid var(--dividerStokes);
       color: @TextHeading;
 
@@ -166,13 +220,12 @@
       }
 
       &.selected {
-        color: @White;
-        background-color: @BrandColor;
+        color: var(--buttonPrimary);
         border-width: 2px;
-        border-color: @BrandColor;
+        border-color: var(--buttonPrimary);
         svg {
           path {
-            fill: @White;
+            fill: var(--buttonPrimary);
           }
         }
       }
@@ -183,6 +236,9 @@
       margin-bottom: 16px;
       margin-top: 16px;
       display: block;
+      .required {
+        color: @ErrorText;
+      }
     }
 
     .addressType {
@@ -225,7 +281,7 @@
       }
     }
   }
-}
+
 
 .formContainer2 {
   display: flex;
@@ -242,34 +298,10 @@
   gap: 8px;
   margin: 20px 0 10px;
   .checkbox {
+    accent-color: var(--buttonPrimary);
     height: 13px;
     width: 13px;
     cursor: pointer;
-    appearance: none;
-    -webkit-appearance: none;
-    -moz-appearance: none;
-    border: 1px solid #424242;
-    border-radius: 2px;
-    position: relative;
-    background-color: transparent;
-    outline: none;
-
-    &:checked {
-      background-color: #b0974a !important;
-      border-color: #b0974a !important;
-
-      &::after {
-        content: "";
-        position: absolute;
-        left: 4px;
-        top: 1px;
-        width: 3px;
-        height: 6px;
-        border: solid white;
-        border-width: 0 2px 2px 0;
-        transform: rotate(45deg);
-      }
-    }
   }
 
   .label {
@@ -391,5 +423,106 @@
 
   .dropdownOptions li:hover {
     background-color: #f0f0f0;
+  }
+}
+
+.formWrapper {
+  // padding: 8px 24px 24px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  .formHeader {
+    display: flex;
+    align-items: center;
+    // gap: 12px;
+    // padding: 16px 0;
+    .backIcon,
+    .closeIcon  {
+      color: @TextBody;
+      display: flex;
+    }
+    .closeIcon {
+      margin-left: auto;
+    }
+
+    @media @mobile {
+      margin: 12px 0;
+    }
+  }
+  .formHeaderTitle {
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 140%;
+    color: @TextHeading;
+  }
+  .addressContainer {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px;
+    margin-bottom: 24px;
+    background: @HighlightColor;
+    border-radius: @ButtonRadius;
+    .locationPinIcon {
+      color: @ButtonPrimary;
+      min-width: 24px;
+    }
+    .address {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+      .title {
+        color: @TextHeading;
+        font-size: 14px;
+        font-weight: 700;
+        line-height: 140%;
+        .text-line-clamp(1);
+      }
+      .subTitle {
+        color: @TextBody;
+        text-overflow: ellipsis;
+        font-size: 12px;
+        font-weight: 400;
+        line-height: 140%;
+        .text-line-clamp(1);
+      }
+    }
+    .changeButton {
+      margin-left: auto;
+      color: @ButtonPrimary;
+      display: flex;
+      padding: 4px;;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 140%;
+      text-transform: uppercase;
+    }
+  }
+}
+
+.addressForm {
+  margin-top: 20px;
+}
+.formBody {
+  overflow: auto;
+  padding: 12px;
+  background-color: #fff;
+  border-radius: 8px;
+  margin-top: 16px;
+
+  @media @mobile {
+   margin-top: 0;
+   margin: 0 12px;
+  }
+}
+.formFooter {
+  display: flex;
+  gap: 8px;
+  margin-top: 24px;
+  button {
+    flex: 1;
+    min-width: 0;
+    text-transform: uppercase;
   }
 }

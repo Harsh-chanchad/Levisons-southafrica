@@ -60,7 +60,7 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
 
   const i18nDetails = useGlobalStore(fpi?.getters?.i18N_DETAILS) || {};
   const locale = i18nDetails?.language?.locale || "en";
-  const countryCode = i18nDetails?.countryCode || "IN";
+  const countryCode = i18nDetails?.countryCode || "ZA";
   const { t } = useGlobalTranslation("translation");
   const {
     icon_color,

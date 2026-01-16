@@ -1,0 +1,474 @@
+import React, { useEffect, useRef } from "react";
+import { IMaskInput } from "react-imask";
+import styles from "./checkout-payment-content.less";
+import Modal from "../../../components/core/modal/modal";
+import SvgWrapper from "../../../components/core/svgWrapper/SvgWrapper";
+// import StickyPayNow from "./sticky-pay-now/sticky-pay-now";
+import { priceFormatCurrencySymbol } from "../../../helper/utils";
+import { useGlobalTranslation } from "fdk-core/utils";
+import StickyPayNow from "./sticky-pay-now";
+// import JuspayCardForm from "./juspay-card-from";
+
+function CardForm({
+  cardNumberRef,
+  handleNewCardNumberChange,
+  cardNumberError,
+  CREDIT_CARD_MASK,
+  nameRef,
+  cardNameError,
+  cardExpiryDate,
+  handleNewCardExpiryChange,
+  cardExpiryError,
+  cvvNumber,
+  keypressCvv,
+  setCvvNumber,
+  showError,
+  cardCVVError,
+  loggedIn,
+  isCardSecure,
+  handleNewCardSaveState,
+  openGuidelinesModal,
+  setOpenGuidelinesModal,
+  payUsingCard,
+  getCurrencySymbol,
+  getTotalValue,
+  cardNumber,
+  handleCardNumberInput,
+  handleCardNumberPaste,
+  validateCardNumber,
+  nameOnCard,
+  handleNameOnCardInput,
+  validateNameOnCard,
+  validateCardExpiryDate,
+  handleCvvNumberInput,
+  validateCvv,
+  isCardValid,
+  cardDetailsData,
+  isTablet,
+  onPriceDetailsClick = () => {},
+  addNewCard,
+  isCvvInfo,
+  handleCvvInfo,
+  validateCardDetails,
+  setCardValidity,
+  resetCardValidationErrors,
+  paymentResponse,
+  paymentOption,
+  isJuspayEnabled,
+  enableLinkPaymentOption,
+  handleShowFailedMessage,
+  cardDetails,
+  selectMop,
+  setIsJuspayCouponApplied,
+  isPaymentLoading = false,
+  loader = <div></div>,
+}) {
+  const { t } = useGlobalTranslation("translation");
+  const isFormatterSet = useRef(false);
+
+  useEffect(() => {
+    if (!isFormatterSet.current) {
+      isFormatterSet.current = true;
+      resetCardValidationErrors();
+      const parentEl = document.getElementById("card-validation");
+      const element = document.getElementById("card-number");
+      if (parentEl && element) {
+        validateCardDetails(parentEl, element, setCardValidity);
+      }
+    }
+  }, []);
+
+  const handleCardNumberKeyPress = (e) => {
+    // Allow control keys (Backspace, Delete, Tab, Arrow keys, etc.)
+    if (e.key.length > 1 || e.ctrlKey || e.metaKey) {
+      return;
+    }
+    // Only allow numeric characters
+    if (!/^[0-9]$/.test(e.key)) {
+      e.preventDefault();
+    }
+  };
+
+  const starPlaceholder = (
+    <>
+      {t("resource.checkout.expiry_date")}
+      <span style={{ color: "red" }}>*</span>
+    </>
+  );
+
+  const CvvInfo = () => {
+    return (
+      <div className={styles.cvvInfoContainer}>
+        <div className={styles.cvvInfo}>
+          {!isTablet && isCvvInfo ? (
+            <SvgWrapper
+              svgSrc="paymentTooltipArrow"
+              className={styles.upArrowMark}
+            />
+          ) : (
+            <span
+              onClick={() => handleCvvInfo(false)}
+              className={styles.crossMobile}
+            >
+              {" "}
+              <SvgWrapper svgSrc="closeBold" />{" "}
+            </span>
+          )}
+          {cardDetailsData &&
+            (!cardDetailsData.card_brand ||
+              (cardDetailsData.card_brand &&
+                cardDetailsData.card_brand !== "American Express")) && (
+              <div className={styles.type}>
+                <p className={styles.title}>
+                  {t("resource.checkout.what_is_cvv_number")}
+                </p>
+                <p className={styles.desc}>
+                  {t("resource.checkout.cvv_description")}
+                </p>
+                <div className={styles.cvImage}>
+                  <SvgWrapper svgSrc="non-amex-card-cvv" />
+                </div>
+              </div>
+            )}
+          {cardDetailsData &&
+            (!cardDetailsData.card_brand ||
+              (cardDetailsData.card_brand &&
+                cardDetailsData.card_brand === "American Express")) && (
+              <div className={styles.type}>
+                <p className={styles.title}>
+                  {t("resource.checkout.have_american_express_card")}
+                </p>
+                <p className={styles.desc}>
+                  {t("resource.checkout.amex_cvv_description")}
+                </p>
+                <div className={styles.cvImage}>
+                  <SvgWrapper svgSrc="amex-card-cvv" />
+                </div>
+              </div>
+            )}
+        </div>
+      </div>
+    );
+  };
+
+  //   if (isJuspayEnabled()) {
+  //     return (
+  //       <JuspayCardForm
+  //         paymentResponse={paymentResponse}
+  //         paymentOption={paymentOption}
+  //         getCurrencySymbol={getCurrencySymbol}
+  //         getTotalValue={getTotalValue}
+  //         loggedIn={loggedIn}
+  //         setOpenGuidelinesModal={setOpenGuidelinesModal}
+  //         openGuidelinesModal={openGuidelinesModal}
+  //         onPriceDetailsClick={onPriceDetailsClick}
+  //         handleShowFailedMessage={handleShowFailedMessage}
+  //         cardDetails={cardDetails}
+  //         selectMop={selectMop}
+  //         setIsJuspayCouponApplied={setIsJuspayCouponApplied}
+  //       />
+  //     );
+  //   }
+
+  return (
+    <>
+      {/* Card Brand Logos and Required Fields Notice */}
+      <div className="pb-2">
+        <div className="flex items-center gap-2 mb-3">
+          <SvgWrapper svgSrc="visa" className="h-5" />
+          <SvgWrapper svgSrc="mastercard" className="h-5" />
+          <SvgWrapper svgSrc="amex" className="h-5" />
+          <SvgWrapper svgSrc="discover" className="h-5" />
+        </div>
+        <p className="text-[14px] text-[#666666] leading-[1.4]">
+          All fields are required unless marked otherwise.
+        </p>
+      </div>
+
+      <div
+        className={`${styles.newCard} ${enableLinkPaymentOption && loggedIn ? styles.addPaddingBottom : ""}`}
+        id="card-validation"
+      >
+        {/* <div className={`${styles.cardInputWrapper} ${styles.cardNumberBox}`}>
+          <input
+            type="text"
+            inputMode="numeric"
+            placeholder="1234 5678 9012 3456"
+            className={`${cardNumberError ? styles.error : ""} ${styles.cardNumber}`}
+            id="card-number"
+            onChange={handleCardNumberInput}
+            onKeyPress={handleCardNumberKeyPress}
+            onPaste={handleCardNumberPaste}
+            onBlur={validateCardNumber}
+            value={cardNumber}
+            dir="ltr"
+            autoComplete="cc-number"
+            style={{ borderTopLeftRadius: "8px", borderTopRightRadius: "8px" }}
+          />
+          {(cardNumber || cardNumberError) && (
+            <span
+              className={`${styles.inputName} ${cardNumberError ? styles.errorInputName : ""}`}
+            >
+              {t("resource.checkout.card_number")}
+              <span className={styles.required}>*</span>
+            </span>
+          )}
+          {cardDetailsData && cardDetailsData.logo && (
+            <img
+              src={cardDetailsData.logo}
+              alt={
+                cardDetailsData?.name ||
+                t("resource.checkout.card_network_logo")
+              }
+              className={`${styles.cardNetwork} ${cardNumberError ? styles.iconPositionOnError : ""}`}
+            />
+          )}
+          {cardNumberError && (
+            <div className={`${styles.formError}`}>{cardNumberError}</div>
+          )}
+        </div> */}
+        <div className={styles.cardInputWrapper}>
+          <input
+            maxLength="20"
+            type="text"
+            placeholder="Name on Card*"
+            className={`${cardNameError ? styles.error : ""} ${styles.cardName}`}
+            ref={nameRef}
+            contentEditable="true"
+            value={nameOnCard}
+            onChange={handleNameOnCardInput}
+            onBlur={validateNameOnCard}
+          />
+          {(nameOnCard || cardNameError) && (
+            <span
+              className={`${styles.inputName} ${cardNameError ? styles.errorInputName : ""}`}
+            >
+              {t("resource.checkout.name_on_card")}
+              <span className={styles.required}>*</span>
+            </span>
+          )}
+          {cardNameError && (
+            <div className={styles.formError}>{cardNameError}</div>
+          )}
+        </div>
+        <div
+          className={`${styles.cardDateCvvWrapper} ${!loggedIn ? styles.marginBottom : ""}`}
+        >
+          <div className={styles.cardInputWrapper}>
+            <IMaskInput
+              value={cardExpiryDate}
+              onAccept={handleNewCardExpiryChange}
+              mask="MM{/}YY"
+              blocks={{
+                MM: {
+                  mask: IMask.MaskedRange,
+                  from: 1,
+                  to: 12,
+                },
+                YY: {
+                  mask: IMask.MaskedRange,
+                  from: 0,
+                  to: 99,
+                },
+              }}
+              unmask={true}
+              definitions={{
+                "/": {
+                  mask: "/",
+                },
+              }}
+              placeholder="MM/YY"
+              className={`${cardExpiryError ? styles.error : ""} ${styles.cardExpiry}`}
+              onBlur={validateCardExpiryDate}
+              style={{
+                borderBottomLeftRadius: "8px",
+                borderTopLeftRadius: "0",
+                borderTopRightRadius: "0",
+                borderTop: "none",
+                borderRight: "none",
+              }}
+            />
+            {(cardExpiryDate || cardExpiryError) && (
+              <span
+                className={`${styles.inputName} ${cardExpiryError ? styles.errorInputName : ""}`}
+              >
+                {t("resource.checkout.expiry_date")}
+                <span className={styles.required}>*</span>
+              </span>
+            )}
+            {cardExpiryError && (
+              <div className={styles.formError}>{cardExpiryError}</div>
+            )}
+          </div>
+          <div className={styles.cardInputWrapper} dir="ltr">
+            <input
+              value={cvvNumber}
+              type="password"
+              onKeyPress={keypressCvv}
+              maxLength="4"
+              placeholder="3 digits"
+              className={`${cardCVVError ? styles.error : ""} ${styles.cardCvv}`}
+              onChange={handleCvvNumberInput}
+              onBlur={validateCvv}
+              style={{
+                borderBottomRightRadius: "8px",
+                borderTopRightRadius: "0",
+                borderTopLeftRadius: "0",
+                borderTop: "none",
+                // borderLeft: "none",
+              }}
+            />
+            <div
+              className={`${styles.cvvContainer} ${styles.cvv} ${cardCVVError || cardExpiryError ? styles.iconPositionOnError : ""}`}
+              onMouseEnter={() => {
+                if (!isTablet) {
+                  handleCvvInfo(true);
+                }
+              }}
+              onMouseLeave={() => {
+                if (!isTablet) {
+                  handleCvvInfo(false);
+                }
+              }}
+            >
+              <SvgWrapper
+                svgSrc="cvv"
+                className={`${styles.cvv}`}
+                onClick={() => handleCvvInfo(true)}
+              />
+              {!isTablet && isCvvInfo && <CvvInfo />}
+            </div>
+            {(cvvNumber || cardCVVError) && (
+              <span
+                className={`${styles.inputName} ${cardCVVError ? styles.errorInputName : ""}`}
+              >
+                {t("resource.checkout.cvv")}
+                <span className={styles.required}>*</span>
+              </span>
+            )}
+            {cardCVVError && (
+              <div className={styles.formError}>{cardCVVError}</div>
+            )}
+          </div>
+        </div>
+        {/* Save for Next Payment Checkbox - Figma Design */}
+        {loggedIn && !enableLinkPaymentOption && (
+          <div className="flex items-start gap-3 my-4">
+            <input
+              type="checkbox"
+              id="save-card"
+              checked={isCardSecure}
+              onChange={handleNewCardSaveState}
+              className="w-5 h-5 mt-0.5 accent-black cursor-pointer flex-shrink-0 rounded-[6px]"
+            />
+            <label
+              htmlFor="save-card"
+              className="text-[14px] text-black cursor-pointer"
+            >
+              Save for my next payment
+            </label>
+          </div>
+        )}
+
+        {/* Billing Address Same as Shipping Checkbox - Figma Design */}
+        <div className="flex items-start gap-3">
+          <input
+            type="checkbox"
+            id="billing-same"
+            defaultChecked={true}
+            className="w-5 h-5 mt-0.5 accent-black cursor-pointer flex-shrink-0 rounded-[6px]"
+          />
+          <label
+            htmlFor="billing-same"
+            className="text-[14px] text-black cursor-pointer"
+          >
+            Billing Address Same as Shipping
+          </label>
+        </div>
+
+        {/* Hidden RBI Guidelines Modal */}
+        {loggedIn && !enableLinkPaymentOption && (
+          <div style={{ display: "none" }}>
+            <span className={styles.infoIcon}>
+              <SvgWrapper
+                onClick={() => {
+                  setOpenGuidelinesModal(true);
+                }}
+                svgSrc="info-grey"
+              />
+            </span>
+            <Modal
+              isOpen={openGuidelinesModal}
+              containerClassName={styles.rbiGuidelinesModal}
+              closeDialog={() => {
+                setOpenGuidelinesModal(false);
+              }}
+              title={(() => {
+                return (
+                  <div style={{ display: "flex", padding: "8px" }}>
+                    <SvgWrapper svgSrc="card-payment" />
+                    <span
+                      style={{ paddingInlineStart: "8px", fontSize: "14px" }}
+                    >
+                      {t("resource.checkout.improve_your_card_security")}
+                    </span>
+                  </div>
+                );
+              })()}
+            >
+              <div className={styles.rbiGuidelinesContent}>
+                <ul>
+                  <li className="fontBody">
+                    {t("resource.checkout.card_consent_request_1")}
+                  </li>
+                  <li className="fontBody">
+                    {t("resource.checkout.card_consent_request_2")}
+                  </li>
+                </ul>
+              </div>
+            </Modal>
+          </div>
+        )}
+      </div>
+      {/* <div>
+        {!addNewCard && isTablet ? (
+          <StickyPayNow
+            customClassName={styles.visibleOnTab}
+            disabled={!isCardValid()}
+            value={priceFormatCurrencySymbol(
+              getCurrencySymbol,
+              getTotalValue()
+            )}
+            enableLinkPaymentOption={enableLinkPaymentOption}
+            onPriceDetailsClick={onPriceDetailsClick}
+            proceedToPay={() => payUsingCard()}
+            loader={loader}
+            isPaymentLoading={isPaymentLoading}
+          />
+        ) : (
+          <button
+            className={styles.saveNewCard}
+            onClick={() => payUsingCard()}
+            disabled={!isCardValid() || isPaymentLoading}
+          >
+            {!isPaymentLoading ? (
+              <>
+                {t("resource.common.pay_caps")}{" "}
+                {priceFormatCurrencySymbol(getCurrencySymbol, getTotalValue())}
+              </>
+            ) : (
+              loader
+            )}
+          </button>
+        )}
+      </div> */}
+      {isCvvInfo && isTablet && (
+        <Modal isOpen={isCvvInfo} hideHeader={true}>
+          <CvvInfo />
+        </Modal>
+      )}
+    </>
+  );
+}
+
+export default CardForm;

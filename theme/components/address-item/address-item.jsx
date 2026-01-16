@@ -61,7 +61,7 @@ const AddressType = {
   landmark: "",
   city: "",
   area_code: "",
-  country_phone_code: "91",
+  country_phone_code: "27",
   phone: "",
   name: "",
   address_type: "",

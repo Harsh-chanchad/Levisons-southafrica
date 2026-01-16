@@ -15,7 +15,6 @@ import wishlistPlp from "../assets/images/wishlist-plp.svg";
 import scrollTop from "../assets/images/scroll-top.svg";
 import TruckSvg from "../assets/images/truck.svg";
 import ItemCloseSvg from "../assets/images/item-close.svg";
-import close from "../assets/images/close.svg";
 import IncreaseSvg from "../assets/images/increase.svg";
 import DecreaseSvg from "../assets/images/decrease.svg";
 import CelebrationSvg from "../assets/images/celebration.svg";
@@ -24,7 +23,6 @@ import twoNumber from "../assets/images/two-number.svg";
 import threeNumber from "../assets/images/three-number.svg";
 import radioSelected from "../assets/images/radio-selected.svg";
 import radio from "../assets/images/radio.svg";
-import checkmark from "../assets/images/checkmark.svg";
 import checkmarkXs from "../assets/images/checkmark-xs.svg";
 import appliedcoupon from "../assets/images/applied-coupon-small.svg";
 import appliedPromo from "../assets/images/applied-promo.svg";
@@ -109,7 +107,6 @@ import SocailLinkedin from "../assets/images/socail-linkedin.svg";
 import SocailYoutube from "../assets/images/socail-youtube.svg";
 import SocailPinterest from "../assets/images/socail-pinterest.svg";
 import upi from "../assets/images/upi.svg";
-import VideoPlay from "../assets/images/video-play.svg";
 import wallet from "../assets/images/wallet.svg";
 import Delivery from "../assets/images/delivery.svg";
 import gpay from "../assets/images/gpay.svg";
@@ -143,9 +140,69 @@ import DeliveryTimeGlobeAirplaneIcon from "../assets/images/delivery-time-globe-
 import PaymentMethodsPriceTagIcon from "../assets/images/payment-methods-price-tag.svg";
 import eyeIcon from "../assets/images/eyeButton.svg";
 import rightArrowWhite from "../assets/images/right-arrow-white.svg";
-import ReturnIcon from "../assets/images/Frame.svg";
-import ShipIcon from "../assets/images/ship.svg";
+import ArrowRightThick from "../assets/images/icon_arrow_right_thick.svg";
+import ArrowLeftThick from "../assets/images/icon_arrow_left_thick.svg";
+import Close from "../assets/images/icon_close.svg";
+import PointerRight from "../assets/images/icon_showmore.svg";
 import SlideArrowRight from "../assets/images/slide-arrow-right.svg";
+import SlideArrowLeft from "../assets/images/slide-arrow-left.svg";
+import Account from "../assets/images/icons/Account.svg";
+import Bag from "../assets/images/icons/Bag.svg";
+import MobileBag from "../assets/images/icons/mobile-bag.svg";
+import MenuSearch from "../assets/images/icons/menu-search.svg";
+import Facebook from "../assets/images/icons/Facebook.svg";
+import Favorite from "../assets/images/icons/Favorite.svg";
+import FavoriteAdded from "../assets/images/icons/Favorite-added.svg";
+import FavoriteAddedRed from "../assets/images/icons/Favorite-added-red.svg";
+import Success from "../assets/images/icons/success.svg";
+import Warning from "../assets/images/icons/warning.svg";
+import Instagram from "../assets/images/icons/Instagram.svg";
+import Location from "../assets/images/icons/Location.svg";
+import Search from "../assets/images/icons/Search.svg";
+import Tiktok from "../assets/images/icons/Tiktok.svg";
+import Twitter from "../assets/images/icons/Twitter.svg";
+import Youtube from "../assets/images/icons/Youtube.svg";
+import RightChevron from "../assets/images/icons/RightChevron.svg";
+import Filter from "../assets/images/icons/Filter.svg";
+import Cross from "../assets/images/cross.svg";
+import CrossSmall from "../assets/images/icons/cross-small.svg";
+import checkmark from "../assets/images/checkmark.svg";
+import RangeSliderDot from "../assets/images/icons/range-slider-dot.svg";
+import AddToBag from "../assets/images/icons/add-to-bag.svg";
+import StickArrowLeft from "../assets/images/icons/stick-arrow-left.svg";
+import StickArrowRight from "../assets/images/icons/stick-arrow-right.svg";
+import SmallArrowRight from "../assets/images/icons/small-arrow-right.svg";
+import CurvedArrowRight from "../assets/images/icons/curved-arrow-right.svg";
+import FreeShipping from "../assets/images/icons/free-shipping.svg";
+import Store from "../assets/images/icons/store.svg";
+import SoftLeftArrow from "../assets/images/icons/soft-left-arrow.svg";
+import VideoUnmute from "../assets/images/icons/video-unmute.svg";
+import VideoMute from "../assets/images/icons/video-mute.svg";
+import VideoPlay from "../assets/images/icons/video-play.svg";
+import VideoPause from "../assets/images/icons/video-pause.svg";
+import Pinterest from "../assets/images/icons/pinterest.svg";
+import Gmail from "../assets/images/icons/gmail.svg";
+import CopyLink from "../assets/images/icons/link.svg";
+import WhatsappShare from "../assets/images/wattsapp-share.svg";
+import ShippingIcon from "../assets/images/free shipping.svg";
+import warrantyIcon from "../assets/images/warranty.svg";
+import ReturnIcon from "../assets/images/frame.svg";
+import ShipIcon from "../assets/images/ship.svg";
+import ProfileUser from "../assets/images/icon-profile-large.svg";
+import LargeLeftArrow from "../assets/images/icons/large-left-arrow.svg";
+import Radio from "../assets/images/radio.svg";
+import RadioSelected from "../assets/images/radio-selected.svg";
+import InfoRectangle from "../assets/images/icons/info-rectangle.svg";
+import CheckmarkFilled from "../assets/images/icons/circle-checkmark-filled.svg";
+import CheckmarkOutlined from "../assets/images/icons/circle-checkmark-outline.svg";
+import FavoriteLarge from "../assets/images/icons/favorite-large.svg";
+import AccountLarge from "../assets/images/icons/account-large.svg";
+import OrderLarge from "../assets/images/icons/order-large.svg";
+import LocationLarge from "../assets/images/icons/location-large.svg";
+import EmailLarge from "../assets/images/icons/email-large.svg";
+import PhoneLarge from "../assets/images/icons/phone-large.svg";
+import OrderMedium from "../assets/images/icons/order-medium.svg";
+import ContactUsMedium from "../assets/images/icons/contact-us-medium.svg";
 import PromotionIcon from "../assets/images/icon-apply-promo-filled.svg";
 
 export const svgTitleComponentsMappings = {
@@ -188,14 +245,12 @@ export const svgTitleComponentsMappings = {
   celebration: CelebrationSvg,
   "radio-selected": radioSelected,
   radio,
-  checkmark,
   "checkmark-xs": checkmarkXs,
   "applied-coupon-small": appliedcoupon,
   "applied-promo": appliedPromo,
   "shipping-logo": shippinglogo,
   "cross-bold": crossbold,
   back,
-  close,
   replay,
   mute,
   unmute,
@@ -299,4 +354,71 @@ export const svgTitleComponentsMappings = {
   "payment-methods-price-tag": PaymentMethodsPriceTagIcon,
   "eye-button-icon": eyeIcon,
   "right-arrow-white": rightArrowWhite,
+  "arrow-right-thick": ArrowRightThick,
+  "profile-user": ProfileUser,
+  "info-icon": infoIcon,
+  "promo-icon": PromotionIcon,
+  "arrow-left-thick": ArrowLeftThick,
+  "slide-arrow-left": SlideArrowLeft,
+  "shipping-icon": ShippingIcon,
+  "ship-icon": ShipIcon,
+  "warranty-icon": warrantyIcon,
+  "return-icon": ReturnIcon,
+  "close": Close,
+  "pointer-right": PointerRight,
+  account: Account,
+  bag: Bag,
+  "mobile-bag": MobileBag,
+  "menu-search": MenuSearch,
+  facebook: Facebook,
+  favorite: Favorite,
+  "favorite-added": FavoriteAdded,
+  "Favorite-added-red": FavoriteAddedRed,
+  success: Success,
+  warning: Warning,
+  instagram: Instagram,
+  location: Location,
+  search: Search,
+  tiktok: Tiktok,
+  twitter: Twitter,
+  youtube: Youtube,
+  "right-chevron": RightChevron,
+  filter: Filter,
+  cross: Cross,
+  "arrow-down": ArrowDown,
+  "checkbox-selected": checkboxSelected,
+  checkbox,
+  checkmark,
+  "range-slider-dot": RangeSliderDot,
+  "add-to-bag": AddToBag,
+  "stick-arrow-left": StickArrowLeft,
+  "stick-arrow-right": StickArrowRight,
+  "curved-arrow-right": CurvedArrowRight,
+  "free-shipping": FreeShipping,
+  store: Store,
+  "small-arrow-right": SmallArrowRight,
+  "soft-left-arrow": SoftLeftArrow,
+  "large-left-arrow": LargeLeftArrow,
+  "video-unmute": VideoUnmute,
+  "video-mute": VideoMute,
+  "video-pause": VideoPause,
+  pinterest: Pinterest,
+  mail: Gmail,
+  gmail: Gmail,
+  "copy-link": CopyLink,
+  whatsapp: WhatsappShare,
+  "cross-small": CrossSmall,
+  regular: Radio,
+  returnRadioSelected: RadioSelected,
+  "info-rectangle": InfoRectangle,
+  "circle-checkmark-filled": CheckmarkFilled,
+  "circle-checkmark-outlined": CheckmarkOutlined,
+  "favorite-large": FavoriteLarge,
+  "account-large": AccountLarge,
+  "order-large": OrderLarge,
+  "location-large": LocationLarge,
+  "email-large": EmailLarge,
+  "phone-large": PhoneLarge,
+  "order-medium": OrderMedium,
+  "contact-us-medium": ContactUsMedium,
 };

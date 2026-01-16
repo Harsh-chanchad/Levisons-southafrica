@@ -113,7 +113,6 @@ function Coupon({
   useEffect(() => {
     const subscription = watch((value, { name }) => {
       if (name === "couponInput" && errors?.root) {
-        console.log("clear");
         clearErrors("root");
       }
     });
@@ -123,12 +122,12 @@ function Coupon({
   return (
     <>
       <div
-        className={`${styles.couponBoxContainer} ${isCheckout ? "bg-[#fff] tablet:!p-6 rounded-lg !p-3" : "bg-[#F7F7F7] px-3 py-6"}`}
+        className={`${styles.couponBoxContainer} ${isCheckout ? "tablet:!p-6 bg-[#fff] rounded-lg !p-3" : "bg-[#f7f7f7] px-3 py-6"}`}
       >
         {/* Title with Arrow */}
         <div className={`flex items-center justify-between mb-4`}>
           <p
-            className={`${styles.couponBoxTitle} flex items-center gap-2`}
+            className={`${isCheckout ? "product-heading-2" : "text-[16px] font-bold"} text-black flex items-center gap-2`}
           >
             <SvgWrapper svgSrc="promo-icon" />
             {"Apply Coupons"}
@@ -304,7 +303,7 @@ function Coupon({
           </div>
         </div>
       </Modal>
-      
+
       {/* Success Modal */}
       <CouponSuccessModal
         isOpen={isCouponSuccessModalOpen}

@@ -344,7 +344,7 @@ const useProductListing = ({ fpi, props }) => {
       fetch(url, {
         headers: {
           "x-location-detail": JSON.stringify({
-            country_iso_code: i18nDetails?.countryCode || "IN",
+            country_iso_code: i18nDetails?.countryCode || "ZA",
           }),
           "x-currency-code":
             i18nDetails?.currency?.code || defaultCurrency?.code,

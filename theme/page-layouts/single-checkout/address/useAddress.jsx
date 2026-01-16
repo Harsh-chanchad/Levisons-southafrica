@@ -221,6 +221,11 @@ const useAddress = (setShowShipment, setShowPayment, fpi) => {
     }
     obj.country_phone_code = `+${obj.phone.countryCode}`;
     obj.phone = obj.phone.mobile;
+    // Remove invalid fields that are not part of Address2Input
+    delete obj?.email_consent;
+    delete obj?.custom_json;
+    delete obj?.otherAddressType;
+    delete obj?.__typename;
     setAddressLoader(true);
     const payload = {
       address2Input: {
@@ -288,6 +293,7 @@ const useAddress = (setShowShipment, setShowPayment, fpi) => {
     const add = obj;
     delete add?.custom_json;
     delete add?.otherAddressType;
+    delete add?.email_consent;
     /* eslint-disable no-underscore-dangle */
     delete add?.__typename;
 
@@ -368,6 +374,53 @@ const useAddress = (setShowShipment, setShowPayment, fpi) => {
       });
   };
 
+  const setAddressAsDefault = (addressItem) => {
+    const add = { ...addressItem };
+    delete add?.custom_json;
+    delete add?.otherAddressType;
+    delete add?.__typename;
+    delete add?.id;
+    delete add?.email_consent;
+    delete add?.sms_consent;
+    delete add?.created_by_user_id;
+    delete add?.user_id;
+    if (add?.area === null) delete add.area;
+    if (add?.google_map_point === null) delete add.google_map_point;
+    if (add?.meta === null) delete add.meta;
+    if (add?.geo_location === null) delete add.geo_location;
+    if (add?.is_active === null) delete add.is_active;
+
+    add.is_default_address = true;
+
+    fpi
+      .executeGQL(
+        `mutation UpdateAddress($address2Input: Address2Input, $id: String) {
+          updateAddress(address2Input: $address2Input, id: $id) {
+            id
+            is_default_address
+            success
+          }
+        }`,
+        { id: addressItem.id, address2Input: add }
+      )
+      .then((res) => {
+        if (res?.data?.updateAddress?.success) {
+          showSnackbar(
+            t("resource.common.address.address_update_success"),
+            "success"
+          );
+          fpi.executeGQL(CHECKOUT_LANDING, { includeBreakup: true, buyNow });
+        } else {
+          showSnackbar(
+            res?.errors?.[0]?.message ||
+              t("resource.common.address.address_update_failure"),
+            "error"
+          );
+        }
+      });
+  };
+
+
   const updateQuery = (key, value) => {
     const queryParamKey = key; // Replace with your desired query parameter key
     const queryParamValue = value; // Replace with your desired query parameter value
@@ -385,7 +438,7 @@ const useAddress = (setShowShipment, setShowPayment, fpi) => {
 
     const updatedSearch = searchParameter.toString();
     navigate(`${location.pathname}?${updatedSearch}`);
-  };
+  };  
 
   const selectAddress = (id = "", addresses) => {
     const addressList = addresses?.length > 0 ? addresses : allAddresses;
@@ -539,6 +592,7 @@ const useAddress = (setShowShipment, setShowPayment, fpi) => {
     setIssNewAddress,
     resetAddressState,
     editAddress,
+    setAddressAsDefault,
     addAddress,
     removeAddress,
     updateAddress,

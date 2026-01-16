@@ -7,7 +7,7 @@ import ForcedLtr from "../../../../components/forced-ltr/forced-ltr";
 
 function LoginOtp({
   mobileInfo = {
-    countryCode: "91",
+    countryCode: "27",
     mobile: "",
     isValidNumber: false,
   },

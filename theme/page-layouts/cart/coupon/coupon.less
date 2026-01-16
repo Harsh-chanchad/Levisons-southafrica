@@ -1,17 +1,17 @@
 @import "../../../styles/main.less";
 
 .couponBoxContainer {
-  background: #f7f7f7;
-  padding: 1.5rem 0.75rem 1rem;
-  margin-bottom: 0.5rem;
-  min-width: 342px;
+// background: #f7f7f7;
+// padding: 1.5rem .75rem 1rem;
+margin-bottom: .5rem;
+min-width: 342px;
   @media @desktop {
     // border-radius: 8px;
   }
   @media @tablet-range {
     padding: 16px;
   }
-  //   border: 1px solid @DividerStokes;
+//   border: 1px solid @DividerStokes;
   @media @tablet {
     min-width: 100%;
     padding: 16px;
@@ -152,8 +152,6 @@
         }
       }
       .checkBtn {
-        // border: 1px solid @ButtonPrimary;
-        // border-radius: @ButtonRadius;
         border: 1px solid @ButtonPrimary;
         border-radius: @ButtonRadius;
         background: @ButtonPrimary;
@@ -165,15 +163,15 @@
         cursor: pointer;
         white-space: nowrap;
         transition: opacity 0.2s;
-      }
 
-      &:hover:not(:disabled) {
-        opacity: 0.9;
-      }
+        &:hover:not(:disabled) {
+          opacity: 0.9;
+        }
 
-      &:disabled {
-        opacity: 0.5;
-        cursor: not-allowed;
+        &:disabled {
+          opacity: 0.5;
+          cursor: not-allowed;
+        }
       }
     }
     .couponListTitle {

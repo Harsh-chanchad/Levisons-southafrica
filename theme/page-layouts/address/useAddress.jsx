@@ -84,9 +84,16 @@ const useAddress = (fpi, pageName) => {
   };
 
   const addAddress = (obj) => {
+    // Remove invalid fields that are not part of Address2Input
+    const cleanedObj = { ...obj };
+    delete cleanedObj?.email_consent;
+    delete cleanedObj?.custom_json;
+    delete cleanedObj?.otherAddressType;
+    delete cleanedObj?.__typename;
+    
     const payload = {
       address2Input: {
-        ...obj,
+        ...cleanedObj,
       },
     };
     return fpi.executeGQL(ADD_ADDRESS, payload);
@@ -96,6 +103,7 @@ const useAddress = (fpi, pageName) => {
     const add = data;
     delete add?.custom_json;
     delete add?.otherAddressType;
+    delete add?.email_consent;
     /* eslint-disable no-underscore-dangle */
     delete add?.__typename;
     const payload = {

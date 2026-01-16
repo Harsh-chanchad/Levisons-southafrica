@@ -65,7 +65,7 @@ function SizeGuide({ isOpen, productMeta, onCloseDialog }) {
       return finalVal;
     }
 
-    if (previewSelectedMetric === "in" && touched) {
+    if (previewSelectedMetric === "za" && touched) {
       let finalVal = "";
       val = val.split("-");
       for (let i = 0; i < val.length; i += 1) {

@@ -340,7 +340,7 @@ export function Component({ globalConfig = {}, blocks }) {
                         <ChipItem
                           key={`${singleItemDetails?.key}_${singleItemDetails?.article?.store?.uid}_${singleItemDetails?.article?.item_index}`}
                           isCartUpdating={isCartUpdating}
-                          isDeliveryPromise={true}
+                          isDeliveryPromise={false}
                           isSoldBy={true}
                           singleItemDetails={singleItemDetails}
                           // productImage={productImage}
@@ -478,27 +478,27 @@ export function Component({ globalConfig = {}, blocks }) {
                 // case "comment":
                 //   return <Comment key={key} {...cartComment} />;
 
-                case "gst_card":
-                  return (
-                    <React.Fragment key={key}>
-                      {isLoading ? (
-                        <Skeleton
-                          className={styles.gstCardLoader}
-                          height="100%"
-                        />
-                      ) : (
-                        <>
-                          {isGstInput && (
-                            <GstCard
-                              {...cartGst}
-                              currencySymbol={currencySymbol}
-                              key={cartData}
-                            />
-                          )}
-                        </>
-                      )}
-                    </React.Fragment>
-                  );
+                // case "gst_card":
+                //   return (
+                //     <React.Fragment key={key}>
+                //       {isLoading ? (
+                //         <Skeleton
+                //           className={styles.gstCardLoader}
+                //           height="100%"
+                //         />
+                //       ) : (
+                //         <>
+                //           {isGstInput && (
+                //             <GstCard
+                //               {...cartGst}
+                //               currencySymbol={currencySymbol}
+                //               key={cartData}
+                //             />
+                //           )}
+                //         </>
+                //       )}
+                //     </React.Fragment>
+                //   );
 
                 case "price_breakup":
                   return (

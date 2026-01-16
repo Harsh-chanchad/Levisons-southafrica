@@ -51,17 +51,17 @@ export const useAddressFormSchema = ({
 
   const handleFieldChange =
     ({ next, slug }) =>
-      (_, { setValue, getValues }) => {
-        if (!next) return;
-        const key = next === "pincode" ? "area_code" : next;
-        resetNextFieldRecursively(next, setValue);
-        getLocalityValues(
-          next,
-          key,
-          createLocalitiesPayload(slug, addressFieldsMap, getValues())
-        );
-        setDisableField((prev) => ({ ...prev, [key]: false }));
-      };
+    (_, { setValue, getValues }) => {
+      if (!next) return;
+      const key = next === "pincode" ? "area_code" : next;
+      resetNextFieldRecursively(next, setValue);
+      getLocalityValues(
+        next,
+        key,
+        createLocalitiesPayload(slug, addressFieldsMap, getValues())
+      );
+      setDisableField((prev) => ({ ...prev, [key]: false }));
+    };
 
   const getLocality = (posttype, postcode) => {
     return fpi
@@ -111,22 +111,10 @@ export const useAddressFormSchema = ({
   };
 
   const handlePinChange = async (value, { setValue, setError, trigger }) => {
-    // Allow validation when pincode length is >= 4 and < 6
-    // This provides better UX by allowing API call before user completes 6 digits
-    const pincodeLength = value?.display_name?.length || value?.length || 0;
+    const isPinValid = await trigger("area_code");
 
-    if (pincodeLength < 4 || pincodeLength >= 6) {
-      // If less than 4 digits, don't validate yet
-      // If 6 or more digits, use the standard validation
-      if (pincodeLength >= 6) {
-        const isPinValid = await trigger("area_code");
-        if (!isPinValid) {
-          return;
-        }
-      } else {
-        // Less than 4 digits, don't proceed with validation
-        return;
-      }
+    if (!isPinValid) {
+      return;
     }
 
     const validatePin = async () => {
@@ -164,7 +152,7 @@ export const useAddressFormSchema = ({
     if (
       isServiceability &&
       isCheckoutMap &&
-      countryIso === "IN" &&
+      countryIso === "ZA" &&
       ["pincode", "state", "city"].includes(slug)
     ) {
       return;
@@ -184,7 +172,7 @@ export const useAddressFormSchema = ({
       disabled: addressItem?.[key]
         ? !addressItem[key]
         : locationDetails?.country_iso_code === countryIso &&
-          locationDetails?.[slug]
+            locationDetails?.[slug]
           ? !locationDetails?.[slug]
           : !!prev,
       readOnly: !edit,
@@ -194,7 +182,7 @@ export const useAddressFormSchema = ({
     }
     if (slug === "phone") {
       formField.countryCode = countryCode?.replace("+", "");
-      formField.countryIso = countryIso?.toLowerCase();
+      // formField.countryIso = countryIso?.toLowerCase();
     }
     if (type === "list") {
       if (!prev || !!addressItem?.[key] || isFieldAvailable({ key })) {
@@ -245,7 +233,7 @@ export const useAddressFormSchema = ({
           });
         }
       });
-    } catch (error) { }
+    } catch (error) {}
   };
 
   const renderTemplate = (template) => {
@@ -321,7 +309,7 @@ export const useAddressFormSchema = ({
   const formSchema = useMemo(() => {
     if (!dropdownData) return formFields;
 
-    return formFields?.map((group) => ({
+    const updatedFormFields = formFields?.map((group) => ({
       ...group,
       fields: group.fields.map((field) => {
         const updatedField = {
@@ -334,6 +322,65 @@ export const useAddressFormSchema = ({
         return updatedField;
       }),
     }));
+
+    // Add firstName and lastName fields after email field
+    if (updatedFormFields && updatedFormFields.length > 0) {
+      // Find the group containing email field
+      const emailGroupIndex = updatedFormFields.findIndex((group) =>
+        group.fields?.some((field) => field.key === "email")
+      );
+
+      if (emailGroupIndex !== -1) {
+        // Insert firstName and lastName group after email group
+        const nameGroup = {
+          group: "nameGroup",
+          groupLabel: "Name",
+          fields: [
+            {
+              key: "firstName",
+              display: "First Name",
+              type: "text",
+              required: true,
+              fullWidth: false,
+              validation: {
+                required: "First name is required",
+                pattern: {
+                  value: /^[A-Za-z\s]+$/,
+                  message: "First name can only contain letters",
+                },
+                maxLength: {
+                  value: 25,
+                  message: "First name cannot exceed 25 characters",
+                },
+              },
+            },
+            {
+              key: "lastName",
+              display: "Last Name",
+              type: "text",
+              required: true,
+              fullWidth: false,
+              validation: {
+                required: "Last name is required",
+                pattern: {
+                  value: /^[A-Za-z\s]+$/,
+                  message: "Last name can only contain letters",
+                },
+                maxLength: {
+                  value: 25,
+                  message: "Last name cannot exceed 25 characters",
+                },
+              },
+            },
+          ],
+        };
+
+        // Insert name group after email group
+        updatedFormFields.splice(emailGroupIndex + 1, 0, nameGroup);
+      }
+    }
+
+    return updatedFormFields;
   }, [formFields, dropdownData, disableField]);
 
   const defaultAddressItem = useMemo(() => {
@@ -355,10 +402,10 @@ export const useAddressFormSchema = ({
     defaultAddressItem:
       selectedAddress && !selectedAddress.id
         ? {
-          ...defaultAddressItem,
-          ...selectedAddress,
-          ...(isLoggedIn && { is_default_address: true }),
-        }
+            ...defaultAddressItem,
+            ...selectedAddress,
+            ...(isLoggedIn && { is_default_address: true }),
+          }
         : null,
   };
 };

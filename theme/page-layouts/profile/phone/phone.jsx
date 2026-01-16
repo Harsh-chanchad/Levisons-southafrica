@@ -15,7 +15,7 @@ function Phone({
   sendOtpMobile,
   verifyMobileOtp,
   resendOtp,
-  countryCode = "91",
+  countryCode = "27",
 }) {
   const { t } = useGlobalTranslation("translation");
   const [showAddModal, setShowAddModal] = useState(false);
