@@ -10,17 +10,19 @@
   height: 100%;
   min-height: 75vh;
   .bold {
+    font-family: 'Poppins';
     font-size: 32px;
     line-height: 42px;
     margin: 0 0 32px;
     font-weight: 700;
     letter-spacing: -0.02em;
-    color: @TextHeading;
+    color: #222222;
   }
   .continueShoppingBtn {
+    font-family: 'Poppins';
     display: flex;
     border: 1px solid @ButtonPrimary;
-    color: @ButtonPrimary;
+    color: #424242;
     width: 204px;
     max-width: 484px;
     height: 44px;
@@ -39,13 +41,14 @@
   opacity: 0.4;
 }
 .viewMore {
+  font-family: 'Poppins';
   background-color: #F7F7F7;
   text-align: center;
   padding-inline-end: 30px;
   padding-top: 5px;
   padding-bottom: 16px;
   cursor: pointer;
-  color: @ButtonLink;
+  color: #424242;
 
   @media @mobile {
     padding-inline-end: 0;
@@ -69,13 +72,14 @@
   }
 }
 .showLess {
+  font-family: 'Poppins';
   background-color: #F7F7F7;
   text-align: center;
   padding-inline-end: 30px;
   padding-top: 5px;
   padding-bottom: 16px;
   cursor: pointer;
-  color: @ButtonLink;
+  color: #424242;
 
   @media @mobile {
     padding-inline-end: 0;
@@ -157,9 +161,10 @@
 
 
     .title {
+      font-family: 'Poppins';
       font-size: 18px;
       font-weight: 700;
-      color: @TextHeading;
+      color: #222222;
       flex: 1;
 
       @media @mobile {
@@ -169,11 +174,12 @@
     }
 
     .status {
+      font-family: 'Poppins';
       padding: 4px 12px;
       display: inline-flex;
       font-weight: 500;
       font-size: 12px;
-      color: @SuccessText;
+      color: #424242;
       font-weight: 500;
       line-height: 140%;
       border-radius: 4px;
@@ -186,6 +192,7 @@
     }
 
     .orderDetails {
+      font-family: 'Poppins';
       @media @mobile {
         font-weight: 400;
         font-size: 14px;
@@ -269,8 +276,8 @@
         }
 
         .checkboxInput:checked + .checkboxLabel {
-          background-color: #000000;
-          border-color: #000000;
+          background-color: #B09A49;
+          border-color: #B09A49;
 
           &::after {
             opacity: 1;
@@ -278,10 +285,11 @@
         }
 
         .selectAllText {
+          font-family: 'Poppins';
           cursor: pointer;
           font-size: 16px;
           font-weight: 400;
-          color: #000000;
+          color: #222222;
           margin: 0;
         }
       }
@@ -314,7 +322,9 @@
     }
 
     .accordionTitle {
+      font-family: 'Poppins';
       font-weight: 700;
+      color: #222222;
     }
 
     .downloadInvoiceContainer {
@@ -325,7 +335,8 @@
       justify-content: flex-end;
 
       .downloadInvoiceButton {
-        background-color: #000000;
+        font-family: 'Poppins';
+        background-color: #B0974A;
         color: #FFFFFF;
         padding: 10px 16px;
         font-size: 14px;
@@ -336,7 +347,7 @@
         transition: all 0.2s ease;
 
         &:hover {
-          background-color: #333333;
+          opacity: 0.8;
         }
 
         @media @mobile {
@@ -365,8 +376,10 @@
     }
 
     .boldsm {
+      font-family: 'Poppins';
       font-weight: 700;
       font-size: 18px;
+      color: #222222;
       @media @mobile {
         font-size: 16px;
       }
@@ -464,10 +477,11 @@
       }
 
         .shipmentTitle {
+          font-family: 'Poppins';
           display: flex;
           font-weight: 700;
           font-size: 22px;
-          color: #000000;
+          color: #222222;
           margin-bottom: 20px;
 
           @media @mobile {
@@ -494,10 +508,11 @@
         }
 
         .cancelItemButton {
+          font-family: 'Poppins';
           padding: 8px 16px;
           border: 1px solid #000000;
           background-color: transparent;
-          color: #000000;
+          color: #222222;
           font-weight: 400;
           font-size: 14px;
           cursor: pointer;
@@ -505,7 +520,7 @@
           transition: all 0.2s ease;
 
           &:hover {
-            background-color: #000000;
+            background-color: #B0974A;
             color: #ffffff;
           }
 
@@ -528,7 +543,8 @@
     padding: 16px;
 
     .previewTitle {
-      color: @Mako;
+      font-family: 'Poppins';
+      color: #222222;
       font-weight: 700;
       font-size: 16px;
 
@@ -586,15 +602,16 @@
     }
 
     .btn {
+      font-family: 'Poppins';
       padding: 15px;
       flex: 1;
       max-width: 150px;
       font-weight: 800;
       text-transform: uppercase;
       color: @ButtonSecondary;
-      background-color: @ButtonPrimary;
+      background-color: #B09A49;
       &:hover {
-        background-color: @ButtonPrimaryL1;
+        opacity: 0.8;
         color: @ButtonSecondary;
       }
       @media @mobile {
@@ -602,6 +619,7 @@
       }
     }
     .cancelBtn {
+      font-family: 'Poppins';
       padding: 15px;
       flex: 1;
       max-width: 150px;
@@ -609,10 +627,10 @@
       font-weight: 800;
       text-transform: uppercase;
       background-color: @ButtonSecondary;
-      color: @ButtonPrimary;
+      color: #222222;
       border: 1px solid @ButtonPrimary;
       &:hover {
-        background-color: @ButtonPrimaryL1;
+        background-color: #B09A49;
         color: @ButtonSecondary;
         border: 1px solid @ButtonPrimaryL1;
       }
@@ -626,7 +644,8 @@
   }
 }
 .returnRequest {
-  color: @TextHeading;
+  font-family: 'Poppins';
+  color: #222222;
   font-size: 16px;
   font-style: normal;
   font-weight: 700;
@@ -690,6 +709,7 @@
 }
 
 .mediaModalTitle {
+  font-family: 'Poppins';
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -697,6 +717,7 @@
   margin: 0;
   font-size: 18px;
   font-weight: 600;
+  color: #222222;
   border-bottom: 1px solid @DividerStokes;
   background: @PageBackground;
 
@@ -776,11 +797,12 @@
 }
 
 .modalDescription {
+  font-family: 'Poppins';
   margin-top: 16px;
   padding: 12px 16px;
   background: @PageBackground;
   border-radius: 6px;
-  color: @TextHeading;
+  color: #222222;
   font-size: 14px;
   max-width: 100%;
   word-wrap: break-word;
@@ -798,15 +820,16 @@
 }
 
 .errorMessage {
+  font-family: 'Poppins';
   margin-top: 10px;
-  color: @TextHeading;
+  color: #222222;
   font-size: 14px;
 }
 
 .videoErrorIcon {
   margin-right: 8px;
   vertical-align: middle;
-  color: @TextHeading;
+  color: #222222;
 }
 
 .mediaErrorContainer {
@@ -815,8 +838,9 @@
 }
 
 .errorMessage {
+  font-family: 'Poppins';
   margin-top: 10px;
-  color: @TextHeading;
+  color: #222222;
   font-size: 14px;
   display: flex;
   align-items: center;
@@ -842,10 +866,12 @@
   }
 
   .boldmd {
+    font-family: 'Poppins';
     font-weight: 700;
     font-size: 26px;
     line-height: 29.9px;
     letter-spacing: 0.2px;
+    color: #222222;
     
     @media @mobile {
       font-size: 20px;
@@ -854,10 +880,11 @@
   }
 
   .title {
+    font-family: 'Poppins';
     font-style: normal;
     font-weight: 600;
     line-height: 140%;
-    color: @TextHeading;
+    color: #222222;
 
     @media @mobile {
       font-size: 20px;

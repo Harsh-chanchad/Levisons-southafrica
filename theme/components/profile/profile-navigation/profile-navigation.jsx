@@ -47,9 +47,6 @@ function ProfileNavigation({ children, signOut, userProfilePicUrl, userName, fpi
       className={`${styles.profilePageContainer} ${styles.margin0auto} ${styles.basePageContainer}`}
     >
       <div className={styles.mainView}>
-        {!hideProfileContent && (
-          <div className={styles.profileContent}>{children}</div>
-        )}
         {!hideNavBar && (
           <div className={styles.navContainer}>
             <div className={styles.userData}>
@@ -94,6 +91,10 @@ function ProfileNavigation({ children, signOut, userProfilePicUrl, userName, fpi
               </div>
             </div>
           </div>
+        )}
+
+        {!hideProfileContent && (
+          <div className={styles.profileContent}>{children}</div>
         )}
       </div>
     </div>

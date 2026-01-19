@@ -58,8 +58,8 @@
     }
     
     .checkboxInput:checked + .checkboxLabel {
-      background-color: #000000;
-      border-color: #000000;
+      background-color: #B09A49;
+      border-color: #B09A49;
       
       &::after {
         opacity: 1;
@@ -97,23 +97,29 @@
 
   .bagInfo {
     .regularxxs {
+      font-family: 'Poppins';
       font-weight: 400;
       font-size: 12px;
+      color: #424242;
       @media @mobile {
         font-size: 10px;
       }
     }
     .boldxxs {
+      font-family: 'Poppins';
       font-weight: 700;
       font-size: 13px;
+      color: #222222;
 
       @media @mobile {
         font-size: 12px;
       }
     }
     .lightxxs {
+      font-family: 'Poppins';
       font-weight: 300;
       font-size: 13px;
+      color: #595959;
       @media @tablet {
         font-size: 12px;
       }
@@ -122,7 +128,8 @@
       }
     }
     .itemName {
-      color: @TextHeading;
+      font-family: 'Poppins';
+      color: #222222;
       font-size: 16px;
       font-weight: 400;
       line-height: 20px;
@@ -142,12 +149,14 @@
       flex-direction: column;
       margin-top: 8px;
       max-width: fit-content;
-      color: #A9AAA5;
+      color: #595959;
 
       .itemSize,
       .itemQty {
+        font-family: 'Poppins';
         font-size: 14px;
         font-weight: 400;
+        color: #595959;
       }
 
       .quantityDropdown {
@@ -157,22 +166,25 @@
         margin-top: 8px;
 
         .quantityLabel {
+          font-family: 'Poppins';
           font-size: 14px;
           font-weight: 400;
-          color: #A9AAA5;
+          color: #595959;
         }
 
         .quantitySelect {
+          font-family: 'Poppins';
           padding: 6px 12px;
           border: 1px solid @DividerStokes;
           border-radius: 4px;
           font-size: 14px;
           font-weight: 400;
+          color: #222222;
           background-color: #F7F7F7;
           cursor: pointer;
           min-width: 80px;
           appearance: none;
-          background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23000' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+          background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23222222' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
           background-repeat: no-repeat;
           background-position: right 8px center;
           padding-right: 32px;
@@ -187,7 +199,8 @@
     }
 
     .margin {
-      color: @ErrorText;
+      font-family: 'Poppins';
+      color: #424242;
       margin-inline-start: 10px;
     }
 
@@ -208,10 +221,11 @@
     }
 
     .effectivePrice {
+      font-family: 'Poppins';
       font-weight: 700;
       font-size: 16px;
       line-height: 20px;
-      color: #000000;
+      color: #222222;
 
       @media @mobile {
         font-size: 14px;
@@ -220,8 +234,9 @@
     }
 
     .markedPrice {
+      font-family: 'Poppins';
       text-decoration: line-through;
-      color: @TextLabel;
+      color: #595959;
       font-size: 14px;
       font-weight: 400;
       line-height: 20px;
@@ -233,7 +248,8 @@
     }
 
     .amt {
-      color: @Mako;
+      font-family: 'Poppins';
+      color: #424242;
       margin-inline-end: 10px;
     }
 
