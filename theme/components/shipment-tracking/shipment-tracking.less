@@ -1,8 +1,9 @@
 @import "../../styles/main.less";
 
 .title {
+  font-family: 'Poppins';
   font-weight: bold;
-  color: #000000;
+  color: #222222;
   opacity: 1 !important;
 }
 
@@ -20,7 +21,8 @@
     align-items: center;
 
     .foName {
-      color: @TextLabel;
+      font-family: 'Poppins';
+      color: #595959;
       font-size: 14px;
       font-weight: 500;
       line-height: 140%;
@@ -32,8 +34,10 @@
   }
 
   .boldsm {
+    font-family: 'Poppins';
     font-weight: 700;
     font-size: 16px;
+    color: #222222;
     @media @tablet {
       font-size: 14px;
     }
@@ -55,8 +59,10 @@
     }
   }
   .lightxxs {
+    font-family: 'Poppins';
     font-weight: 300;
     font-size: 13px;
+    color: #595959;
     @media @tablet {
       font-size: 12px;
     }
@@ -90,10 +96,12 @@
     }
 
     .deliveryDateText {
+      font-family: 'Poppins';
       font-weight: 400;
       font-size: 16px;
       line-height: 21px;
       letter-spacing: 0px;
+      color: #222222;
       align-self: center;
 
       @media @mobile {
@@ -135,7 +143,7 @@
     padding: 0 8px;
     gap: 0;
 
-    @media (min-width: 1920px) {
+    @media (min-width: 1920px){
       min-width: 500px;
       max-width: 800px;
     }
@@ -211,13 +219,19 @@
     margin-inline: 4px;
 
     &.completed {
-      background-color: @Mako;
-      border-color: @Mako;
+        // background-color: @Mako;
+        // border-color: @Mako;
+
+      background-color: #B09A49;
+      border-color: #B09A49;
     }
 
     &.current {
-      background-color: @Mako;
-      border-color: @Mako;
+      // background-color: @Mako;
+      // border-color: @Mako;
+
+      background-color: #B09A49;
+      border-color: #B09A49;
     }
 
     &.pending {
@@ -251,7 +265,8 @@
     flex: 1;
 
     &.completed {
-      background-color: @Mako;
+      // background-color: @Mako;
+      background-color: #B09A49;
     }
 
     &.leftLine {
@@ -287,6 +302,7 @@
   }
 
   .milestoneLabel {
+    font-family: 'Poppins';
     margin-bottom: 12px;
     text-align: center;
     font-size: 12px;
@@ -294,7 +310,7 @@
     line-height: 140%;
     transition: color 0.3s ease;
     word-break: break-word;
-    max-width: 80px;
+    max-width: 81px;
 
     @media @mobile {
       font-size: 11px;
@@ -314,17 +330,18 @@
     }
 
     &.activeLabel {
-      color: @Mako;
+      color: #222222;
       font-weight: 600;
     }
 
     &.inactiveLabel {
-      color: @TextLabel;
+      color: #595959;
       opacity: 0.6;
     }
   }
 
   .milestoneLabelMobile {
+    font-family: 'Poppins';
     text-align: left;
     font-size: 12px;
     font-weight: 500;
@@ -345,12 +362,12 @@
     }
 
     &.activeLabel {
-      color: @TextHeading;
+      color: #222222;
       font-weight: 600;
     }
 
     &.inactiveLabel {
-      color: @TextLabel;
+      color: #595959;
       opacity: 0.6;
     }
   }
@@ -363,15 +380,19 @@
     .trackInfo {
       margin-inline-start: 20px;
       .boldsm {
+        font-family: 'Poppins';
         font-weight: 700;
         font-size: 14px;
+        color: #222222;
       }
       .time {
         margin-top: 5px;
       }
       .lightxxs {
+        font-family: 'Poppins';
         font-weight: 300;
         font-size: 13px;
+        color: #595959;
         @media @tablet {
           font-size: 12px;
         }
@@ -390,8 +411,9 @@
     }
   }
   .title {
+    font-family: 'Poppins';
     font-weight: bold;
-    color: #000000;
+    color: #222222;
     opacity: 1 !important;
   }
   .detailedTracking {
@@ -422,12 +444,13 @@
   .links {
     display: flex;
     justify-content: center;
-    color: @TextHeading;
+    color: #222222;
     padding-top: 16px;
     margin: 0 16px;
 
     div,
     a {
+      font-family: 'Poppins';
       flex: 1;
       justify-content: center;
       display: flex;
@@ -438,14 +461,14 @@
       font-weight: 500;
       line-height: 140%;
       border-inline-end: 1px solid @DividerStokes;
-      color: @ButtonLink;
+      color: #424242;
 
       &:last-child {
         border-inline-end: none;
       }
 
       &:hover {
-        color: @ButtonLinkL2;
+        color: #222222;
       }
     }
   }

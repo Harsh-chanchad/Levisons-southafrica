@@ -20,8 +20,8 @@
     }
 
     .navContainer {
-      border-inline-start: 1px solid @DividerStokes;
-      padding: 16px;
+      border-inline-end: 1px solid @DividerStokes;
+      padding: 16px 16px 16px 0;
       width: 25%;
 
       .userData {
@@ -126,8 +126,8 @@
       }
 
       .versionContainer {
-        display: flex;
-        justify-content: flex-end;
+        // display: flex;
+        // justify-content: flex-end;
         padding: 16px 0;
 
         .signOut {
@@ -145,10 +145,17 @@
     }
 
     @media @tablet {
+      flex-direction: column;
+      gap: 0;
+
+      .profileContent {
+        width: 100%;
+      }
+
       .navContainer {
         width: 100%;
-        border-inline-start: 0;
-
+        border-inline-end: 0;
+        padding: 16px;
         .userData {
           .nameContainer {
             .name {
