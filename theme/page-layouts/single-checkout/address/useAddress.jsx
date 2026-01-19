@@ -45,9 +45,16 @@ const useAddress = (setShowShipment, setShowPayment, fpi) => {
   const [isCartValid, setIsCartValid] = useState(true);
 
   const getDefaultAddress =
-    allAddresses?.filter((item) => item?.is_default_address) || [];
+    allAddresses?.filter(
+      (item) => item?.is_default_address && item?.address_type !== "Billing"
+    ) || [];
   const getOtherAddress =
-    allAddresses?.filter((item) => !item?.is_default_address) || [];
+    allAddresses?.filter(
+      (item) => !item?.is_default_address && item?.address_type !== "Billing"
+    ) || [];
+  const billingAddress = allAddresses?.find(
+    (item) => item?.address_type === "Billing"
+  );
   const { selectedAddress } = useGlobalStore(fpi?.getters?.CUSTOM_VALUE);
   const CART = useGlobalStore(fpi.getters.CART);
   const { cart_items } = CART || {};
@@ -221,11 +228,16 @@ const useAddress = (setShowShipment, setShowPayment, fpi) => {
     }
     obj.country_phone_code = `+${obj.phone.countryCode}`;
     obj.phone = obj.phone.mobile;
-    // Remove invalid fields that are not part of Address2Input
-    delete obj?.email_consent;
+
+    // Remove fields that are not part of Address2Input schema
     delete obj?.custom_json;
     delete obj?.otherAddressType;
     delete obj?.__typename;
+    delete obj?.email_consent;
+    delete obj?.sms_consent;
+    delete obj?.created_by_user_id;
+    delete obj?.user_id;
+    delete obj?.id; // Remove id when adding new address
     setAddressLoader(true);
     const payload = {
       address2Input: {
@@ -265,8 +277,29 @@ const useAddress = (setShowShipment, setShowPayment, fpi) => {
           setAddressLoader(false);
         } else {
           fpi.executeGQL(CHECKOUT_LANDING, { includeBreakup: true, buyNow });
+
+          // Parse field-specific validation errors from API response
+          const errorMessage = res?.errors?.[0]?.message || "";
+          let displayMessage = errorMessage;
+
+          // Extract field names from error message like "{'pincode': ['Missing data...'], 'city': ['Missing data...']}"
+          if (errorMessage.includes("Missing data for required field")) {
+            const missingFields = [];
+            if (errorMessage.includes("'pincode'"))
+              missingFields.push("Postal code");
+            if (errorMessage.includes("'city'")) missingFields.push("City");
+            if (errorMessage.includes("'state'"))
+              missingFields.push("Province/State");
+            if (errorMessage.includes("'address'"))
+              missingFields.push("Street address");
+
+            if (missingFields.length > 0) {
+              displayMessage = `Please fill in the following required fields: ${missingFields.join(", ")}`;
+            }
+          }
+
           showSnackbar(
-            res?.errors?.[0]?.message ??
+            displayMessage ||
               t("resource.common.address.new_address_creation_failure"),
             "error"
           );
@@ -293,9 +326,11 @@ const useAddress = (setShowShipment, setShowPayment, fpi) => {
     const add = obj;
     delete add?.custom_json;
     delete add?.otherAddressType;
-    delete add?.email_consent;
     /* eslint-disable no-underscore-dangle */
     delete add?.__typename;
+    // Remove consent fields as they are not part of Address2Input schema
+    delete add?.email_consent;
+    delete add?.sms_consent;
 
     const payload = {
       id: selectedAddressId,
@@ -374,53 +409,6 @@ const useAddress = (setShowShipment, setShowPayment, fpi) => {
       });
   };
 
-  const setAddressAsDefault = (addressItem) => {
-    const add = { ...addressItem };
-    delete add?.custom_json;
-    delete add?.otherAddressType;
-    delete add?.__typename;
-    delete add?.id;
-    delete add?.email_consent;
-    delete add?.sms_consent;
-    delete add?.created_by_user_id;
-    delete add?.user_id;
-    if (add?.area === null) delete add.area;
-    if (add?.google_map_point === null) delete add.google_map_point;
-    if (add?.meta === null) delete add.meta;
-    if (add?.geo_location === null) delete add.geo_location;
-    if (add?.is_active === null) delete add.is_active;
-
-    add.is_default_address = true;
-
-    fpi
-      .executeGQL(
-        `mutation UpdateAddress($address2Input: Address2Input, $id: String) {
-          updateAddress(address2Input: $address2Input, id: $id) {
-            id
-            is_default_address
-            success
-          }
-        }`,
-        { id: addressItem.id, address2Input: add }
-      )
-      .then((res) => {
-        if (res?.data?.updateAddress?.success) {
-          showSnackbar(
-            t("resource.common.address.address_update_success"),
-            "success"
-          );
-          fpi.executeGQL(CHECKOUT_LANDING, { includeBreakup: true, buyNow });
-        } else {
-          showSnackbar(
-            res?.errors?.[0]?.message ||
-              t("resource.common.address.address_update_failure"),
-            "error"
-          );
-        }
-      });
-  };
-
-
   const updateQuery = (key, value) => {
     const queryParamKey = key; // Replace with your desired query parameter key
     const queryParamValue = value; // Replace with your desired query parameter value
@@ -438,7 +426,7 @@ const useAddress = (setShowShipment, setShowPayment, fpi) => {
 
     const updatedSearch = searchParameter.toString();
     navigate(`${location.pathname}?${updatedSearch}`);
-  };  
+  };
 
   const selectAddress = (id = "", addresses) => {
     const addressList = addresses?.length > 0 ? addresses : allAddresses;
@@ -529,6 +517,17 @@ const useAddress = (setShowShipment, setShowPayment, fpi) => {
     setIssNewAddress(true);
     setAddressItem(false);
     setModalTitle(t("resource.common.address.add_new_address"));
+    // setSelectedAddressId(""); // Clear selected address ID
+
+    // Remove address_id from URL to prevent it from being used in add address API
+    // const newSearchParams = new URLSearchParams(location.search);
+    // if (newSearchParams.has("address_id")) {
+    //   newSearchParams.delete("address_id");
+    //   navigate(`${location.pathname}?${newSearchParams.toString()}`, {
+    //     replace: true,
+    //   });
+    // }
+
     setOpenModal(true);
   }
 
@@ -574,6 +573,52 @@ const useAddress = (setShowShipment, setShowPayment, fpi) => {
       });
   }
 
+  const setAddressAsDefault = (addressItem) => {
+    const add = { ...addressItem };
+    delete add?.custom_json;
+    delete add?.otherAddressType;
+    delete add?.__typename;
+    delete add?.id;
+    delete add?.email_consent;
+    delete add?.sms_consent;
+    delete add?.created_by_user_id;
+    delete add?.user_id;
+    if (add?.area === null) delete add.area;
+    if (add?.google_map_point === null) delete add.google_map_point;
+    if (add?.meta === null) delete add.meta;
+    if (add?.geo_location === null) delete add.geo_location;
+    if (add?.is_active === null) delete add.is_active;
+
+    add.is_default_address = true;
+
+    fpi
+      .executeGQL(
+        `mutation UpdateAddress($address2Input: Address2Input, $id: String) {
+          updateAddress(address2Input: $address2Input, id: $id) {
+            id
+            is_default_address
+            success
+          }
+        }`,
+        { id: addressItem.id, address2Input: add }
+      )
+      .then((res) => {
+        if (res?.data?.updateAddress?.success) {
+          showSnackbar(
+            t("resource.common.address.address_update_success"),
+            "success"
+          );
+          fpi.executeGQL(CHECKOUT_LANDING, { includeBreakup: true, buyNow });
+        } else {
+          showSnackbar(
+            res?.errors?.[0]?.message ||
+              t("resource.common.address.address_update_failure"),
+            "error"
+          );
+        }
+      });
+  };
+
   return {
     allAddresses,
     addressItem: addressItem || defaultAddressItem,
@@ -581,6 +626,7 @@ const useAddress = (setShowShipment, setShowPayment, fpi) => {
     invalidAddressError,
     getDefaultAddress,
     getOtherAddress,
+    billingAddress,
     isAddressLoading,
     addressLoader,
     modalTitle,
@@ -592,7 +638,6 @@ const useAddress = (setShowShipment, setShowPayment, fpi) => {
     setIssNewAddress,
     resetAddressState,
     editAddress,
-    setAddressAsDefault,
     addAddress,
     removeAddress,
     updateAddress,
@@ -601,6 +646,7 @@ const useAddress = (setShowShipment, setShowPayment, fpi) => {
     showAddNewAddressModal,
     setSelectedAddressId,
     getLocality,
+    setAddressAsDefault,
     isInternationalShippingEnabled: isInternational,
     defaultFormSchema: formSchema,
     setI18nDetails: handleCountryChange,

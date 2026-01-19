@@ -7,7 +7,7 @@ import "@gofynd/theme-template/components/loader/loader.css";
 import { useSnackbar, useAddressFormSchema } from "../../helper/hooks";
 import { capitalize, resetScrollPosition } from "../../helper/utils";
 import styles from "./profile-address-page.less";
-import AddressForm from "../../components/address-form/address-form";
+import AddressForm from "../../components/address-form/v2/address-form";
 import AddressItem from "../../components/address-item/address-item";
 // import "@gofynd/theme-template/components/address-form/address-form.css";
 // import "@gofynd/theme-template/components/address-item/address-item.css";
