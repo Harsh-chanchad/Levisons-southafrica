@@ -182,7 +182,7 @@ function ShipmentItem({
                 <span className={`${styles.effectivePrice}`}>
                   {getPriceCurrencyFormat(
                     bag?.prices?.currency_symbol,
-                    getPriceValue(bag?.prices?.price_effective)
+                    getPriceValue(bag?.prices?.price_effective * (bag?.quantity || 1))
                   )}
                 </span>
                 {bag?.prices?.price_marked &&
@@ -190,7 +190,7 @@ function ShipmentItem({
                     <span className={`${styles.markedPrice}`}>
                       {getPriceCurrencyFormat(
                         bag?.prices?.currency_symbol,
-                        getPriceValue(bag?.prices?.price_marked)
+                        getPriceValue(bag?.prices?.price_marked * (bag?.quantity || 1))
                       )}
                     </span>
                   )}
