@@ -392,6 +392,7 @@ export function Component({ blocks, globalConfig, fpi }) {
 
                 {/* For each shipment: Tracking + Items + Medias */}
                 {shipmentsToDisplay.map((shipment, shipmentIndex) => {
+                  console.log("shipment", shipment);
                   const {
                     bags: currentShipmentBags,
                     bundleGroups: currentBundleGroups,
@@ -495,7 +496,7 @@ export function Component({ blocks, globalConfig, fpi }) {
                       {/* Shipment Items - below tracking */}
                       {blocks?.some(
                         (block) => block.type === "shipment_items"
-                      ) && (
+                      ) && ( 
                         <div
                           className={`${styles.shipmentBagItem} ${!initial ? styles.cancelState : ""} ${isLastShipment && currentShipmentBags.length <= 2 ? styles.lastShipment : ""}`}
                         >

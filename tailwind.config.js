@@ -39,31 +39,24 @@ module.exports = {
     "mobile:-translate-y-1/2",
   ],
   theme: {
-    screens: {
-      mobile: "425px",
-      // => @media (min-width: 425px) { ... }
-      md:"768px",
-      tablet: "768px",
-      // => @media (min-width: 768px) { ... }
-
-      tabletLarge: "820px",
-
-      tabletMax: "1120px",
-
-      desktopSmall: "1024px",
-      // => @media (min-width: 1024px) { ... }
-
-      desktop: "1280px",
-      // => @media (min-width: 1280px) { ... }
-      desktopMid: "1160px",
-      desktopLarge: "1440px",
-      // => @media (min-width: 1440px) { ... }
-      desktopExtraLarge: "1920px",
-      // => @media (min-width: 1920px) { ... }
-      desktopDoubleExtraLarge: "2560px",
-      // => @media (min-width: 2560px) { ... }
-    },
     extend: {
+      screens: {
+        mobile: "425px",
+        // => @media (min-width: 425px) { ... }
+        tabletLarge: "820px",
+        tabletMax: "1120px",
+        desktopSmall: "1024px",
+        // => @media (min-width: 1024px) { ... }
+        desktop: "1280px",
+        // => @media (min-width: 1280px) { ... }
+        desktopMid: "1160px",
+        desktopLarge: "1440px",
+        // => @media (min-width: 1440px) { ... }
+        desktopExtraLarge: "1920px",
+        // => @media (min-width: 1920px) { ... }
+        desktopDoubleExtraLarge: "2560px",
+        // => @media (min-width: 2560px) { ... }
+      },
       // Custom colors from variables.less
       colors: {
         "brand-color": "#B0974A",
@@ -345,7 +338,6 @@ module.exports = {
           },
         },
       };
-      
 
       addUtilities(newUtilities);
     },

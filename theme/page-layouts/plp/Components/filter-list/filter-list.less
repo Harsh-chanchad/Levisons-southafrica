@@ -24,8 +24,35 @@
   }
   &--items {
     padding: 3px 10px 0px 3px;
+    max-height: 215px;
+
     @media (max-width: 1024px) {
       padding: 20px;
+    }
+    &.scrollable-list {
+      overflow-y: auto;
+
+      // Custom scrollbar styles - ultra slim
+      &::-webkit-scrollbar {
+        width: 1px;
+      }
+
+      &::-webkit-scrollbar-track {
+        background: transparent;
+      }
+
+      &::-webkit-scrollbar-thumb {
+        background: #59595980;
+        opacity: 0.5;
+        border-radius: 1px;
+
+        &:hover {
+          background: #59595980;
+        }
+      }
+      // Firefox scrollbar
+      scrollbar-width: thin;
+      scrollbar-color: #59595980 transparent;
     }
     .filter__item {
       cursor: pointer;
@@ -65,6 +92,7 @@
       }
       &--count {
         color: #595959;
+        padding: 0 10px 0 0;
       }
     }
   }

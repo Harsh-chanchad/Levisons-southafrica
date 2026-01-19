@@ -103,7 +103,7 @@ const ProductRenderingSection = ({
                                         />
                                     </div>
                                 </div>
-                                <div className="flex-1 min-w-0">
+                                <div className="flex-1 min-w-0 gap-[6px]">
                                     <div className="text-[13.5px] leading-[20.71px] font-poppins font-normal text-[#222222] tracking-[0%]">
                                         {getDisplayData(product)}
                                     </div>

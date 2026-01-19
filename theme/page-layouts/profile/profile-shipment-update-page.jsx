@@ -1,18 +1,9 @@
 import React, { useCallback, useEffect, useState, useMemo } from "react";
 import { motion } from "framer-motion";
 import { useLocation, useParams } from "react-router-dom";
-import OrdersHeader from "@gofynd/theme-template/components/order-header/order-header";
-import "@gofynd/theme-template/components/order-header/order-header.css";
-import ShipmentUpdateItem from "@gofynd/theme-template/components/shipments-update-item/shipments-update-item";
-import "@gofynd/theme-template/components/shipments-update-item/shipments-update-item.css";
-import BeneficiaryList from "@gofynd/theme-template/components/beneficiary-list/beneficiary-list";
-import "@gofynd/theme-template/components/beneficiary-list/beneficiary-list.css";
-import BeneficiaryItem from "@gofynd/theme-template/components/beneficiary-list/beneficiary-list-item/beneficiary-list-item";
-import "@gofynd/theme-template/components/beneficiary-list/beneficiary-list-item/beneficiary-list-item.css";
-import ReasonsList from "@gofynd/theme-template/components/reasons-list/reasons-list";
-import "@gofynd/theme-template/components/reasons-list/reasons-list.css";
-import ReasonItem from "@gofynd/theme-template/components/reasons-list/reason-item/reason-item";
-import "@gofynd/theme-template/components/reasons-list/reason-item/reason-item.css";
+import OrdersHeader from "../../components/order/order-header";
+import BeneficiaryList from "../../components/order/beneficiary-list";
+import ReasonsList from "../../components/order/reasons-list";
 import styles from "./styles/profile-shipment-update-page.less";
 import useShipmentDetails from "../orders/useShipmentDetails";
 import useRefundDetails from "../orders/useRefundDetails";
@@ -20,13 +11,12 @@ import { useSnackbar, useThemeConfig } from "../../helper/hooks";
 import EmptyState from "../../components/empty-state/empty-state";
 import Loader from "../../components/loader/loader";
 import ProfileRoot from "../../components/profile/profile-root";
-import AddPayment from "../../components/orders/add-payment";
+import AddPayment from "../../components/order/add-payment";
 import { useNavigate, useGlobalTranslation } from "fdk-core/utils";
 import {
   COMPLETE_MEDIA_UPLOAD,
   START_MEDIA_UPLOAD,
 } from "../../queries/shipmentQuery";
-import ArrowDropdownIcon from "../../assets/images/arrow-dropdown-black.svg";
 import CrossContainedIcon from "../../assets/images/cross-contained-black.svg";
 import { getGroupedShipmentBags } from "../../helper/utils";
 
@@ -46,7 +36,6 @@ function ProfileShipmentUpdatePage({ fpi }) {
   const [imageList, setImageList] = useState([]);
   const [accordianlv1, setAccordianlv1] = useState({});
   const [selectedReason, setSelectedReason] = useState({});
-  const [showReasonsAccordion, setShowReasonsAccordion] = useState({ 0: true });
   const [selectedBeneficary, setSelectedBeneficary] = useState(null);
   const [showBeneficiariesAccordion, setShowBeneficiariesAccordion] =
     useState(false);
@@ -70,15 +59,71 @@ function ProfileShipmentUpdatePage({ fpi }) {
 
   const queryParams = new URLSearchParams(location.search);
   const selected_bag_id = queryParams.get("selectedBagId") || "";
+  const shipmentIdsFromQuery = queryParams.get("shipmentIds") || "";
+
+  // Parse selected bag IDs (can be comma-separated)
+  const selectedBagIds = useMemo(() => {
+    if (!selected_bag_id) return [];
+    return selected_bag_id
+      .split(",")
+      .map((id) => id.trim())
+      .filter(Boolean);
+  }, [selected_bag_id]);
+
+  // Find which shipment(s) the selected bag IDs belong to
+  const currentShipment = useMemo(() => {
+    if (!Array.isArray(shipmentDetails) || shipmentDetails.length === 0) {
+      return null;
+    }
+    if (selectedBagIds.length === 0) {
+      return shipmentDetails[0];
+    }
+
+    for (const shipment of shipmentDetails) {
+      if (!shipment?.bags || !Array.isArray(shipment.bags)) continue;
+
+      const bagIdsInShipment = shipment.bags.map((bag) => String(bag.id));
+      const hasSelectedBags = selectedBagIds.some((selectedId) =>
+        bagIdsInShipment.includes(selectedId)
+      );
+
+      if (hasSelectedBags) {
+        return shipment;
+      }
+    }
+
+    return shipmentDetails[0];
+  }, [shipmentDetails, selectedBagIds]);
+
+  const shipmentIds = useMemo(() => {
+    if (shipmentIdsFromQuery) {
+      return shipmentIdsFromQuery;
+    }
+    const pathParts = location.pathname.split("/profile/orders/shipment/");
+    if (pathParts.length > 1) {
+      const shipmentIdsFromPath = pathParts[1].split("/")[0].split("?")[0];
+      if (shipmentIdsFromPath) {
+        return shipmentIdsFromPath;
+      }
+    }
+    if (Array.isArray(shipmentDetails) && shipmentDetails.length > 0) {
+      return shipmentDetails
+        .map((s) => s.shipment_id)
+        .filter(Boolean)
+        .join(",");
+    }
+    return "";
+  }, [shipmentIdsFromQuery, shipmentDetails, location.pathname]);
+
   const updateType = (cancelBtn) => {
-    if (shipmentDetails) {
-      if (shipmentDetails?.can_cancel) {
+    if (currentShipment) {
+      if (currentShipment?.can_cancel) {
         if (cancelBtn === "cancelBtn") {
           return t("resource.facets.cancel");
         } else {
-          return t("resource.profile.cancel_request");
+          return "your cancellation";
         }
-      } else if (shipmentDetails?.can_return) {
+      } else if (currentShipment?.can_return) {
         if (cancelBtn === "cancelBtn") {
           return t("resource.facets.return");
         } else {
@@ -87,67 +132,102 @@ function ProfileShipmentUpdatePage({ fpi }) {
       }
       return "";
     }
+    return "";
   };
-  useEffect(() => {
-    if (shipmentDetails?.order_id) {
-      getBagReasons({
-        shipmentId: shipmentDetails?.shipment_id,
-        bagId: selected_bag_id,
-      });
-      getRefundDetails(shipmentDetails?.order_id);
-    }
-    return () => {};
-  }, [shipmentDetails?.order_id]);
 
   useEffect(() => {
-    setAccordianlv1({
-      0: reasonsList.reasons,
-    });
+    if (
+      currentShipment?.shipment_id &&
+      currentShipment?.order_id &&
+      selected_bag_id
+    ) {
+      const bagIdForReasons =
+        selectedBagIds.length > 0 ? selectedBagIds[0] : selected_bag_id;
+      getBagReasons({
+        shipmentId: currentShipment.shipment_id,
+        bagId: bagIdForReasons,
+      });
+      getRefundDetails(currentShipment.order_id);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    currentShipment?.shipment_id,
+    currentShipment?.order_id,
+    selected_bag_id,
+    selectedBagIds,
+  ]);
+
+  useEffect(() => {
+    if (reasonsList && reasonsList.reasons) {
+      setAccordianlv1({
+        0: reasonsList.reasons,
+      });
+    }
     return () => {};
   }, [reasonsList]);
 
+  useEffect(() => {
+    if (Object.keys(selectedReason).length > 0) {
+      const lastKey =
+        Object.keys(selectedReason)[Object.keys(selectedReason).length - 1];
+      const selectedReasonText =
+        selectedReason[lastKey]?.reason_other_text || "";
+      setReasonOtherText(selectedReasonText);
+    }
+  }, [selectedReason]);
+
   const { bags, bundleGroups, bundleGroupArticles } = useMemo(() => {
-    return getGroupedShipmentBags(shipmentDetails?.bags, {
+    return getGroupedShipmentBags(currentShipment?.bags, {
       isPartialCheck: params?.type === "return",
     });
-  }, [shipmentDetails?.bags, params?.type]);
+  }, [currentShipment?.bags, params?.type]);
 
   const getBag = useMemo(() => {
     if (!bags) {
       return [];
     }
-    const selectedIdNum = Number(selected_bag_id);
-    // 1) First check if the selected bag is part of a bundle group
-    // Search in bundleGroups to identify which group contains the selected bag
-    for (const [groupId, groupBags] of Object.entries(bundleGroups || {})) {
-      // Ensure array
-      const groupArr = Array.isArray(groupBags) ? groupBags : [];
-      const matchedBag = groupArr.find((b) => b?.id === selectedIdNum);
-      if (matchedBag) {
-        // For non-partial return bundles, always return the base bag
-        const baseBag =
-          groupArr.find((b) => b?.bundle_details?.is_base) || matchedBag;
-        return [
-          {
+
+    const foundBags = [];
+    const processedBagIds = new Set();
+
+    for (const selectedBagId of selectedBagIds) {
+      const selectedIdNum = Number(selectedBagId);
+      if (isNaN(selectedIdNum)) continue;
+
+      if (processedBagIds.has(selectedBagId)) continue;
+      processedBagIds.add(selectedBagId);
+
+      let matchedBag = null;
+      let isBundle = false;
+
+      for (const [groupId, groupBags] of Object.entries(bundleGroups || {})) {
+        const groupArr = Array.isArray(groupBags) ? groupBags : [];
+        matchedBag = groupArr.find((b) => b?.id === selectedIdNum);
+        if (matchedBag) {
+          const baseBag =
+            groupArr.find((b) => b?.bundle_details?.is_base) || matchedBag;
+          foundBags.push({
             ...baseBag,
-            bag_ids: [selected_bag_id],
-          },
-        ];
+            bag_ids: [selectedBagId],
+          });
+          isBundle = true;
+          break;
+        }
+      }
+
+      if (!isBundle) {
+        const directMatch = bags.find((b) => b.id === selectedIdNum);
+        if (directMatch) {
+          foundBags.push({
+            ...directMatch,
+            bag_ids: [selectedBagId],
+          });
+        }
       }
     }
 
-    // 2) If not found in bundle groups, try to find the bag directly
-    const directMatch = bags.find((b) => b.id === selectedIdNum);
-    if (directMatch) {
-      return [
-        {
-          ...directMatch,
-          bag_ids: [selected_bag_id],
-        },
-      ];
-    }
-    return [];
-  }, [bags, bundleGroups, selected_bag_id]);
+    return foundBags;
+  }, [bags, bundleGroups, selectedBagIds]);
 
   // useEffect(() => {
   //   const item = getBag?.[0];
@@ -167,8 +247,12 @@ function ProfileShipmentUpdatePage({ fpi }) {
     setUpdatedQty(qty);
   };
 
-  const onDontUpdate = () => {
-    navigate(`/profile/orders/shipment/${shipmentDetails?.shipment_id}`);
+  const onDontUpdate = async () => {
+    if (shipmentIds) {
+      navigate(`/profile/orders/shipment/${shipmentIds}`);
+    } else {
+      navigate(`/profile/orders`);
+    }
   };
   const showimg = () => {
     return (
@@ -181,35 +265,13 @@ function ProfileShipmentUpdatePage({ fpi }) {
     return Object.keys(selectedReason)[Object.keys(selectedReason).length - 1];
   };
   const getStatusForUpdate = () => {
-    if (shipmentDetails?.can_cancel) {
+    if (currentShipment?.can_cancel) {
       return "cancelled_customer";
-    } else if (shipmentDetails?.can_return) {
+    } else if (currentShipment?.can_return) {
       return selectedReason?.[selectLast()]?.qc_type?.includes?.("pre_qc")
         ? "return_pre_qc"
         : "return_initiated";
     }
-  };
-  const toggelAccordian = (idx, status) => {
-    const obj = {};
-    // explicitly close the accordian if close status is given
-    if (status === "close") {
-      obj[idx] = false;
-    }
-    // explicitly Open the accordian if open status is given
-    else if (status === "open") {
-      obj[idx] = true;
-    }
-    // Toggle accordian if status not given & Only one accordian will be open at a time
-    else {
-      for (const key in showReasonsAccordion) {
-        if (+key === +idx) {
-          obj[idx] = !showReasonsAccordion[idx];
-        } else {
-          obj[key] = false;
-        }
-      }
-    }
-    setShowReasonsAccordion((oldValue) => ({ ...oldValue, ...obj }));
   };
   const onReasonChange = (reason, idx) => {
     const listObj = deleteNext(accordianlv1, idx);
@@ -227,18 +289,6 @@ function ProfileShipmentUpdatePage({ fpi }) {
       ...selectObj,
       [+idx]: reason,
     });
-
-    const obj = { ...showReasonsAccordion };
-
-    // On Selecting reason close All past Accordian and open next Reason accordian
-    // basically one accordian at a time will be opened.
-    for (const key in obj) {
-      if (+key < +idx + 1) {
-        toggelAccordian(+key, "close");
-      }
-    }
-
-    toggelAccordian(+idx + 1, "open");
   };
 
   const onOtherReason = (event, i) => {
@@ -256,15 +306,17 @@ function ProfileShipmentUpdatePage({ fpi }) {
       : t("resource.profile.add_payment_method");
   };
   const showSuccess = (type) => {
-    if (type === "payment") {
-      getRefundDetails(shipmentDetails?.order_id);
+    if (type === "payment" && currentShipment?.order_id) {
+      getRefundDetails(currentShipment.order_id);
     } else if (type === "refund") {
       redirectToOrders();
     }
     setType(type);
   };
   const getBeneficiaryDetails = () => {
-    getRefundDetails(shipmentDetails?.order_id);
+    if (currentShipment?.order_id) {
+      getRefundDetails(currentShipment.order_id);
+    }
   };
   const onBeneficiariesChange = (beneficiary) => {
     setSelectedBeneficary(beneficiary);
@@ -287,14 +339,14 @@ function ProfileShipmentUpdatePage({ fpi }) {
     ) {
       return true;
     }
-    return shipmentDetails?.can_cancel
+    return currentShipment?.can_cancel
       ? !(selectLast() && !selectedReason[selectLast()].reasons?.length > 0)
       : !(
           selectLast() &&
           !selectedReason[selectLast()].reasons?.length > 0 &&
           (showimg() ? imageList.length > 0 : true)
         );
-  }, [shipmentDetails, selectedReason, imageList]);
+  }, [currentShipment, selectedReason, imageList]);
 
   const getUpdatedBagsList = () => {
     const arrBags = [];
@@ -306,7 +358,12 @@ function ProfileShipmentUpdatePage({ fpi }) {
     return arrBags;
   };
   const getProductDetails = () => {
-    const bag = getBag?.[0];
+    if (!getBag || getBag.length === 0) {
+      return [];
+    }
+
+    const bag = getBag[0];
+    // Handle bundle case - bundles are complex, so handle first bag's bundle if it exists
     if (
       bag?.bundle_details?.bundle_group_id &&
       bundleGroups[bag.bundle_details.bundle_group_id]
@@ -332,13 +389,13 @@ function ProfileShipmentUpdatePage({ fpi }) {
         new Map()
       );
       const returnBags = [];
-      for (const bag of bundleBags) {
+      for (const bagItem of bundleBags) {
         if (
-          bag?.bundle_details?.article_bundle_id &&
-          articleReturnQuantity.has(bag.bundle_details.article_bundle_id)
+          bagItem?.bundle_details?.article_bundle_id &&
+          articleReturnQuantity.has(bagItem.bundle_details.article_bundle_id)
         ) {
           const { bundle_details, line_number, seller_identifier, quantity } =
-            bag;
+            bagItem;
           const returnQty = articleReturnQuantity.get(
             bundle_details.article_bundle_id
           );
@@ -366,19 +423,30 @@ function ProfileShipmentUpdatePage({ fpi }) {
       }
       return returnBags;
     }
-    const quantity = updatedQty;
-    const line_number = getBag?.[0].line_number;
-    const identifier = getBag?.[0].seller_identifier;
-    const productsArr = [{ quantity, line_number, identifier }];
+
+    const productsArr = getBag.map((bagItem) => ({
+      quantity: updatedQty,
+      line_number: bagItem.line_number,
+      identifier: bagItem.seller_identifier,
+    }));
+
     return productsArr;
   };
 
   const getUpdateConfigParams = (reason, cdn_urls) => {
     const getProducts = getProductDetails();
 
-    if (shipmentDetails?.can_cancel) {
+    const finalReasons = getProducts.map(() => ({
+      data: {
+        reason_id: reason[selectLast()]?.id,
+        reason_text: reason[selectLast()]?.reason_other_text || reasonOtherText,
+      },
+      filters: getProducts,
+    }));
+
+    if (currentShipment?.can_cancel) {
       return {
-        shipmentId: shipmentDetails?.shipment_id,
+        shipmentId: currentShipment?.shipment_id,
         updateShipmentStatusRequestInput: {
           force_transition: true,
 
@@ -386,20 +454,10 @@ function ProfileShipmentUpdatePage({ fpi }) {
             {
               shipments: [
                 {
-                  identifier: shipmentDetails?.shipment_id,
+                  identifier: currentShipment?.shipment_id,
                   products: getProducts,
                   reasons: {
-                    products: [
-                      {
-                        data: {
-                          reason_id: reason[selectLast()]?.id,
-                          reason_text:
-                            reason[selectLast()]?.reason_other_text ||
-                            reasonOtherText,
-                        },
-                        filters: getProducts,
-                      },
-                    ],
+                    products: finalReasons,
                   },
                 },
               ],
@@ -407,14 +465,14 @@ function ProfileShipmentUpdatePage({ fpi }) {
             },
           ],
         },
-        order_id: shipmentDetails?.order_id,
+        order_id: currentShipment?.order_id,
         products: getProducts,
         selected_reason: { ...reason[selectLast()] },
         // other_reason_text: extraComment,
       };
     } else {
       return {
-        shipmentId: shipmentDetails?.shipment_id,
+        shipmentId: currentShipment?.shipment_id,
         updateShipmentStatusRequestInput: {
           force_transition: true,
 
@@ -436,20 +494,10 @@ function ProfileShipmentUpdatePage({ fpi }) {
                       },
                     ],
                   },
-                  identifier: shipmentDetails?.shipment_id,
+                  identifier: currentShipment?.shipment_id,
                   products: getProducts,
                   reasons: {
-                    products: [
-                      {
-                        data: {
-                          reason_id: reason[selectLast()]?.id,
-                          reason_text:
-                            reason[selectLast()]?.reason_other_text ||
-                            reasonOtherText,
-                        },
-                        filters: getProducts,
-                      },
-                    ],
+                    products: finalReasons,
                   },
                 },
               ],
@@ -457,8 +505,8 @@ function ProfileShipmentUpdatePage({ fpi }) {
             },
           ],
         },
-        shimpment_id: shipmentDetails?.shipment_id,
-        order_id: shipmentDetails?.order_id,
+        shimpment_id: currentShipment?.shipment_id,
+        order_id: currentShipment?.order_id,
         selected_reason: { ...reason[selectLast()] },
         // other_reason_text: extraComment,
         beneficiary_id: refundDetails?.user_beneficiaries_detail
@@ -473,11 +521,31 @@ function ProfileShipmentUpdatePage({ fpi }) {
 
   const setUpdatedOrders = (obj) => {
     setInProgress(true);
-    if (shipmentDetails?.can_cancel) {
-      updateShipment(obj, "cancel");
+    if (!updateShipment || typeof updateShipment !== "function") {
+      console.error("updateShipment is not available");
+      setInProgress(false);
+      showUpdateErrorText(DEFAULT_ERROR_TEXT);
+      return;
     }
-    if (shipmentDetails?.can_return) {
+    if (currentShipment?.can_cancel) {
+      updateShipment(obj, "cancel");
+    } else if (currentShipment?.can_return) {
       updateShipment(obj, "return");
+    } else {
+      const updateType =
+        params?.type || (currentShipment?.can_cancel ? "cancel" : "return");
+      if (updateType) {
+        updateShipment(obj, updateType);
+      } else {
+        console.error(
+          "Cannot determine update type. currentShipment:",
+          currentShipment,
+          "params:",
+          params
+        );
+        setInProgress(false);
+        showUpdateErrorText(DEFAULT_ERROR_TEXT);
+      }
     }
   };
   const redirectToOrders = () => {
@@ -620,8 +688,8 @@ function ProfileShipmentUpdatePage({ fpi }) {
       return showUpdateErrorText(t("resource.profile.select_one_reason_below"));
     } else if (
       !selectedBeneficary &&
-      shipmentDetails?.can_return &&
-      shipmentDetails?.beneficiary_details &&
+      currentShipment?.can_return &&
+      currentShipment?.beneficiary_details &&
       refundDetails?.user_beneficiaries_detail?.show_beneficiary_details
     ) {
       return showUpdateErrorText(beneficiaryError());
@@ -691,126 +759,125 @@ function ProfileShipmentUpdatePage({ fpi }) {
           animate="visible"
           className="basePageContainer"
         >
-          {!shipmentDetails && (
+          {(!Array.isArray(shipmentDetails) ||
+            shipmentDetails.length === 0 ||
+            !currentShipment) && (
             <div className={`${styles.error} ${styles.shipment}`}>
               <EmptyState></EmptyState>
             </div>
           )}
-          {shipmentDetails && (
+          {currentShipment && (
             <div className={` ${styles.shipment}`}>
-              {shipmentDetails && (
-                <OrdersHeader
-                  flag={true}
-                  title={`${updateType()}`}
-                  customClassName={styles.headerWidth}
-                ></OrdersHeader>
-              )}
-              {getBag?.map(
-                (item, index) => (
-                  <ShipmentUpdateItem
-                    key={`shipment_item${index}`}
-                    quantity={updatedQty}
-                    selectedBagId={selected_bag_id}
-                    updatedQuantity={(e) => updatedQuantity(e)}
-                    item={item}
-                    bundleGroups={bundleGroups}
-                    bundleGroupArticles={bundleGroupArticles}
-                    globalConfig={globalConfig}
-                  ></ShipmentUpdateItem>
-                )
-                //   }
-              )}
-              {/* <div className={`${styles.divider}`}></div> */}
+              {/* <OrdersHeader
+                flag={true}
+                title={`${updateType()}`}
+              ></OrdersHeader> */}
               <div className={`${styles.reasonsList}`}>
                 {Object.values(accordianlv1).map((item, i) => (
-                  <div
-                    className={`${styles.accordion} ${styles.borderBottom}`}
-                    key={i}
-                  >
-                    <div
-                      className={`${styles.accordion} ${styles.accordion__header}`}
-                      onClick={() => {
-                        if (item?.length > 1) toggelAccordian(i);
-                      }}
-                    >
-                      <OrdersHeader
-                        flag={true}
-                        className={`${styles.refundTitle}`}
-                        customClassName={`${styles.headerWidth} ${styles.unsetPadding}`}
-                        title={
-                          i === 0
-                            ? `${t("resource.profile.reason_for")} ${updateType()?.toLowerCase()}`
-                            : t("resource.profile.more_details")
-                        }
-                      ></OrdersHeader>
-                      {item?.length > 1 && (
-                        <ArrowDropdownIcon
-                          className={`${showReasonsAccordion[i] ? styles.rotate : ""} ${styles.animate}`}
-                        />
-                      )}
-                    </div>
-                    {showReasonsAccordion[i] && (
-                      <ReasonsList
-                        reasons={item}
-                        change={(e) => onReasonChange(e, i)}
-                        selectedReason={selectedReason[i]}
-                        otherReason={(e) => onOtherReason(e, i)}
-                      ></ReasonsList>
-                    )}
-                    {selectedReason[i]?.id && !showReasonsAccordion[i] && (
-                      <div className={`${styles.selectedReason}`}>
-                        <ReasonItem
-                          reason={selectedReason[i]}
-                          selectedReason={selectedReason[i]}
-                          otherReason={(e) => onOtherReason(e, i)}
-                        ></ReasonItem>
-                      </div>
-                    )}
+                  <div className={`${styles.reasonItem}`} key={i}>
+                    <OrdersHeader
+                      flag={true}
+                      className={`${styles.refundTitle}`}
+                      customClassName={`${styles.unsetPadding}`}
+                      title={
+                        i === 0
+                          ? `${t("resource.profile.reason_for")} ${updateType()?.toLowerCase()}`
+                          : t("resource.profile.more_details")
+                      }
+                    ></OrdersHeader>
+                    <ReasonsList
+                      reasons={item}
+                      change={(e) => onReasonChange(e, i)}
+                      selectedReason={selectedReason[i]}
+                      otherReason={(e) => onOtherReason(e, i)}
+                    ></ReasonsList>
                   </div>
                 ))}
-              </div>
-              {shipmentDetails?.beneficiary_details &&
-                shipmentDetails?.can_return &&
-                refundDetails?.user_beneficiaries_detail
-                  ?.show_beneficiary_details && (
-                  <div>
-                    <div className={styles.refundOption}>
-                      {t("resource.profile.select_refund_option")}
-                    </div>
-                    {/* <ukt-accordion> */}
+
+                <div className={`${styles.divider}`}></div>
+                {currentShipment?.beneficiary_details &&
+                  currentShipment?.can_return &&
+                  refundDetails?.user_beneficiaries_detail
+                    ?.show_beneficiary_details && (
                     <div>
-                      <BeneficiaryList
-                        className={`${styles.beneficiaryList}`}
-                        beneficiaries={
-                          refundDetails?.user_beneficiaries_detail
-                            ?.beneficiaries || []
-                        }
-                        change={onBeneficiariesChange}
-                        selectedBeneficiary={selectedBeneficary}
-                      ></BeneficiaryList>
-                      {shipmentDetails && (
+                      <div className={styles.refundOption}>
+                        {t("resource.profile.select_refund_option")}
+                      </div>
+                      {/* <ukt-accordion> */}
+                      <div>
+                        <BeneficiaryList
+                          className={`${styles.beneficiaryList}`}
+                          beneficiaries={
+                            refundDetails?.user_beneficiaries_detail
+                              ?.beneficiaries || []
+                          }
+                          change={onBeneficiariesChange}
+                          selectedBeneficiary={selectedBeneficary}
+                        ></BeneficiaryList>
                         <AddPayment
-                          shipment={shipmentDetails}
+                          shipment={currentShipment}
                           fpi={fpi}
                           getBeneficiaryDetails={getBeneficiaryDetails}
                         ></AddPayment>
-                      )}
-                    </div>
-                    {/* // </ukt-accordion> */}
-                    {/* {selectedBeneficary && (
+                      </div>
+                      {/* // </ukt-accordion> */}
+                      {/* {selectedBeneficary && (
                     <BeneficiaryItem
                       beneficiary={selectedBeneficary}
                       selectedBeneficiary={selectedBeneficary}
                     ></BeneficiaryItem>
                   )} */}
+                    </div>
+                  )}
+
+                {currentShipment?.beneficiary_details &&
+                  currentShipment?.can_return &&
+                  refundDetails?.user_beneficiaries_detail
+                    ?.show_beneficiary_details && (
+                    <div className={`${styles.divider}`}></div>
+                  )}
+
+                {/* Comments (Optional) section - always visible */}
+                <div className={`${styles.commentsSection}`}>
+                  <div className={`${styles.commentsLabel}`}>
+                    {t("resource.common.comments")}{" "}
+                    <span>({t("resource.common.optional")})</span>
                   </div>
-                )}
-              {shipmentDetails?.beneficiary_details &&
-                shipmentDetails?.can_return &&
-                refundDetails?.user_beneficiaries_detail
-                  ?.show_beneficiary_details && (
-                  <div className={`${styles.divider}`}></div>
-                )}
+                  <div className={`${styles.textareaWrapper}`}>
+                    <textarea
+                      className={`${styles.commentsTextarea}`}
+                      placeholder={"Enter your reason"}
+                      value={
+                        Object.keys(selectedReason).length > 0
+                          ? selectedReason[selectLast()]?.reason_other_text ||
+                            ""
+                          : reasonOtherText
+                      }
+                      onChange={(e) => {
+                        const value = e.target.value?.slice(0, 500) || "";
+                        setReasonOtherText(value);
+                        if (Object.keys(selectedReason).length > 0) {
+                          const lastKey = selectLast();
+                          onOtherReason(value, lastKey);
+                        }
+                      }}
+                      rows={5}
+                      maxLength={500}
+                    ></textarea>
+                    <span className={`${styles.charCount}`}>
+                      {
+                        (Object.keys(selectedReason).length > 0
+                          ? selectedReason[selectLast()]?.reason_other_text ||
+                            ""
+                          : reasonOtherText
+                        ).length
+                      }
+                      /500
+                    </span>
+                  </div>
+                </div>
+              </div>
+
               {showimg() && (
                 <div className={`${styles.cancelimg}`}>
                   <div className={`${styles.header} ${styles.boldmd}`}>
@@ -907,23 +974,24 @@ function ProfileShipmentUpdatePage({ fpi }) {
                   }
                 ></textarea>
               </div> */}
-
-              <div className={`${styles.updateBtns}`}>
-                <button
-                  type="button"
-                  className={`${styles.commonBtn} ${styles.btn} ${styles.cancelBtn}`}
-                  onClick={onDontUpdate}
-                >
-                  {t("resource.common.dont")} {updateType("cancelBtn")}
-                </button>
-                <button
-                  type="button"
-                  className={`${styles.commonBtn} ${styles.btn}`}
-                  disabled={buttondisable}
-                  onClick={() => onUpdate()}
-                >
-                  {t("resource.common.continue")}
-                </button>
+              <div className={`${styles.btndiv}`}>
+                <div className={`${styles.updateBtns}`}>
+                  <button
+                    type="button"
+                    className={`${styles.commonBtn} ${styles.cancelBtn}`}
+                    onClick={onDontUpdate}
+                  >
+                    {"No"}
+                  </button>
+                  <button
+                    type="button"
+                    className={`${styles.commonBtn} ${styles.btn}`}
+                    disabled={buttondisable}
+                    onClick={() => onUpdate()}
+                  >
+                    {"Yes"}
+                  </button>
+                </div>
               </div>
             </div>
           )}

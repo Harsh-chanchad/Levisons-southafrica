@@ -224,6 +224,8 @@ const ProductCard = ({
     };
   }, [product.variants, product.slug]);
 
+  console.log("colorVariants", colorVariants);
+
   // Optimized state management for selected variant
   const [selectedVariant, setSelectedVariant] = useState();
   const currentShade = selectedVariant || colorVariants.defaultVariant;
@@ -334,18 +336,21 @@ const ProductCard = ({
   }, [displayedProduct, product]);
 
   const isFollowed = useMemo(() => {
-    return !!followedIdList?.includes(product?.uid);
-  }, [followedIdList, product]);
+    return !!followedIdList?.includes(currentShade?.uid);
+  }, [followedIdList, currentShade]);
+
 
   const handleWishlistClick = (e) => {
     e.stopPropagation();
     e.preventDefault();
-    onWishlistClick({ product, isFollowed });
+    console.log("currentShade", currentShade, isFollowed);
+    onWishlistClick({ currentShade, isFollowed });
   };
 
   const handleRemoveClick = (e) => {
     e.stopPropagation();
     e.preventDefault();
+
     onRemoveClick({ product, isFollowed });
   };
 
@@ -671,18 +676,6 @@ const ProductCard = ({
                       tabIndex={0}
                       aria-label={`Select ${variant.color_name || "color variant"}`}
                     >
-                      <FyImage
-                        customClass={styles.colorImage}
-                        src={variant.medias[0].url}
-                        alt={variant.color_name}
-                        aspectRatio={1}
-                        isImageFill={true}
-                        backgroundColor="transparent"
-                        isFixedAspectRatio={true}
-                        sources={[{ width: 200 }]}
-                        defer={false}
-                      />
-
                     </div>
                   );
                 })}

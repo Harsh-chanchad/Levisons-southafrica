@@ -346,30 +346,42 @@ const useWishlistPage = ({ fpi }) => {
   };
 
   const handleWishlistToggle = async (data) => {
+    console.log("data", data);
     if (!isLoggedIn) {
       openLogin();
       return;
     }
 
-    const { product, isFollowed } = data;
+    const { product, currentShade, isFollowed } = data || {};
+
+    console.log("data inside handleWishlistToggle", data);
+
+    // Use currentShade if provided, otherwise fall back to product
+    const productToUse = currentShade || product;
+
+    // Early return if product is missing or invalid
+    if (!productToUse || !productToUse.uid) {
+      console.warn("handleWishlistToggle: product or product.uid is missing", { product, currentShade, productToUse, data });
+      return;
+    }
 
     if (isFollowed && !isSharedWishlist) {
-      setHiddenProducts((prev) => new Set(prev).add(product.uid));
+      console.log("data inside handleWishlistToggle if", productToUse, isSharedWishlist);
+      setHiddenProducts((prev) => new Set(prev).add(productToUse.uid));
 
-      if (product?.uid) {
-        setOptimisticFollowedIds((prev) => {
-          const newSet = new Set(prev);
-          newSet.delete(product.uid);
-          return newSet;
-        });
-      }
+      setOptimisticFollowedIds((prev) => {
+        const newSet = new Set(prev);
+        newSet.delete(productToUse.uid);
+        return newSet;
+      });
 
       // Remove from wishlist - the API will update the global store count after removal
-      removeFromWishlist(product, true, handleUndo, () => {
-        handleConfirmRemove(product);
+      removeFromWishlist(productToUse, true, handleUndo, () => {
+        handleConfirmRemove(productToUse);
       });
     } else {
-      await toggleWishlist(data);
+      // Pass productToUse instead of data to ensure toggleWishlist receives the correct product
+      await toggleWishlist({ product: productToUse, isFollowed });
     }
     await fetchProducts();
   };
