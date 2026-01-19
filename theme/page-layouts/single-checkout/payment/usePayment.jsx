@@ -6,6 +6,7 @@ import {
 } from "fdk-core/utils";
 import { useSearchParams, useParams } from "react-router-dom";
 import {
+  CHECKOUT_CART,
   CREDIT_NOTE_BALANCE,
   PAYMENT_AGG,
   PAYMENT_OPTIONS,
@@ -13,7 +14,7 @@ import {
   UPDATE_CART_BREAKUP,
   VALID_UPI,
 } from "../../../queries/checkoutQuery";
-import { numberWithCommas } from "../../../helper/utils";
+import { getCookie, numberWithCommas } from "../../../helper/utils";
 import {
   RESEND_OR_CANCEL_PAYMENT,
   CHECK_AND_UPDATE_PAYMENT_STATUS,
@@ -29,6 +30,7 @@ import {
 import { CART_DETAILS, VALIDATE_COUPON } from "../../../queries/cartQuery";
 import { fetchCartDetails } from "../../cart/useCart";
 import { useSnackbar } from "../../../helper/hooks";
+import useAddress from "../address/useAddress";
 
 const usePayment = (fpi) => {
   const { t } = useGlobalTranslation("translation");
@@ -46,6 +48,12 @@ const usePayment = (fpi) => {
   const cart = useGlobalStore(fpi.getters.CART) || {};
 
   const { user_id = "" } = useGlobalStore(fpi.getters.USER_DATA) || {};
+  const { sameBillingAddress } = useGlobalStore(fpi.getters.CUSTOM_VALUE);
+  const { billingAddresses } = useAddress(
+    () => {},
+    () => {},
+    fpi
+  );
 
   const [searchParams] = useSearchParams();
   const { id } = useParams();
@@ -291,6 +299,121 @@ const usePayment = (fpi) => {
     });
   }
 
+  const createOrder = async (payload) => {
+    try {
+      const {
+        cart_id,
+        payment,
+        meta,
+        custom_meta,
+        paymentflow,
+        address_id,
+        billing_address_id,
+        aggregator_name,
+        payment_identifier,
+        payment_mode,
+        queryParams,
+        callback_url = "",
+        payment_config = "",
+        merchant_code = "",
+      } = payload;
+
+      const paymentOptions = {
+        address_id: address_id || queryParams.address_id,
+        billing_address_id:
+          billing_address_id ||
+          queryParams.billing_address_id ||
+          queryParams.address_id,
+        aggregator: aggregator_name || queryParams.aggregator_name,
+        payment_identifier:
+          payment_identifier || queryParams.payment_identifier,
+        payment_mode: payment_mode || queryParams.payment_mode,
+        callback_url: window.location.origin + "/cart/order-status",
+        meta,
+        merchant_code: merchant_code || queryParams.merchant_code,
+        ...(cart_id ? { id: cart_id } : {}),
+        ...(custom_meta && custom_meta.length > 0 ? { custom_meta } : {}),
+        ordering_store: undefined,
+      };
+
+      const depStoreId = getCookie("m_deploymentStore");
+      let ordering_store_id =
+        getCookie("m_deploymentStore") || (depStoreId && depStoreId.uid);
+      if (ordering_store_id) {
+        paymentOptions.ordering_store = ordering_store_id;
+      }
+
+      const res = await createOrders(paymentOptions);
+      return res;
+    } catch (error) {
+      console.error("Error in createOrder:", error);
+      throw error;
+    }
+  };
+
+  async function createOrders(paymentOptions) {
+    try {
+      let options = {
+        address_id: paymentOptions.address_id,
+        billing_address_id: paymentOptions.billing_address_id,
+        aggregator: paymentOptions.aggregator,
+        merchant_code: paymentOptions.merchant_code,
+        payment_mode: paymentOptions.payment_mode,
+        callback_url: paymentOptions.callback_url,
+        meta: paymentOptions.meta,
+        payment_methods: [
+          {
+            mode: paymentOptions.payment_mode,
+            name: paymentOptions.payment_mode,
+            payment: "required",
+
+            payment_meta: {
+              merchant_code: paymentOptions.merchant_code,
+              payment_gateway: paymentOptions.aggregator,
+              payment_identifier: paymentOptions.payment_identifier,
+            },
+          },
+        ],
+        ...(paymentOptions.id ? { id: paymentOptions.id } : {}),
+        ...(paymentOptions.custom_meta
+          ? { custom_meta: paymentOptions.custom_meta }
+          : {}),
+        ...(paymentOptions.order_type
+          ? { order_type: paymentOptions.order_type }
+          : {}),
+        ...(paymentOptions.iin ? { iin: paymentOptions.iin } : {}),
+        ...(paymentOptions.network ? { network: paymentOptions.network } : {}),
+        ...(paymentOptions.type ? { type: paymentOptions.type } : {}),
+        ...(paymentOptions.card_id ? { card_id: paymentOptions.card_id } : {}),
+        ...(paymentOptions.payment_extra_identifiers
+          ? {
+              payment_extra_identifiers:
+                paymentOptions.payment_extra_identifiers,
+            }
+          : {}),
+        ...(paymentOptions.staff ? { staff: paymentOptions.staff } : {}),
+        ...(paymentOptions.ordering_store
+          ? { ordering_store: paymentOptions.ordering_store }
+          : {}),
+      };
+
+      if (
+        paymentOptions?.payment_mode !== "CARD" &&
+        paymentOptions?.payment_identifier
+      )
+        options.payment_identifier = paymentOptions.payment_identifier;
+
+      const result = await fpi.executeGQL(CHECKOUT_CART, {
+        cartCheckoutDetailRequestInput: options,
+      });
+
+      return result;
+    } catch (error) {
+      console.error("Error in createOrders:", error);
+      throw error;
+    }
+  }
+
   const storeCreditApplied = useMemo(() => {
     const isApplied = partialPaymentOption?.list?.some(
       (option) => option?.balance?.is_applied
@@ -350,11 +473,13 @@ const usePayment = (fpi) => {
       selectedCard,
       selectedCardData,
     ].some((method) => method && Object.keys(method).length > 0);
+
     if (
       !hasValidPayment &&
       mode !== "QR" &&
       mode !== "COD" &&
       mode !== "newCARD" &&
+      mode !== "newJuspayCard" &&
       mode !== "CREDITNOTE" &&
       mode !== "PP"
     ) {
@@ -553,6 +678,117 @@ const usePayment = (fpi) => {
       } finally {
         setIsLoading(false);
       }
+    } else if (mode === "newJuspayCard") {
+      // if (!isCardSecure) {
+      //     openRbiGuidelineDialog = true;
+      //     return;
+      // }
+
+      const payload = {
+        aggregator_name: selectedNewCardData.aggregator_name,
+        payment_mode: "CARD",
+        merchant_code: selectedWallet?.merchant_code,
+        id: cart_id,
+      };
+      setIsLoading(true);
+
+      await fpi
+        .executeGQL(SELECT_PAYMENT_MODE, {
+          updateCartPaymentRequestInput: payload,
+        })
+        .then((res) => {
+          setBreakupValues(res?.data?.selectPaymentMode);
+        });
+
+      addParamsToLocation({
+        ...getQueryParams(),
+        aggregator_name: selectedNewCardData.aggregator_name,
+        payment_mode: "CARD",
+      });
+
+      const { id, is_redirection, ...options } = payload;
+      // const res = await fpi.payment.checkoutPayment({
+      //   ...options,
+      //   queryParams: getQueryParams(),
+      //   payment: {},
+      //   address_id,
+      //   billing_address_id: address_id,
+      //   paymentflow:
+      //     paymentOption?.payment_flows[
+      //     selectedCard.aggregator_name.toLowerCase()
+      //     ],
+      // });
+
+      const order = await createOrder({
+        ...options,
+        queryParams: getQueryParams(),
+        address_id,
+        billing_address_id: sameBillingAddress
+          ? address_id
+          : billingAddresses?.id,
+        // billing_address_id: address_id,
+        paymentflow:
+          paymentOption?.payment_flows[
+            selectedNewCardData.aggregator_name.toLowerCase()
+          ],
+      });
+
+      setIsLoading(false);
+
+      if (order?.data?.checkoutCart?.data) {
+        const orderData = order.data.checkoutCart.data;
+
+        // Parse the data string if needed
+        let parsedData = orderData;
+        if (typeof orderData === "string") {
+          try {
+            parsedData = JSON.parse(orderData);
+            console.log("Parsed order data:", parsedData);
+          } catch (e) {
+            console.error("Failed to parse order data:", e);
+          }
+        }
+
+        return {
+          order_id: order.data.checkoutCart.order_id,
+          merchant_id: parsedData?.merchant_id || parsedData?.merchantId,
+          ...parsedData,
+        };
+      } else {
+        console.error("Response:", order);
+        return null;
+      }
+
+      // await fpi
+      // .executeGQL(SELECT_PAYMENT_MODE, {
+      //   updateCartPaymentRequestInput: payload,
+      // })
+      // .then(() => {
+      //   addParamsToLocation({
+      //     ...getQueryParams(),
+      //     aggregator_name: selectedNewCardData.aggregator_name,
+      //     payment_mode: "CARD",
+      //   });
+      //   const { id, is_redirection, ...options } = payload;
+      //   fpi.payment.checkoutPayment({
+      //     ...options,
+      //     queryParams: getQueryParams(),
+      //     payment: {
+      //       // ...selectedCardData,
+      //       cvv : 123,
+      //       card_number : 4242424242424242,
+      //       exp_month: 11,
+      //       exp_year: 25,
+      //       name: "John Doe",
+      //     },
+      //     address_id,
+      //     billing_address_id: address_id,
+      //     paymentflow:
+      //       paymentOption?.payment_flows[
+      //         selectedNewCardData.aggregator_name.toLowerCase()
+      //       ],
+      //   });
+      // });
     } else if (mode === "CARD") {
       try {
         if (
