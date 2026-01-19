@@ -1331,7 +1331,6 @@ export const CHECKOUT_CART = `mutation CheckoutCart($cartCheckoutDetailRequestIn
             name
             store_code
             uid
-            code
           }
         }
         availability {
@@ -1439,7 +1438,6 @@ export const CHECKOUT_CART = `mutation CheckoutCart($cartCheckoutDetailRequestIn
           }
           teaser_tag {
             tags
-            tag
           }
         }
         promo_meta {

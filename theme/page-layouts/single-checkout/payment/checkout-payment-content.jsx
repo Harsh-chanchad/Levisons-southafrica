@@ -3745,7 +3745,7 @@ function CheckoutPaymentContent({
                         >
                           <div className={styles["linkWrapper-row1"]}>
                             {/* Radio Button */}
-                            <div className="flex gap-3">
+                            <div className="flex gap-3 pt-3 w-full">
                               <div
                                 className={`${styles.radioButton} ${selectedTab === codOption.name ? styles.selected : ""}`}
                               />
