@@ -121,6 +121,7 @@ function SingleAddressContent({
   showPaymentOptions,
   getTotalValue,
   showAddNewAddressModal,
+  billingAddress,
 }) {
   const { t } = useGlobalTranslation("translation");
   const navigate = useNavigate();
@@ -158,7 +159,7 @@ function SingleAddressContent({
               <div className="tablet:p-[20px] p-4 border-b border-[#E1E1E1]">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <div className="w-6 h-6 rounded-full bg-black text-white flex items-center justify-center font-bold text-sm leading-[normal] ">
+                    <div className="w-6 h-6 rounded-full bg-black text-white flex items-center justify-center font-bold text-sm leading-[normal] pt-1">
                       1
                     </div>
                     <p className="product-heading-2 text-[#000]">
@@ -175,7 +176,7 @@ function SingleAddressContent({
               </div>
 
               {/* Content Section with its own padding */}
-              <div className="tablet:p-[20px] p-4 ">
+              <div className="tablet:p-[20px] p-4 tablet:pb-0 pb-0">
                 {getDefaultAddress.map((item, index) => {
                   return (
                     <AddressItem
@@ -186,6 +187,8 @@ function SingleAddressContent({
                       showAddressSelectionCheckbox={false}
                       selectedAddressId={selectedAddressId}
                       onSetAsDefault={setAddressAsDefault}
+                      billingAddress={billingAddress}
+                      editBillingAddress={editAddress}
                       headerRightSlot={
                         <AddressRight
                           selectedAddressId={selectedAddressId}
@@ -221,7 +224,7 @@ function SingleAddressContent({
           {getOtherAddress.length > 0 ? (
             <div className={styles.address}>
               {/* Other Address Heading with padding */}
-              <div className="px-8">
+              <div className="px-8 pt-[24px]">
                 <div className={styles.heading}>
                   {t("resource.common.address.other_address")}
                 </div>

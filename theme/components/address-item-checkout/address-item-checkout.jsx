@@ -61,7 +61,7 @@ const AddressType = {
   landmark: "",
   city: "",
   area_code: "",
-  country_phone_code: "91",
+  country_phone_code: "27",
   phone: "",
   name: "",
   address_type: "",
@@ -79,13 +79,15 @@ function AddressItem({
   belowNameSlot = <></>,
   belowAddressSlot = <></>,
   containerClassName = "",
+  billingAddress = null,
+  editBillingAddress = () => {},
   ...restProps
 }) {
   const { t } = useGlobalTranslation("translation");
-  const getAddress = useMemo(
-    () => getAddressStr(addressItem, false),
-    [addressItem]
-  );
+  // const getAddress = useMemo(
+  //   () => getAddressStr(addressItem, false),
+  //   [addressItem]
+  // );
 
   const isDefault = addressItem?.is_default_address;
   const isSelected = selectedAddressId === addressItem?.id;
@@ -102,7 +104,72 @@ function AddressItem({
       {/* DEFAULT Badge */}
       {isDefault && (
         <div className="inline-block bg-[#00A650] text-white px-2 py-1 text-[10px] font-[400] rounded mb-3 leading-[100%]">
-          DEFAULT
+          PRIMARY
+        </div>
+      )}
+
+      {/* Billing Address Section - Only show if billingAddress exists and this is default address */}
+      {billingAddress && isDefault && (
+        <div className="mb-6 pb-6 border-b border-[#E1E1E1]">
+          <div className="flex justify-between items-start mb-3">
+            <div className="text-[14px] font-bold text-black uppercase">
+              Billing Address
+            </div>
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                editBillingAddress(billingAddress);
+              }}
+              className="w-[70px] py-[6px] bg-[#3333331F] text-[#333333] border-none rounded text-sm font-normal cursor-pointer hover:bg-[#3333331F] transition-colors"
+            >
+              Edit
+            </button>
+          </div>
+
+          <div className="space-y-[10px]">
+            {/* Billing Name */}
+            {billingAddress?.name && (
+              <p className="text-sm text-[#666] font-medium">
+                {billingAddress.name}
+              </p>
+            )}
+
+            {/* Billing Full Address */}
+            <p className="text-sm text-[#666]">
+              {billingAddress?.address && <div>{billingAddress.address}</div>}
+              {(billingAddress?.city ||
+                billingAddress?.state ||
+                billingAddress?.area_code) && (
+                <div>
+                  {[
+                    billingAddress?.city,
+                    billingAddress?.state,
+                    billingAddress?.area_code,
+                  ]
+                    .filter(Boolean)
+                    .join(", ")}
+                </div>
+              )}
+            </p>
+
+            {/* Billing Email */}
+            {billingAddress?.email && (
+              <p className="text-sm text-[#666]">{billingAddress.email}</p>
+            )}
+
+            {/* Billing Phone */}
+            {billingAddress?.phone && (
+              <p className="text-sm text-[#666]">
+                <ForcedLtr
+                  text={
+                    billingAddress.country_phone_code +
+                    "-" +
+                    billingAddress.phone
+                  }
+                />
+              </p>
+            )}
+          </div>
         </div>
       )}
 
@@ -110,10 +177,12 @@ function AddressItem({
       <div className="flex justify-between items-center mb-[10px]">
         {showAddressType && (
           <div className="text-[14px] font-bold text-black uppercase">
-            {translateDynamicLabel(addressItem.address_type, t)}
+            {billingAddress && isDefault
+              ? "Delivery Address"
+              : translateDynamicLabel(addressItem.address_type, t)}
           </div>
         )}
-        {!isDefault && (
+        {/* {!isDefault && (
           <div
             className="flex items-center gap-2 cursor-pointer"
             onClick={(e) => {
@@ -128,13 +197,17 @@ function AddressItem({
               className="w-5 h-5 cursor-pointer"
             />
             <span className="text-sm text-[#575757] whitespace-nowrap">
-              Set as default
+              Set as Primary
             </span>
           </div>
-        )}
+        )} */}
       </div>
 
       <div className="space-y-[10px]">
+        {/* Delivery Name */}
+        {addressItem?.name && (
+          <p className="text-sm text-[#666] font-medium">{addressItem.name}</p>
+        )}
         {/* Full Address */}
         <p className="text-sm text-[#666]">
           {addressItem?.address && <div>{addressItem.address}</div>}
@@ -149,19 +222,19 @@ function AddressItem({
           )}
         </p>
 
+        {/* Email */}
+        {addressItem?.email && (
+          <p className="text-sm text-[#666] tablet:w-full w-[60%]">
+            {addressItem.email}
+          </p>
+        )}
+
         {/* Phone */}
         {addressItem?.phone && (
           <p className="text-sm text-[#666]">
             <ForcedLtr
               text={addressItem.country_phone_code + "-" + addressItem.phone}
             />
-          </p>
-        )}
-
-        {/* Email */}
-        {addressItem?.email && (
-          <p className="text-sm text-[#666] tablet:w-full w-[60%]">
-            {addressItem.email}
           </p>
         )}
       </div>

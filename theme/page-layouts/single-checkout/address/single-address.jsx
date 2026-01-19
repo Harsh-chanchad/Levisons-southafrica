@@ -1,7 +1,10 @@
 import React, { useRef, forwardRef, useImperativeHandle } from "react";
-import AddressForm from "../../../components/address-form/address-form";
+import AddressForm from "../../../components/address-form/v2/address-form-checkout";
+import Modal from "../../../components/core/modal/modal";
 import SingleAddressContent from "./single-address-content";
 import SinglesAddressHeader from "./single-address-header";
+import InlineAddressForm from "./inline-address-form";
+import styles from "./single-address-header.less";
 import { useGlobalStore, useFPI } from "fdk-core/utils";
 import { useSearchParams } from "react-router-dom";
 
@@ -60,6 +63,7 @@ const SingleAddress = forwardRef(
       setSelectedAddressId,
       getOtherAddress,
       getDefaultAddress,
+      billingAddress,
       setOpenModal,
       openModal,
       resetAddressState,
@@ -70,6 +74,7 @@ const SingleAddress = forwardRef(
       addressItem,
       showAddNewAddressModal,
       getLocality,
+      setAddressAsDefault,
       isInternationalShippingEnabled,
       defaultFormSchema,
       setI18nDetails,
@@ -77,7 +82,6 @@ const SingleAddress = forwardRef(
       getFilteredCountries,
       selectedCountry,
       countryDetails,
-      setAddressAsDefault,
     } = address;
 
     function backToEdit() {
@@ -91,13 +95,14 @@ const SingleAddress = forwardRef(
         ? allAddresses.find((addr) => addr.id == selectedAddressIdFromUrl)
         : addressItem;
 
-    // Determine if this is editing an existing address or adding a new one
-    // If there's a pre-filled address from URL or addressItem, it's an update
+    // Use isNewAddress prop directly from useAddress hook
+    // This is set to true when clicking "+ ADD NEW ADDRESS" and false when editing
     const isEditingExistingAddress = !isNewAddress;
 
     // Show form when: editing (openModal) or no addresses exist
+    // Don't show form while addresses are loading to prevent flash on refresh
     const shouldShowInlineForm =
-      openModal || !allAddresses || allAddresses.length === 0;
+      openModal || (!isAddressLoading && allAddresses?.length === 0);
 
     return (
       <>
@@ -111,6 +116,7 @@ const SingleAddress = forwardRef(
               showShipment={showShipment}
               backToEdit={backToEdit}
               editAddress={editAddress}
+              billingAddress={billingAddress}
             ></SinglesAddressHeader>
           )}
 
@@ -145,6 +151,8 @@ const SingleAddress = forwardRef(
               isGuestUser={isGuestUser}
               user={userDetails}
               onClose={resetAddressState}
+              isCheckout={true}
+              isBillingAddressForm={addressItem?.address_type === "Billing"}
             />
             // </Modal>
           )}
@@ -176,6 +184,7 @@ const SingleAddress = forwardRef(
               setSelectedAddressId={setSelectedAddressId}
               getOtherAddress={getOtherAddress}
               getDefaultAddress={getDefaultAddress}
+              billingAddress={billingAddress}
               loader={loader}
               isApiLoading={isApiLoading}
               showPaymentOptions={showPaymentOptions}
