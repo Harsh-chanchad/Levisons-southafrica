@@ -1,4 +1,10 @@
-import React, { useEffect, useRef, useState, useMemo } from "react";
+import React, {
+  useEffect,
+  useRef,
+  useState,
+  useMemo,
+  useCallback,
+} from "react";
 import styles from "./checkout-payment-content.less";
 import SvgWrapper from "../../../components/core/svgWrapper/SvgWrapper";
 import { useSearchParams } from "react-router-dom";
@@ -89,6 +95,7 @@ import CardForm from "./card-form";
 import Shimmer from "../../../components/shimmer/shimmer";
 import CheckoutPaymentSkeleton from "./checkout-payment-skeleton";
 import StickyPayNow from "./sticky-pay-now";
+import Card from "./payment-option/card";
 
 export const CREDIT_CARD_MASK = [
   {
@@ -143,6 +150,20 @@ var expirationdate_mask;
 var name;
 var numberValidation;
 
+const PAYMENT_IMAGES = {
+  CARD: [
+    "https://cdn.fynd.com/v2/falling-surf-7c8bb8/fyprod/wrkr/products/pictures/item/free/original/jSQmZe0MX-Cotton-jersey-T-shirt-with-LA-artwork.png",
+    "https://cdn.fynd.com/v2/falling-surf-7c8bb8/fyprod/wrkr/company/1115/applications/666bc04dbbaf479fb5fe549c/theme/pictures/free/original/theme-image-1727690701646.png",
+  ],
+  // WL: [
+  //   // "https://cdn.pixelbin.io/v2/spring-rain-f83afc/original/Hugo_Boss_Assets/GPay_Acceptance_Mark_800.png",
+  //   "https://cdn.fynd.com/v2/falling-surf-7c8bb8/fyprod/wrkr/products/pictures/item/free/original/vyi8RmDU0-Cotton-jersey-T-shirt-with-photographic-artwork-print.png",
+  // ],
+  // UPI: [
+  //   "https://cdn.shopify.com/shopifycloud/checkout-web/assets/c1.en/assets/upi.CmgCfll8.svg",
+  // ],
+};
+
 function CheckoutPaymentContent({
   payment,
   loader,
@@ -157,6 +178,7 @@ function CheckoutPaymentContent({
   isCouponValid,
   setIsCouponValid,
   inValidCouponData,
+  showPayment = false,
 }) {
   const fpi = useFPI();
   const { language } = useGlobalStore(fpi.getters.i18N_DETAILS);
@@ -187,6 +209,7 @@ function CheckoutPaymentContent({
     selectPaymentMode,
     showUpiRedirectionModal,
     validateCardDetails,
+    setPayUsingCard,
     setShowUpiRedirectionModal,
     enableLinkPaymentOption,
     partialPaymentOption,
@@ -194,6 +217,17 @@ function CheckoutPaymentContent({
     creditUpdating,
     isPaymentLoading,
   } = payment;
+
+  // Create order when payment step becomes active with CARD selected
+  useEffect(() => {
+    if (
+      selectedTab === "CARD" &&
+      paymentOption?.payment_flows?.juspay &&
+      !orderId
+    ) {
+      handleOrderCreate();
+    }
+  }, [selectedTab, paymentOption]);
 
   useEffect(() => {
     if (enableLinkPaymentOption && selectedTab) {
@@ -302,6 +336,9 @@ function CheckoutPaymentContent({
   const [isCvvNotNeededModal, setIsCvvNotNeededModal] = useState(false);
 
   const [cvvValues, setCvvValues] = useState({});
+  const [selectedCardCVV, setSelectedCardCVV] = useState("");
+  const [orderId, setOrderId] = useState("");
+  const [merchantId, setMerchantId] = useState("");
   const [isCvvInfo, setIsCvvInfo] = useState(false);
   const [isCodModalOpen, setIsCodModalOpen] = useState(false);
   const [isCardNumberValid, setIsCardNumberValid] = useState(false);
@@ -349,11 +386,28 @@ function CheckoutPaymentContent({
     }));
   };
 
+  const handleOrderCreate = async () => {
+    try {
+      const res = await proceedToPay?.("newJuspayCard", selectedPaymentPayload);
+      if (res) {
+        setOrderId(res.order_id);
+        setMerchantId(res.merchant_id);
+      }
+    } catch (error) {
+      console.error("Error in handleOrderCreate:", error);
+    }
+  };
+
   const handleCardNumberInput = async (e) => {
     setCardNumberError("");
     let value = e.target.value;
     value = value.replace(/\s+/g, "");
     setCardNumber(value);
+
+    // Validate card number as user types
+    const numberValidation = cardValidator.number(value);
+    setIsCardNumberValid(numberValidation?.isValid || false);
+
     if (value.length === 6) {
       if (value !== lastValidatedBin) {
         setLastValidatedBin(value);
@@ -993,7 +1047,10 @@ function CheckoutPaymentContent({
   ]);
 
   const handleNewCardNumberChange = (value) => {
+    setCardNumber(value);
+    setCardNumberError("");
     numberValidation = cardValidator.number(value);
+    setIsCardNumberValid(numberValidation?.isValid || false);
     if (cardNumberRef.current) {
       const mask =
         CREDIT_CARD_MASK.find(
@@ -1304,16 +1361,29 @@ function CheckoutPaymentContent({
   };
 
   const isCardValid = () => {
-    return (
+    // const validationResult = {
+    //   isCardNumberValid,
+    //   hasExpiryDate: !!expirationdate_mask?.value,
+    //   hasCvv: !!cvvNumber,
+    //   noCardNumberError: !cardNumberError,
+    //   noCardExpiryError: !cardExpiryError,
+    //   noCvvError: !cardCVVError,
+    //   cardNumber,
+    //   cvvNumber,
+    //   expirationdate_mask: expirationdate_mask?.value,
+    // };
+
+    const isValid =
       isCardNumberValid &&
-      nameOnCard &&
+      // nameOnCard &&
       expirationdate_mask?.value &&
       cvvNumber &&
       !cardNumberError &&
-      !cardNameError &&
+      // !cardNameError &&
       !cardExpiryError &&
-      !cardCVVError
-    );
+      !cardCVVError;
+
+    return isValid;
   };
 
   const payUsingJuspayCard = async () => {
@@ -1324,7 +1394,11 @@ function CheckoutPaymentContent({
     return res;
   };
 
-  const payUsingCard = async () => {
+  // Use ref to store the latest implementation without causing re-renders
+  const payUsingCardRef = useRef();
+
+  // Update ref with latest implementation
+  payUsingCardRef.current = async () => {
     if (isCardValid()) {
       let cardData = getCardDetails();
       const newPayload = {
@@ -1338,13 +1412,27 @@ function CheckoutPaymentContent({
           paymentErrMsg: res.message,
         });
       }
+      return res;
     } else {
       handleShowFailedMessage({
         failed: true,
         paymentErrHeading: t("resource.checkout.card_verification_failed"),
       });
+      return { error: true };
     }
   };
+
+  // Create stable wrapper function that calls the latest ref
+  const payUsingCard = useCallback(async () => {
+    return payUsingCardRef.current();
+  }, []);
+
+  // Expose payUsingCard to parent component (only runs once)
+  useEffect(() => {
+    if (setPayUsingCard && typeof setPayUsingCard === "function") {
+      setPayUsingCard(() => payUsingCard);
+    }
+  }, [setPayUsingCard, payUsingCard]);
 
   function getWalletdBorder(wlt) {
     if (selectedWallet?.code === wlt?.code) {
@@ -1439,6 +1527,11 @@ function CheckoutPaymentContent({
     return `${styles.nonSelectedBorder}`;
   }
   useEffect(() => {
+    // Only set payment options when payment step is active
+    if (!showPayment) {
+      return;
+    }
+
     const qrPaymentOption = paymentOption?.payment_option?.find(
       (opt) => opt.name === "QR"
     );
@@ -1458,7 +1551,7 @@ function CheckoutPaymentContent({
         selectMop(codOption?.name, codOption?.name, codOption?.name);
       }
     }
-  }, [paymentOption]);
+  }, [paymentOption, showPayment]);
 
   const handleScrollToTop = (index) => {
     const element = document.getElementById(`nav-title-${index}`);
@@ -1542,7 +1635,26 @@ function CheckoutPaymentContent({
       case "CARD":
         return (
           <div className={styles.cardTab}>
-            {(!addNewCard || isTablet) && (
+            <Card
+              selectedTabData={selectedTabData}
+              setSelectedCard={setSelectedCard}
+              selectedCard={selectedCard}
+              selectedCardCVV={selectedCardCVV}
+              setSelectedCardCVV={setSelectedCardCVV}
+              loggedIn={loggedIn}
+              handleOrderCreate={handleOrderCreate}
+              selectedPaymentPayload={selectedPaymentPayload}
+              handleSavedCardState={handleSavedCardState}
+              proceedToPay={proceedToPay}
+              getCurrencySymbol={getCurrencySymbol}
+              getTotalValue={getTotalValue}
+              hideNewCard={hideNewCard}
+              orderId={orderId}
+              merchantId={merchantId}
+              paymentOption={paymentOption}
+              getTrimmedCardNumber={getTrimmedCardNumber}
+            />
+            {/* {(!addNewCard || isTablet) && (
               <div className={styles.savedCardWrapper}>
                 {savedCards &&
                 savedCards?.length > 0 &&
@@ -1793,11 +1905,6 @@ function CheckoutPaymentContent({
                   </>
                 ) : (
                   <div className={styles.newCardWrapper}>
-                    {/* <div
-                      className={`${styles.walletHeader} ${styles["view-mobile-up"]} ${styles.cardDetailsHeader}`}
-                    >
-                      {t("resource.checkout.enter_card_details")}
-                    </div> */}
                     <CardForm
                       cardNumberRef={cardNumberRef}
                       handleNewCardNumberChange={handleNewCardNumberChange}
@@ -1854,8 +1961,8 @@ function CheckoutPaymentContent({
                   </div>
                 )}
               </div>
-            )}
-            {addNewCard && !isTablet && (
+            )} */}
+            {/* {addNewCard && !isTablet && (
               <div className={styles.newCardWrapper}>
                 <div className={styles.addCardHeader}>
                   <button onClick={hideNewCard}>
@@ -1917,8 +2024,8 @@ function CheckoutPaymentContent({
                   loader={loader}
                 />
               </div>
-            )}
-            {addNewCard && isTablet && (
+            )} */}
+            {/* {addNewCard && isTablet && (
               <Modal
                 isOpen={addNewCard}
                 closeDialog={hideNewCard}
@@ -1985,7 +2092,7 @@ function CheckoutPaymentContent({
                   />
                 </div>
               </Modal>
-            )}
+            )} */}
           </div>
         );
       case "WL":
@@ -2001,6 +2108,28 @@ function CheckoutPaymentContent({
         );
 
         const WalletItem = ({ wlt, key, openMoreWalletModal = false }) => {
+          const isSelected = selectedWallet && selectedWallet.code === wlt.code;
+          return (
+            <div
+              key={key}
+              className={`${styles.walletOptionCard} ${isSelected ? styles.selectedWalletCard : ""}`}
+              onClick={(e) => {
+                removeDialogueError();
+                selectMop("WL", "WL", wlt?.code);
+              }}
+            >
+              <div className={styles.walletCardContent}>
+                <div className={styles.modeItemLogo}>
+                  <img src={wlt?.logo_url?.small} alt={wlt?.display_name} />
+                </div>
+                <div className={styles.modeItemName}>
+                  {translateDynamicLabel(wlt?.display_name ?? "", t)}
+                </div>
+              </div>
+            </div>
+          );
+
+          /* OLD CODE - Individual pay buttons for each wallet option
           return (
             <div
               key={key}
@@ -2055,7 +2184,7 @@ function CheckoutPaymentContent({
                   selectedWallet.code &&
                   selectedWallet.code === wlt.code && (
                     <button
-                      className={styles.payBtn}
+                      className={styles.paymentBtn}
                       onClick={() => {
                         proceedToPay("WL", selectedPaymentPayload);
                         if (disbaleCheckout?.message) {
@@ -2082,6 +2211,7 @@ function CheckoutPaymentContent({
               </div>
             </div>
           );
+          */
         };
         return (
           <div>
@@ -2090,7 +2220,7 @@ function CheckoutPaymentContent({
             >
               {t("resource.checkout.select_wallet")}
             </div>
-            <div className={styles.modeOption}>
+            <div className={styles.walletOptionsContainer}>
               {topWallets?.map((wlt, index) => (
                 <WalletItem wlt={wlt} key={index} />
               ))}
@@ -2163,6 +2293,35 @@ function CheckoutPaymentContent({
                 )}
               </Modal>
             </div>
+
+            {/* Centralized Payment Button - Only show when wallet is selected */}
+            {selectedWallet?.code && (
+              <div className={styles.walletPaymentButtonContainer}>
+                <button
+                  className={styles.paymentBtn}
+                  onClick={() => {
+                    proceedToPay("WL", selectedPaymentPayload);
+                    if (disbaleCheckout?.message) {
+                      setOpenMoreWalletModal(false);
+                      acceptOrder();
+                    }
+                  }}
+                  disabled={isPaymentLoading}
+                >
+                  {!isPaymentLoading ? (
+                    <>
+                      {t("resource.common.pay_caps")}{" "}
+                      {priceFormatCurrencySymbol(
+                        getCurrencySymbol,
+                        getTotalValue()
+                      )}
+                    </>
+                  ) : (
+                    loader
+                  )}
+                </button>
+              </div>
+            )}
           </div>
         );
       case "UPI":
@@ -2394,7 +2553,7 @@ function CheckoutPaymentContent({
                             savedUPISelect === item.vpa && (
                               <div className={styles.modePay}>
                                 <button
-                                  className={`${styles.commonBtn} ${styles.payBtn}`}
+                                  className={`${styles.commonBtn} ${styles.paymentBtn}`}
                                   onClick={() => {
                                     if (disbaleCheckout?.message) {
                                       acceptOrder();
@@ -2667,7 +2826,7 @@ function CheckoutPaymentContent({
                   selectedNB.code &&
                   selectedNB.code === nb.code && (
                     <button
-                      className={`${styles.commonBtn} ${styles.payBtn}`}
+                      className={`${styles.commonBtn} ${styles.paymentBtn}`}
                       onClick={() => {
                         proceedToPay("NB", selectedPaymentPayload);
                         if (disbaleCheckout?.message) {
@@ -2783,21 +2942,28 @@ function CheckoutPaymentContent({
           <div>
             {/* {!isTablet ? ( */}
             <div>
-              <div
+              {/* <div
                 className={`${styles.codHeader} ${styles["view-mobile-up"]}`}
               >
                 {t("resource.checkout.cash_on_delivery")}
               </div>
               <p className={styles.codTitle}>
                 {t("resource.checkout.pay_on_delivery")}
-              </p>
+              </p> */}
               {codCharges > 0 && (
                 <div className={styles.codInfo}>
                   +{priceFormatCurrencySymbol(getCurrencySymbol, codCharges)}{" "}
                   {t("resource.checkout.cod_extra_charge")}
                 </div>
               )}
-              {/* COD Place Order button removed - using SUBMIT YOUR ORDER button outside */}
+              <div className={styles.codPay}>
+                <button
+                  className={`${styles.commonBtn} ${styles.paymentBtn}`}
+                  onClick={() => proceedToPay("COD", selectedPaymentPayload)}
+                >
+                  {t("resource.checkout.place_order")}
+                </button>
+              </div>
             </div>
             {/* ) : (
               <Spinner />
@@ -3244,7 +3410,7 @@ function CheckoutPaymentContent({
             }
           }}
         >
-          <div className="flex gap-3">
+          <div className="flex gap-3 pt-3 w-full">
             {/* Radio Button */}
             <div
               className={`${styles.radioButton} ${selectedTab === opt.name ? styles.selected : ""}`}
@@ -3259,10 +3425,20 @@ function CheckoutPaymentContent({
               >
                 {translateDynamicLabel(opt?.display_name ?? "", t)}
               </div>
+              <div className="flex items-center gap-2">
+                {PAYMENT_IMAGES[opt.name]?.map((image) => (
+                  <img
+                    key={image}
+                    src={image}
+                    alt={opt.display_name}
+                    className={`w-10 ${image?.includes("goooooglepay") ? "h-4" : "h-6"} object-fit`}
+                  />
+                ))}
+              </div>
             </div>
           </div>
           {/* Only show card icons when Card payment option is selected */}
-          {opt.subMopIcons && selectedTab === opt.name && (
+          {/* {opt.subMopIcons && selectedTab === opt.name && (
             <div className={styles.subMopIcons}>
               {opt.name === "UPI" && (
                 <>
@@ -3289,7 +3465,7 @@ function CheckoutPaymentContent({
                   ) : null
                 )}
             </div>
-          )}
+          )} */}
         </div>
         {/* Show payment form inside the option for both tablet and desktop - Figma Design */}
         {activeMop === opt.name && selectedTab === opt.name && (
@@ -3515,7 +3691,7 @@ function CheckoutPaymentContent({
                         className={`${styles.linkWrapper} ${selectedTab === "Other" && !isTablet ? styles.selectedNavigationTab : styles.linkWrapper} ${selectedTab === "Other" && isTablet ? styles.headerHightlight : ""}`}
                       >
                         <div
-                          className={styles["linkWrapper-row1"]}
+                          className={`${styles["linkWrapper-row1"]}`}
                           onClick={() => {
                             setTab("Other");
                             setSelectedTab("Other");

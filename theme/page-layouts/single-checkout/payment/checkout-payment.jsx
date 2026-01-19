@@ -46,12 +46,19 @@ function CheckoutPayment({
   const isMobile = useMobile();
 
   // Handle submit order button click
-  const handleSubmitOrder = () => {
-    if (selectedTab && proceedToPay) {
-      // Call proceedToPay with the selected payment method and payload
-      proceedToPay(selectedTab, payment?.selectedPaymentPayload || {});
-    }
-  };
+  // const handleSubmitOrder = async () => {
+  //   if (!selectedTab) {
+  //     return;
+  //   }
+
+  //   // For CARD payment, use payUsingCard which handles validation and calls proceedToPay("newCARD")
+  //   if (selectedTab === "CARD" && payment?.payUsingCard) {
+  //     await payment.payUsingCard();
+  //   } else if (proceedToPay) {
+  //     // For other payment methods, call proceedToPay directly
+  //     await proceedToPay(selectedTab, payment?.selectedPaymentPayload || {});
+  //   }
+  // };
 
   useEffect(() => {
     const urlParams = new URLSearchParams(window.location.search);
@@ -152,7 +159,7 @@ function CheckoutPayment({
                 </div>
                 <p className="product-heading-2 text-[#000]">Payment</p>
               </div>
-              <p className="body-2 font-normal mt-3 mb-4">
+              <p className=".body-2 font-normal mt-3 mb-4">
                 Your payment details are encrypted.
               </p>
             </div>
@@ -165,7 +172,7 @@ function CheckoutPayment({
                 </span>
                 <p className="product-heading-2 text-[#000]">Payment</p>
               </div>
-              <p className="body-2 font-normal mt-3 mb-4">
+              <p className=".body-2 font-normal mt-3 mb-4">
                 Your payment details are encrypted.
               </p>
             </div>
@@ -195,6 +202,7 @@ function CheckoutPayment({
             inValidCouponData={inValidCouponData}
             neftFileUpload={neftFileUpload}
             rtgsFileUpload={rtgsFileUpload}
+            showPayment={showPayment}
           ></CheckoutPaymentContent>
         </>
         {/* ) : (
@@ -208,7 +216,7 @@ function CheckoutPayment({
       </div>
 
       {/* Submit Your Order Button - Desktop Only */}
-      {showPayment && !isMobile && (
+      {/* {showPayment && !isMobile && (
         <div className="mt-4 body-1">
           <button
             onClick={handleSubmitOrder}
@@ -265,10 +273,10 @@ function CheckoutPayment({
             .
           </p>
         </div>
-      )}
+      )} */}
 
       {/* Sticky Submit Button - Mobile Only */}
-      {showPayment && isMobile && (
+      {/* {showPayment && isMobile && (
         <div
           style={{
             position: "fixed",
@@ -339,7 +347,7 @@ function CheckoutPayment({
             .
           </p>
         </div>
-      )}
+      )} */}
     </>
   );
 }

@@ -14,17 +14,18 @@
     padding-left: 16px;
     padding-right: 16px;
     outline: none;
-    margin-top: 16px;
+    margin-top: 0;
+    width: 100%;
   }
 
   .security_code_div {
     width: 103px;
   }
 
-  .card_exp_month_div,
-  .card_exp_year_div {
-    width: 25%;
-  }
+  // .card_exp_month_div,
+  // .card_exp_year_div {
+  //   width: 25%;
+  // }
   .security_code_div {
     width: 50%;
   }
@@ -35,8 +36,48 @@
     .card_exp_year_div,
     .security_code_div,
     .name_on_card_div {
-      height: 48px;
+      height: 40px;
     }
+  }
+}
+
+.paymentBtn {
+  padding: 14px;
+  border-radius: @ButtonRadius;
+  background-color: #8B0000;
+  border: none;
+  color: #FFFFFF;
+  width: 100%;
+  margin-top: 16px;
+  font-weight: 600;
+  font-size: 14px;
+  text-transform: uppercase;
+  cursor: pointer;
+  line-height: 140%;
+  transition: opacity 0.2s ease;
+  border-radius: 2px;
+
+  &:hover:not(:disabled) {
+    opacity: 0.85;
+    background-color: #6B0000;
+  }
+
+  &:disabled {
+    background-color: #CCCCCC;
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  .loading-content {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  @media @desktop {
+    width: 200px;
+    margin-top: 12px;
   }
 }
 
@@ -83,7 +124,7 @@
 
 .rbiGuidelines {
   @media @mobile {
-    margin-bottom: 24px;
+    margin-bottom: 12px;
   }
 
   input:checked:before {
@@ -92,10 +133,10 @@
 
   display: flex;
   align-items: center;
-  margin-top: 16px;
+  margin-top: 12px;
   .rbiGuidelinesText {
     display: flex;
-    font-family: inherit;
+    font-family: poppins;
     font-weight: 400;
     font-size: 12px;
     color: #1f1f1f;
@@ -113,6 +154,7 @@
 
 .container {
   background: #f7f7f7;
+  border-radius: 8px;
   &.unsetBorder {
     border: unset;
     padding-top: 0;
@@ -161,6 +203,7 @@
     @media @tablet {
       width: 100%;
       border: none;
+      gap: 8px;
     }
 
     .linkWrapper {
@@ -172,10 +215,6 @@
       
       &:hover {
         background-color: #fafafa;
-      }
-      
-      &:last-child {
-        border-bottom: none;
       }
       
       .link {
@@ -196,7 +235,7 @@
       @media @tablet {
         background-color: @PageBackground;
         border-inline-end: none;
-        padding: 24px 16px;
+        padding: 0 16px;
       }
 
       cursor: pointer;
@@ -205,6 +244,7 @@
         align-items: flex-start;
         flex-direction: column;
         gap: 16px;
+        margin-bottom: 16px;
         // padding: 0 24px;
         
         // @media @tablet {
@@ -332,6 +372,9 @@
   }
   .selectedNavigationTab {
     background-color: #fafafa;
+    border: 1px solid;
+    border-radius: 8px;
+    padding: 12px;
     
     .radioButton {
       border-color: @ButtonPrimary;
@@ -349,6 +392,15 @@
       }
     }
   }
+  .headerHightlight {
+    border: 1px solid !important;
+    border-radius: 8px;
+    border-right: 1px solid !important;
+    
+    @media @tablet {
+      padding-bottom: 16px !important;
+    }
+  }
   .navigationTab {
     width: 100%;
     // padding: 24px;
@@ -360,6 +412,8 @@
     // }
   }
   .selectedBorder {
+    border: 1px solid #000 !important;
+    
     .modeItemName {
       font-weight: 600 !important;
     }
@@ -562,7 +616,7 @@
             margin-top: 16px;
             .rbiGuidelinesText {
               display: flex;
-              font-family: inherit;
+              font-family: poppins;
               font-weight: 400;
               font-size: 12px;
               color: #1f1f1f;
@@ -692,6 +746,7 @@
           }
         }
         .cardDateCvvWrapper {
+          margin-bottom: 8px;
           .upArrowMark {
             position: absolute;
             inset-inline-start: 50%;
@@ -730,8 +785,8 @@
           padding: 16px;
           border: 1px solid var(--dividerStokes);
           // border-radius: 4px;
-          border-top-left-radius: 4px;
-          border-top-right-radius: 4px;
+          border-top-left-radius: 8px;
+          border-top-right-radius: 8px;
           color: @TextBody;
           pointer-events: inherit;
         }
@@ -757,20 +812,20 @@
           color: @ErrorText;
         }
         .rbiGuidelines {
-          @media @tablet {
-            margin-bottom: 24px;
-          }
+          // @media @tablet {
+          //   margin-bottom: 24px;
+          // }
           input:checked:before {
             background-color: var(--primaryColor);
           }
           display: flex;
           align-items: center;
-          margin-top: 16px;
+          margin-top: 8px;
           accent-color: var(--primaryColor);
 
           .rbiGuidelinesText {
             display: flex;
-            font-family: inherit;
+            font-family: poppins;
             font-weight: 400;
             font-size: 12px;
             color: var(--textBody);
@@ -943,12 +998,12 @@
         cursor: pointer;
       }
       @media @tablet {
-        padding: 24px 0px;
+        padding: 12px 0px;
         &:not(:last-child) {
           border-bottom: 1px solid @DividerStokes;
         }
         &:first-child {
-          padding-top: 0;
+          padding-top: 8px;
         }
       }
       .modeItem {
@@ -1439,6 +1494,18 @@
     font-size: 12px;
     font-weight: 400;
     margin-top: 8px;
+    line-height: 1.4;
+  }
+
+  .cardErrorsWrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 8px;
+    
+    .formError {
+      margin-top: 0;
+    }
   }
 
   .lightXxxs {
@@ -1745,14 +1812,14 @@
     }
   }
   img {
-    border: 1px solid @DividerStokes;
+    // border: 1px solid @DividerStokes;
     padding: 8px 4px;
-    border-radius: 50%;
+    // border-radius: 50%;
     object-fit: contain;
-    @media @tablet {
-      margin-inline-end: 8px;
-    }
-    margin-inline-end: 12px;
+    // @media @tablet {
+    //   margin-inline-end: 8px;
+    // }
+    // margin-inline-end: 12px;
   }
 }
 .logoNameContainer {
@@ -1847,6 +1914,116 @@
     }
   }
 }
+
+// Wallet Options Container - Horizontal on Desktop, Vertical on Mobile
+.walletOptionsContainer {
+  display: flex;
+  flex-direction: row;
+  gap: 16px;
+  // margin-bottom: 24px;
+  
+  @media @tablet {
+    flex-direction: column;
+    gap: 12px;
+  }
+}
+
+// Individual Wallet Option Card
+.walletOptionCard {
+  // flex: 1;
+  min-width: 0;
+  padding: 0 16px;
+  border: 1px solid var(--dividerStokes);
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  background: @PageBackground;
+  
+  &:hover {
+    border-color: @TextHeading;
+  }
+  
+  @media @tablet {
+    width: fit-content;
+  }
+}
+
+// Selected Wallet Card
+.selectedWalletCard {
+  border: 1px solid @TextHeading;
+  background: #fafafa;
+  
+  .modeItemName {
+    font-weight: 600;
+  }
+}
+
+// Wallet Card Content
+.walletCardContent {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  
+  .modeItemLogo {
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    
+    img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+  }
+  
+  .modeItemName {
+    font-size: 14px;
+    color: @TextHeading;
+    text-align: center;
+    line-height: 140%;
+  }
+  
+  @media @tablet {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 16px;
+    
+    .modeItemLogo {
+      width: 40px;
+      height: 40px;
+    }
+    
+    .modeItemName {
+      text-align: left;
+    }
+  }
+}
+
+// Centralized Payment Button Container
+.walletPaymentButtonContainer {
+  display: flex;
+  justify-content: center;
+  margin-top: 24px;
+  
+  @media @tablet {
+    margin: 16px 0;
+  
+  }
+  
+  .paymentBtn {
+    width: 100%;
+    max-width: 200px;
+    
+    @media @tablet {
+      max-width: 100%;
+      margin-top: 0;
+    }
+  }
+}
+
 .cardTab {
   .newCardModalHeader {
     @media @tablet {
@@ -1856,9 +2033,9 @@
 }
 .newCardBodyModal {
   @media @tablet {
-    .rbiGuidelines {
-      margin-top: 24px !important;
-    }
+    // .rbiGuidelines {
+    //   margin-top: 24px !important;
+    // }
     .saveNewCard {
       margin-top: 0 !important;
     }

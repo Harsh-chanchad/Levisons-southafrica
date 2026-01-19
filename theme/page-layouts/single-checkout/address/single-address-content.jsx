@@ -158,7 +158,7 @@ function SingleAddressContent({
               <div className="tablet:p-[20px] p-4 border-b border-[#E1E1E1]">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <div className="w-6 h-6 rounded-full bg-black text-white flex items-center justify-center font-bold text-sm leading-[normal] pt-1">
+                    <div className="w-6 h-6 rounded-full bg-black text-white flex items-center justify-center font-bold text-sm leading-[normal] ">
                       1
                     </div>
                     <p className="product-heading-2 text-[#000]">
