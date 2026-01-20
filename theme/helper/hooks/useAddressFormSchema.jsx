@@ -51,17 +51,17 @@ export const useAddressFormSchema = ({
 
   const handleFieldChange =
     ({ next, slug }) =>
-    (_, { setValue, getValues }) => {
-      if (!next) return;
-      const key = next === "pincode" ? "area_code" : next;
-      resetNextFieldRecursively(next, setValue);
-      getLocalityValues(
-        next,
-        key,
-        createLocalitiesPayload(slug, addressFieldsMap, getValues())
-      );
-      setDisableField((prev) => ({ ...prev, [key]: false }));
-    };
+      (_, { setValue, getValues }) => {
+        if (!next) return;
+        const key = next === "pincode" ? "area_code" : next;
+        resetNextFieldRecursively(next, setValue);
+        getLocalityValues(
+          next,
+          key,
+          createLocalitiesPayload(slug, addressFieldsMap, getValues())
+        );
+        setDisableField((prev) => ({ ...prev, [key]: false }));
+      };
 
   const getLocality = (posttype, postcode) => {
     return fpi
@@ -172,7 +172,7 @@ export const useAddressFormSchema = ({
       disabled: addressItem?.[key]
         ? !addressItem[key]
         : locationDetails?.country_iso_code === countryIso &&
-            locationDetails?.[slug]
+          locationDetails?.[slug]
           ? !locationDetails?.[slug]
           : !!prev,
       readOnly: !edit,
@@ -233,7 +233,7 @@ export const useAddressFormSchema = ({
           });
         }
       });
-    } catch (error) {}
+    } catch (error) { }
   };
 
   const renderTemplate = (template) => {
@@ -331,6 +331,16 @@ export const useAddressFormSchema = ({
       );
 
       if (emailGroupIndex !== -1) {
+        // Ensure email field has required: true
+        updatedFormFields[emailGroupIndex].fields = updatedFormFields[
+          emailGroupIndex
+        ].fields.map((field) => {
+          if (field.key === "email") {
+            return { ...field, required: true };
+          }
+          return field;
+        });
+
         // Insert firstName and lastName group after email group
         const nameGroup = {
           group: "nameGroup",
@@ -402,10 +412,10 @@ export const useAddressFormSchema = ({
     defaultAddressItem:
       selectedAddress && !selectedAddress.id
         ? {
-            ...defaultAddressItem,
-            ...selectedAddress,
-            ...(isLoggedIn && { is_default_address: true }),
-          }
+          ...defaultAddressItem,
+          ...selectedAddress,
+          ...(isLoggedIn && { is_default_address: true }),
+        }
         : null,
   };
 };

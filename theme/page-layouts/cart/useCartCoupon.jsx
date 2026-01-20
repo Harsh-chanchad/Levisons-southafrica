@@ -113,7 +113,8 @@ const useCartCoupon = ({
         const couponBreakup =
           res?.data?.applyCoupon?.breakup_values?.coupon || {};
         if (!(couponBreakup?.code && couponBreakup?.is_applied)) {
-          throw new Error(couponBreakup?.message || "Coupon not applied");
+          const errorMessage = couponBreakup?.message || "Invalid coupon code";
+          throw new Error(errorMessage);
         }
         if (mopPayload) {
           validateCoupon(mopPayload);
@@ -136,7 +137,9 @@ const useCartCoupon = ({
       })
       .catch((err) => {
         console.error("Error applying coupon or fetching cart:", err);
-        setError({ message: t("resource.common.error_message") });
+        setError({
+          message: err.message || t("resource.common.error_message"),
+        });
         setIsLoading(false);
       });
   };

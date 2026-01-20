@@ -1,6 +1,7 @@
 @import "../../../styles/main.less";
 
 :global {
+
   .card_number_div,
   .card_exp_month_div,
   .card_exp_year_div,
@@ -31,6 +32,7 @@
   }
 
   @media screen and (max-width: 768px) {
+
     .card_number_div,
     .card_exp_month_div,
     .card_exp_year_div,
@@ -47,10 +49,10 @@
   background-color: #8B0000;
   border: none;
   color: #FFFFFF;
-  width: 100%;
-  margin-top: 16px;
+  width: 120px;
+  margin-top: 10px;
   font-weight: 600;
-  font-size: 14px;
+  font-size: 12px;
   text-transform: uppercase;
   cursor: pointer;
   line-height: 140%;
@@ -78,6 +80,7 @@
   @media @desktop {
     width: 200px;
     margin-top: 12px;
+    font-size: 14px;
   }
 }
 
@@ -134,6 +137,7 @@
   display: flex;
   align-items: center;
   margin-top: 12px;
+
   .rbiGuidelinesText {
     display: flex;
     font-family: poppins;
@@ -155,14 +159,17 @@
 .container {
   background: #f7f7f7;
   border-radius: 8px;
-  padding:12px !important;
+  padding: 12px !important;
+
   &.unsetBorder {
     border: unset;
     padding-top: 0;
   }
+
   @media @tablet-range {
     padding: 16px !important;
   }
+
   @media @desktop {
     display: flex;
     padding: 12px;
@@ -175,9 +182,11 @@
 
   .creditNote {
     display: none;
+
     @media @tablet {
       margin-top: 20px;
     }
+
     @media @mobile-up {
       display: block;
     }
@@ -187,20 +196,24 @@
     display: flex;
     flex-direction: column;
     gap: 0;
+
     &.displayNone {
       display: none;
     }
+
     &.disable {
       cursor: not-allowed;
       pointer-events: none;
       opacity: 0.5;
     }
   }
+
   .navigationLink {
     width: 100%;
     display: flex;
     flex-direction: column;
     gap: 16px;
+
     @media @tablet {
       width: 100%;
       border: none;
@@ -213,26 +226,29 @@
       // padding: 20px 0;
       cursor: pointer;
       transition: all 0.2s ease;
-      
+
       &:hover {
         background-color: #fafafa;
       }
-      
+
       .link {
         .icon {
-          svg > path {
+          svg>path {
             @media @desktop {
               fill: @TextHeading;
             }
+
             fill: @TextBody;
           }
         }
       }
+
       .activeIconColor {
-        svg > g > path {
+        svg>g>path {
           fill: @TextHeading;
         }
       }
+
       @media @tablet {
         // background-color: @PageBackground;
         border-inline-end: none;
@@ -240,14 +256,16 @@
       }
 
       cursor: pointer;
+
       .linkWrapper-row1 {
         display: flex;
         align-items: flex-start;
         flex-direction: column;
         gap: 16px;
         margin-bottom: 16px;
+        flex-direction: row;
         // padding: 0 24px;
-        
+
         // @media @tablet {
         //   padding: 0 16px;
         // }
@@ -257,7 +275,7 @@
           align-items: center;
           gap: 8px;
           // margin-left: auto;
-          
+
           @media @tablet {
             gap: 6px;
           }
@@ -266,12 +284,13 @@
             width: 35px;
             height: 24px;
             object-fit: contain;
-            
+
             &.upiIcon {
               display: flex;
               align-items: center;
               justify-content: center;
-              & > svg {
+
+              &>svg {
                 width: 100%;
                 height: 100%;
               }
@@ -289,10 +308,10 @@
         position: relative;
         flex-shrink: 0;
         transition: all 0.2s ease;
-        
+
         &.selected {
           border-color: @ButtonPrimary;
-          
+
           &::after {
             content: '';
             position: absolute;
@@ -306,6 +325,7 @@
           }
         }
       }
+
       .link {
         display: flex;
         flex: 1;
@@ -313,7 +333,7 @@
         word-break: break-word;
         align-items: center;
         gap: 16px;
-        
+
         .icon {
           width: 24px;
           height: 24px;
@@ -321,65 +341,72 @@
           align-items: center;
           justify-content: center;
           flex-shrink: 0;
-          
+
           svg {
             width: 100%;
             height: 100%;
           }
         }
-        
+
         .modeName {
           color: @TextHeading;
           font-size: 16px;
           font-weight: 400;
           line-height: 140%;
           flex: 1;
-          
+
           @media @tablet {
             font-size: 14px;
           }
         }
+
         .selectedModeName {
           font-weight: 600;
           color: @TextHeading;
           line-height: normal;
         }
+
         .codCharge {
           font-weight: 400;
           font-size: 12px;
           color: @ErrorText;
           line-height: 140%;
           border-radius: 4px;
+
           @media @tablet {
             padding-top: 4px;
           }
+
           text-align: center;
         }
       }
+
       .payment-icons {
         display: flex;
         align-items: center;
         margin-left: auto;
-        
+
         img {
           max-height: 24px;
           object-fit: contain;
         }
       }
+
       .arrowContainer {
         display: none;
       }
     }
   }
+
   .selectedNavigationTab {
     background-color: #fafafa;
     border: 1px solid;
     border-radius: 8px;
     padding: 12px;
-    
+
     .radioButton {
       border-color: @ButtonPrimary;
-      
+
       &::after {
         content: '';
         position: absolute;
@@ -393,40 +420,46 @@
       }
     }
   }
+
   .headerHightlight {
     border: 1px solid !important;
     border-radius: 8px;
     border-right: 1px solid !important;
-    
+
     @media @tablet {
       padding-bottom: 16px !important;
     }
   }
+
   .navigationTab {
     width: 100%;
     // padding: 24px;
     // background-color: #fafafa;
     // border-top: 1px solid @DividerStokes;
-    
+
     // @media @tablet {
     //   padding: 16px;
     // }
   }
+
   .selectedBorder {
     border: 1px solid #000 !important;
-    
+
     .modeItemName {
       font-weight: 600 !important;
     }
+
     // @media @desktop {
     //   border: 1px solid var(--primaryColor);
     // }
   }
+
   .nonSelectedBorder {
     @media @desktop {
       border: 1px solid var(--dividerStokes);
     }
   }
+
   .cardHeader,
   .walletHeader,
   .nbHeader,
@@ -436,14 +469,17 @@
   .addCardHeader,
   .otherHeader {
     font-weight: 600;
+
     @media @tablet {
       font-weight: 500;
       display: none;
     }
+
     font-size: 14px;
     color: var(--textHeading);
     margin-bottom: 15px;
     line-height: 140%;
+
     @media @tablet {
       margin-bottom: 6px;
       line-height: 1;
@@ -458,17 +494,21 @@
           text-transform: uppercase;
           color: @ButtonPrimary;
           font-size: 14px;
+
           span {
             font-size: 16px;
           }
         }
+
         @media @tablet {
           margin-bottom: 16px;
         }
+
         display: flex;
         align-items: baseline;
         justify-content: space-between;
       }
+
       .number {
         font-size: 12px;
         font-weight: 400;
@@ -477,6 +517,7 @@
         margin-top: 4px;
         color: var(--primaryColor);
       }
+
       .cvvNotNeeded {
         font-size: 12px;
         font-weight: 400;
@@ -484,12 +525,14 @@
         color: var(--primaryColor);
         margin-inline-end: 8px;
       }
+
       .why {
         font-size: 14px;
         font-weight: 600;
         line-height: 19.6px;
         color: var(--primaryColor);
       }
+
       .savedCardCvvWrapper {
         position: relative;
 
@@ -508,11 +551,13 @@
           transform: translateY(-50%);
         }
       }
+
       .cvvInfo {
         padding: 24px 16px;
         display: flex;
         flex-direction: column;
         gap: 16px;
+
         .type {
           .title {
             font-size: 16px;
@@ -530,43 +575,54 @@
           }
         }
       }
+
       .cardList {
         display: flex;
         flex-direction: column;
+
         .cardItem {
           display: flex;
           flex-direction: column;
           padding: 16px;
           border-radius: 8px;
           margin-bottom: 15px;
+
           @media @tablet {
             padding: 0px;
           }
+
           .cardDetailsWrapper {
             display: flex;
             flex-direction: column;
             gap: 8px;
             justify-content: space-between;
+
             .cardDetailsRow1 {
               display: flex;
+
               .cardLeft {
                 margin-inline-end: 10px;
               }
+
               .cardMiddle {
                 display: flex;
                 flex-direction: column;
+
                 .numberLogo {
                   display: flex;
+
                   .number {
                     font-size: 14px;
                     font-weight: 400;
                     margin-inline-end: 8px;
                     align-self: center;
                     line-height: 140%;
+
                     span {
                       vertical-align: middle;
                     }
                   }
+
                   .logo {
                     img {
                       height: 24px;
@@ -574,10 +630,12 @@
                     }
                   }
                 }
+
                 .securedCard {
                   display: flex;
                   flex-direction: row;
                   margin-top: 4px;
+
                   .securedCardText {
                     font-weight: 500;
                     font-size: 12px;
@@ -603,10 +661,12 @@
                 border-radius: 4px;
               }
             }
+
             .cardDetailsRow2NotSelected {
               display: none;
             }
           }
+
           .rbiGuidelines {
             input:checked:before {
               background-color: var(--buttonPrimary);
@@ -615,6 +675,7 @@
             display: flex;
             align-items: center;
             margin-top: 16px;
+
             .rbiGuidelinesText {
               display: flex;
               font-family: poppins;
@@ -626,6 +687,7 @@
               line-height: 140%;
             }
           }
+
           .payBtn {
             padding: 14px;
             border-radius: @ButtonRadius;
@@ -639,15 +701,18 @@
             text-transform: uppercase;
             line-height: 140%;
             cursor: pointer;
+
             @media @tablet {
               padding: 6px;
               font-size: 12px;
             }
+
             &:hover {
               background-color: @ButtonPrimaryL1;
               color: @White;
             }
           }
+
           .payBtn[disabled] {
             font-weight: 600;
             font-size: 14px;
@@ -659,6 +724,7 @@
             text-transform: uppercase;
             line-height: 140%;
             cursor: unset;
+
             @media @tablet {
               padding: 6px;
               font-size: 12px;
@@ -666,6 +732,7 @@
           }
         }
       }
+
       .addNewCard {
         font-weight: 600;
         font-size: 14px;
@@ -677,16 +744,19 @@
         width: 100%;
         line-height: 140%;
         cursor: pointer;
+
         @media @tablet {
           padding: 6px;
           font-size: 12px;
         }
       }
     }
+
     .newCardWrapper {
       .addCardHeader {
         display: flex;
         margin-bottom: 0px;
+
         button {
           cursor: pointer;
           border: none;
@@ -694,30 +764,36 @@
           padding: 0px;
           margin: 0px;
         }
+
         .newCardHeaderText {
           align-self: center;
           margin-inline-start: 10px;
         }
       }
+
       .newCard {
         display: flex;
         flex-direction: column;
+
         &.addPaddingBottom {
           @media @mobile {
             padding-bottom: 24px;
           }
         }
+
         .cardInputWrapper {
           @media @tablet {
             &.cardNumberBox {
               margin-top: 0;
             }
           }
+
           display: flex;
           flex-direction: column;
           // margin-top: 16px;
           position: relative;
         }
+
         .cardNetwork,
         .cvv {
           cursor: pointer;
@@ -725,60 +801,75 @@
           inset-inline-end: 8px;
           top: 50%;
           transform: translateY(-50%);
+
           &.iconPositionOnError {
             top: 35%;
           }
+
           @media @desktop {
             top: 38%;
             transform: unset;
+
             &.iconPositionOnError {
               top: 25%;
             }
           }
         }
+
         .cardNetwork {
           width: 33px;
         }
+
         .cardInputWrapper.expiryContainer,
         .cardInputWrapper.cvvContainer {
           width: 47%;
+
           @media @tablet {
             width: 100%;
           }
         }
+
         .cardDateCvvWrapper {
           margin-bottom: 8px;
+
           .upArrowMark {
             position: absolute;
             inset-inline-start: 50%;
             top: -6px;
+
             path {
               fill: @DividerStokes;
             }
           }
+
           .cvvInfoContainer {
             @media @desktop {
               position: relative;
               left: 5px;
             }
           }
+
           &.marginBottom {
             @media @tablet {
               margin-bottom: 24px;
             }
           }
+
           display: flex;
           justify-content: space-between;
+
           // gap: 16px;
           .cardInputWrapper {
             flex: 1;
             display: flex;
             flex-direction: column;
+
             input {
               width: 100%;
             }
           }
         }
+
         .cardNumber,
         .cardName,
         .cardExpiry,
@@ -791,9 +882,11 @@
           color: @TextBody;
           pointer-events: inherit;
         }
+
         .error {
           border: 1px solid @ErrorText;
         }
+
         .inputName {
           position: absolute;
           top: -8px;
@@ -809,16 +902,20 @@
             color: @ErrorText;
           }
         }
+
         .errorInputName {
           color: @ErrorText;
         }
+
         .rbiGuidelines {
+
           // @media @tablet {
           //   margin-bottom: 24px;
           // }
           input:checked:before {
             background-color: var(--primaryColor);
           }
+
           display: flex;
           align-items: center;
           margin-top: 8px;
@@ -834,21 +931,26 @@
             align-self: center;
             line-height: 140%;
           }
+
           .rbiGuidelinesModal {
             @media @desktop {
               max-width: 450px;
               padding: 8px;
             }
           }
+
           .rbiGuidelinesContent {
             padding: 16px;
+
             ul {
               padding-top: 0;
               padding-inline-end: 0;
               padding-bottom: 0;
               padding-inline-start: 16px;
+
               li {
                 list-style-type: disc;
+
                 &:not(:last-child) {
                   margin-bottom: 16px;
                 }
@@ -857,6 +959,7 @@
           }
         }
       }
+
       .saveNewCard {
         padding: 16px;
         border-radius: @ButtonRadius;
@@ -871,6 +974,7 @@
         cursor: pointer;
         line-height: 140%;
       }
+
       .saveNewCard[disabled] {
         padding: 16px;
         border-radius: @ButtonRadius;
@@ -886,16 +990,20 @@
         opacity: 20%;
         cursor: not-allowed;
       }
+
       .newCardModalContainer {
         padding: 8px;
       }
+
       .newCardModalBody {
         padding: 8px;
       }
+
       .cvvInfo {
         padding: 24px 16px;
         display: flex;
         flex-direction: column;
+
         @media @desktop {
           width: 295px;
           padding: 8px 12px;
@@ -909,13 +1017,17 @@
           border: 1px solid @DividerStokes;
           top: 29px;
         }
+
         gap: 16px;
+
         .type {
           .title {
             font-size: 16px;
+
             @media @desktop {
               font-size: 14px;
             }
+
             font-weight: 600;
             color: var(--textHeading);
           }
@@ -926,6 +1038,7 @@
             margin-bottom: 16px;
             margin-inline-start: 0;
             color: var(--textBody);
+
             @media @desktop {
               font-size: 12px;
             }
@@ -933,6 +1046,7 @@
         }
       }
     }
+
     .addNewCardModal {
       padding-top: 0px;
       padding-inline-end: 16px;
@@ -958,11 +1072,13 @@
       text-transform: uppercase;
       cursor: pointer;
       line-height: 140%;
+
       &:hover {
         background-color: @ButtonPrimaryL1;
         color: @White;
       }
     }
+
     .payBtn[disabled] {
       padding: 14px;
       border-radius: @ButtonRadius;
@@ -984,29 +1100,38 @@
     flex-wrap: wrap;
     flex-direction: column;
     gap: 16px;
+
     @media @tablet {
       gap: 0px;
     }
+
     .modeItemWrapper {
       cursor: pointer;
       display: flex;
       flex-direction: column;
+
       @media @desktop {
         border-radius: 8px;
       }
+
       padding: 16px;
+
       label {
         cursor: pointer;
       }
+
       @media @tablet {
         padding: 12px 0px;
+
         &:not(:last-child) {
           border-bottom: 1px solid @DividerStokes;
         }
+
         &:first-child {
           padding-top: 8px;
         }
       }
+
       .modeItem {
         display: flex;
         justify-content: space-between;
@@ -1014,51 +1139,63 @@
         width: 100%;
         border-radius: 8px;
         gap: 12px;
+
         .modeItemLogo {
           display: flex;
+
           img {
             height: 38px;
             width: 38px;
           }
         }
+
         .modeItemName {
           font-weight: 500;
           font-size: 14px;
           color: @TextHeading;
         }
+
         .moreModeName {
           color: @TextLabel;
           font-size: 14px;
           font-weight: 400;
           line-height: 140%;
+
           @media @tablet {
             color: @TextHeading;
             font-weight: 500;
           }
         }
+
         .moreModeArrow {
           transform: rotate(270deg);
+
           [dir="rtl"] & {
             transform: rotate(90deg);
           }
         }
+
         .otherModeArrow {
           transform: rotate(360deg);
         }
       }
+
       .modePay {
         .payBtn {
           margin-top: 12px;
         }
+
         .payBtn[disabled] {
           margin-top: 12px;
           opacity: 0.2;
         }
       }
     }
+
     .modalHeader {
       padding: 16px;
     }
+
     .modalBody {
       padding: 0 16px;
       max-height: 70vh;
@@ -1067,7 +1204,8 @@
       @media @desktop {
         max-height: 554px;
         min-width: 420px;
-        & > div {
+
+        &>div {
           margin-bottom: 16px;
         }
       }
@@ -1080,9 +1218,11 @@
         margin-top: 16px;
         display: flex;
         gap: 12px;
+
         svg {
           fill: @TextSecondary;
         }
+
         input {
           width: 100%;
           height: 100%;
@@ -1093,11 +1233,11 @@
     }
   }
 
-  .upiBox {
-  }
+  .upiBox {}
 
   .upiMop {
     padding-bottom: 24px;
+
     @media @tablet {
       .upiApp {
         &:first-child {
@@ -1113,18 +1253,21 @@
     justify-content: left;
     gap: 8px;
     padding: 24px 0;
+
     // border-bottom: 1px solid var(--dividerStokes);
     &.selectedUpiApp {
       .displayName {
         font-weight: 600 !important;
       }
     }
+
     &.notBorderBottom {
       &:last-child {
         border-bottom: unset !important;
         padding-bottom: 0;
       }
     }
+
     .logo {
       display: flex;
       justify-content: center;
@@ -1135,6 +1278,7 @@
       height: 38px;
       padding: 8px 4px;
     }
+
     .logo:last-child {
       padding: unset;
     }
@@ -1162,6 +1306,7 @@
       align-items: center;
       border: 1px solid var(--dividerStokes);
       border-radius: 100px;
+
       .svg {
         path {
           fill: @TextBody;
@@ -1188,17 +1333,20 @@
     color: var(--textHeading);
     margin-bottom: 16px;
   }
+
   .upiQrCodeSection {
     padding: 16px;
     border: 1px solid var(--dividerStokes);
     border-radius: 4px;
     display: flex;
     gap: 16px;
+
     .upiQrCodeDescription {
       display: flex;
       flex-direction: column;
       justify-content: center;
       gap: 16px;
+
       .scanQrTitle {
         font-weight: 600;
         font-size: 16px;
@@ -1206,12 +1354,14 @@
         line-height: 22.4px;
         margin-bottom: 4px;
       }
+
       .scanQrDescripton {
         font-weight: 400;
         font-size: 12px;
         color: var(--textHeading);
         line-height: 16.8px;
       }
+
       .scanQrApps {
         display: flex;
         align-items: center;
@@ -1225,20 +1375,24 @@
           justify-content: center;
           border: 0.43px solid var(--dividerStokes);
           border-radius: 50%;
-          & > svg {
+
+          &>svg {
             width: 100%;
             height: 100%;
           }
         }
+
         .moreUpiApps {
           font-weight: 500;
           font-size: 10px;
         }
       }
+
       .expiryText {
         font-weight: 400;
         font-size: 12px;
         color: #1f1f1f;
+
         .countDown {
           background-color: #edfaf4;
           border-radius: 40px;
@@ -1247,10 +1401,12 @@
           margin: 0 4px;
           color: #169256;
         }
+
         .minutes {
           font-weight: 600;
         }
       }
+
       .cancel {
         font-weight: 600;
         font-size: 12px;
@@ -1258,6 +1414,7 @@
         cursor: pointer;
       }
     }
+
     .upiQrCode {
       border: 1px solid var(--dividerStokes);
       padding: 13.31px;
@@ -1266,13 +1423,16 @@
       display: flex;
       align-items: center;
       justify-content: center;
+
       .qrCode {
         width: 142px;
         height: auto;
       }
+
       .blurred {
         filter: blur(8px);
       }
+
       .showQrButton {
         position: absolute;
         padding: 11.5px 16px;
@@ -1283,6 +1443,7 @@
         color: #fff;
         border-radius: 4px;
       }
+
       .qrLoader {
         position: absolute;
         border: 6px solid #f3f3f3;
@@ -1292,10 +1453,12 @@
         height: 50px;
         animation: spin 1s linear infinite;
       }
+
       @keyframes spin {
         0% {
           transform: rotate(0deg);
         }
+
         100% {
           transform: rotate(360deg);
         }
@@ -1314,7 +1477,7 @@
     &::after {
       content: "";
       flex: 1;
-    //   border-bottom: 1px solid var(--dividerStokes);
+      //   border-bottom: 1px solid var(--dividerStokes);
     }
 
     .upiOrText {
@@ -1349,6 +1512,7 @@
     .upiInput.input {
       border: 1px solid var(--primaryColor);
     }
+
     .upiInput.error {
       border: 1px solid @ErrorText;
     }
@@ -1368,6 +1532,7 @@
         color: @ErrorText;
       }
     }
+
     .errorInputName {
       color: @ErrorText;
     }
@@ -1388,6 +1553,7 @@
       line-height: 140%;
       margin-top: 16px;
       margin-bottom: 24px;
+
       &:hover {
         background-color: @ButtonPrimaryL1;
         color: @White;
@@ -1482,6 +1648,7 @@
       }
     }
   }
+
   input[type="radio"] {
     display: none;
 
@@ -1503,7 +1670,7 @@
     flex-direction: column;
     gap: 4px;
     margin-top: 8px;
-    
+
     .formError {
       margin-top: 0;
     }
@@ -1515,8 +1682,8 @@
     -webkit-font-smoothing: antialiased;
   }
 
-  .upiTabWrapper {
-  }
+  .upiTabWrapper {}
+
   .upiHeader {
     font-weight: 600;
     font-size: 14px;
@@ -1553,10 +1720,13 @@
     border-radius: 5px;
     max-height: 150px;
     height: auto;
-    scrollbar-width: auto; /* Enable scrollbar */
-    -ms-overflow-style: auto; /* For IE */
+    scrollbar-width: auto;
+    /* Enable scrollbar */
+    -ms-overflow-style: auto;
+    /* For IE */
     overflow-y: auto;
   }
+
   .upiAutoCompleteItem {
     // border-bottom: 1px solid var(--dividerStokes);
     width: 100%;
@@ -1567,6 +1737,7 @@
     color: @TextBody;
     line-height: 18px;
   }
+
   .upiAutoCompleteItem:last-child {
     border-bottom: none;
   }
@@ -1589,6 +1760,7 @@
       line-height: 16.8px;
     }
   }
+
   .saveUpi {
     display: flex;
     align-items: center;
@@ -1598,10 +1770,12 @@
       margin-inline-end: 5px;
       accent-color: var(--primaryColor);
     }
+
     .saveUpiTitle {
       font-size: 12px;
       font-weight: 400;
     }
+
     .disableSaveUpiTitle {
       font-size: 12px;
       font-weight: 400;
@@ -1610,6 +1784,7 @@
     }
   }
 }
+
 .upiRedirectionModal {
   padding: 24px;
   display: flex;
@@ -1623,10 +1798,12 @@
     width: 50px;
     height: 50px;
     animation: spin 1s linear infinite;
+
     @keyframes spin {
       0% {
         transform: rotate(0deg);
       }
+
       100% {
         transform: rotate(360deg);
       }
@@ -1653,6 +1830,7 @@
     margin-bottom: 8px;
   }
 }
+
 .couponValidity {
   padding: 16px;
 
@@ -1661,10 +1839,12 @@
     max-width: 450px;
     color: @TextBody;
   }
+
   .select {
     display: flex;
     gap: 16px;
   }
+
   .commonBtn {
     width: 100%;
     padding: 8px;
@@ -1677,19 +1857,23 @@
     text-align: center;
     line-height: 140%;
   }
+
   .yesBtn {
     background-color: var(--buttonSecondary);
     border: 1px solid var(--buttonPrimary);
     color: var(--primaryColor);
   }
+
   .noBtn {
     background-color: var(--buttonPrimary);
     color: #fff;
   }
 }
+
 .couponValidityModal {
   z-index: 99 !important;
 }
+
 .codModal {
   padding: 24px;
   display: flex;
@@ -1697,10 +1881,12 @@
   align-items: center;
   gap: 16px;
   position: relative;
+
   .closeCodModal {
     position: absolute;
     inset-inline-end: 24px;
   }
+
   .message {
     font-size: 16px;
     font-weight: 600;
@@ -1709,6 +1895,7 @@
     color: var(--primaryColor);
     margin-bottom: 8px;
   }
+
   .codCharges {
     font-size: 12px;
     font-weight: 400;
@@ -1716,6 +1903,7 @@
     color: @ErrorText;
     text-align: center;
   }
+
   .payBtn {
     padding: 14px;
     border-radius: @ButtonRadius;
@@ -1728,29 +1916,35 @@
     text-transform: uppercase;
     cursor: pointer;
     line-height: 140%;
+
     &:hover {
       background-color: @ButtonPrimaryL1;
       color: @White;
     }
   }
 }
+
 .whyCvvContainer {
   position: relative;
+
   .upArrowMark {
     position: absolute;
     inset-inline-start: 50%;
     top: -6px;
+
     path {
       fill: @DividerStokes;
     }
   }
 }
+
 .cvvNotNeededModal {
   padding: 16px;
   font-size: 14px;
   font-weight: 400;
   line-height: 19.6px;
   max-width: 375px;
+
   @media @desktop {
     width: 295px;
     padding: 8px 12px;
@@ -1765,20 +1959,25 @@
     top: 29px;
   }
 }
+
 .cvImage {
   display: flex;
   justify-content: center;
 }
+
 .infoIcon {
   cursor: pointer;
 }
+
 .modalBody {
   overflow-y: auto;
   scrollbar-width: thin !important;
+
   .selectedBorder {
     background-color: #f8f8f8;
     border-radius: 8px;
   }
+
   .modeItemWrapper {
     min-height: 66px;
     padding: 12px 16px !important;
@@ -1786,32 +1985,39 @@
     border: none !important;
     cursor: default !important;
   }
+
   .searchBox {
     margin-bottom: 12px !important;
   }
+
   .nonSelectedBorder {
     border: none;
   }
 }
+
 .modeItemLogo {
   .svgColor {
     @media @desktop {
-      g > path {
+      g>path {
         fill: @TextBody;
       }
+
       path {
         fill: @TextBody;
       }
     }
+
     @media @tablet {
-      g > path {
+      g>path {
         fill: @TextHeading;
       }
+
       path {
         fill: @TextHeading;
       }
     }
   }
+
   img {
     // border: 1px solid @DividerStokes;
     padding: 8px 4px;
@@ -1823,42 +2029,51 @@
     // margin-inline-end: 12px;
   }
 }
+
 .logoNameContainer {
   display: flex;
   align-items: center;
 }
+
 .modalBody::-webkit-scrollbar-thumb {
   background-color: gray;
   border-radius: 4px;
 }
+
 .upiError {
   color: @ErrorText;
   font-size: 12px;
   font-weight: 400;
 }
+
 .cardDetailsHeader {
   margin-bottom: unset !important;
 }
+
 .moreOptionContainer {
   @media @desktop {
     width: 420px;
     height: 606px;
   }
+
   @media @tablet {
     height: 434px;
   }
 }
+
 .bodyContainer {
   min-width: unset !important;
   min-height: unset !important;
   margin-bottom: 16px;
   max-height: unset !important;
+
   @media @tablet {
     .modeItemName {
       color: @TextBody !important;
       font-size: 12px;
       font-weight: 400 !important;
     }
+
     .selectedBorder {
       .modeItemName {
         font-weight: 500 !important;
@@ -1866,27 +2081,35 @@
     }
   }
 }
+
 .moreModeIcon {
   transform: rotate(270deg);
+
   [dir="rtl"] & {
     transform: rotate(90deg);
   }
+
   display: flex;
   align-items: center;
+
   svg {
     width: 20px;
     height: 20px;
-    g > path {
+
+    g>path {
       fill: @TextLabel;
     }
   }
 }
+
 .otherBorder {
   border: 1px solid @DividerStokes;
+
   @media @tablet {
     border: none;
   }
 }
+
 .modeItemLogo {
   @media @desktop {
     .moreWlIcon {
@@ -1894,6 +2117,7 @@
       height: 24px;
     }
   }
+
   @media @tablet {
     span {
       border: 1px solid @DividerStokes;
@@ -1908,6 +2132,7 @@
     }
   }
 }
+
 .upiMargin {
   @media @tablet {
     &:last-child {
@@ -1922,7 +2147,7 @@
   flex-direction: row;
   gap: 16px;
   // margin-bottom: 24px;
-  
+
   @media @tablet {
     flex-direction: column;
     gap: 12px;
@@ -1939,11 +2164,11 @@
   cursor: pointer;
   transition: all 0.2s ease;
   background: @PageBackground;
-  
+
   &:hover {
     border-color: @TextHeading;
   }
-  
+
   @media @tablet {
     width: fit-content;
   }
@@ -1953,7 +2178,7 @@
 .selectedWalletCard {
   border: 1px solid @TextHeading;
   background: #fafafa;
-  
+
   .modeItemName {
     font-weight: 600;
   }
@@ -1965,38 +2190,43 @@
   flex-direction: row;
   align-items: center;
   gap: 12px;
-  
+
   .modeItemLogo {
     width: 48px;
     height: 48px;
     display: flex;
     align-items: center;
     justify-content: center;
-    
+
     img {
       max-width: 100%;
       max-height: 100%;
       object-fit: contain;
     }
   }
-  
+
   .modeItemName {
     font-size: 14px;
     color: @TextHeading;
     text-align: center;
     line-height: 140%;
   }
-  
+
   @media @tablet {
     flex-direction: row;
     justify-content: flex-start;
     gap: 16px;
-    
+
     .modeItemLogo {
-      width: 40px;
-      height: 40px;
+      width: 45px;
+      height: 45px;
+
+      img {
+        padding: 0;
+        object-fit: cover;
+      }
     }
-    
+
     .modeItemName {
       text-align: left;
     }
@@ -2008,16 +2238,16 @@
   display: flex;
   justify-content: center;
   margin-top: 24px;
-  
+
   @media @tablet {
     margin: 16px 0;
-  
+
   }
-  
+
   .paymentBtn {
     width: 100%;
     max-width: 200px;
-    
+
     @media @tablet {
       max-width: 100%;
       margin-top: 0;
@@ -2032,8 +2262,10 @@
     }
   }
 }
+
 .newCardBodyModal {
   @media @tablet {
+
     // .rbiGuidelines {
     //   margin-top: 24px !important;
     // }
@@ -2042,6 +2274,7 @@
     }
   }
 }
+
 .upiSuggestionsDesktop {
   position: absolute;
   width: 100%;
@@ -2049,46 +2282,55 @@
   border-radius: 4px;
   box-shadow: 0px 4px 8px 0px rgba(0, 0, 0, 0.08);
 }
+
 .closeWrapper {
   display: flex;
   justify-content: space-between;
 }
+
 .crossMobile {
   position: absolute;
   inset-inline-end: 16px;
 }
+
 .noResultFound {
   color: var(--Text-Body, #4d4d4e);
   font-family: var(--fontBody);
   font-size: 14px;
   font-style: normal;
   font-weight: 400;
-  line-height: 140%; /* 19.6px */
+  line-height: 140%;
+  /* 19.6px */
   height: 75%;
   display: flex;
   align-items: center;
   justify-content: center;
 }
+
 .visibleOnTab {
   @media @tablet {
     display: block !important;
   }
 }
+
 .onDesktopView {
   @media @tablet {
     display: none;
   }
 }
+
 .onMobileView {
   @media @desktop {
     display: none;
   }
 }
+
 .mopIcon {
   width: 24px;
   height: 24px;
   flex-shrink: 0;
 }
+
 .noOptionContainer {
   display: flex;
   padding: 24px;
@@ -2096,14 +2338,16 @@
   align-items: center;
   gap: 24px;
   align-self: stretch;
-//   border: 1px solid var(--dividerStokes);
+  //   border: 1px solid var(--dividerStokes);
   border-top: unset;
   border-radius: 0 0 8px 8px;
   background: @PageBackground;
+
   @media @tablet {
     border-radius: 0;
     border: none;
   }
+
   .noOptionText {
     display: flex;
     max-width: 580px;
@@ -2111,30 +2355,37 @@
     flex-direction: column;
     align-items: center;
     gap: 8px;
+
     h3 {
       color: @TextHeading;
       text-align: center;
       font-size: 16px;
       font-style: normal;
       font-weight: 700;
+
       @media @tablet {
         font-weight: 600;
       }
+
       line-height: 140%;
       align-self: stretch;
     }
+
     p {
       color: @TextBody;
       text-align: center;
       font-size: 14px;
+
       @media @tablet {
         font-size: 12px;
       }
+
       font-style: normal;
       font-weight: 400;
       line-height: 140%;
       align-self: stretch;
     }
+
     .contact_us {
       margin-top: 12px;
     }

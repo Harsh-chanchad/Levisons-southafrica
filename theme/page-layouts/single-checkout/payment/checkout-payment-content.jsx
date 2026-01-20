@@ -168,7 +168,7 @@ function CheckoutPaymentContent({
   payment,
   loader,
   handleShowFailedMessage,
-  onPriceDetailsClick = () => {},
+  onPriceDetailsClick = () => { },
   breakUpValues,
   removeDialogueError,
   setCancelQrPayment,
@@ -878,11 +878,12 @@ function CheckoutPaymentContent({
     // });
 
     // Handle tab-specific UI and logic
-    if (tab === "COD") {
-      selectPaymentMode(paymentModePayload).then(() => {
-        console.log("Payment mode selected");
-      });
+    selectPaymentMode(paymentModePayload).then(() => {
+      console.log("Payment mode selected");
+    });
 
+    // Handle tab-specific UI and logic
+    if (tab === "COD") {
       setSelectedTab(tab);
       // setIsCodModalOpen(true); // Commented out - modal is disabled, COD selection handled by submit button
     } else if (tab === "CARD") {
@@ -1124,8 +1125,8 @@ function CheckoutPaymentContent({
         suffix.trim() === ""
           ? upiSuggestions
           : upiSuggestions.filter((suggestion) =>
-              suggestion.toLowerCase().includes("@" + suffix.toLowerCase())
-            );
+            suggestion.toLowerCase().includes("@" + suffix.toLowerCase())
+          );
 
       setFilteredUPISuggestions(filtered);
       setUPIAutoComplete(true);
@@ -2353,11 +2354,11 @@ function CheckoutPaymentContent({
                         </p>
                         {(!selectedUpiIntentApp ||
                           selectedUpiIntentApp !== app) && (
-                          <SvgWrapper
-                            svgSrc={"radio"}
-                            className={styles.onMobileView}
-                          />
-                        )}
+                            <SvgWrapper
+                              svgSrc={"radio"}
+                              className={styles.onMobileView}
+                            />
+                          )}
                         {selectedUpiIntentApp &&
                           selectedUpiIntentApp === app && (
                             <SvgWrapper
@@ -2484,12 +2485,12 @@ function CheckoutPaymentContent({
               isChromeOrSafari &&
               (upiApps?.length > 0 || upiApps?.includes("any"))) ||
               (!isTablet && isQrMopPresent)) && (
-              <div className={styles.upiOrLine}>
-                <span className={styles.upiOrText}>
-                  {t("resource.common.or")}
-                </span>
-              </div>
-            )}
+                <div className={styles.upiOrLine}>
+                  <span className={styles.upiOrText}>
+                    {t("resource.common.or")}
+                  </span>
+                </div>
+              )}
             {loggedIn && savedUpi?.length > 0 && !enableLinkPaymentOption && (
               <div>
                 <div>
@@ -2805,7 +2806,7 @@ function CheckoutPaymentContent({
                 </div>
               </label>
               <div className={styles.modePay}>
-                {!openMoreNbModal && isTablet ? (
+                {/* {!openMoreNbModal && isTablet ? (
                   <StickyPayNow
                     customClassName={styles.visibleOnTab}
                     value={priceFormatCurrencySymbol(
@@ -2849,6 +2850,31 @@ function CheckoutPaymentContent({
                       )}
                     </button>
                   )
+                )} */}
+                {selectedNB.code && selectedNB.code === nb.code && (
+                  <button
+                    className={`${styles.commonBtn} ${styles.paymentBtn}`}
+                    onClick={() => {
+                      proceedToPay("NB", selectedPaymentPayload);
+                      if (disbaleCheckout?.message) {
+                        setOpenMoreNbModal(false);
+                        acceptOrder();
+                      }
+                    }}
+                    disabled={isPaymentLoading}
+                  >
+                    {!isPaymentLoading ? (
+                      <>
+                        {t("resource.common.pay_caps")}{" "}
+                        {priceFormatCurrencySymbol(
+                          getCurrencySymbol,
+                          getTotalValue(),
+                        )}
+                      </>
+                    ) : (
+                      <span>{loader}</span>
+                    )}
+                  </button>
                 )}
               </div>
             </div>
@@ -3011,8 +3037,8 @@ function CheckoutPaymentContent({
                           <div className={styles.onMobileView}>
                             {(!selectedPayLater ||
                               selectedPayLater.code !== payLater.code) && (
-                              <SvgWrapper svgSrc={"radio"}></SvgWrapper>
-                            )}
+                                <SvgWrapper svgSrc={"radio"}></SvgWrapper>
+                              )}
                             {selectedPayLater &&
                               selectedPayLater.code === payLater.code && (
                                 <SvgWrapper
@@ -3106,7 +3132,7 @@ function CheckoutPaymentContent({
                       </div>
                       <div className={styles.onMobileView}>
                         {!selectedCardless ||
-                        selectedCardless.code !== emi.code ? (
+                          selectedCardless.code !== emi.code ? (
                           <SvgWrapper svgSrc={"radio"}></SvgWrapper>
                         ) : (
                           <SvgWrapper svgSrc={"radio-selected"}></SvgWrapper>
@@ -3197,9 +3223,9 @@ function CheckoutPaymentContent({
                   <div className={`${styles.otherLeft} ${styles.onMobileView}`}>
                     {(!selectedOtherPayment ||
                       selectedOtherPayment?.code !==
-                        other?.list?.[0]?.code) && (
-                      <SvgWrapper svgSrc={"radio"}></SvgWrapper>
-                    )}
+                      other?.list?.[0]?.code) && (
+                        <SvgWrapper svgSrc={"radio"}></SvgWrapper>
+                      )}
                     {selectedOtherPayment &&
                       selectedOtherPayment?.code === other?.list?.[0]?.code && (
                         <SvgWrapper svgSrc="radio-selected" />
@@ -3310,8 +3336,8 @@ function CheckoutPaymentContent({
                       <div className={styles.onMobileView}>
                         {(!selectedOtherPayment ||
                           selectedOtherPayment.code !== op.code) && (
-                          <SvgWrapper svgSrc={"radio"}></SvgWrapper>
-                        )}
+                            <SvgWrapper svgSrc={"radio"}></SvgWrapper>
+                          )}
                         {selectedOtherPayment &&
                           selectedOtherPayment.code === op.code && (
                             <SvgWrapper svgSrc="radio-selected" />
@@ -3410,37 +3436,41 @@ function CheckoutPaymentContent({
             }
           }}
         >
-          <div className="flex gap-3 pt-3 w-full">
-            {/* Radio Button */}
-            <div
-              className={`${styles.radioButton} ${selectedTab === opt.name ? styles.selected : ""}`}
-            />
-
-            <div className={styles.link}>
-              {/* <div className={`${styles.icon} ${styles.mopIcon}`}>
-              <SvgWrapper svgSrc={opt.svg}></SvgWrapper>
-            </div> */}
+          <div className="flex gap-3 pt-3 w-full items-center justify-between">
+            <div className="flex gap-3 items-center">
+              {/* Radio Button */}
               <div
-                className={`${styles.modeName} ${selectedTab === opt.name ? styles.selectedModeName : ""}`}
-              >
-                {translateDynamicLabel(opt?.display_name ?? "", t)}
-              </div>
-              <div className="flex items-center gap-2">
-                {PAYMENT_IMAGES[opt.name]?.map((image) => (
-                  <img
-                    key={image}
-                    src={image}
-                    alt={opt.display_name}
-                    className={`w-10 ${image?.includes("goooooglepay") ? "h-4" : "h-6"} object-fit`}
-                  />
-                ))}
+                className={`${styles.radioButton} ${selectedTab === opt.name ? styles.selected : ""}`}
+              />
+
+              <div className={styles.link}>
+                {/* <div className={`${styles.icon} ${styles.mopIcon}`}>
+                  <SvgWrapper svgSrc={opt.svg}></SvgWrapper>
+                </div> */}
+                <div
+                  className={`${styles.modeName} ${selectedTab === opt.name ? styles.selectedModeName : ""}`}
+                >
+                  {translateDynamicLabel(opt?.display_name ?? "", t)}
+                </div>
+                {/* <div className="flex items-center gap-2">
+                  {PAYMENT_IMAGES[opt.name]?.map((image) => (
+                    <img
+                      key={image}
+                      src={image}
+                      alt={opt.display_name}
+                      className={`w-10 ${image?.includes("goooooglepay") ? "h-4" : "h-6"} object-fit`}
+                    />
+                  ))}
+                </div> */}
               </div>
             </div>
-          </div>
-          {/* Only show card icons when Card payment option is selected */}
-          {/* {opt.subMopIcons && selectedTab === opt.name && (
-            <div className={styles.subMopIcons}>
-              {opt.name === "UPI" && (
+
+            {/* Only show card icons when Card payment option is selected */}
+            {opt.subMopIcons &&
+              selectedTab === opt.name &&
+              opt.name === "CARD" && (
+                <div className={styles.subMopIcons}>
+                  {/* {opt.name === "UPI" && (
                 <>
                   <span className={`${styles.subMopIcon} ${styles.upiIcon}`}>
                     <SvgWrapper svgSrc="gpay" />
@@ -3452,20 +3482,22 @@ function CheckoutPaymentContent({
                     <SvgWrapper svgSrc="bhim" />
                   </span>
                 </>
+              )} */}
+                  {/* {opt.subMopIcons !== "UPI" && */}
+                  {opt.subMopIcons?.map((subMopIcon) =>
+                    subMopIcon ? (
+                      <img
+                        className={styles.subMopIcon}
+                        src={subMopIcon}
+                        alt={t("resource.checkout.no_image")}
+                        key={subMopIcon}
+                      />
+                    ) : null,
+                  )}
+                  {/* } */}
+                </div>
               )}
-              {opt.subMopIcons !== "UPI" &&
-                opt.subMopIcons?.map((subMopIcon) =>
-                  subMopIcon ? (
-                    <img
-                      className={styles.subMopIcon}
-                      src={subMopIcon}
-                      alt={t("resource.checkout.no_image")}
-                      key={subMopIcon}
-                    />
-                  ) : null
-                )}
-            </div>
-          )} */}
+          </div>
         </div>
         {/* Show payment form inside the option for both tablet and desktop - Figma Design */}
         {activeMop === opt.name && selectedTab === opt.name && (
@@ -3668,13 +3700,13 @@ function CheckoutPaymentContent({
             <>
               {partialPaymentOption?.list[0]?.balance?.account?.status !==
                 "INACTIVE" && (
-                <div className={styles.creditNote}>
-                  <CreditNote
-                    data={partialPaymentOption}
-                    updateStoreCredits={updateStoreCredits}
-                  />
-                </div>
-              )}
+                  <div className={styles.creditNote}>
+                    <CreditNote
+                      data={partialPaymentOption}
+                      updateStoreCredits={updateStoreCredits}
+                    />
+                  </div>
+                )}
 
               {creditUpdating ? (
                 <CheckoutPaymentSkeleton />
@@ -3710,7 +3742,7 @@ function CheckoutPaymentContent({
                               className={`${styles.modeName} ${selectedTab === "Other" ? styles.selectedModeName : ""}`}
                             >
                               {paymentOptions?.length > 0 &&
-                              otherPaymentOptions?.length > 0
+                                otherPaymentOptions?.length > 0
                                 ? t("resource.checkout.more_payment_options")
                                 : t("resource.checkout.pay_online")}
                             </div>
