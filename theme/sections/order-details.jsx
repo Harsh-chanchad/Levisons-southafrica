@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useMemo, useEffect, useCallback } from "react";
 import { useLocation, useParams } from "react-router-dom";
 import { BlockRenderer } from "fdk-core/components";
 import ShipmentItem from "../components/shipment-item/shipment-item";
@@ -70,7 +70,8 @@ export function Component({ blocks, globalConfig, fpi }) {
   const [selectedMedia, setSelectedMedia] = useState(null);
   const [isMediaModalOpen, setIsMediaModalOpen] = useState(false);
   const [mediaLoadError, setMediaLoadError] = useState(false);
-
+  const [bagQuantities, setBagQuantities] = useState({});
+  
   // Get shipments to display - shipmentDetails is now an array
   const shipmentsToDisplay = useMemo(() => {
     const allShipments =
@@ -109,10 +110,11 @@ export function Component({ blocks, globalConfig, fpi }) {
   };
 
   const goToReasons = () => {
-    // Check if any shipment allows cancel or return
-    const canCancelOrReturn = shipmentsToDisplay.some(
-      (shipment) => shipment?.can_cancel || shipment?.can_return
-    );
+    // Check if any shipment has bags that allow cancel or return
+    const canCancelOrReturn = shipmentsToDisplay.some((shipment) => {
+      const { canCancel, canReturn } = checkShipmentBagEligibility(shipment);
+      return canCancel || canReturn;
+    });
     if (canCancelOrReturn) {
       const querParams = new URLSearchParams(location.search);
       const bagIdToPass = initial
@@ -121,6 +123,14 @@ export function Component({ blocks, globalConfig, fpi }) {
           ? selectedIds.join(",")
           : "";
       querParams.set("selectedBagId", bagIdToPass);
+
+      if (!initial && selectedIds.length > 0) {
+        const quantitiesToPass = {};
+        selectedIds.forEach((bagId) => {
+          quantitiesToPass[bagId] = bagQuantities[bagId] || 1;
+        });
+        querParams.set("bagQuantities", JSON.stringify(quantitiesToPass));
+      }
 
       if (params.shipmentId) {
         querParams.set("shipmentIds", params.shipmentId);
@@ -152,15 +162,26 @@ export function Component({ blocks, globalConfig, fpi }) {
     let newSelectedIds;
     if (checked) {
       newSelectedIds = [...selectedIds, id];
+      if (!bagQuantities[id]) {
+        setBagQuantities((prev) => ({ ...prev, [id]: 1 }));
+      }
     } else {
       newSelectedIds = selectedIds.filter((itemId) => itemId !== id);
+      setBagQuantities((prev) => {
+        const updated = { ...prev };
+        delete updated[id];
+        return updated;
+      });
     }
     setSelectedIds(newSelectedIds);
 
     // Check if all eligible items are selected
     if (selectedShipmentForCancel) {
+      const { canReturn } = checkShipmentBagEligibility(
+        selectedShipmentForCancel
+      );
       const { bags } = getGroupedShipmentBags(selectedShipmentForCancel?.bags, {
-        isPartialCheck: !!(selectedShipmentForCancel?.can_return && !initial),
+        isPartialCheck: !!(canReturn && !initial),
       });
       const eligibleBags = bags
         .filter(
@@ -180,8 +201,11 @@ export function Component({ blocks, globalConfig, fpi }) {
 
   const onSelectAll = (checked) => {
     if (checked && selectedShipmentForCancel) {
+      const { canReturn } = checkShipmentBagEligibility(
+        selectedShipmentForCancel
+      );
       const { bags } = getGroupedShipmentBags(selectedShipmentForCancel?.bags, {
-        isPartialCheck: !!(selectedShipmentForCancel?.can_return && !initial),
+        isPartialCheck: !!(canReturn && !initial),
       });
       const eligibleBags = bags
         .filter(
@@ -194,11 +218,28 @@ export function Component({ blocks, globalConfig, fpi }) {
         .filter(Boolean);
       setSelectedIds(eligibleBags);
       setSelectAll(true);
+
+      const initialQuantities = {};
+      eligibleBags.forEach((bagId) => {
+        initialQuantities[bagId] = 1;
+      });
+      setBagQuantities((prev) => ({ ...prev, ...initialQuantities }));
+
     } else {
       setSelectedIds([]);
       setSelectAll(false);
+      setBagQuantities({});
     }
   };
+
+  const onQuantityChange = useCallback((bagId, quantity) => {
+    setBagQuantities((prev) => {
+      if (prev[bagId] === quantity) {
+        return prev;
+      }
+      return { ...prev, [bagId]: quantity };
+    });
+  }, []);
 
   const btndisable = useMemo(() => {
     return initial ? !!selectId : selectedIds.length > 0;
@@ -250,6 +291,32 @@ export function Component({ blocks, globalConfig, fpi }) {
       );
     }
     return null;
+  };
+
+  /**
+   * Check if any bag in the shipment has can_cancel or can_return set to true
+   * This is needed because shipments can have multiple bags with different return/cancel eligibility
+   */
+  const checkShipmentBagEligibility = (shipment) => {
+    if (!shipment?.bags || !Array.isArray(shipment.bags)) {
+      return { canCancel: false, canReturn: false };
+    }
+
+    const hasCanCancel = shipment.bags.some(
+      (bag) =>
+        bag.can_cancel &&
+        bag.current_status?.status !== "cancelled" &&
+        bag.current_status?.status !== "CANCELLED"
+    );
+
+    const hasCanReturn = shipment.bags.some(
+      (bag) =>
+        bag.can_return &&
+        bag.current_status?.status !== "cancelled" &&
+        bag.current_status?.status !== "CANCELLED"
+    );
+
+    return { canCancel: hasCanCancel, canReturn: hasCanReturn };
   };
 
   // Check if shipment is cancelled based on tracking_details
@@ -316,9 +383,14 @@ export function Component({ blocks, globalConfig, fpi }) {
                       <div className={`${styles.title} ${styles.boldmd}`}>
                         {initial
                           ? "Order Details"
-                          : firstShipment?.can_cancel
-                            ? "Cancel this item?"
-                            : "Return this item?"}
+                          : (() => {
+                              const { canCancel } = checkShipmentBagEligibility(
+                                firstShipment
+                              );
+                              return canCancel
+                                ? "Cancel this item?"
+                                : "Return this item?";
+                            })()}
                       </div>
                     </div>
                     {initial && (
@@ -392,13 +464,13 @@ export function Component({ blocks, globalConfig, fpi }) {
 
                 {/* For each shipment: Tracking + Items + Medias */}
                 {shipmentsToDisplay.map((shipment, shipmentIndex) => {
-                  console.log("shipment", shipment);
+                  const { canReturn } = checkShipmentBagEligibility(shipment);
                   const {
                     bags: currentShipmentBags,
                     bundleGroups: currentBundleGroups,
                     bundleGroupArticles: currentBundleGroupArticles,
                   } = getGroupedShipmentBags(shipment?.bags, {
-                    isPartialCheck: !!(shipment?.can_return && !initial),
+                    isPartialCheck: !!(canReturn && !initial),
                   });
 
                   const getSlicedBags = () => {
@@ -451,7 +523,7 @@ export function Component({ blocks, globalConfig, fpi }) {
                                   const statusToDisplay = returnStatus
                                     ? {
                                         ...shipment.shipment_status,
-                                        value: returnStatus,
+                                        title: returnStatus,
                                       }
                                     : shipment.shipment_status;
                                   return (                                    
@@ -460,25 +532,26 @@ export function Component({ blocks, globalConfig, fpi }) {
                                   />
                                 );
                               })()}                       
-                              {(shipment?.can_cancel ||
-                                  shipment?.can_return) && (
-                                  <button
-                                    type="button"
-                                    className={styles.cancelItemButton}
-                                    onClick={() => {
-                                      setSelectedShipmentForCancel(shipment);
-                                      setInitial(false);
-                                      const cancelLink = shipment?.can_cancel
-                                        ? `/profile/orders/shipment/update/${shipment.shipment_id}/cancel`
-                                        : `/profile/orders/shipment/update/${shipment.shipment_id}/return`;
-                                      setGoToLink(cancelLink);
-                                    }}
-                                  >
-                                    {shipment?.can_cancel
-                                      ? "CANCEL ITEM"
-                                      : "START A RETURN"}
-                                  </button>
-                                )}
+                              {(() => {
+                                  const { canCancel, canReturn } =
+                                    checkShipmentBagEligibility(shipment);
+                                  return (canCancel || canReturn) ? (
+                                    <button
+                                      type="button"
+                                      className={styles.cancelItemButton}
+                                      onClick={() => {
+                                        setSelectedShipmentForCancel(shipment);
+                                        setInitial(false);
+                                        const cancelLink = canCancel
+                                          ? `/profile/orders/shipment/update/${shipment.shipment_id}/cancel`
+                                          : `/profile/orders/shipment/update/${shipment.shipment_id}/return`;
+                                        setGoToLink(cancelLink);
+                                      }}
+                                    >
+                                      {canCancel ? "CANCEL ITEM" : "START A RETURN"}
+                                    </button>
+                                  ) : null;
+                                })()}
                               </div>
                             </div>
 
@@ -548,6 +621,7 @@ export function Component({ blocks, globalConfig, fpi }) {
                                     initial={initial}
                                     onChangeValue={onselectreason}
                                     onSelectItem={onSelectItem}
+                                    onQuantityChange={onQuantityChange}
                                     shipment={{
                                       traking_no: shipment?.traking_no,
                                       track_url: shipment?.track_url,
@@ -802,6 +876,7 @@ export function Component({ blocks, globalConfig, fpi }) {
                     setSelectId("");
                     setSelectedIds([]);
                     setSelectAll(false);
+                    setBagQuantities({});
                   }}
                 >
                   No

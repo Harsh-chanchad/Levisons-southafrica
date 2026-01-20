@@ -256,7 +256,7 @@ const ShipmentDetails = ({
               SHIPMENT ID: {item.shipment_id}
             </div>
           )}
-{item?.shipment_status &&
+          {item?.shipment_status &&
             (() => {
               const returnStatus = getReturnStatusFromShipmentStatus(
                 item?.shipment_status
@@ -264,7 +264,7 @@ const ShipmentDetails = ({
               const statusToDisplay = returnStatus
                 ? {
                   ...item.shipment_status,
-                  value: returnStatus,
+                  title: returnStatus,
                 }
                 : item.shipment_status;
               return (
@@ -343,8 +343,12 @@ function OrderShipment({
 
   // Calculate total amount for each shipment
   const calculateShipmentTotal = (shipment) => {
+    if(!shipment?.bags || !Array.isArray(shipment.bags)) return 0;
+
     return shipment.bags.reduce((bagTotal, bag) => {
-      return bagTotal + (bag?.prices?.amount_paid || 0);
+      const bagPrice = bag?.prices?.amount_paid || 0;
+      const quantity = bag?.quantity || 1;
+      return bagTotal + bagPrice * quantity;
     }, 0);
   };
 

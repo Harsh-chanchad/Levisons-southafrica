@@ -11,13 +11,11 @@ import EmptyState from "../components/empty-state/empty-state";
 import { isLoggedIn } from "../helper/auth-guard";
 import { getGroupedShipmentBags } from "../helper/utils";
 import { useThemeConfig } from "../helper/hooks";
-import useShipmentDetails from "../page-layouts/orders/useShipmentDetails";
 
 function OrdersList({ fpi }) {
   const { globalConfig } = useThemeConfig({ fpi });
   const { t } = useGlobalTranslation("translation");
   const { isLoading, orders, handelBuyAgain } = useOrdersListing(fpi);
-  const { shipmentDetails } = useShipmentDetails(fpi);
   const { fulfillment_option } = useGlobalStore(fpi.getters.APP_FEATURES);
   const orderShipments = orders;
   const getOrdersCount = () => {

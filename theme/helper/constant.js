@@ -342,6 +342,193 @@ export const MEDIA_WITH_TEXT_HOTSPOT_PLACEHOLDER_PRODUCT = {
   action: null,
 };
 
+/**
+ * Centralized mapping for shipment status based on shipment_status.title
+ * All status mappings use title (not value) for consistency
+ * 
+ * Each entry maps a status title to:
+ * - milestoneKey: Key used to identify the milestone/state for styling and logic
+ * - displayLabel: Label to display in the status chip
+ * - returnStatus: Optional return flow status label (used in getReturnStatusFromShipmentStatus)
+ */
+export const SHIPMENT_STATUS_MAPPING = [
+  // RTO Statuses
+  {
+    title: "RTO Initiated",
+    milestoneKey: "rtoInitiated",
+    displayLabel: "RTO Initiated",
+  },
+  {
+    title: "RTO Delivered",
+    milestoneKey: "rtoDelivered",
+    displayLabel: "RTO Delivered",
+  },
+  // Return Flow Statuses
+  {
+    title: "Return Initiated",
+    milestoneKey: "processingReturn",
+    displayLabel: "Return Initiated",
+    returnStatus: "Return Initiated",
+  },
+  {
+    title: "Return DP Assigned",
+    milestoneKey: "processingReturn",
+    displayLabel: "Return Initiated",
+    returnStatus: "Return Initiated",
+  },
+  {
+    title: "Return Processing",
+    milestoneKey: "processingReturn",
+    displayLabel: "Processing Return",
+    returnStatus: "Returned",
+  },
+  {
+    title: "Return Bag Picked",
+    milestoneKey: "processingReturn",
+    displayLabel: "Return on Way",
+    returnStatus: "Return on Way",
+  },
+  {
+    title: "Return Product Picked",
+    milestoneKey: "processingReturn",
+    displayLabel: "Processing Return",
+  },
+  {
+    title: "Return Completed",
+    milestoneKey: "processingReturn",
+    displayLabel: "Warehouse Processing",
+    returnStatus: "Warehouse Processing",
+  },
+  // Refund Statuses
+  {
+    title: "Refund Processing",
+    milestoneKey: "processingReturn",
+    displayLabel: "Refund Processing",
+    returnStatus: "Refund Processing",
+  },
+  {
+    title: "Refunded",
+    milestoneKey: "refunded",
+    displayLabel: "Refunded",
+    returnStatus: "Refunded",
+  },
+  {
+    title: "Refund Completed",
+    milestoneKey: "refunded",
+    displayLabel: "Refunded",
+    returnStatus: "Refunded",
+  },
+  // Forward Flow Statuses
+  {
+    title: "Processing",
+    milestoneKey: "orderPlaced",
+    displayLabel: "Order placed",
+  },
+  {
+    title: "Placed",
+    milestoneKey: "orderPlaced",
+    displayLabel: "Order placed",
+  },
+  {
+    title: "Confirmed",
+    milestoneKey: "inProgress",
+    displayLabel: "In progress",
+  },
+  {
+    title: "DP Assigned",
+    milestoneKey: "inProgress",
+    displayLabel: "In progress",
+  },
+  {
+    title: "DP_ASSIGNED",
+    milestoneKey: "inProgress",
+    displayLabel: "In progress",
+  },
+  {
+    title: "In Transit",
+    milestoneKey: "inTransit",
+    displayLabel: "Shipped",
+  },
+  {
+    title: "IN_TRANSIT",
+    milestoneKey: "inTransit",
+    displayLabel: "Shipped",
+  },
+  {
+    title: "Out for Delivery",
+    milestoneKey: "inTransit",
+    displayLabel: "Shipped",
+  },
+  {
+    title: "OUT_FOR_DELIVERY",
+    milestoneKey: "inTransit",
+    displayLabel: "Shipped",
+  },
+  {
+    title: "Delivered",
+    milestoneKey: "delivered",
+    displayLabel: "Delivered",
+  },
+  {
+    title: "Cancelled",
+    milestoneKey: "cancelled",
+    displayLabel: "Cancelled",
+  },
+  {
+    title: "Cancelled by customer",
+    milestoneKey: "cancelled",
+    displayLabel: "Cancelled",
+  },
+];
+
+/**
+ * Helper function to get shipment status mapping by title
+ * @param {string} title - The shipment_status.title to look up
+ * @returns {Object|null} The status mapping object or null if not found
+ */
+export const getShipmentStatusByTitle = (title) => {
+  if (!title || typeof title !== "string") {
+    return null;
+  }
+  
+  const normalizedTitle = title.trim();
+  return (
+    SHIPMENT_STATUS_MAPPING.find(
+      (mapping) => mapping.title.toLowerCase() === normalizedTitle.toLowerCase()
+    ) || null
+  );
+};
+
+/**
+ * Helper function to get milestone key from status title
+ * @param {string} title - The shipment_status.title
+ * @returns {string|null} The milestone key or null if not found
+ */
+export const getMilestoneKeyFromTitle = (title) => {
+  const mapping = getShipmentStatusByTitle(title);
+  return mapping?.milestoneKey || null;
+};
+
+/**
+ * Helper function to get display label from status title
+ * @param {string} title - The shipment_status.title
+ * @returns {string|null} The display label or null if not found
+ */
+export const getDisplayLabelFromTitle = (title) => {
+  const mapping = getShipmentStatusByTitle(title);
+  return mapping?.displayLabel || null;
+};
+
+/**
+ * Helper function to get return status from status title
+ * @param {string} title - The shipment_status.title
+ * @returns {string|null} The return status label or null if not a return status
+ */
+export const getReturnStatusFromTitle = (title) => {
+  const mapping = getShipmentStatusByTitle(title);
+  return mapping?.returnStatus || null;
+};
+
 const newsletter_base =
   "https://newsletter.extensions.fynd.com/application/send";
 
