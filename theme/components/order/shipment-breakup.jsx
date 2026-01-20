@@ -33,7 +33,7 @@ function ShipmentBreakup({ breakup, type }) {
         mrp: null,
         coupon: null,
         promotion: null,
-        delivery_charge: null,
+        delivery_charges: null,
         cod_charges: null,
       };
     }
@@ -51,7 +51,7 @@ function ShipmentBreakup({ breakup, type }) {
           "mrp_total",
           "sub_total",
           "total",
-          "delivery_charge",
+          "delivery_charges",
           "cod_charges",
         ].includes(key)
       ) {
@@ -89,7 +89,7 @@ function ShipmentBreakup({ breakup, type }) {
       coupon,
       promotion,
       total,
-      delivery_charge: map.delivery_charge ?? null,
+      delivery_charges: map.delivery_charges ?? null,
       cod_charges: map.cod_charges ?? null,
       totalDiscount: totalDiscount > 0 ? { value: totalDiscount, currency_symbol: currencySymbol }: null,
     };
@@ -153,14 +153,26 @@ function ShipmentBreakup({ breakup, type }) {
       {result.delivery_charge && (
         <div className={`${styles.delivery_charge} ${styles.lightmd}`}>
           <span className={`${styles.label}`}>
-            {translateDynamicLabel(result.delivery_charge.display, t)}
+          {translateDynamicLabel(result.delivery_charges.display, t)}
+          </span>
+          <span className={`${styles.values}`}>
+            {getPriceFormat(
+              result.delivery_charges.currency_symbol,
+              Number(result.delivery_charges.value.toString().replace(/,/g, ""))
+            )}
           </span>
         </div>
       )}
       {result.cod_charges && (
-        <div className={`${styles.cod_charges} ${styles.lightmd}`}>
+        <div className={`${styles.codCharges} ${styles.lightmd}`}>          
           <span className={`${styles.label}`}>
             {translateDynamicLabel(result.cod_charges.display, t)}
+          </span>
+          <span className={`${styles.values}`}>
+            {getPriceFormat(
+              result.cod_charges.currency_symbol,
+              Number(result.cod_charges.value.toString().replace(/,/g, ""))
+            )}
           </span>
         </div>
       )}

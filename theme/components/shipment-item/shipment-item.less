@@ -159,6 +159,16 @@
         color: #595959;
       }
 
+      .nonReturnableLabel,
+      .nonCancelableLabel {
+        font-family: 'Poppins';
+        font-size: 14px;
+        font-weight: 400;
+        color: #FF0000;
+        margin-top: 4px;
+        display: block;
+      }
+
       .quantityDropdown {
         display: flex;
         align-items: center;
@@ -231,6 +241,10 @@
         font-size: 14px;
         line-height: 21px;
       }
+
+      &.fadeIn {
+        animation: fadeInPrice 0.8s ease-in-out;
+      }
     }
 
     .markedPrice {
@@ -245,6 +259,10 @@
         font-size: 12px;
         line-height: 21px;
       }
+
+      &.fadeIn {
+        animation: fadeInPrice 0.8s ease-in-out;
+      }
     }
 
     .amt {
@@ -253,8 +271,17 @@
       margin-inline-end: 10px;
     }
 
-    .delivery-at {
-      margin-inline-start: 5px;
-    }
+  .delivery-at {
+    margin-inline-start: 5px;
   }
+}
+
+@keyframes fadeInPrice {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
 }

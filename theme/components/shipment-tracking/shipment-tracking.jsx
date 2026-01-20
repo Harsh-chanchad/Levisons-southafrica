@@ -12,7 +12,7 @@
  *
  */
 
-import React, { Fragment } from "react";
+import React from "react";
 import styles from "./shipment-tracking.less";
 import { convertUTCDateToLocalDate, formatLocale } from "../../helper/utils";
 import {
@@ -27,9 +27,7 @@ function ShipmentTracking({
   tracking,
   shipmentInfo = {},
   changeinit,
-  availableFOCount,
   bagLength = 0,
-  hideCancelReturn = false,
 }) {
   const { t } = useGlobalTranslation("translation");
   const fpi = useFPI();
@@ -43,6 +41,95 @@ function ShipmentTracking({
       "",
       formatLocale(locale, countryCode, true)
     );
+  };
+
+  /**
+   * Check if shipment is in return phase based on shipment_status
+   * Returns true if shipment_status.title indicates a return/refund status
+   */
+  const isInReturnPhase = () => {
+    const shipmentStatus = shipmentInfo?.shipment_status;
+    if (!shipmentStatus?.title) {
+      return false;
+    }
+
+    const statusTitle = shipmentStatus.title.toLowerCase();
+    const returnStatusKeywords = ["return", "refund"];
+    
+    return returnStatusKeywords.some((keyword) => statusTitle.includes(keyword));
+  };
+
+  /**
+   * Get return milestones state based on shipment_status
+   * Returns 4 milestones: Return Processing, Return Product Picked, Refund Processing, Refund Done
+   * Uses status mapping similar to forward flow
+   * Maps status titles from shipment_status to milestone labels
+   */
+  const getReturnMilestoneState = () => {
+    const returnMilestones = [
+      {
+        key: "returnProcessing",
+        label: "Return Processing",
+        statuses: [
+          "return initiated",
+          "return dp assigned",
+          "return processing",
+          "returned",
+        ],
+      },
+      {
+        key: "returnProductPicked",
+        label: "Return Product Picked",
+        statuses: ["return bag picked", "return on way"],
+      },
+      {
+        key: "refundProcessing",
+        label: "Refund Processing",
+        statuses: [
+          "refund processing",
+          "return completed",
+          "warehouse processing",
+        ],
+      },
+      {
+        key: "refundDone",
+        label: "Refund Done",
+        statuses: ["refunded", "refund completed"],
+      },
+    ];
+
+    const shipmentStatus = shipmentInfo?.shipment_status;
+    if (!shipmentStatus?.title) {
+      return returnMilestones.map((milestone) => ({
+        ...milestone,
+        isCompleted: false,
+        isCurrent: false,
+        isPending: true,
+      }));
+    }
+
+    const statusTitle = shipmentStatus.title.toLowerCase().trim();
+    let currentMilestoneIndex = -1;
+
+    for (let i = 0; i < returnMilestones.length; i++) {
+      const milestone = returnMilestones[i];
+      if (
+        milestone.statuses.some((s) => {
+          const searchTerm = s.toLowerCase();
+          return statusTitle === searchTerm || statusTitle.includes(searchTerm);
+        })
+      ) {
+        currentMilestoneIndex = i;
+        break;
+      }
+    }
+
+    return returnMilestones.map((milestone, index) => ({
+      ...milestone,
+      isCompleted: index <= currentMilestoneIndex,
+      isCurrent: index === currentMilestoneIndex,
+      isPending: index > currentMilestoneIndex,
+    }));
   };
 
   // Get milestone state based on tracking data
@@ -110,7 +197,10 @@ function ShipmentTracking({
     }));
   };
 
-  const milestones = getMilestoneState();
+  const isReturnPhase = isInReturnPhase();
+  const milestones = isReturnPhase
+    ? getReturnMilestoneState()
+    : getMilestoneState();
 
   const getLinks = () => {
     const arrLinks = [];
@@ -178,16 +268,18 @@ function ShipmentTracking({
     }
   };
 
-  // Check if shipment is cancelled based on tracking_details
-  const isShipmentCancelled = (trackingDetails) => {
-    if (!trackingDetails || !Array.isArray(trackingDetails)) {
+  /**
+   * Check if shipment is cancelled (but not returned) based on tracking_details
+   * Returns true only for cancelled status, not for return/refund statuses
+   * Uses the same logic and data source as isInReturnPhase for consistency
+   */
+  const isShipmentCancelled = () => {
+    const detailsToCheck = tracking || shipmentInfo?.tracking_details;
+    if (!detailsToCheck || !Array.isArray(detailsToCheck)) {
       return false;
     }
-    const returnStatuses = [
-      "return processing",
-      "return product picked",
-      "refund processing",
-    ];
+
+
 
     const checkTrackingDetails = (details) => {
       if (!details || !Array.isArray(details)) {
@@ -195,23 +287,18 @@ function ShipmentTracking({
       }
 
       return details.some((detail) => {
-        const status = detail?.status?.toLowerCase() || "";
-        const isCancelled =
-          status === "cancelled" && detail?.is_current === true;
-        const isReturn = returnStatuses.some(
-          (returnStatus) => status === returnStatus
-        );
+        const status = (detail?.status || "").toLowerCase().trim();
+        const isCancelled = status === "cancelled" && detail?.is_current === true;
 
-        // Check nested tracking_details recursively
-        const hasNestedReturn = detail?.tracking_details
-          ? checkTrackingDetails(detail.tracking_details)
-          : false;
+        if (detail?.tracking_details && checkTrackingDetails(detail.tracking_details)) {
+          return true;
+        }
 
-        return isCancelled || isReturn || hasNestedReturn;
+        return isCancelled;
       });
     };
 
-    return checkTrackingDetails(trackingDetails);
+    return checkTrackingDetails(detailsToCheck);
   };
 
   return (
@@ -261,7 +348,7 @@ function ShipmentTracking({
         </div>
       </div>
 
-      {!isShipmentCancelled(shipmentInfo?.tracking_details) && (
+      {(!isShipmentCancelled() || isReturnPhase) && (
         <>
           {isMobile ? (
             <div className={styles.trackingItemContainerMobile}>

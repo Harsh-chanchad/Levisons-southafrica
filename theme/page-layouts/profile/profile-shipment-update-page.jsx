@@ -60,6 +60,7 @@ function ProfileShipmentUpdatePage({ fpi }) {
   const queryParams = new URLSearchParams(location.search);
   const selected_bag_id = queryParams.get("selectedBagId") || "";
   const shipmentIdsFromQuery = queryParams.get("shipmentIds") || "";
+  const bagQuantitiesParam = queryParams.get("bagQuantities") || "";
 
   // Parse selected bag IDs (can be comma-separated)
   const selectedBagIds = useMemo(() => {
@@ -70,6 +71,16 @@ function ProfileShipmentUpdatePage({ fpi }) {
       .filter(Boolean);
   }, [selected_bag_id]);
 
+  const bagQuantities = useMemo(() => {
+    if (!bagQuantitiesParam) return {};
+    try {
+      return JSON.parse(bagQuantitiesParam);
+    } catch (e) {
+      console.error("Error parsing bagQuantities:", e);
+      return {};
+    }
+  }, [bagQuantitiesParam]);
+  
   // Find which shipment(s) the selected bag IDs belong to
   const currentShipment = useMemo(() => {
     if (!Array.isArray(shipmentDetails) || shipmentDetails.length === 0) {
@@ -368,7 +379,8 @@ function ProfileShipmentUpdatePage({ fpi }) {
       bag?.bundle_details?.bundle_group_id &&
       bundleGroups[bag.bundle_details.bundle_group_id]
     ) {
-      const bundleReturnQty = updatedQty;
+      const bagId = String(bag.id || bag.bag_ids?.[0] || "");
+      const bundleReturnQty = bagQuantities[bagId] || updatedQty || 1;
       const bundleBags = bundleGroups[bag.bundle_details.bundle_group_id];
       const bundleUniqueArticles = [
         ...(bundleGroupArticles?.[bag.bundle_details.bundle_group_id] || []),
@@ -424,11 +436,16 @@ function ProfileShipmentUpdatePage({ fpi }) {
       return returnBags;
     }
 
-    const productsArr = getBag.map((bagItem) => ({
-      quantity: updatedQty,
-      line_number: bagItem.line_number,
-      identifier: bagItem.seller_identifier,
-    }));
+    const productsArr = getBag.map((bagItem) => {
+      const bagId = String(bagItem.id || bagItem.bag_ids?.[0] || "");
+      const quantity = bagQuantities[bagId] || updatedQty || 1;
+      
+      return {
+        quantity,
+        line_number: bagItem.line_number,
+        identifier: bagItem.seller_identifier,
+      };
+    });
 
     return productsArr;
   };

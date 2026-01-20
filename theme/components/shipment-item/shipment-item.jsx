@@ -9,19 +9,18 @@
  * @param {string} props.selectId - The identifier for selecting the shipment item.
  * @param {Function} props.onChangeValue - Callback function to handle changes in the shipment item.
  * @param {string} props.type - The type of the shipment item.
- *
+ * @param {Function} props.onQuantityChange - Callback function to handle quantity changes for cancellation (bagId, quantity).
  * @returns {JSX.Element} A JSX element representing the shipment item.
  *
  */
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { FDKLink } from "fdk-core/components";
 import styles from "./shipment-item.less";
 import {
   numberWithCommas,
   priceFormatCurrencySymbol,
 } from "../../helper/utils";
-import { useGlobalTranslation } from "fdk-core/utils";
 
 function ShipmentItem({
   bag,
@@ -30,19 +29,18 @@ function ShipmentItem({
   selectedIds = [],
   onSelectItem,
   onChangeValue,
+  onQuantityChange,
   type,
 }) {
-  const { t } = useGlobalTranslation("translation");
   const [cancelQuantity, setCancelQuantity] = useState(1);
+  const lastNotifiedRef = useRef({ quantity: 1, checked: false });
+  const [priceKey, setPriceKey] = useState(0);
 
   const getPriceValue = (item) => {
     return numberWithCommas(item);
   };
   const getPriceCurrencyFormat = (symbol, price) => {
     return priceFormatCurrencySymbol(symbol, price);
-  };
-  const onChange = (id) => {
-    onChangeValue(id);
   };
 
   const handleCheckboxChange = (e) => {
@@ -55,6 +53,17 @@ function ShipmentItem({
 
   const isCancelState =
     !initial && type === "my-orders" && (bag.can_cancel || bag.can_return);
+  
+  // Check if we're on update page but item cannot be returned/cancelled
+  // We show "Non-Returnable item" if can_return is false (on return page)
+  // We show "Non-Cancelable item" if can_cancel is false (on cancel page)
+  const isUpdatePage = !initial && type === "my-orders";
+  
+  // Determine if item is non-returnable or non-cancelable
+  // Show "Non-Returnable item" if item cannot be returned
+  // Show "Non-Cancelable item" if item cannot be cancelled (but can be returned)
+  const isNonReturnable = isUpdatePage && !bag.can_return;
+  const isNonCancelable = isUpdatePage && !bag.can_cancel && bag.can_return;
 
   const handleCardClick = (e) => {
     if (!isCancelState) return;
@@ -84,8 +93,31 @@ function ShipmentItem({
   useEffect(() => {
     if (!isChecked) {
       setCancelQuantity(1);
+      lastNotifiedRef.current = { quantity: 1, checked: false };
     }
   }, [isChecked]);
+
+  useEffect(() => {
+    if (isChecked && onQuantityChange) {
+      const lastNotified = lastNotifiedRef.current;
+      if (
+        lastNotified.quantity !== cancelQuantity ||
+        lastNotified.checked !== isChecked
+      ) {
+        onQuantityChange(bag.id, cancelQuantity);
+        lastNotifiedRef.current = { quantity: cancelQuantity, checked: isChecked };
+      }
+    } else if (!isChecked && lastNotifiedRef.current.checked) {
+      lastNotifiedRef.current = { quantity: 1, checked: false };
+    }
+  }, [cancelQuantity, isChecked, bag.id, onQuantityChange]);
+
+  // Trigger fade animation when quantity changes
+  useEffect(() => {
+    if (isCancelState) {
+      setPriceKey((prev) => prev + 1);
+    }
+  }, [cancelQuantity, isCancelState]);
 
   // Generate quantity options
   const quantityOptions = [];
@@ -93,11 +125,19 @@ function ShipmentItem({
     quantityOptions.push(i);
   }
 
+  // Show card in update state if item can be returned/cancelled OR if it's non-returnable/non-cancelable
+  const shouldShowUpdateCard = isCancelState || isNonReturnable || isNonCancelable;
+
+  // Determine the quantity to use for price calculations
+  // Use cancelQuantity if item can be returned/cancelled and we're on update page
+  // Otherwise use the original bag quantity
+  const quantityForPrice = isCancelState ? cancelQuantity : (bag?.quantity || 1);
+
   return (
     <div
-      className={`${styles.bagItem} ${isCancelState ? styles.cancelState : ""} ${isCancelState && isChecked ? styles.selected : ""}`}
+      className={`${styles.bagItem} ${shouldShowUpdateCard ? styles.cancelState : ""} ${isCancelState && isChecked ? styles.selected : ""}`}
       onClick={handleCardClick}
-      style={isCancelState ? { cursor: "pointer" } : {}}
+      style={shouldShowUpdateCard ? { cursor: isCancelState ? "pointer" : "default" } : {}}
     >
       <div className={`${styles.label}`}>
         {!initial &&
@@ -118,6 +158,12 @@ function ShipmentItem({
               <label htmlFor={bag.id} className={styles.checkboxLabel}></label>
             </div>
           )}
+        {/* Invisible spacer for non-returnable/non-cancelable items to maintain layout */}
+        {shouldShowUpdateCard && !(bag.can_cancel || bag.can_return) && (
+          <div className={styles.checkboxbtn} style={{ visibility: 'hidden', pointerEvents: 'none' }}>
+            <div style={{ width: '20px', height: '20px' }}></div>
+          </div>
+        )}
         {type === "tracking" && (
           <FDKLink className={`${styles.bagImg}`} onClick={handleImageClick}>
             <img src={bag?.item?.image[0]} alt={bag?.item.name} />
@@ -154,7 +200,13 @@ function ShipmentItem({
                   <select
                     id={`qty-${bag.id}`}
                     value={cancelQuantity}
-                    onChange={(e) => setCancelQuantity(Number(e.target.value))}
+                    onChange={(e) => {
+                      const newQuantity = Number(e.target.value);
+                      setCancelQuantity(newQuantity);
+                      if (onQuantityChange) {
+                        onQuantityChange(bag.id, newQuantity);
+                      }
+                    }}                    
                     onClick={(e) => e.stopPropagation()}
                     className={styles.quantitySelect}
                   >
@@ -166,10 +218,22 @@ function ShipmentItem({
                   </select>
                 </div>
               ) : (
-                <span className={`${styles.itemQty}`}>
-                  {"QTY: "}
-                  {bag?.quantity}
-                </span>
+                <>
+                  <span className={`${styles.itemQty}`}>
+                    {"QTY: "}
+                    {bag?.quantity}
+                  </span>
+                  {isNonReturnable && (
+                    <span className={styles.nonReturnableLabel}>
+                      Non-Returnable item
+                    </span>
+                  )}
+                  {isNonCancelable && (
+                    <span className={styles.nonCancelableLabel}>
+                      Non-Cancelable item
+                    </span>
+                  )}
+                </>
               )}
             </div>
           </div>
@@ -179,18 +243,24 @@ function ShipmentItem({
           bag?.prices?.price_effective !== null && (
             <div className={`${styles.total}`}>
               <div className={styles.priceContainer}>
-                <span className={`${styles.effectivePrice}`}>
+                <span 
+                  key={`effective-${priceKey}`}
+                  className={`${styles.effectivePrice} ${isCancelState ? styles.fadeIn : ""}`}
+                >
                   {getPriceCurrencyFormat(
                     bag?.prices?.currency_symbol,
-                    getPriceValue(bag?.prices?.price_effective * (bag?.quantity || 1))
+                    getPriceValue(bag?.prices?.price_effective * quantityForPrice)
                   )}
                 </span>
                 {bag?.prices?.price_marked &&
                   bag?.prices?.price_marked > bag?.prices?.price_effective && (
-                    <span className={`${styles.markedPrice}`}>
+                    <span 
+                      key={`marked-${priceKey}`}
+                      className={`${styles.markedPrice} ${isCancelState ? styles.fadeIn : ""}`}
+                    >
                       {getPriceCurrencyFormat(
                         bag?.prices?.currency_symbol,
-                        getPriceValue(bag?.prices?.price_marked * (bag?.quantity || 1))
+                        getPriceValue(bag?.prices?.price_marked * quantityForPrice)
                       )}
                     </span>
                   )}

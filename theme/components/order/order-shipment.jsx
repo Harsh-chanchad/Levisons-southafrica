@@ -256,7 +256,7 @@ const ShipmentDetails = ({
               SHIPMENT ID: {item.shipment_id}
             </div>
           )}
-{item?.shipment_status &&
+          {item?.shipment_status &&
             (() => {
               const returnStatus = getReturnStatusFromShipmentStatus(
                 item?.shipment_status
@@ -264,7 +264,7 @@ const ShipmentDetails = ({
               const statusToDisplay = returnStatus
                 ? {
                   ...item.shipment_status,
-                  value: returnStatus,
+                  title: returnStatus,
                 }
                 : item.shipment_status;
               return (
