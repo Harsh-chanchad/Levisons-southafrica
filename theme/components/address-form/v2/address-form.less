@@ -100,7 +100,7 @@
 .formItemDiv:has(input[type="hidden"]) {
   margin-bottom: 0;
 }
-
+.addressFormWrapper {
   .formContainer {
     display: flex;
     flex-wrap: wrap;
@@ -155,7 +155,7 @@
       padding: 8px;
       white-space: nowrap;
       border-radius: 6px;
-      margin-right: 16px;
+      margin-inline-end: 16px;
       border: 1px solid var(--dividerStokes);
       color: @TextHeading;
 
@@ -182,9 +182,6 @@
       margin-bottom: 16px;
       margin-top: 16px;
       display: block;
-      .required {
-        color: @ErrorText;
-      }
     }
 
     .addressType {
@@ -227,7 +224,7 @@
       }
     }
   }
-
+}
 
 .formContainer2 {
   display: flex;
@@ -369,93 +366,5 @@
 
   .dropdownOptions li:hover {
     background-color: #f0f0f0;
-  }
-}
-
-.formWrapper {
-  padding: 8px 24px 24px;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  .formHeader {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 16px 0;
-    .backIcon,
-    .closeIcon  {
-      color: @TextBody;
-      display: flex;
-    }
-    .closeIcon {
-      margin-left: auto;
-    }
-  }
-  .formHeaderTitle {
-    font-size: 16px;
-    font-weight: 700;
-    line-height: 140%;
-    color: @TextHeading;
-  }
-  .addressContainer {
-    display: flex;
-    align-items: flex-start;
-    gap: 12px;
-    padding: 16px;
-    margin-bottom: 24px;
-    background: @HighlightColor;
-    border-radius: @ButtonRadius;
-    .locationPinIcon {
-      color: @ButtonPrimary;
-      min-width: 24px;
-    }
-    .address {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      min-width: 0;
-      .title {
-        color: @TextHeading;
-        font-size: 14px;
-        font-weight: 700;
-        line-height: 140%;
-        .text-line-clamp(1);
-      }
-      .subTitle {
-        color: @TextBody;
-        text-overflow: ellipsis;
-        font-size: 12px;
-        font-weight: 400;
-        line-height: 140%;
-        .text-line-clamp(1);
-      }
-    }
-    .changeButton {
-      margin-left: auto;
-      color: @ButtonPrimary;
-      display: flex;
-      padding: 4px;;
-      font-size: 12px;
-      font-weight: 600;
-      line-height: 140%;
-      text-transform: uppercase;
-    }
-  }
-}
-
-.addressForm {
-  margin-top: 8px;
-}
-.formBody {
-  overflow: auto;
-}
-.formFooter {
-  display: flex;
-  gap: 8px;
-  margin-top: 24px;
-  button {
-    flex: 1;
-    min-width: 0;
-    text-transform: uppercase;
   }
 }

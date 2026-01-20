@@ -1,4 +1,9 @@
 /**
+ * AddressForm Component
+ *
+ * This component represents a form for adding or updating an address. It includes fields like address, city, state, etc.,
+ * and supports features like Google Maps integration and custom footer buttons.
+ *
  * Props:
  * @param {array} formSchema - The schema defining the fields and their validation for the form.
  * @param {object} addressItem - The existing address object, used when updating an address.
@@ -16,6 +21,26 @@
  * @param {object} user.phone - User's phone information.
  * @param {string} user.phone.mobile - User's mobile number.
  * @param {component} customFooter - Custom React component for rendering the footer of the form, typically a submit button.
+ *
+ * Default Props:
+ * formSchema = defaultFormSchema,
+ * addressItem = undefined,
+ * mapApiKey = "",
+ * showGoogleMap = false,
+ * isNewAddress = true,
+ * onAddAddress = () => {},
+ * onUpdateAddress = () => {},
+ * onGetLocality = () => {},
+ * customFooter = (
+ *   <button
+ *     className={`${styles.commonBtn} ${styles.deliverBtn}`}
+ *     type="submit"
+ *   >
+ *     {addressItem ? "Update Address" : "Add Address"}
+ *   </button>
+ * ),
+ *
+ *
  */
 
 import React, {
@@ -27,20 +52,24 @@ import React, {
   useImperativeHandle,
 } from "react";
 import { useForm } from "react-hook-form";
-import styles from "./address-form.less";
-import FormInputSelector from "./form-input-selector";
+import styles from "./address-form-checkout.less";
+// import GoogleMapAddress from "../../google-map/v2/google-map";
+import FormInputSelector from "../form-input-selector";
+// import FyDropdown from "../../core/fy-dropdown/fy-dropdown";
 import { useGlobalTranslation } from "fdk-core/utils";
-import { isRunningOnClient } from "../../helper/utils";
-import { useAddressAutofill } from "../../helper/hooks";
-import CloseIcon from "../../assets/images/close.svg";
-import BackIcon from "../../assets/images/back.svg";
-import LocationPinIcon from "../../assets/images/location-pin.svg";
-import FyDropdown from "../../components/core/fy-dropdown/fy-dropdown-lib";
-import SvgWrapper from "../../components/core/svgWrapper/SvgWrapper";
+import HomeIcon from "../../../assets/images/home-type.svg";
+import OfficeIcon from "../../../assets/images/office-type.svg";
+import FriendsFamilyIcon from "../../../assets/images/friends-family.svg";
+// import OtherIcon from "../../../assets/images/other-type.svg";
+import { isRunningOnClient } from "../../../helper/utils";
+import { useAddressAutofill, useAddress } from "../../../helper/hooks";
+import CloseIcon from "../../../assets/images/close.svg";
+import BackIcon from "../../../assets/images/back.svg";
+import LocationPinIcon from "../../../assets/images/location-pin.svg";
+import FyButton from "../../core/fy-button/fy-button";
+import FyDropdown from "../../core/fy-dropdown/fy-dropdown-lib";
+import SvgWrapper from "../../core/svgWrapper/SvgWrapper";
 import { FDKLink } from "fdk-core/components";
-import HomeIcon from "../../assets/images/home-type.svg";
-import OfficeIcon from "../../assets/images/office-type.svg";
-import FriendsFamilyIcon from "../../assets/images/friends-family.svg";
 
 const defaultFormSchema = [
   {
@@ -310,18 +339,23 @@ const AddressForm = forwardRef(
       countryDetails,
       onClose = () => {},
       isBillingAddressForm = false,
+      isCheckout = false,
     },
-    ref
+    ref,
   ) => {
     const { t } = useGlobalTranslation("translation");
     const isOtherAddressType = !["Home", "Work", "Friends & Family"].includes(
-      addressItem?.address_type
+      addressItem?.address_type,
     );
 
     const { autofillData: userAutofillData } = useAddressAutofill(
       user,
-      isGuestUser
+      isGuestUser,
     );
+
+    // Get billing address and address operations from useAddress hook
+    const { billingAddress, addAddress, updateAddress, fetchAddresses } =
+      useAddress({ fpi });
 
     const {
       control,
@@ -333,6 +367,7 @@ const AddressForm = forwardRef(
       reset,
       trigger,
       getValues,
+      clearErrors,
       formState: { errors },
     } = useForm({
       defaultValues: {
@@ -346,6 +381,17 @@ const AddressForm = forwardRef(
           addressItem && isOtherAddressType ? addressItem?.address_type : "",
         geo_location: { latitude: "", longitude: "" },
         country: selectedCountry || t("resource.localization.india"),
+        is_default_billing: true,
+        billing_address: "",
+        billing_area: "",
+        billing_landmark: "",
+        billing_city: "",
+        billing_state: "",
+        billing_area_code: "",
+        billing_firstName: "",
+        billing_lastName: "",
+        billing_phone: "",
+        billing_email: "",
         // Auto-fill user data using memoized utility function
         ...userAutofillData,
         // area_code: addressItem?.area_code || defaultPincode || "",
@@ -370,6 +416,7 @@ const AddressForm = forwardRef(
     });
     const address_type = watch("address_type");
     const sector = watch("sector");
+    const isDefaultBilling = watch("is_default_billing");
 
     useEffect(() => {
       if (addressItem) {
@@ -384,7 +431,7 @@ const AddressForm = forwardRef(
           // If phone is a string, convert to object format
           phoneData = {
             mobile: phoneData,
-            countryCode: addressItem?.country_phone_code || "91",
+            countryCode: addressItem?.country_phone_code || "27",
             isValidNumber: true,
           };
         } else if (
@@ -396,7 +443,7 @@ const AddressForm = forwardRef(
           phoneData = {
             mobile: phoneData.mobile,
             countryCode:
-              phoneData.countryCode || addressItem?.country_phone_code || "91",
+              phoneData.countryCode || addressItem?.country_phone_code || "27",
             isValidNumber: true,
           };
         }
@@ -431,7 +478,7 @@ const AddressForm = forwardRef(
         if (userAutofillData.phone && userAutofillData.phone.mobile) {
           setValue("phone", {
             mobile: userAutofillData.phone.mobile,
-            countryCode: userAutofillData.phone.countryCode || "91",
+            countryCode: userAutofillData.phone.countryCode || "27",
             isValidNumber: true, // Trust the autofilled data
           });
         }
@@ -481,11 +528,34 @@ const AddressForm = forwardRef(
             return value !== "";
           }
           return value !== null;
-        })
+        }),
       );
     };
 
-    const onSubmit = (data) => {
+    // Helper function to handle billing address logic
+    const handleBillingAddress = async (
+      isDefaultBilling,
+      addressBillingPayload,
+      billingAddressUpdatePayload,
+    ) => {
+      if (isDefaultBilling) {
+        // Use shipping as billing
+        if (billingAddress?.id) {
+          await updateAddress(addressBillingPayload, billingAddress.id);
+        } else {
+          await addAddress(addressBillingPayload);
+        }
+      } else {
+        // Use separate billing address
+        if (billingAddress?.id) {
+          await updateAddress(billingAddressUpdatePayload, billingAddress.id);
+        } else {
+          await addAddress(billingAddressUpdatePayload);
+        }
+      }
+    };
+
+    const onSubmit = async (data) => {
       let payload = { ...data };
 
       // Combine firstName and lastName into name for API
@@ -516,24 +586,175 @@ const AddressForm = forwardRef(
         payload.address_type = payload?.otherAddressType || "Other";
       }
       delete payload?.otherAddressType;
-      
-      // Remove email_consent as it's not a valid field for Address2Input
-      delete payload?.email_consent;
-      
-      // Convert country display name to country_iso_code if available
-      // Only convert if country_iso_code is not already set
-      if (payload.country && !payload.country_iso_code && (countryDetails?.iso2 || selectedCountry?.iso2)) {
-        payload.country_iso_code = countryDetails?.iso2 || selectedCountry?.iso2;
-        delete payload.country; // Remove the display name, use ISO code instead
-      } else if (payload.country && !payload.country_iso_code) {
-        // If we can't convert, remove the country field to avoid invalid field error
-        delete payload.country;
+
+      // Store is_default_billing value before deleting
+      const isDefaultBilling = payload.is_default_billing;
+
+      // Extract billing fields before removing them from payload
+      const billingFields = {};
+      Object.keys(payload).forEach((key) => {
+        if (key.startsWith("billing_")) {
+          // Remove billing_ prefix and store
+          const cleanKey = key.replace("billing_", "");
+          billingFields[cleanKey] = payload[key];
+          // Delete from main payload
+          delete payload[key];
+        }
+      });
+
+      // Convert phone object to string for shipping address
+      // Also extract country_phone_code from the phone object
+      if (
+        payload.phone &&
+        typeof payload.phone === "object" &&
+        payload.phone.mobile
+      ) {
+        // Extract country code and format it with + prefix
+        if (payload.phone.countryCode) {
+          payload.country_phone_code = payload.phone.countryCode.startsWith("+")
+            ? payload.phone.countryCode
+            : `+${payload.phone.countryCode}`;
+        }
+        payload.phone = payload.phone.mobile;
       }
-      
-      if (isNewAddress) {
-        onAddAddress(removeNullValues(payload));
-      } else {
-        onUpdateAddress(removeNullValues(payload));
+
+      // Remove fields that shouldn't be in the API payload
+      delete payload.is_default_billing;
+      delete payload.email_consent;
+
+      // Remove geo_location if it has empty strings
+      if (payload.geo_location) {
+        if (
+          payload.geo_location.latitude === "" ||
+          payload.geo_location.longitude === ""
+        ) {
+          delete payload.geo_location;
+        }
+      }
+
+      // Prepare shipping address payload (main delivery address)
+      const addressPayload = removeNullValues(payload);
+
+      // Prepare billing address payload (copy of shipping data)
+      const addressBillingPayload = {
+        ...addressPayload,
+        is_default_address: false,
+        address_type: "Billing",
+      };
+
+      // Prepare separate billing address payload (from billing form fields)
+      // Combine firstName and lastName for billing
+      const billingName =
+        billingFields.firstName && billingFields.lastName
+          ? `${billingFields.firstName} ${billingFields.lastName}`.trim()
+          : billingFields.firstName?.trim() || "";
+
+      // Handle phone field - extract mobile number string and country code
+      let billingPhone = billingFields.phone;
+      let billingCountryPhoneCode = payload.country_phone_code; // Default to shipping country code
+
+      if (
+        billingPhone &&
+        typeof billingPhone === "object" &&
+        billingPhone.mobile
+      ) {
+        // Extract country code from billing phone if available
+        if (billingPhone.countryCode) {
+          billingCountryPhoneCode = billingPhone.countryCode.startsWith("+")
+            ? billingPhone.countryCode
+            : `+${billingPhone.countryCode}`;
+        }
+        billingPhone = billingPhone.mobile;
+      }
+
+      const billingAddressUpdatePayload = removeNullValues({
+        name: billingName,
+        address: billingFields.address,
+        area: billingFields.area,
+        landmark: billingFields.landmark || "",
+        city: billingFields.city,
+        state: billingFields.state,
+        area_code: billingFields.area_code,
+        phone: billingPhone,
+        email: billingFields.email || "",
+        address_type: "Billing",
+        is_default_address: false,
+        country: payload.country,
+        country_phone_code: billingCountryPhoneCode,
+        country_iso_code: payload.country_iso_code,
+      });
+
+      try {
+        if (isNewAddress) {
+          // ADD MODE: Create new shipping address
+          const addRes = await addAddress(addressPayload);
+
+          if (addRes?.data?.addAddress?.success) {
+            // Handle billing address if in checkout context
+            if (isCheckout) {
+              await handleBillingAddress(
+                isDefaultBilling,
+                addressBillingPayload,
+                billingAddressUpdatePayload,
+              );
+              await fetchAddresses();
+              onClose?.();
+            } else {
+              // Only call callback in non-checkout mode (parent handles API)
+              onAddAddress?.(addressPayload);
+            }
+          } else {
+            // On failure, call callback only in non-checkout mode
+            if (!isCheckout) {
+              onAddAddress?.(addressPayload);
+            }
+          }
+        } else {
+          // EDIT MODE: Update existing shipping address
+          const updateRes = await updateAddress(
+            addressPayload,
+            addressItem?.id,
+          );
+
+          if (updateRes?.data?.updateAddress?.success) {
+            // Handle billing address if in checkout AND not editing billing/default address
+            if (
+              isCheckout &&
+              !isBillingAddressForm &&
+              !addressItem?.is_default_address
+            ) {
+              await handleBillingAddress(
+                isDefaultBilling,
+                addressBillingPayload,
+                billingAddressUpdatePayload,
+              );
+            }
+
+            // Refresh and close for checkout/billing forms
+            if (isCheckout || isBillingAddressForm) {
+              await fetchAddresses();
+              onClose?.();
+            } else {
+              // Only call callback in non-checkout mode (parent handles API)
+              onUpdateAddress?.(addressPayload);
+            }
+          } else {
+            // On failure, call callback only in non-checkout mode
+            if (!isCheckout) {
+              onUpdateAddress?.(addressPayload);
+            }
+          }
+        }
+      } catch (error) {
+        console.error("Error in address submission:", error);
+        // Call callbacks on error only in non-checkout mode
+        if (!isCheckout) {
+          if (isNewAddress) {
+            onAddAddress?.(addressPayload);
+          } else {
+            onUpdateAddress?.(addressPayload);
+          }
+        }
       }
     };
 
@@ -561,7 +782,7 @@ const AddressForm = forwardRef(
             if (key !== "name" && key !== "phone" && key !== "email") {
               setValue(key, "");
             }
-          })
+          }),
         );
       }, 0);
     };
@@ -574,7 +795,7 @@ const AddressForm = forwardRef(
           if (type === "list") {
             setValue(key, "");
           }
-        })
+        }),
       );
       setIsMapView(false);
     };
@@ -595,6 +816,23 @@ const AddressForm = forwardRef(
           .join(", "),
       };
     }, [getValues()]);
+
+    // Extract state field configuration from formSchema for reuse in billing
+    // const stateFieldConfig = useMemo(() => {
+    //   if (!formSchema || formSchema.length === 0) return null;
+
+    //   for (const group of formSchema) {
+    //     if (group && group.fields) {
+    //       const stateField = group.fields.find(
+    //         (field) => field?.key === "state"
+    //       );
+    //       if (stateField) {
+    //         return stateField;
+    //       }
+    //     }
+    //   }
+    //   return null;
+    // }, [formSchema]);
 
     // Reorder formSchema to match Figma design sequence
     const reorderedFormSchema = useMemo(() => {
@@ -679,7 +917,23 @@ const AddressForm = forwardRef(
       ];
     }, [formSchema, showManualEntry]);
 
-    console.log("reorderedFormSchemaaaaaa", reorderedFormSchema);
+    // Generate billing form fields dynamically from reorderedFormSchema
+    const billingFormSchema = useMemo(() => {
+      if (!reorderedFormSchema || reorderedFormSchema.length === 0) return [];
+
+      return reorderedFormSchema.map((group) => {
+        return {
+          ...group,
+          group: `billing_${group.group}`,
+          groupLabel: group.groupLabel,
+          fields: group.fields.map((field) => ({
+            ...field,
+            key: `billing_${field.key}`,
+            // Keep the same display, type, validation, enum, etc.
+          })),
+        };
+      });
+    }, [reorderedFormSchema]);
 
     return (
       <div className={styles.formWrapper}>
@@ -708,9 +962,9 @@ const AddressForm = forwardRef(
                     </p>
                   </div>
                 ) : (
-                  <div className="!bg-[#fff] px-6 flex items-center justify-center gap-2 rounded-lg h-[48px] w-full">
+                  <div className="!bg-[#fff] px-6 md:mb-6 flex items-center justify-center gap-2 rounded-lg h-[48px] w-full">
                     <SvgWrapper svgSrc="profile-user" />
-                    <p className=".body-2 text-black leading-[100%]">
+                    <p className="body-2 text-black leading-[100%]">
                       Already have an account?{" "}
                       <FDKLink
                         to="auth/login"
@@ -745,7 +999,17 @@ const AddressForm = forwardRef(
                 <span className={styles.requiredText}>Required</span>
               </div>
             </div>
-          ) : null}
+          ) : (
+            <div className={styles.formHeader}>
+              <div className={styles.stepIndicator}>
+                <p className="product-heading-2 text-[#000]">Billing Address</p>
+              </div>
+              <div className="flex">
+                <span className="!text-[#e01] text-[14px]">*</span>
+                <span className={styles.requiredText}>Required</span>
+              </div>
+            </div>
+          )}
           {isMapAvailable && displayAddress && (
             <div className={styles.addressContainer}>
               <LocationPinIcon className={styles.locationPinIcon} />
@@ -810,9 +1074,9 @@ const AddressForm = forwardRef(
                 {/* Add email consent checkbox after email field */}
                 {group.group === "emailGroup" && (
                   <div
-                    className="flex items-start gap-3"
+                    className="flex items-start gap-3 mb-6"
                     style={{
-                      padding: "20px 0 8px 0",
+                      paddingTop: "0px",
                     }}
                   >
                     <input
@@ -861,66 +1125,71 @@ const AddressForm = forwardRef(
                   )}
               </React.Fragment>
             ))}
-            {/* <div className={styles.addressTypeContainer}>
-            <label className={styles.addressTypeHeader}>
-              {t("resource.common.save_as")}
-              <span className={styles.required}> *</span>
-            </label>
-            <div className={styles.typeWrap}>
-              {addressTypes?.map((type) => (
-                <button
-                  type="button"
-                  key={type.value}
-                  onClick={() => setValue("address_type", type.value)}
-                  className={`${styles.typeBtn} ${watch("address_type") === type.value ? styles.selected : ""}`}
-                >
-                  {type.icon}
-                  <span>{t(type.label)}</span>
-                </button>
-              ))}
-            </div>
-            <input
-              type="hidden"
-              {...register("address_type", { required: true })}
-            />
-            {errors.address_type && (
-              <span className={`${styles.formError}`}>
-                {t("resource.common.field_required")}
-              </span>
-            )}
-          </div> */}
-            {showOtherText && (
-              <div className={styles.formItemDiv}>
-                <label
-                  className={styles.formLabel}
-                  style={{ backgroundColor: currBgColor }}
-                >
-                  {t("resource.localization.other_address_type")}{" "}
-                  <span className={`${styles.formReq}`}>*</span>
-                </label>
-                <input
-                  {...register("otherAddressType", {
-                    validate: (value) => {
-                      if (!value.trim()) {
-                        return `${t("resource.common.address.address_type")} ${t("resource.common.address.is_required")}`;
-                      }
-                      if (value.length < 1 || value.length > 30) {
-                        return t("resource.common.validation_length", {
-                          min: 1 || 0,
-                          max: 30,
-                        });
-                      }
-                      return true;
-                    },
-                  })}
-                  className={`${styles.formInputBox} ${styles.otherInput}`}
-                />
-                {errors.otherAddressType && (
-                  <div className={`${styles.formError}`}>
-                    {errors.otherAddressType.message}
+            {/* Hide address_type selector for billing addresses */}
+            {!isBillingAddressForm && (
+              <>
+                <div className={styles.addressTypeContainer}>
+                  <label className={styles.addressTypeHeader}>
+                    {t("resource.common.save_as")}
+                    <span className={styles.required}> *</span>
+                  </label>
+                  <div className={styles.typeWrap}>
+                    {addressTypes?.map((type) => (
+                      <button
+                        type="button"
+                        key={type.value}
+                        onClick={() => setValue("address_type", type.value)}
+                        className={`${styles.typeBtn} ${watch("address_type") === type.value ? styles.selected : ""}`}
+                      >
+                        {type.icon}
+                        <span>{t(type.label)}</span>
+                      </button>
+                    ))}
+                  </div>
+                  <input
+                    type="hidden"
+                    {...register("address_type", { required: true })}
+                  />
+                  {errors.address_type && (
+                    <span className={`${styles.formError}`}>
+                      {t("resource.common.field_required")}
+                    </span>
+                  )}
+                </div>
+                {showOtherText && (
+                  <div className={styles.formItemDiv}>
+                    <label
+                      className={styles.formLabel}
+                      style={{ backgroundColor: currBgColor }}
+                    >
+                      {t("resource.localization.other_address_type")}{" "}
+                      <span className={`${styles.formReq}`}>*</span>
+                    </label>
+                    <input
+                      {...register("otherAddressType", {
+                        validate: (value) => {
+                          if (!value.trim()) {
+                            return `${t("resource.common.address.address_type")} ${t("resource.common.address.is_required")}`;
+                          }
+                          if (value.length < 1 || value.length > 30) {
+                            return t("resource.common.validation_length", {
+                              min: 1 || 0,
+                              max: 30,
+                            });
+                          }
+                          return true;
+                        },
+                      })}
+                      className={`${styles.formInputBox} ${styles.otherInput}`}
+                    />
+                    {errors.otherAddressType && (
+                      <div className={`${styles.formError}`}>
+                        {errors.otherAddressType.message}
+                      </div>
+                    )}
                   </div>
                 )}
-              </div>
+              </>
             )}
             {/* SMS Consent Checkbox */}
             {/* <div
@@ -956,27 +1225,86 @@ const AddressForm = forwardRef(
               </label>
             </div> */}
 
-            {!isGuestUser && (
-              <div className="flex items-center gap-3 my-4">
-                <input
-                  id="is_default_address"
-                  type="checkbox"
-                  className="w-5 h-5 mt-0.5 accent-black cursor-pointer flex-shrink-0 rounded-[6px]"
-                  {...register("is_default_address")}
-                />
-                <label
-                  htmlFor="is_default_address"
-                  className="text-[14px] text-[#000] leading-[140%] cursor-pointer font-semibold"
-                >
-                  Make this my primary address
-                </label>
+            {/* Make this my primary address checkbox - Hide for billing addresses and when editing default address */}
+            {!isGuestUser &&
+              !isBillingAddressForm &&
+              !addressItem?.is_default_address && (
+                <div className="flex items-center gap-3 my-4">
+                  <input
+                    id="is_default_address"
+                    type="checkbox"
+                    className="w-5 h-5 mt-0.5 accent-black cursor-pointer flex-shrink-0 rounded-[6px]"
+                    {...register("is_default_address")}
+                  />
+                  <label
+                    htmlFor="is_default_address"
+                    className="text-[14px] text-[#000] leading-[140%] cursor-pointer font-semibold"
+                  >
+                    Make this my default address
+                  </label>
+                </div>
+              )}
+
+            {/* Billing Address Checkbox - Only show in checkout, not for billing address forms, and not when editing default address */}
+            {isCheckout &&
+              !isBillingAddressForm &&
+              !addressItem?.is_default_address && (
+                <div className="flex items-center gap-3 my-4">
+                  <input
+                    id="is_default_billing"
+                    type="checkbox"
+                    defaultChecked={true}
+                    className="w-5 h-5 mt-0.5 accent-black cursor-pointer flex-shrink-0 rounded-[6px]"
+                    {...register("is_default_billing")}
+                  />
+                  <label
+                    htmlFor="is_default_billing"
+                    className="text-[14px] text-[#000] leading-[140%] cursor-pointer font-semibold"
+                  >
+                    Make this as my default billing address
+                  </label>
+                </div>
+              )}
+
+            {/* Separate Billing Address Form - Only show when checkbox is unchecked */}
+            {isCheckout && !isBillingAddressForm && !isDefaultBilling && (
+              <div className="mt-6 pt-6 border-t border-gray-300">
+                <h3 className="text-[18px] font-bold text-black mb-4">
+                  Billing Address Information
+                </h3>
+
+                {/* Dynamically render billing fields from billingFormSchema */}
+                {billingFormSchema?.map((group, index) => (
+                  <React.Fragment key={index}>
+                    <div className={styles.formGroup}>
+                      <div className={styles.formContainer}>
+                        {group?.fields?.map((field) => (
+                          <FormInputSelector
+                            labelClassName={styles.labelClassName}
+                            isSingleField={group?.fields?.length === 1}
+                            key={field.key}
+                            formData={field}
+                            control={control}
+                            formMethods={{
+                              setValue,
+                              getValues,
+                              setError,
+                              trigger,
+                            }}
+                            allowDropdown={false}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  </React.Fragment>
+                ))}
               </div>
             )}
           </form>
         </div>
       </div>
     );
-  }
+  },
 );
 
 AddressForm.displayName = "AddressForm";

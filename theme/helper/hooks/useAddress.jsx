@@ -24,6 +24,11 @@ export const useAddress = ({ fpi }) => {
     [allAddress]
   );
 
+  const billingAddress = useMemo(
+    () => allAddress?.find((item) => item?.address_type === "Billing"),
+    [allAddress]
+  );
+
   const getLocality = (posttype, postcode) => {
     return fpi
       .executeGQL(LOCALITY, {
@@ -53,11 +58,13 @@ export const useAddress = ({ fpi }) => {
           return data;
         } else {
           showSnackbar(
-            res?.errors?.[0]?.message || t("resource.common.address.pincode_verification_failure")
+            res?.errors?.[0]?.message ||
+              t("resource.common.address.pincode_verification_failure")
           );
           data.showError = true;
           data.errorMsg =
-            res?.errors?.[0]?.message || t("resource.common.address.pincode_verification_failure");
+            res?.errors?.[0]?.message ||
+            t("resource.common.address.pincode_verification_failure");
           return data;
         }
       });
@@ -68,16 +75,9 @@ export const useAddress = ({ fpi }) => {
   };
 
   const addAddress = (obj) => {
-    // Remove invalid fields that are not part of Address2Input
-    const cleanedObj = { ...obj };
-    delete cleanedObj?.email_consent;
-    delete cleanedObj?.custom_json;
-    delete cleanedObj?.otherAddressType;
-    delete cleanedObj?.__typename;
-    
     const payload = {
       address2Input: {
-        ...cleanedObj,
+        ...obj,
       },
     };
     return fpi.executeGQL(ADD_ADDRESS, payload);
@@ -87,7 +87,6 @@ export const useAddress = ({ fpi }) => {
     const add = data;
     delete add?.custom_json;
     delete add?.otherAddressType;
-    delete add?.email_consent;
     /* eslint-disable no-underscore-dangle */
     delete add?.__typename;
     if (add?.area === null) delete add.area;
@@ -113,6 +112,7 @@ export const useAddress = ({ fpi }) => {
     allAddress,
     defaultAddress,
     otherAddresses,
+    billingAddress,
     addAddress,
     updateAddress,
     removeAddress,

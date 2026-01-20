@@ -52,10 +52,10 @@
 
 import React, { useEffect, useRef, useState, useMemo } from "react";
 import { useForm } from "react-hook-form";
-import * as styles from "./address-form.less";
-import GoogleMapAddress from "../../google-map/v2/google-map";
+import styles from "./address-form.less";
+import GoogleMapAddress from "../../google-map/google-map";
 import FormInputSelector from "../form-input-selector";
-import FyDropdown from "../../core/fy-dropdown/fy-dropdown";
+import FyDropdown from "../../core/fy-dropdown/fy-dropdown-lib";
 import { useGlobalTranslation } from "fdk-core/utils";
 import HomeIcon from "../../../assets/images/home-type.svg";
 import OfficeIcon from "../../../assets/images/office-type.svg";
@@ -63,10 +63,6 @@ import FriendsFamilyIcon from "../../../assets/images/friends-family.svg";
 import OtherIcon from "../../../assets/images/other-type.svg";
 import { isRunningOnClient } from "../../../helper/utils";
 import { useAddressAutofill } from "../../../helper/hooks";
-import CloseIcon from "../../../assets/images/close.svg";
-import BackIcon from "../../../assets/images/back.svg";
-import LocationPinIcon from "../../../assets/images/location-pin.svg";
-import FyButton from "../../core/fy-button/fy-button";
 
 const defaultFormSchema = [
   {
@@ -75,45 +71,47 @@ const defaultFormSchema = [
     fields: [
       {
         key: "address",
-        display: "resource.common.house_flat_number",
+        display: "Flat No/House No",
         type: "text",
         required: true,
         maxLength: 80,
         fullWidth: false,
         validation: {
-          required: "resource.common.house_number_required",
+          required: "House No. is required",
           pattern: {
             value: /^[A-Za-z0-9,./\s-]+$/,
-            message: "resource.common.house_no_validation_msg",
+            message:
+            "House No can only contain letters, numbers, comma, period, hyphen, and slash",
           },
           maxLength: {
             value: 80,
-            message: "resource.common.cannot_exceed_80_characters",
+            message: "Can not exceed 80 characters",
           },
         },
       },
       {
         key: "area",
-        display: "resource.common.building_name_street",
+        display: "Building Name/ Street",
         type: "text",
         required: true,
         maxLength: 80,
         fullWidth: false,
         validation: {
-          required: "resource.common.building_name_street_required",
+          required: "Building name or street is required",
           pattern: {
             value: /^[A-Za-z0-9,./\s-]+$/,
-            message: "resource.common.address_validation_msg",
+            message:
+              "address can only contain letters, numbers, comma, period, hyphen, and slash"
           },
           maxLength: {
             value: 80,
-            message: "resource.common.cannot_exceed_80_characters",
+            message: "Can not exceed 80 characters",
           },
         },
       },
       {
         key: "landmark",
-        display: "resource.common.locality_landmark",
+        display: "Locality/ Landmark",
         type: "text",
         required: false,
         fullWidth: false,
@@ -121,66 +119,67 @@ const defaultFormSchema = [
         validation: {
           pattern: {
             value: /^[A-Za-z0-9,./\s-]+$/,
-            message: "resource.common.address_validation_msg",
+            message:
+              "address can only contain letters, numbers, comma, period, hyphen, and slash",
           },
           maxLength: {
             value: 80,
-            message: "resource.common.cannot_exceed_80_characters",
+            message: "Can not exceed 80 characters",
           },
         },
       },
       {
         key: "area_code",
-        display: "resource.common.pincode",
+        display: "Pincode",
         type: "text",
         required: true,
         maxLength: 6,
         fullWidth: false,
         validation: {
-          required: "resource.common.pincode_is_required",
+          required: "Pincode is required",
           pattern: {
             value: /^[1-9][0-9]{5}$/,
-            message: "resource.common.invalid_pincode",
+            message: "Invalid pincode",
           },
           maxLength: {
             value: 6,
-            message: "resource.common.cannot_exceed_6_digits",
+            message: "Can not exceed 6 digits",
           },
         },
       },
       {
         key: "city",
-        display: "resource.common.city",
+        display: "City",
         type: "text",
         required: true,
         fullWidth: false,
         validation: {
-          required: "resource.common.city_is_required",
+          required: "City is required",
           pattern: {
             value: /^[A-Za-z\s_]+$/,
-            message: "resource.common.city_can_only_contain_letters",
+            message: "City can only contain letters",
           },
           maxLength: {
             value: 50,
-            message: "resource.common.city_cannot_exceed_50_characters",
+            message: "City cannot exceed 50 characters",
           },
         },
       },
       {
         key: "state",
-        display: "resource.common.state",
+        display: "State",
         type: "text",
         required: true,
         fullWidth: false,
         validation: {
-          required: "resource.common.state_is_required",
+          required: "State is required",
           pattern: {
             value: /^[A-Za-z\s_]+$/,
-            message: "resource.common.state_can_only_contain_letters",
+            message: "State can only contain letters",
           },
           maxLength: {
             value: 50,
-            message: "resource.common.state_cannot_exceed_50_characters",
+            message: "State cannot exceed 50 characters",
           },
         },
       },
@@ -194,25 +193,25 @@ const defaultFormSchema = [
     fields: [
       {
         key: "name",
-        display: "resource.common.full_name",
+        display: "Full Name",
         type: "text",
         required: true,
         fullWidth: true,
         validation: {
-          required: "resource.common.name_is_required",
+          required: "Name is required",
           pattern: {
             value: /^[A-Za-z\s]+$/,
-            message: "resource.common.name_can_only_contain_letters",
+            message: "Name can only contain letters",
           },
           maxLength: {
             value: 50,
-            message: "resource.common.name_cannot_exceed_50_characters",
+            message: "Name cannot exceed 50 characters",
           },
         },
       },
       {
         key: "phone",
-        display: "resource.common.mobile_number",
+        display: "Mobile Number",
         type: "mobile",
         required: true,
         fullWidth: false,
@@ -244,17 +243,17 @@ const defaultFormSchema = [
       },
       {
         key: "email",
-        display: "resource.common.email",
+        display: "Email",
         type: "email",
         fullWidth: false,
         validation: {
           pattern: {
             value: /^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$/,
-            message: "resource.common.invalid_email_address",
+            message: "Invalid email address",
           },
           maxLength: {
             value: 50,
-            message: "resource.common.email_cannot_exceed_50_characters",
+            message: "Email cannot exceed 50 characters",
           },
         },
       },
@@ -291,8 +290,9 @@ const AddressForm = ({
   formSchema = defaultFormSchema,
   addressItem,
   mapApiKey = "",
-  isMap = false,
+  showGoogleMap = false,
   isNewAddress = true,
+  defaultPincode = "",
   onAddAddress = () => {},
   onUpdateAddress = () => {},
   onGetLocality = () => {},
@@ -304,20 +304,17 @@ const AddressForm = ({
   getFilteredCountries,
   selectedCountry,
   countryDetails,
-  onClose = () => {},
 }) => {
   const { t } = useGlobalTranslation("translation");
   const isOtherAddressType = !["Home", "Work", "Friends & Family"].includes(
     addressItem?.address_type
   );
+    // Use custom hook for optimized autofill data
+    const { autofillData: userAutofillData } = useAddressAutofill(
+      user,
+      isGuestUser
+    );
 
-  console.log("schemaaaaaaaa", formSchema);
-
-  const { autofillData: userAutofillData } = useAddressAutofill(
-    user,
-    isGuestUser
-  );
-  
   const {
     control,
     register,
@@ -349,16 +346,6 @@ const AddressForm = ({
   const formContainerRef = useRef(null);
   const [currBgColor, setCurrBgColor] = useState("#fff");
   const [showOtherText, setShowOtherText] = useState(false);
-  const isMapAvailable = isMap && !!mapApiKey;
-  const [isMapView, setIsMapView] = useState(() => {
-    const isMapAvailable = isMap && !!mapApiKey;
-    if (!isMapAvailable || !addressItem) return isMapAvailable;
-    if (
-      addressItem?.geo_location?.latitude &&
-      addressItem?.geo_location?.longitude 
-    ) { return false; }
-    return true;
-  });
   const address_type = watch("address_type");
   const sector = watch("sector");
 
@@ -386,7 +373,7 @@ const AddressForm = ({
         setValue("phone", {
           mobile: userAutofillData.phone.mobile,
           countryCode: userAutofillData.phone.countryCode || "91",
-          isValidNumber: true // Trust the autofilled data
+          isValidNumber: userAutofillData.phone.isValidNumber
         });
       }
       if (userAutofillData.email) {
@@ -477,203 +464,134 @@ const AddressForm = ({
         }
       })
     );
-    setIsMapView(false);
   };
 
-  const displayAddress = useMemo(() => {
-    const currentLocation = getValues();
-    return {
-      addressLine1: [currentLocation.address, currentLocation.area]
-        .filter(Boolean)
-        .join(", "),
-      addressLine2: [
-        currentLocation.landmark,
-        currentLocation.city,
-        currentLocation.state,
-        currentLocation.area_code,
-      ]
-        .filter(Boolean)
-        .join(", "),
-    };
-  }, [getValues()]);
-
-  if (isMapView) {
-    return (
-      <GoogleMapAddress
-        mapApiKey={mapApiKey}
-        countryDetails={countryDetails}
-        addressItem={addressItem}
-        onAddressSelect={selectAddress}
-      />
-    );
-  }
-
   return (
-    <div className={styles.formWrapper}>
-      <div className={styles.formHeader}>
-        {isMapAvailable && (
-          <button
-            className={styles.backIcon}
-            onClick={() => setIsMapView(true)}
-          >
-            <BackIcon />
-          </button>
-        )}
-        <h2 className={styles.formHeaderTitle}>
-          {isMapAvailable
-            ? t("resource.common.address.enter_address")
-            : t("resource.common.address.add_new_address")}
-        </h2>
-        <button className={styles.closeIcon} onClick={onClose}>
-          <CloseIcon />
-        </button>
-      </div>
-      <div className={styles.formBody}>
-        {isMapAvailable && displayAddress && (
-          <div className={styles.addressContainer}>
-            <LocationPinIcon className={styles.locationPinIcon} />
-            <div className={styles.address}>
-              {!!displayAddress.addressLine1 && (
-                <h4 className={styles.title}>{displayAddress.addressLine1}</h4>
-              )}
-              {!!displayAddress.addressLine2 && (
-                <p className={styles.subTitle}>{displayAddress.addressLine2}</p>
-              )}
-            </div>
-            <button
-              className={styles.changeButton}
-              onClick={() => setIsMapView(true)}
-            >
-              CHANGE
-            </button>
+    <div className={styles.addressFormWrapper}>
+      {showGoogleMap && mapApiKey && (
+        <div className={styles.mapWrap}>
+          <GoogleMapAddress
+            mapApiKey={mapApiKey}
+            onAddressSelect={selectAddress}
+            countryDetails={countryDetails}
+            addressItem={addressItem}
+          />
+        </div>
+      )}
+      <form onSubmit={handleSubmit(onSubmit)}>
+        {internationalShipping && isNewAddress && (
+          <div className={`${styles.formGroup} ${styles.formContainer}`}>
+            <FyDropdown
+              value={selectedCountry}
+              onChange={handleCountryChange}
+              onSearch={handleCountrySearch}
+              options={getFilteredCountries()}
+              optionValue="display_name"
+              optionLabel="display_name"
+              showDropdownIcon
+              label={t("resource.localization.country")}
+              placeholder={t("resource.localization.select_country")}
+              containerClassName={styles.customClass}
+            />
           </div>
         )}
-        <form className={styles.addressForm} onSubmit={handleSubmit(onSubmit)}>
-          {internationalShipping && isNewAddress && (
-            <div className={`${styles.formGroup} ${styles.formContainer}`}>
-              <FyDropdown
-                value={selectedCountry}
-                onChange={handleCountryChange}
-                onSearch={handleCountrySearch}
-                options={getFilteredCountries()}
-                optionValue="display_name"
-                optionLabel="display_name"
-                showDropdownIcon
-                label={t("resource.localization.country")}
-                placeholder={t("resource.localization.select_country")}
-                containerClassName={styles.customClass}
-              />
-            </div>
-          )}
-          {formSchema?.map((group, index) => (
-            <div key={index} className={styles.formGroup}>
-              <div ref={formContainerRef} className={styles.formContainer}>
-                {group?.fields?.map((field) => (
-                  <FormInputSelector
-                    labelClassName={styles.labelClassName}
-                    isSingleField={group?.fields?.length === 1}
-                    key={field.key}
-                    formData={field}
-                    control={control}
-                    formMethods={{ setValue, getValues, setError, trigger }}
-                    allowDropdown={false}
-                  />
-                ))}
-              </div>
-            </div>
-          ))}
-          <div className={styles.addressTypeContainer}>
-            <label className={styles.addressTypeHeader}>
-              {t("resource.common.save_as")}
-              <span className={styles.required}> *</span>
-            </label>
-            <div className={styles.typeWrap}>
-              {addressTypes?.map((type) => (
-                <button
-                  type="button"
-                  key={type.value}
-                  onClick={() => setValue("address_type", type.value)}
-                  className={`${styles.typeBtn} ${watch("address_type") === type.value ? styles.selected : ""}`}
-                >
-                  {type.icon}
-                  <span>{t(type.label)}</span>
-                </button>
+        {formSchema?.map((group, index) => (
+          <div key={index} className={styles.formGroup}>
+            <div ref={formContainerRef} className={styles.formContainer}>
+              {group?.fields?.map((field) => (
+                <FormInputSelector
+                  labelClassName={styles.labelClassName}
+                  isSingleField={group?.fields?.length === 1}
+                  key={field.key}
+                  formData={field}
+                  control={control}
+                  formMethods={{ setValue, getValues, setError, trigger }}
+                  allowDropdown={false}
+                />
               ))}
             </div>
-            <input
-              type="hidden"
-              {...register("address_type", { required: true })}
-            />
-            {errors.address_type && (
-              <span className={`${styles.formError}`}>
-                {t("resource.common.field_required")}
-              </span>
-            )}
           </div>
-          {showOtherText && (
-            <div className={styles.formItemDiv}>
-              <label
-                className={styles.formLabel}
-                style={{ backgroundColor: currBgColor }}
+        ))}
+        <div className={styles.addressTypeContainer}>
+          <label className={styles.addressTypeHeader}>
+            {t("resource.common.save_as")}{" "}
+          </label>
+          <div className={styles.typeWrap}>
+            {addressTypes?.map((type) => (
+              <button
+                type="button"
+                key={type.value}
+                onClick={() => setValue("address_type", type.value)}
+                className={`${styles.typeBtn} ${watch("address_type") === type.value ? styles.selected : ""}`}
               >
-                {t("resource.localization.other_address_type")}{" "}
-                <span className={`${styles.formReq}`}>*</span>
-              </label>
-              <input
-                {...register("otherAddressType", {
-                  validate: (value) => {
-                    if (!value.trim()) {
-                      return `${t("resource.common.address.address_type")} ${t("resource.common.address.is_required")}`;
-                    }
-                    if (value.length < 1 || value.length > 30) {
-                      return t("resource.common.validation_length", {
-                        min: 1 || 0,
-                        max: 30,
-                      });
-                    }
-                    return true;
-                  },
-                })}
-                className={`${styles.formInputBox} ${styles.otherInput}`}
-              />
-              {errors.otherAddressType && (
+                {type.icon}
+                <span>{t(type.label)}</span>
+              </button>
+            ))}
+          </div>
+          <input
+            type="hidden"
+            {...register("address_type", { required: true })}
+          />
+          {errors.address_type && (
+            <span className={`${styles.formError}`}>{t("resource.common.field_required")}</span>
+          )}
+        </div >
+        {showOtherText && (
+          <div className={styles.formItemDiv}>
+            <label
+              className={styles.formLabel}
+              style={{ backgroundColor: currBgColor }}
+            >
+              {t("resource.localization.other_address_type")} <span className={`${styles.formReq}`}>*</span>
+            </label >
+            <input
+              {...register("otherAddressType", {
+                validate: (value) => {
+                  if (!value.trim()) {
+                    return `${t("resource.common.address.address_type")} ${t("resource.common.address.is_required")}`;
+                  }
+                  if (value.length < 1 || value.length > 30) {
+                    return t("resource.common.validation_length", { min: 1 || 0, max: 30 });
+                  }
+                  return true;
+                },
+              })}
+              className={`${styles.formInputBox} ${styles.otherInput}`}
+            />
+            {
+              errors.otherAddressType && (
                 <div className={`${styles.formError}`}>
                   {errors.otherAddressType.message}
                 </div>
-              )}
-            </div>
-          )}
-          {!isGuestUser && (
-            <div className={styles.defaultAddressContainer}>
-              <input
-                id="is_default_address"
-                className={styles.checkbox}
-                type="checkbox"
-                {...register("is_default_address")}
-              />
-              <label className={styles.label} htmlFor="is_default_address">
-                {t("resource.common.address.make_this_my_default_address")}
-              </label>
-            </div>
-          )}
-          <div className={styles.formFooter}>
-            {isMapAvailable ? (
-              <FyButton type="submit">
-                {t("resource.common.address.save_continue")}
-              </FyButton>
-            ) : (
-              <>
-                <FyButton variant="outlined" onClick={onClose}>
-                  {t("resource.common.address.cancel")}
-                </FyButton>
-                <FyButton type="submit">
-                  {t("resource.common.address.save")}
-                </FyButton>
-              </>
-            )}
+              )
+            }
+          </div >
+        )}
+        {!isGuestUser && (
+          <div className={styles.defaultAddressContainer}>
+            <input
+              id="is_default_address"
+              className={styles.checkbox}
+              type="checkbox"
+              {...register("is_default_address")}
+            />
+            <label className={styles.label} htmlFor="is_default_address">
+             {t("resource.common.address.make_this_my_default_address")}
+            </label>
           </div>
-        </form>
+        )}
+        <div>
+          {customFooter ? 
+            customFooter : 
+            <button
+              className={`${styles.commonBtn} ${styles.deliverBtn}`}
+              type="submit"
+            >
+              {isNewAddress ? t("resource.common.address.add_address") : t("resource.common.address.update_address")}
+          </button>}
       </div>
+      </form>
     </div>
   );
 };
