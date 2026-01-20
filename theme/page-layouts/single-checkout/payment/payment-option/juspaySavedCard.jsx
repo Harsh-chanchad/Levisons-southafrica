@@ -123,6 +123,7 @@ const JuspaySavedCard = ({
       initializeJuspay();
     }
   }, [juspayInstance]);
+  
 
   return (
     <div className="mt-3">
