@@ -11,8 +11,9 @@ import GstCard from "@gofynd/theme-template/page-layouts/cart/Components/gst-car
 import ChipItem from "../page-layouts/cart/chip-item/chip-item";
 import ShareCart from "@gofynd/theme-template/page-layouts/cart/Components/share-cart/share-cart";
 import StickyFooter from "@gofynd/theme-template/page-layouts/cart/Components/sticky-footer/sticky-footer";
-import RemoveCartItem from "@gofynd/theme-template/page-layouts/cart/Components/remove-cart-item/remove-cart-item";
-import "@gofynd/theme-template/pages/cart/cart.css";
+// import RemoveCartItem from "@gofynd/theme-template/page-layouts/cart/Components/remove-cart-item/remove-cart-item";
+// import "@gofynd/theme-template/pages/cart/cart.css";
+import RemoveCartItem from "../page-layouts/cart/remove-cart-item";
 import styles from "../styles/sections/cart-landing.less";
 import EmptyState from "../components/empty-state/empty-state";
 import useCart from "../page-layouts/cart/useCart";

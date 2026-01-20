@@ -108,9 +108,93 @@ function AddressItem({
         </div>
       )}
 
-      {/* Billing Address Section - Only show if billingAddress exists and this is default address */}
+      {/* Delivery Address Section - Show first */}
+      <div
+        className={
+          billingAddress && isDefault
+            ? "mb-6 pb-6 border-b border-[#E1E1E1] relative"
+            : "relative"
+        }
+      >
+        {/* Address Type and Set as Default - Top Row */}
+        <div className="flex justify-between items-center mb-[10px]">
+          {showAddressType && (
+            <div className="text-[14px] font-bold text-black uppercase">
+              {billingAddress && isDefault
+                ? "Delivery Address"
+                : translateDynamicLabel(addressItem.address_type, t)}
+            </div>
+          )}
+          {/* {!isDefault && (
+            <div
+              className="flex items-center gap-2 cursor-pointer"
+              onClick={(e) => {
+                e.stopPropagation();
+                onSetAsDefault(addressItem);
+              }}
+            >
+              <input
+                type="radio"
+                checked={false}
+                onChange={() => {}}
+                className="w-5 h-5 cursor-pointer"
+              />
+              <span className="text-sm text-[#575757] whitespace-nowrap">
+                Set as Primary
+              </span>
+            </div>
+          )} */}
+        </div>
+
+        <div className="space-y-[10px]">
+          {/* Delivery Name */}
+          {addressItem?.name && (
+            <p className="text-sm text-[#666] font-medium">
+              {addressItem.name}
+            </p>
+          )}
+          {/* Full Address - Following hierarchy: Street, Suburb, City, State, Postal Code, Country */}
+          <p className="text-sm text-[#666]">
+            {addressItem?.address && <div>{addressItem.address}</div>}
+            {addressItem?.area && <div>{addressItem.area}</div>}
+            {(addressItem?.city ||
+              addressItem?.state ||
+              addressItem?.area_code) && (
+              <div>
+                {[addressItem?.city, addressItem?.state, addressItem?.area_code]
+                  .filter(Boolean)
+                  .join(", ")}
+              </div>
+            )}
+            {addressItem?.country && <div>{addressItem.country}</div>}
+          </p>
+
+          {/* Email */}
+          {addressItem?.email && (
+            <p className="text-sm text-[#666] tablet:w-full w-[60%]">
+              {addressItem.email}
+            </p>
+          )}
+
+          {/* Phone */}
+          {addressItem?.phone && (
+            <p className="text-sm text-[#666]">
+              <ForcedLtr
+                text={addressItem.country_phone_code + "-" + addressItem.phone}
+              />
+            </p>
+          )}
+        </div>
+
+        {/* Edit Button for Delivery Address - Bottom Right of Delivery Section */}
+        <div className="flex absolute right-0 bottom-4 gap-2 mt-4">
+          {headerRightSlot}
+        </div>
+      </div>
+
+      {/* Billing Address Section - Show below delivery address */}
       {billingAddress && isDefault && (
-        <div className="mb-6 pb-6 border-b border-[#E1E1E1]">
+        <div>
           <div className="flex justify-between items-start mb-3">
             <div className="text-[14px] font-bold text-black uppercase">
               Billing Address
@@ -120,7 +204,7 @@ function AddressItem({
                 e.stopPropagation();
                 editBillingAddress(billingAddress);
               }}
-              className="w-[70px] py-[6px] bg-[#3333331F] text-[#333333] border-none rounded text-sm font-normal cursor-pointer hover:bg-[#3333331F] transition-colors"
+              className="w-[70px] py-[6px] bg-[#3333331F] text-[#333333] border-none rounded text-sm font-normal cursor-pointer hover:bg-[#3333331F] transition-colors absolute bottom-4 right-4"
             >
               Edit
             </button>
@@ -134,9 +218,10 @@ function AddressItem({
               </p>
             )}
 
-            {/* Billing Full Address */}
+            {/* Billing Full Address - Following hierarchy: Street, Suburb, City, State, Postal Code, Country */}
             <p className="text-sm text-[#666]">
               {billingAddress?.address && <div>{billingAddress.address}</div>}
+              {billingAddress?.area && <div>{billingAddress.area}</div>}
               {(billingAddress?.city ||
                 billingAddress?.state ||
                 billingAddress?.area_code) && (
@@ -150,6 +235,7 @@ function AddressItem({
                     .join(", ")}
                 </div>
               )}
+              {billingAddress?.country && <div>{billingAddress.country}</div>}
             </p>
 
             {/* Billing Email */}
@@ -172,72 +258,6 @@ function AddressItem({
           </div>
         </div>
       )}
-
-      {/* Address Type and Set as Default - Top Row */}
-      <div className="flex justify-between items-center mb-[10px]">
-        {showAddressType && (
-          <div className="text-[14px] font-bold text-black uppercase">
-            {billingAddress && isDefault
-              ? "Delivery Address"
-              : translateDynamicLabel(addressItem.address_type, t)}
-          </div>
-        )}
-        {/* {!isDefault && (
-          <div
-            className="flex items-center gap-2 cursor-pointer"
-            onClick={(e) => {
-              e.stopPropagation();
-              onSetAsDefault(addressItem);
-            }}
-          >
-            <input
-              type="radio"
-              checked={false}
-              onChange={() => {}}
-              className="w-5 h-5 cursor-pointer"
-            />
-            <span className="text-sm text-[#575757] whitespace-nowrap">
-              Set as Primary
-            </span>
-          </div>
-        )} */}
-      </div>
-
-      <div className="space-y-[10px]">
-        {/* Delivery Name */}
-        {addressItem?.name && (
-          <p className="text-sm text-[#666] font-medium">{addressItem.name}</p>
-        )}
-        {/* Full Address */}
-        <p className="text-sm text-[#666]">
-          {addressItem?.address && <div>{addressItem.address}</div>}
-          {(addressItem?.city ||
-            addressItem?.state ||
-            addressItem?.area_code) && (
-            <div>
-              {[addressItem?.city, addressItem?.state, addressItem?.area_code]
-                .filter(Boolean)
-                .join(", ")}
-            </div>
-          )}
-        </p>
-
-        {/* Email */}
-        {addressItem?.email && (
-          <p className="text-sm text-[#666] tablet:w-full w-[60%]">
-            {addressItem.email}
-          </p>
-        )}
-
-        {/* Phone */}
-        {addressItem?.phone && (
-          <p className="text-sm text-[#666]">
-            <ForcedLtr
-              text={addressItem.country_phone_code + "-" + addressItem.phone}
-            />
-          </p>
-        )}
-      </div>
       {/* <div
         className={styles.addressMid}
         style={{ marginInlineStart: showAddressSelectionCheckbox ? "25px" : 0 }}
@@ -254,11 +274,6 @@ function AddressItem({
       </div> */}
 
       <>{belowNameSlot}</>
-
-      {/* Action Buttons - Inline at the end */}
-      <div className="flex absolute tablet:right-4 tablet:bottom-4 right-3 bottom-3 gap-2 mt-4">
-        {headerRightSlot}
-      </div>
 
       <div>{belowAddressSlot}</div>
     </div>

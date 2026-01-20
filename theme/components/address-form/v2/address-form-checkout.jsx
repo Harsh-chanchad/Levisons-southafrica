@@ -81,6 +81,7 @@ const defaultFormSchema = [
         display: "resource.common.email",
         type: "email",
         fullWidth: false,
+        required: true,
         validation: {
           pattern: {
             value: /^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$/,
@@ -326,9 +327,9 @@ const AddressForm = forwardRef(
       mapApiKey = "",
       isMap = false,
       isNewAddress = true,
-      onAddAddress = () => {},
-      onUpdateAddress = () => {},
-      onGetLocality = () => {},
+      onAddAddress = () => { },
+      onUpdateAddress = () => { },
+      onGetLocality = () => { },
       isGuestUser = false,
       user = null,
       customFooter,
@@ -337,7 +338,7 @@ const AddressForm = forwardRef(
       getFilteredCountries,
       selectedCountry,
       countryDetails,
-      onClose = () => {},
+      onClose = () => { },
       isBillingAddressForm = false,
       isCheckout = false,
     },
@@ -994,20 +995,28 @@ const AddressForm = forwardRef(
                   Delivery Details
                 </p>
               </div>
-              <div className="flex">
-                <span className="!text-[#e01] text-[14px]">*</span>
-                <span className={styles.requiredText}>Required</span>
-              </div>
+              <button
+                type="button"
+                onClick={onClose}
+                className="w-6 h-6 flex items-center justify-center cursor-pointer hover:opacity-70 transition-opacity"
+                aria-label="Close"
+              >
+                <CloseIcon />
+              </button>
             </div>
           ) : (
             <div className={styles.formHeader}>
               <div className={styles.stepIndicator}>
                 <p className="product-heading-2 text-[#000]">Billing Address</p>
               </div>
-              <div className="flex">
-                <span className="!text-[#e01] text-[14px]">*</span>
-                <span className={styles.requiredText}>Required</span>
-              </div>
+              <button
+                type="button"
+                onClick={onClose}
+                className="w-6 h-6 flex items-center justify-center cursor-pointer hover:opacity-70 transition-opacity"
+                aria-label="Close"
+              >
+                <CloseIcon />
+              </button>
             </div>
           )}
           {isMapAvailable && displayAddress && (

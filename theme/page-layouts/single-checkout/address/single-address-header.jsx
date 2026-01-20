@@ -1,6 +1,4 @@
 import React, { useMemo } from "react";
-import SvgWrapper from "../../../components/core/svgWrapper/SvgWrapper";
-import styles from "./single-address-header.less";
 import { getAddressStr } from "../../../helper/utils";
 import { useSearchParams } from "react-router-dom";
 import { useGlobalTranslation } from "fdk-core/utils";
@@ -66,7 +64,7 @@ function SinglesAddressHeader({
                   }}
                   className="h-[36px] px-6 bg-black text-white tablet:text-[14px] text-[11px] font-normal uppercase tracking-[1.25px] disabled:cursor-not-allowed hover:bg-gray-800 transition-colors rounded-[2px] whitespace-nowrap"
                 >
-                  CHANGE
+                  CHANGE ADDRESS
                 </button>
               </div>
             </div>
@@ -87,9 +85,74 @@ function SinglesAddressHeader({
                   </div>
                 )}
 
-                {/* Billing Address Section - Only show if billingAddress exists */}
+                {/* Delivery Address Section */}
+                <div
+                  className={
+                    billingAddress ? "mb-6 pb-6 border-b border-[#E1E1E1]" : ""
+                  }
+                >
+                  {/* Address Type - Bold and Uppercase */}
+                  <div className="text-[14px] font-bold text-black uppercase mb-[10px]">
+                    {billingAddress
+                      ? "Delivery Address"
+                      : selectedAddress?.fullItem?.address_type ||
+                      "Delivery Address"}
+                  </div>
+
+                  <div className="space-y-[10px]">
+                    {/* Delivery Name */}
+                    {selectedAddress?.name && (
+                      <p className="text-sm text-[#666] font-medium">
+                        {selectedAddress.name}
+                      </p>
+                    )}
+
+                    {/* Full Address - Following hierarchy: Street, Suburb, City, State, Postal Code, Country */}
+                    <div className="text-[14px] text-[#575757] mb-1">
+                      {selectedAddress?.address && (
+                        <div>{selectedAddress.address}</div>
+                      )}
+                      {selectedAddress?.fullItem?.area && (
+                        <div>{selectedAddress.fullItem.area}</div>
+                      )}
+                      {(selectedAddress?.city ||
+                        selectedAddress?.state ||
+                        selectedAddress?.pincode) && (
+                          <div>
+                            {[
+                              selectedAddress?.city,
+                              selectedAddress?.state,
+                              selectedAddress?.pincode,
+                            ]
+                              .filter(Boolean)
+                              .join(", ")}
+                          </div>
+                        )}
+                      {selectedAddress?.country && (
+                        <div>{selectedAddress.country}</div>
+                      )}
+                    </div>
+
+                    {/* Email */}
+                    {selectedAddress?.email && (
+                      <div className="text-[14px] text-[#575757] mb-1">
+                        {selectedAddress.email}
+                      </div>
+                    )}
+
+                    {/* Phone */}
+                    {selectedAddress?.phone && (
+                      <div className="text-[14px] text-[#575757] mb-1">
+                        {selectedAddress.fullItem?.country_phone_code || "27"}-
+                        {selectedAddress.phone}
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* Billing Address Section - Show below delivery address */}
                 {billingAddress && (
-                  <div className="mb-6 pb-6 border-b border-[#E1E1E1]">
+                  <div>
                     <div className="flex justify-between items-start mb-3">
                       <div className="text-[14px] font-bold text-black uppercase">
                         Billing Address
@@ -104,23 +167,29 @@ function SinglesAddressHeader({
                         </p>
                       )}
 
-                      {/* Billing Full Address */}
+                      {/* Billing Full Address - Following hierarchy: Street, Suburb, City, State, Postal Code, Country */}
                       <p className="text-sm text-[#666]">
                         {billingAddress?.address && (
                           <div>{billingAddress.address}</div>
                         )}
+                        {billingAddress?.area && (
+                          <div>{billingAddress.area}</div>
+                        )}
                         {(billingAddress?.city ||
                           billingAddress?.state ||
                           billingAddress?.area_code) && (
-                          <div>
-                            {[
-                              billingAddress?.city,
-                              billingAddress?.state,
-                              billingAddress?.area_code,
-                            ]
-                              .filter(Boolean)
-                              .join(", ")}
-                          </div>
+                            <div>
+                              {[
+                                billingAddress?.city,
+                                billingAddress?.state,
+                                billingAddress?.area_code,
+                              ]
+                                .filter(Boolean)
+                                .join(", ")}
+                            </div>
+                          )}
+                        {billingAddress?.country && (
+                          <div>{billingAddress.country}</div>
                         )}
                       </p>
 
@@ -141,61 +210,6 @@ function SinglesAddressHeader({
                     </div>
                   </div>
                 )}
-
-                {/* Delivery Address Section */}
-                <div>
-                  {/* Address Type - Bold and Uppercase */}
-                  <div className="text-[14px] font-bold text-black uppercase mb-[10px]">
-                    {billingAddress
-                      ? "Delivery Address"
-                      : selectedAddress?.fullItem?.address_type ||
-                        "Delivery Address"}
-                  </div>
-
-                  <div className="space-y-[10px]">
-                    {/* Delivery Name */}
-                    {selectedAddress?.name && (
-                      <p className="text-sm text-[#666] font-medium">
-                        {selectedAddress.name}
-                      </p>
-                    )}
-
-                    {/* Full Address */}
-                    <div className="text-[14px] text-[#575757] mb-1">
-                      {selectedAddress?.address && (
-                        <div>{selectedAddress.address}</div>
-                      )}
-                      {(selectedAddress?.city ||
-                        selectedAddress?.state ||
-                        selectedAddress?.pincode) && (
-                        <div>
-                          {[
-                            selectedAddress?.city,
-                            selectedAddress?.state,
-                            selectedAddress?.pincode,
-                          ]
-                            .filter(Boolean)
-                            .join(", ")}
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Email */}
-                    {selectedAddress?.email && (
-                      <div className="text-[14px] text-[#575757] mb-1">
-                        {selectedAddress.email}
-                      </div>
-                    )}
-
-                    {/* Phone */}
-                    {selectedAddress?.phone && (
-                      <div className="text-[14px] text-[#575757] mb-1">
-                        {selectedAddress.fullItem?.country_phone_code || "27"}-
-                        {selectedAddress.phone}
-                      </div>
-                    )}
-                  </div>
-                </div>
 
                 {/* Edit Button for Delivery Address - Bottom Right */}
                 {/* <div className="flex absolute right-4 bottom-4 gap-2">
