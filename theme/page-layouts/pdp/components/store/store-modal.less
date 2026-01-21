@@ -41,7 +41,7 @@
   }
 
   .sidebarHeader {
-    background-color: #efe7d6;
+    background-color: @color-bg-warm-pale;
     padding: 1rem 1.5rem;
     display: flex;
     justify-content: space-between;
@@ -94,7 +94,7 @@
 
   .sortButton {
     padding: 16px;
-    border: 1px solid #d4d1d1;
+    border: 1px solid @DividerStokes;
     border-radius: 4px;
     background-color: @White;
     width: 100%;
@@ -122,10 +122,10 @@
     background-color: @DialogBackground;
     width: 100%;
     top: calc(100% + 5px);
-    border: 1px solid #d4d1d1;
+    border: 1px solid @DividerStokes;
     box-shadow:
-      0px 4px 4px rgba(0, 0, 0, 0.15),
-      0px 12px 16px rgba(0, 0, 0, 0.16);
+      0px 4px 4px @color-shadow-dark,
+      0px 12px 16px @color-shadow-darker;
     border-radius: 8px;
     padding: 0.5rem;
     z-index: 1;

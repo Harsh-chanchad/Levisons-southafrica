@@ -1,7 +1,7 @@
 @import "../../../styles/main.less";
 
 .sizeGuideModalContainer {
-  background-color: #ffffff;
+  background-color: @White;
   border-radius: 30px !important;
   max-width: 800px;
   width: 100%;
@@ -49,7 +49,7 @@
 }
 
 .sizeContainer {
-  background-color: #ffffff;
+  background-color: @White;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
@@ -111,17 +111,17 @@
   &::-webkit-scrollbar {
     width: 5px;
     height: 5px;
-    background-color: #ffffff;
+    background-color: @White;
   }
   /* Track */
   &::-webkit-scrollbar-track {
-    box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.4);
-    background-color: #ffffff;
+    box-shadow: inset 0 0 6px @color-shadow-overlay-heavy;
+    background-color: @White;
   }
   /* Handle */
   &::-webkit-scrollbar-thumb {
     border-radius: 2.5px;
-    background-color: #6b6b6b;
+    background-color: @color-bg-gray-medium-dark;
   }
 
   @media @tablet {
@@ -146,7 +146,7 @@
     padding: 1rem 0px;
     vertical-align: middle;
     background-color: #333;
-    color: #fff;
+    color: @White;
     font-size: 13px;
     font-weight: 500;
     line-height: 20px;
@@ -192,7 +192,7 @@
 
   .btnContainer {
     display: inline-flex;
-    background: #f2f2f2;
+    background: @color-bg-gray-very-pale;
     border-radius: 20px;
     gap: 0;
     position: relative;
@@ -213,7 +213,7 @@
 
   &.unitBtnSelected {
     background: @BrandColor;
-    color: #ffffff;
+    color: @White;
     z-index: 2;
   }
 }

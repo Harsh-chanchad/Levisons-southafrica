@@ -46,9 +46,9 @@
 .paymentBtn {
   padding: 14px;
   border-radius: @ButtonRadius;
-  background-color: #8B0000;
+  background-color: @color-state-warning;
   border: none;
-  color: #FFFFFF;
+  color: @White;
   width: 120px;
   margin-top: 10px;
   font-weight: 600;
@@ -61,11 +61,11 @@
 
   &:hover:not(:disabled) {
     opacity: 0.85;
-    background-color: #6B0000;
+    background-color: @color-state-warning-hover;
   }
 
   &:disabled {
-    background-color: #CCCCCC;
+    background-color: @color-button-disabled;
     cursor: not-allowed;
     opacity: 0.5;
   }
@@ -143,7 +143,7 @@
     font-family: poppins;
     font-weight: 400;
     font-size: 12px;
-    color: #1f1f1f;
+    color: @color-text-dark;
     margin: 0 8px;
     align-self: center;
     line-height: 140%;
@@ -157,7 +157,7 @@
 }
 
 .container {
-  background: #f7f7f7;
+  background: @color-bg-surface-light;
   border-radius: 8px;
   padding: 12px !important;
 
@@ -228,7 +228,7 @@
       transition: all 0.2s ease;
 
       &:hover {
-        background-color: #fafafa;
+        background-color: @color-bg-surface-neutral;
       }
 
       .link {
@@ -399,7 +399,7 @@
   }
 
   .selectedNavigationTab {
-    background-color: #fafafa;
+    background-color: @color-bg-surface-neutral;
     border: 1px solid;
     border-radius: 8px;
     padding: 12px;
@@ -434,7 +434,7 @@
   .navigationTab {
     width: 100%;
     // padding: 24px;
-    // background-color: #fafafa;
+    // background-color: @color-bg-surface-neutral;
     // border-top: 1px solid @DividerStokes;
 
     // @media @tablet {
@@ -641,7 +641,7 @@
                     font-size: 12px;
                     line-height: 16px;
                     text-transform: capitalize;
-                    color: #27ae60;
+                    color: @color-state-success;
                     margin-inline-start: 4px;
                     line-height: 140%;
                   }
@@ -681,7 +681,7 @@
               font-family: poppins;
               font-weight: 400;
               font-size: 12px;
-              color: #1f1f1f;
+              color: @color-text-dark;
               margin: 0 8px;
               align-self: center;
               line-height: 140%;
@@ -1007,7 +1007,7 @@
         @media @desktop {
           width: 295px;
           padding: 8px 12px;
-          box-shadow: 0px 4px 16px 0px rgba(0, 0, 0, 0.08);
+          box-shadow: 0px 4px 16px 0px @color-shadow-default;
           border-radius: 8px;
           position: absolute;
           z-index: 99;
@@ -1064,7 +1064,7 @@
       border-radius: @ButtonRadius;
       background-color: var(--primaryColor);
       border: none;
-      color: #fff;
+      color: @White;
       width: 100%;
       margin-top: 24px;
       font-weight: 600;
@@ -1391,15 +1391,15 @@
       .expiryText {
         font-weight: 400;
         font-size: 12px;
-        color: #1f1f1f;
+        color: @color-text-dark;
 
         .countDown {
-          background-color: #edfaf4;
+          background-color: @color-bg-success-light;
           border-radius: 40px;
-          border: 1px solid #169256;
+          border: 1px solid @color-border-success;
           padding: 2px 7px;
           margin: 0 4px;
-          color: #169256;
+          color: @color-border-success;
         }
 
         .minutes {
@@ -1440,13 +1440,13 @@
         font-size: 12px;
         cursor: pointer;
         background-color: var(--primaryColor);
-        color: #fff;
+        color: @White;
         border-radius: 4px;
       }
 
       .qrLoader {
         position: absolute;
-        border: 6px solid #f3f3f3;
+        border: 6px solid @color-bg-surface-lighter;
         border-top: 6px solid var(--primaryColor);
         border-radius: 50%;
         width: 50px;
@@ -1545,7 +1545,7 @@
       background-color: var(--primaryColor);
       border: none;
       width: 100%;
-      color: #fff;
+      color: @White;
       font-weight: 600;
       font-size: 14px;
       text-transform: uppercase;
@@ -1582,8 +1582,8 @@
     user-select: none;
     padding: 16px;
     // background: url(/public/assets/arrow-dropdown-black.svg) 96% 50% no-repeat
-    //   #ffffff;
-    border: 1px solid #e2e2e2;
+    //   @White;
+    border: 1px solid @color-border-medium;
     border-radius: 4px;
     width: 100%;
   }
@@ -1603,7 +1603,7 @@
     font-size: 12px;
     color: @ErrorText;
     line-height: 140%;
-    background-color: #fbeaea;
+    background-color: @color-bg-error-light;
     border-radius: 4px;
     padding: 8px 0;
     text-align: center;
@@ -1642,7 +1642,7 @@
         align-self: center;
         font-weight: 400;
         font-size: 14px;
-        color: #1f1f1f;
+        color: @color-text-dark;
         overflow: hidden;
         word-wrap: break-word;
       }
@@ -1693,7 +1693,7 @@
   }
 
   .savedUpi {
-    border: 1px solid #e2e2e2;
+    border: 1px solid @color-border-medium;
     border-radius: 5px;
     padding: 16px;
 
@@ -1743,7 +1743,7 @@
   }
 
   .upiAutoCompleteItem:hover {
-    background-color: #f8f8f8;
+    background-color: @color-bg-surface-gray;
   }
 
   .upiChipsWrapper {
@@ -1792,7 +1792,7 @@
   align-items: center;
 
   .loader {
-    border: 6px solid #f3f3f3;
+    border: 6px solid @color-bg-surface-lighter;
     border-top: 6px solid var(--primaryColor);
     border-radius: 50%;
     width: 50px;
@@ -1866,7 +1866,7 @@
 
   .noBtn {
     background-color: var(--buttonPrimary);
-    color: #fff;
+    color: @White;
   }
 }
 
@@ -1909,7 +1909,7 @@
     border-radius: @ButtonRadius;
     background-color: var(--primaryColor);
     border: none;
-    color: #fff;
+    color: @White;
     width: 100%;
     font-weight: 600;
     font-size: 14px;
@@ -1948,7 +1948,7 @@
   @media @desktop {
     width: 295px;
     padding: 8px 12px;
-    box-shadow: 0px 4px 16px 0px rgba(0, 0, 0, 0.08);
+    box-shadow: 0px 4px 16px 0px @color-shadow-default;
     border-radius: 8px;
     position: absolute;
     z-index: 99;
@@ -1974,7 +1974,7 @@
   scrollbar-width: thin !important;
 
   .selectedBorder {
-    background-color: #f8f8f8;
+    background-color: @color-bg-surface-gray;
     border-radius: 8px;
   }
 
@@ -2177,7 +2177,7 @@
 // Selected Wallet Card
 .selectedWalletCard {
   border: 1px solid @TextHeading;
-  background: #fafafa;
+  background: @color-bg-surface-neutral;
 
   .modeItemName {
     font-weight: 600;
@@ -2280,7 +2280,7 @@
   width: 100%;
   background: @PageBackground;
   border-radius: 4px;
-  box-shadow: 0px 4px 8px 0px rgba(0, 0, 0, 0.08);
+  box-shadow: 0px 4px 8px 0px @color-shadow-default;
 }
 
 .closeWrapper {
@@ -2294,7 +2294,7 @@
 }
 
 .noResultFound {
-  color: var(--Text-Body, #4d4d4e);
+  color: var(--Text-Body, @color-text-medium);
   font-family: var(--fontBody);
   font-size: 14px;
   font-style: normal;

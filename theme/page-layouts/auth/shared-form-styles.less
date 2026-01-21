@@ -7,15 +7,15 @@
 
   &.error {
     .inputField {
-      border-color: #ef4444;
+      border-color: @color-error-red-alt;
 
       &:focus {
-        border-color: #ef4444;
+        border-color: @color-error-red-alt;
       }
     }
 
     .floatingLabel {
-      color: #ef4444;
+      color: @color-error-red-alt;
     }
   }
 }
@@ -34,7 +34,7 @@
   font-size: 13px;
   line-height: 16px;
   letter-spacing: 0.09em;
-  color: #9ca3af;
+  color: @color-text-gray-light;
   pointer-events: none;
   transition: all 0.2s ease-in-out;
   background-color: transparent;
@@ -49,8 +49,8 @@
   top: -12px;
   font-size: 7px;
   line-height: 18px;
-  color: #424242;
-  background-color: #ffffff;
+  color: @levisonsLightBlack;
+  background-color: @White;
   padding: 0 4px;
   text-transform: uppercase;
   letter-spacing: 1.03px;
@@ -63,15 +63,15 @@
 
 .inputField {
   width: 100%;
-  border: 1px solid rgba(66, 66, 66, 0.2);
+  border: 1px solid @color-overlay-text;
   border-radius: 3px;
   padding: 8px 10px;
-  background-color: #ffffff;
+  background-color: @White;
   font-family: "Poppins", sans-serif;
   font-weight: 400;
   font-size: 16px;
   line-height: 100%;
-  color: #424242;
+  color: @levisonsLightBlack;
   transition: border-color 0.2s ease-in-out;
   outline: none;
 
@@ -81,7 +81,7 @@
   }
 
   &::placeholder {
-    color: #9ca3af;
+    color: @color-text-gray-light;
     font-family: "Poppins", sans-serif;
     font-weight: 400;
     font-size: 14.5px;
@@ -89,16 +89,16 @@
   }
 
   &:focus {
-    border-color: #424242;
+    border-color: @levisonsLightBlack;
     outline: none;
   }
 }
 
 .inputError {
-  border-color: #ef4444 !important;
+  border-color: @color-error-red-alt !important;
 
   &:focus {
-    border-color: #ef4444 !important;
+    border-color: @color-error-red-alt !important;
   }
 }
 
@@ -115,7 +115,7 @@
     left: auto;
     width: 0;
     height: 2px;
-    background-color: #000000;
+    background-color: @Black;
     opacity: 0.3;
     transition:
       width 0.3s ease,
@@ -139,7 +139,7 @@
   font-size: 13px;
   line-height: 16.125px;
   letter-spacing: 1.17px;
-  color: #424242;
+  color: @levisonsLightBlack;
   text-transform: uppercase;
   text-align: center;
   margin-bottom: 24px;
@@ -157,7 +157,7 @@
   font-weight: 400;
   font-size: 14.5px;
   line-height: 21.75px;
-  color: #424242;
+  color: @levisonsLightBlack;
   text-align: center;
   margin-bottom: 0;
 }
@@ -169,12 +169,12 @@
   font-size: 13px;
   line-height: 13px;
   letter-spacing: 1.17px;
-  color: #424242;
+  color: @levisonsLightBlack;
   text-transform: uppercase;
   padding: 12px 24px;
-  border: 1px solid #424242;
+  border: 1px solid @levisonsLightBlack;
   border-radius: 2px;
-  background-color: #ffffff;
+  background-color: @White;
   width: 100%;
   height: 39px;
   text-align: center;
@@ -207,7 +207,7 @@
   font-size: 13px;
   line-height: 19.5px;
   letter-spacing: 1.17px;
-  color: #424242;
+  color: @levisonsLightBlack;
   text-transform: uppercase;
   padding: 0;
   border: none;
@@ -230,7 +230,7 @@
     left: auto;
     width: 0;
     height: 2px;
-    background-color: #000000;
+    background-color: @Black;
     opacity: 0.3;
     transition:
       width 0.3s ease,
@@ -273,7 +273,7 @@
   appearance: none;
   -webkit-appearance: none;
   -moz-appearance: none;
-  border: 1px solid #424242;
+  border: 1px solid @levisonsLightBlack;
   border-radius: 50%;
   position: relative;
   background-color: transparent;
@@ -285,8 +285,8 @@
 }
 
 .customRadio:checked {
-  border-color: #b0974a !important;
-  background-color: #b0974a !important;
+  border-color: @BrandColor !important;
+  background-color: @BrandColor !important;
   background-image: none;
 }
 

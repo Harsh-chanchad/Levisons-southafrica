@@ -19,7 +19,7 @@
   }
 
   .selectedVariant {
-    border-left: 1px solid #42424233;
+    border-left: 1px solid @color-bg-scrollbar-hover;
     padding-left: 5px;
   }
 }
@@ -53,7 +53,7 @@
     &:is(.unavailable) {
       .overlay {
         display: block;
-        background: rgba(255, 255, 255, 0.7);
+        background: @color-overlay-white-light;
       }
     }
     &:hover {
@@ -62,7 +62,7 @@
       }
     }
     .overlay {
-      background: rgba(255, 255, 255, 0.4);
+      background: @color-overlay-white-medium;
       position: absolute;
       top: 0;
       inset-inline-start: 0;

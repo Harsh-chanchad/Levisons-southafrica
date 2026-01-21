@@ -2,12 +2,12 @@
 
 .orderItem {
   color: @Mako;
-  border: 1px solid #D8D8D8;
+  border: 1px solid @color-bg-disabled-lighter;
 
   .orderHeader {
     cursor: pointer;
     position: relative;
-    background-color: #0000000A;
+    background-color: @Black0A;
     padding: 16px;
 
     &.isOpen {
@@ -40,7 +40,7 @@
     .orderTime {
       font-family: 'Poppins';
       font-weight: 400;
-      color: #222222;
+      color: @levisonsDark;
       font-size: 14.5px;
       line-height: 20.71px;
       letter-spacing: 0;
@@ -60,9 +60,9 @@
       line-height: 20.71px;
       letter-spacing: 0;
       cursor: pointer;
-      border: 1px solid #D8D8D8;
-      background-color: #B0974A;
-      color: #FFFFFF;
+      border: 1px solid @color-bg-disabled-lighter;
+      background-color: @BrandColor;
+      color: @White;
       transition: all 0.2s ease;
       white-space: nowrap;
 
@@ -135,7 +135,7 @@
           overflow-x: auto;
           overflow-y: hidden;
           scrollbar-width: thin;
-          scrollbar-color: #D8D8D8 transparent;
+          scrollbar-color: @color-bg-disabled-lighter transparent;
 
           @media @tablet-range {
             max-width: 260px;
@@ -160,12 +160,12 @@
           }
 
           &::-webkit-scrollbar-thumb {
-            background-color: #D8D8D8;
+            background-color: @color-bg-disabled-lighter;
             border-radius: 3px;
           }
 
           &::-webkit-scrollbar-thumb:hover {
-            background-color: #B8B8B8;
+            background-color: @color-bg-disabled-light;
           }
 
           .shipmentImageLink {
@@ -190,8 +190,8 @@
       }
 
       .scrollRightArrow {
-        background-color: rgba(255, 255, 255, 0.95);
-        border: 1px solid #D8D8D8;
+        background-color: @color-bg-white-overlay-heavy;
+        border: 1px solid @color-bg-disabled-lighter;
         border-radius: 4px;
         width: 32px;
         height: 32px;
@@ -200,7 +200,7 @@
         justify-content: center;
         cursor: pointer;
         padding: 0;
-        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        box-shadow: 0 2px 4px @color-shadow-medium;
         transition: all 0.2s ease;
         flex-shrink: 0;
 
@@ -210,8 +210,8 @@
         }
 
         &:hover {
-          background-color: rgba(255, 255, 255, 1);
-          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+          background-color: @color-bg-white-overlay-full;
+          box-shadow: 0 2px 8px @color-shadow-dark;
         }
 
         &:active {
@@ -260,7 +260,7 @@
         font-size: 17px;
         line-height: 17px;
         letter-spacing: 1.58px;
-        color: #424242;
+        color: @levisonsLightBlack;
 
         @media (max-width: 768px) {
           font-size: 16px;
@@ -283,7 +283,7 @@
         font-size: 13px;
         line-height: 19.5px;
         letter-spacing: 1.17px;
-        color: #595959;
+        color: @mrpStrikeColor;
         text-align: end;
 
         @media (max-width: 768px) {
@@ -322,7 +322,7 @@
 
   .shipmentSeparator {
     height: 1px;
-    background: #D8D8D8;
+    background: @color-bg-disabled-lighter;
     margin: 0;
 
     @media @mobile {
@@ -372,7 +372,7 @@
       padding: 0;
       background: none;
       border: none;
-      color: #000000;
+      color: @Black;
       font-size: 14px;
       font-weight: 400;
       cursor: pointer;

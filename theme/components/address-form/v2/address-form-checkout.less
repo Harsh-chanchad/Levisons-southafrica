@@ -19,8 +19,8 @@
       width: 24px;
       height: 24px;
       border-radius: 50%;
-      background: #000000;
-      color: #ffffff;
+      background: @Black;
+      color: @White;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -33,7 +33,7 @@
     .stepTitle {
       font-size: 20px;
       font-weight: 600;
-      color: #000001;
+      color: @color-text-near-black;
       // line-height: 1.2;
       font-family: poppins;
 
@@ -45,7 +45,7 @@
 
   .requiredText {
     font-size: 14px;
-    // color: #d93131;
+    // color: @color-state-error-dark;
     font-weight: 400;
   }
 }
@@ -124,7 +124,7 @@
     inset-inline-start: 0;
     top: 50%;
     transform: translateY(-50%);
-    background-color: #fff;
+    background-color: @White;
     color: var(--textLabel);
     padding: 0 0.3rem;
     margin: 0 0.5rem;
@@ -253,7 +253,7 @@
         padding: 4px 12px;
         gap: 10px;
         height: 40px;
-        border: 1px solid #e2e2e2;
+        border: 1px solid @color-border-medium;
         border-radius: 4px;
       }
 
@@ -320,7 +320,7 @@
   border: none;
   margin-top: 24px;
   width: 100%;
-  color: #fff;
+  color: @White;
   cursor: pointer;
   font-weight: 600;
   font-size: 14px;
@@ -375,7 +375,7 @@
 
   .dropdownTrigger {
     width: 100%;
-    border-bottom: 1px solid #dcdcdc;
+    border-bottom: 1px solid @color-border-lighter;
   }
   .dropdownIcon {
     margin-top: 10px;
@@ -404,10 +404,10 @@
     margin-top: 5px;
     list-style: none;
     padding: 0;
-    border: 1px solid #ccc;
-    background-color: #fff;
+    border: 1px solid @color-border-gray;
+    background-color: @White;
     overflow-y: auto;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 2px 4px @color-shadow-medium;
   }
 
   .dropdownOptions li {
@@ -419,7 +419,7 @@
   }
 
   .dropdownOptions li:hover {
-    background-color: #f0f0f0;
+    background-color: @color-bg-surface-hover;
   }
 }
 
@@ -504,7 +504,7 @@
 .formBody {
   overflow: auto;
   padding: 20px; // changed padding from 12px to 20px
-  background-color: #fff;
+  background-color: @White;
   border-radius: 8px;
   margin-top: 16px;
 

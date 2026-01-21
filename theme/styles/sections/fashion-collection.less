@@ -30,7 +30,7 @@
         line-height: 40px;
         letter-spacing: 0%;
         text-align: center;
-        color: #424242;
+        color: @levisonsLightBlack;
         margin: 0;
 
         @media @tablet {
@@ -52,7 +52,7 @@
         line-height: 21.75px;
         letter-spacing: 0%;
         text-align: center;
-        color: #424242;
+        color: @levisonsLightBlack;
         margin: 0;
 
         @media @mobile {
@@ -126,7 +126,7 @@
             text-align: center;
             vertical-align: middle;
             text-transform: uppercase;
-            color: #ffffff;
+            color: @White;
           }
 
           .brandName {
@@ -139,7 +139,7 @@
             letter-spacing: 0%;
             text-align: center;
             vertical-align: middle;
-            color: #ffffff;
+            color: @White;
           }
 
           .buttonText {
@@ -154,8 +154,8 @@
             text-align: center;
             vertical-align: middle;
             text-transform: uppercase;
-            background-color: #ffffff;
-            color: #000000;
+            background-color: @White;
+            color: @Black;
           }
         }
 
@@ -195,7 +195,7 @@
         flex-direction: column;
         min-width: 0; // Prevent flex item overflow
 
-        // background-color: #f8f8f8;
+        // background-color: @color-bg-surface-gray;
         // min-height: 600px;
 
         @media @tablet {
@@ -283,7 +283,7 @@
             width: 100%;
             min-width: 0; // Allow grid item to shrink below content size
             max-width: 100%; // Prevent overflow
-            background-color: #ffffff;
+            background-color: @White;
             outline: none;
             box-sizing: border-box;
             overflow: hidden; // Prevent content overflow
@@ -323,7 +323,7 @@
           height: 8px;
           padding: 0;
           border-radius: 50%;
-          background-color: #d4d1d1;
+          background-color: @DividerStokes;
           border: none;
           cursor: pointer;
           transition: all 0.3s ease;
@@ -336,7 +336,7 @@
           }
 
           &:hover {
-            background-color: #b0b0b0;
+            background-color: @color-bg-disabled;
           }
         }
 
@@ -345,7 +345,7 @@
             width: 24px;
             height: 4px;
             border-radius: 2px;
-            background-color: #424242;
+            background-color: @levisonsLightBlack;
 
             @media @mobile {
               width: 18px;
@@ -379,14 +379,14 @@
       width: 100%;
       max-width: 100%;
       margin: 0 auto;
-      background: #ffffff;
+      background: @White;
       border-radius: 0;
       padding: 0;
       min-width: 0; // Allow card to shrink
       box-sizing: border-box;
 
       .imageContainer {
-        background: #ffffff;
+        background: @White;
         min-width: 0; // Prevent image container overflow
         max-width: 100%;
       }

@@ -83,7 +83,7 @@
     text-align: center;
     vertical-align: middle;
     text-transform: uppercase !important;
-    color: #424242 !important;
+    color: @levisonsLightBlack !important;
 
     // margin-bottom: 16px;
     @media @tablet {
@@ -93,7 +93,7 @@
   .headingStrip {
     width: 30px;
     height: 3px;
-    background-color: #424242;
+    background-color: @levisonsLightBlack;
     opacity: 20%;
   }
   .collectionName {
@@ -105,8 +105,8 @@
     text-align: center;
     vertical-align: middle;
     text-transform: uppercase !important;
-    color: #424242 !important;
-    background-color: #4242420d;
+    color: @levisonsLightBlack !important;
+    background-color: @color-scrollbar-track;
     padding: 7px 16px;
     border-radius: 100px;
   }
@@ -324,17 +324,17 @@
           height: 4px;
           padding: 0;
           border-radius: 25px;
-          background-color: rgba(66, 66, 66, 0.3);
+          background-color: @color-bg-overlay-dark;
           border: none;
           cursor: pointer;
           transition: all 300ms ease-in-out;
-          box-shadow: 0 0.25em 0.5em 0 rgba(0, 0, 0, 0.1);
+          box-shadow: 0 0.25em 0.5em 0 @color-shadow-medium;
           font-size: 0;
           outline: none;
 
           &:hover,
           &:focus {
-            background-color: rgba(66, 66, 66, 0.5);
+            background-color: @animatioColor;
             outline: none;
           }
 
@@ -345,7 +345,7 @@
 
         &.slick-active {
           button {
-            background-color: #424242;
+            background-color: @levisonsLightBlack;
             width: 18px;
           }
         }
@@ -429,7 +429,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: #4242420d;
+  background-color: @color-scrollbar-track;
   // border: 1px solid @TextHeading;
   border-radius: 50%;
   pointer-events: all;

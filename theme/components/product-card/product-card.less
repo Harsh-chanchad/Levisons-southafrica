@@ -53,7 +53,7 @@
 
       .productImage {
         transition: 300ms transform cubic-bezier(0, 0, 0.2, 1);
-        background-color: #f7f7f7;
+        background-color: @color-bg-surface-light;
 
         &.hoverImage {
           position: absolute;
@@ -80,7 +80,7 @@
     .badge {
       position: absolute;
       text-align: center;
-      background-color: #ff3300;
+      background-color: @color-sale-red;
       padding: 2px 6px;
 
       .text {
@@ -92,7 +92,7 @@
         letter-spacing: 0%;
         text-align: center;
         vertical-align: middle;
-        color: #ffffff;
+        color: @White;
         text-transform: uppercase;
         @media (max-width: 1024px) {
           font-size: 11px;
@@ -100,12 +100,12 @@
         }
       }
       &.outOfStock {
-        background-color: #999999;
-        color: #ffffff;
+        background-color: @color-button-disabled-gray;
+        color: @White;
       }
       &.sale {
-        background-color: #ff3300;
-        color: #ffffff;
+        background-color: @color-sale-red;
+        color: @White;
       }
     }
     .review {
@@ -139,8 +139,8 @@
         width: 100%;
         border: none;
         cursor: pointer;
-        background-color: #ffffff;
-        color: #424242;
+        background-color: @White;
+        color: @levisonsLightBlack;
         font-weight: 500;
         line-height: 18.75px;
         letter-spacing: -0.24px;
@@ -154,7 +154,7 @@
         text-transform: uppercase;
 
         &:hover {
-          color: #42424280;
+          color: @color-text-opacity-medium;
         }
 
         @media @desktop {
@@ -200,7 +200,7 @@
       }
 
       .productBrand {
-        color: #595959;
+        color: @mrpStrikeColor;
         font-family: Poppins;
         font-weight: 400;
         font-size: 14.5px;
@@ -213,7 +213,7 @@
         }
       }
       .productName {
-        color: #222222;
+        color: @levisonsDark;
         font-family: Poppins;
         font-weight: 400;
         font-size: 14.5px;
@@ -241,7 +241,7 @@
         gap: 8px;
         align-items: baseline;
         font-family: @FontFamily;
-        color: #222222;
+        color: @levisonsDark;
         font-weight: 500;
         font-size: 14.5px;
         line-height: 20.71px;
@@ -261,11 +261,11 @@
         }
 
         // &--sale {
-        //   color: #222222;
+        //   color: @levisonsDark;
         // }
         &--regular {
           text-decoration: line-through;
-          color: #595959;
+          color: @mrpStrikeColor;
         }
         &--discount {
           color: @SaleDiscountText;
@@ -294,7 +294,7 @@
 
             // Default: just the color circle, no border
             border: none;
-            background-color: var(--color, #ccc);
+            background-color: var(--color, @color-border-gray);
 
             &:hover {
               // transform: scale(1.1);
@@ -303,16 +303,16 @@
 
             // White color variant - add grey background/border for visibility
             &.whiteColor {
-              border: 1px solid #c7c7c7;
-              background-color: #f5f5f5;
+              border: 1px solid @color-border-light-gray;
+              background-color: @color-bg-surface-hover;
 
               &.currentColor {
                 border: 1px solid @TextHeading; // Black outer ring
                 background-color: transparent;
 
                 &::before {
-                  background-color: #f5f5f5; // Grey background for white color
-                  border: 1px solid #c7c7c7; // Grey border for visibility
+                  background-color: @color-bg-surface-hover; // Grey background for white color
+                  border: 1px solid @color-border-light-gray; // Grey border for visibility
                 }
               }
             }
@@ -333,7 +333,7 @@
                 right: 2px;
                 bottom: 2px;
                 border-radius: 50%;
-                background-color: var(--color, #ccc);
+                background-color: var(--color, @color-border-gray);
                 z-index: 1;
               }
             }
@@ -666,7 +666,7 @@
       left: 0;
       width: 0;
       height: 100%;
-      background-color: #ffffff; // Black color for progress bar
+      background-color: @White; // Black color for progress bar
       transition: width 0.1s linear;
     }
 
@@ -674,7 +674,7 @@
     &.active {
       &::after {
         animation: progressBarAnimation 2000ms linear forwards;
-        background-color: #ffffff; // Black color for progress bar
+        background-color: @White; // Black color for progress bar
         // Force animation restart by removing and re-adding
         animation-name: progressBarAnimation;
         animation-duration: 2000ms;
@@ -687,7 +687,7 @@
     &.completed {
       &::after {
         width: 100%;
-        background-color: #ffffff; // Black color for progress bar
+        background-color: @White; // Black color for progress bar
         animation: none; // Remove animation for completed bars
       }
     }
@@ -1002,7 +1002,7 @@
 }
 
 .eyeButton {
-  border: 1px solid #222222;
+  border: 1px solid @levisonsDark;
 }
 @keyframes progressBarAnimation {
   from {

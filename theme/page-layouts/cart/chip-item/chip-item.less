@@ -64,7 +64,7 @@
       }
 
       .itemBrand {
-        color: #222222;
+        color: @levisonsDark;
         font-size: 14px;
         font-weight: 600;
         
@@ -74,7 +74,7 @@
       }
 
       .itemName {
-        color: #424242;
+        color: @levisonsLightBlack;
         margin-top: 4px;
         font-size: 14px;
         
@@ -84,7 +84,7 @@
       }
 
       .itemSellerName {
-        color: #424242;
+        color: @levisonsLightBlack;
         padding-inline-end: 90px;
         margin-top: 4px;
         font-size: 12px;
@@ -134,7 +134,7 @@
             .sizeName {
               font-size: 12px;
               font-weight: 600;
-              color: #424242;
+              color: @levisonsLightBlack;
               white-space: nowrap;
               overflow: hidden;
               text-overflow: ellipsis;
@@ -183,7 +183,7 @@
           align-items: center;
 
           .effectivePrice {
-            color: #222222;
+            color: @levisonsDark;
             font-size: 16px;
             font-weight: 600;
             margin-inline-end: 12px;
@@ -236,20 +236,20 @@
     }
 
     .shippingLogo {
-      color: #424242;
+      color: @levisonsLightBlack;
       display: flex;
     }
 
     .deliveryDate {
       margin-left: 8px;
-      color: #222222;
+      color: @levisonsDark;
       font-size: 14px;
       font-weight: 500;
       line-height: 140%;
     }
 
     .selectedFO {
-      color: #424242;
+      color: @levisonsLightBlack;
       font-size: 14px;
       font-weight: 500;
       line-height: 140%;
@@ -386,7 +386,7 @@
       }
 
       .sizeModalContent {
-        color: #222222;
+        color: @levisonsDark;
         line-height: 140%;
         display: flex;
         flex-direction: column;
@@ -398,14 +398,14 @@
             margin-bottom: 8px;
             font-size: 16px;
             font-weight: 600;
-            color: #222222;
+            color: @levisonsDark;
           }
 
           .sizeModalName {
             margin-inline-end: 20px;
             font-size: 16px;
             font-weight: 400;
-            color: #424242;
+            color: @levisonsLightBlack;
           }
         }
 
@@ -413,7 +413,7 @@
           margin-top: 8px;
           font-size: 14px;
           font-weight: 600;
-          color: #222222;
+          color: @levisonsDark;
         }
       }
     }
@@ -438,7 +438,7 @@
     .sizeSelectHeading {
       font-size: 14px;
       font-weight: 600;
-      color: #222222;
+      color: @levisonsDark;
     }
 
     .sizeHorizontalList {
@@ -451,8 +451,8 @@
         .singleSizeDetails {
           color: var(--buttonPrimary);
           border-color: var(--buttonPrimary);
-          background: #fff;
-          border: 1px solid #e2e2e2;
+          background: @White;
+          border: 1px solid @color-border-medium;
           border-radius: 4px;
           padding: 12px;
           display: inline-block;
@@ -500,14 +500,14 @@
   }
 
   .sizeModalFooter {
-    border-top: 1px solid #f0f0f0;
+    border-top: 1px solid @color-bg-surface-hover;
     padding: 16px 16px 24px;
     width: 100%;
 
     .updateSizeButton {
       border-radius: @ButtonRadius;
       text-transform: capitalize;
-      color: #fff;
+      color: @White;
       background-color: var(--buttonPrimary);
       padding: 14px 0;
       text-align: center;
@@ -571,7 +571,7 @@
           font-size: 12px;
           line-height: 140%;
           margin-bottom: 4px;
-          color: #222222;
+          color: @levisonsDark;
         }
 
         .textToggleWrapper {
@@ -581,7 +581,7 @@
             font-weight: 400;
             font-size: 12px;
             line-height: 140%;
-            color: #424242;
+            color: @levisonsLightBlack;
           }
 
           .termCondition {
@@ -621,7 +621,7 @@
   overflow: auto;
 
   .foModalTitle {
-    color: #222222;
+    color: @levisonsDark;
     font-size: 16px;
     font-weight: 600;
     line-height: 140%;
@@ -672,14 +672,14 @@
         margin-left: 16px;
 
         .foModalBrand {
-          color: #222222;
+          color: @levisonsDark;
           font-size: 14px;
           font-weight: 600;
           line-height: 140%;
         }
 
         .foModalName {
-          color: #424242;
+          color: @levisonsLightBlack;
           font-size: 14px;
           font-weight: 400;
           line-height: 140%;
@@ -687,7 +687,7 @@
         }
 
         .foSellerName {
-          color: #424242;
+          color: @levisonsLightBlack;
           font-size: 12px;
           font-weight: 400;
           line-height: 140%;
@@ -704,7 +704,7 @@
       }
 
       .deliveryLabel {
-        color: #222222;
+        color: @levisonsDark;
         font-size: 12px;
         font-weight: 600;
         line-height: 140%;
@@ -728,7 +728,7 @@
 
             .foLabel {
               margin-top: 6px;
-              color: #424242;
+              color: @levisonsLightBlack;
               font-size: 12px;
               font-weight: 400;
               line-height: 140%;
@@ -775,7 +775,7 @@
   font-weight: 400;
   letter-spacing: 1px;
   line-height: 13.5px;
-  color: #424242;
+  color: @levisonsLightBlack;
 }
 
 .colorBrandInfoLink {
@@ -792,7 +792,7 @@
   line-height: 25.2px;
   letter-spacing: 0.2px;
   font-family: 'Poppins';
-  color: #222222;
+  color: @levisonsDark;
 }
 
 .productNameLink {
@@ -809,7 +809,7 @@
   line-height: 21px;
   letter-spacing: 0.2px;
   font-family: 'Poppins';
-  color: #222222;
+  color: @levisonsDark;
 }
 
 .markedPrice {
@@ -818,7 +818,7 @@
   letter-spacing: 0.2px;
   font-family: 'Poppins';
   text-decoration: line-through;
-  color: #424242;
+  color: @levisonsLightBlack;
 }
 
 .saveWishlistButton{
@@ -826,7 +826,7 @@
   line-height: 19.6px;
   letter-spacing: 0.2px;
   font-family: 'Poppins';
-  color: #222222;
+  color: @levisonsDark;
 
     @media (max-width: 768px) {
       margin-top: 12px;

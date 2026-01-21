@@ -15,7 +15,7 @@
     width: 100%;
   }
   &:not(.listing) {
-    box-shadow: 0px 6px 12px 0px rgba(0, 0, 0, 0.03);
+    box-shadow: 0px 6px 12px 0px @color-shadow-light;
   }
   &.stickyTransparentHeader {
     box-shadow: unset !important;
@@ -88,7 +88,7 @@
   z-index: unset !important;
 
   .announcementBar {
-    background-color: #f7f5f4;
+    background-color: @color-bg-surface-warm;
     padding: 4px 0;
     text-align: center;
     overflow: hidden;
@@ -117,7 +117,7 @@
       text-align: center;
       vertical-align: middle;
       text-transform: uppercase;
-      color: #424242;
+      color: @levisonsLightBlack;
       @media @tablet {
         font-size: 12px;
       }

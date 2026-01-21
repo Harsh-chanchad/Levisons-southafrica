@@ -8,7 +8,7 @@
   font-family: Poppins;
   font-size: 11.3px;
   line-height: 18px;
-  color: #000000;
+  color: @Black;
   font-weight: 400;
   letter-spacing: 1.2px;
 }
@@ -108,8 +108,8 @@
         padding: 8px 0;
         background-color: @DialogBackground;
         box-shadow:
-          0px 12px 16px rgba(0, 0, 0, 0.16),
-          0px 4px 4px rgba(0, 0, 0, 0.15);
+          0px 12px 16px @color-shadow-darker,
+          0px 4px 4px @color-shadow-dark;
         max-height: 100vh;
         overflow-y: auto;
         z-index: 100;
@@ -145,8 +145,8 @@
         padding: 8px 0;
         background-color: @DialogBackground;
         box-shadow:
-          0px 12px 16px rgba(0, 0, 0, 0.16),
-          0px 4px 4px rgba(0, 0, 0, 0.15);
+          0px 12px 16px @color-shadow-darker,
+          0px 4px 4px @color-shadow-dark;
         z-index: 100;
         opacity: 1;
         &__item {
@@ -193,7 +193,7 @@
   }
   &__header {
     padding: 12px 16px;
-    border-bottom: 1px solid #0000001a;
+    border-bottom: 1px solid @color-overlay-black-light;
     .logo {
       max-height: 24px;
     }
@@ -214,8 +214,8 @@
       justify-content: space-between !important;
       gap: 8px !important;
       padding: 20px !important;
-      border-bottom: 1px solid #0000001a !important;
-      background-color: #ffffff !important;
+      border-bottom: 1px solid @color-overlay-black-light !important;
+      background-color: @White !important;
       cursor: pointer !important;
       transition: background-color 0.2s ease !important;
     }
@@ -226,7 +226,7 @@
       font-family: Poppins !important;
       font-size: 14px !important;
       line-height: 20px !important;
-      color: #424242 !important;
+      color: @levisonsLightBlack !important;
       outline: none !important;
       cursor: pointer !important;
       transition: all 0.2s ease !important;
@@ -235,7 +235,7 @@
       padding: 0px !important;
 
       &::placeholder {
-        color: #9e9e9e !important;
+        color: @color-text-light-gray !important;
         font-weight: 400 !important;
         font-size: 16px !important;
         line-height: 22.72px !important;
@@ -255,17 +255,17 @@
       transition: background-color 0.2s ease !important;
 
       &:hover {
-        background-color: #f0f0f0 !important;
+        background-color: @color-bg-surface-hover !important;
       }
 
       &:active {
-        background-color: #e0e0e0 !important;
+        background-color: @color-bg-surface-active !important;
       }
     }
 
     &--item {
       color: #000;
-      border-bottom: 1px solid #0000001a;
+      border-bottom: 1px solid @color-overlay-black-light;
       line-height: 24px;
       cursor: pointer;
       position: relative;
@@ -277,7 +277,7 @@
         font-family: Poppins;
         font-size: 11.3px;
         line-height: 18px;
-        color: #000000;
+        color: @Black;
         font-weight: 400;
         letter-spacing: 1.2px;
       }
@@ -342,42 +342,42 @@
       justify-content: space-between;
       gap: 8px;
       padding: 12px 16px;
-      border-bottom: 1px solid #0000001a;
-      background-color: #ffffff;
+      border-bottom: 1px solid @color-overlay-black-light;
+      background-color: @White;
       cursor: pointer;
       transition: background-color 0.2s ease;
 
       &:hover {
-        background-color: #f7f5f4;
+        background-color: @color-bg-surface-warm;
       }
 
       &:active {
-        background-color: #f0f0f0;
+        background-color: @color-bg-surface-hover;
       }
     }
     .searchInput {
       flex: 1;
       width: 100%;
-      border: 1px solid #e0e0e0;
+      border: 1px solid @color-bg-surface-active;
       border-radius: 8px;
       padding: 0px !important;
       font-family: Poppins;
       font-size: 14px;
       line-height: 20px;
-      color: #424242;
-      background-color: #f7f5f4;
+      color: @levisonsLightBlack;
+      background-color: @color-bg-surface-warm;
       outline: none;
       cursor: pointer;
       transition: all 0.2s ease;
 
       &::placeholder {
-        color: #9e9e9e;
+        color: @color-text-light-gray;
         font-weight: 400;
       }
 
       &:focus {
-        border-color: #424242;
-        background-color: #ffffff;
+        border-color: @levisonsLightBlack;
+        background-color: @White;
         cursor: text;
       }
     }
@@ -394,17 +394,17 @@
       transition: background-color 0.2s ease;
 
       &:hover {
-        background-color: #f0f0f0;
+        background-color: @color-bg-surface-hover;
       }
 
       &:active {
-        background-color: #e0e0e0;
+        background-color: @color-bg-surface-active;
       }
     }
     .searchIcon {
       width: 20px;
       height: 20px;
-      fill: #424242;
+      fill: @levisonsLightBlack;
     }
     .sidebarSearchModal {
       position: fixed;

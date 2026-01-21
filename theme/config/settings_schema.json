@@ -592,5 +592,6 @@
       "label": "t:resource.settings_schema.header.transparent_header",
       "info": "t:resource.settings_schema.header.transparent_header_info"
     }
+    
   ]
 }

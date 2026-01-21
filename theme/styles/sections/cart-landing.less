@@ -2,7 +2,7 @@
 @import "../base.global.less";
 
 .cart {
-  background-color: #fff;
+  background-color: @White;
   @media (max-width: 768px) {
     padding: 0px;
   }
@@ -20,7 +20,7 @@
 }
 
 .cartMainContainer {
-  background-color: #fff;
+  background-color: @White;
 
   .errContainer {
     background-color: @ErrorBackground;
@@ -120,7 +120,7 @@
         border-radius: 0;
       }
       @media (max-width: 768px) {
-        border-bottom: 1px solid #d8d8d8;
+        border-bottom: 1px solid @color-bg-disabled-lighter;
         justify-content: center;
       }
       .shareCartTablet {
@@ -134,7 +134,7 @@
         align-items: center;
 
         .bagCountHeading {
-          color: #222222;
+          color: @levisonsDark;
           line-height: 140%;
           font-size: 18px;
           font-weight: 600;
@@ -145,7 +145,7 @@
           }
         }
         .bagCount {
-          color: #424242;
+          color: @levisonsLightBlack;
           line-height: 140%;
           margin-inline-start: 12px;
           font-size: 14px;
@@ -238,7 +238,7 @@
         width: auto;
       }
       &[disabled] {
-        color: #595959;
+        color: @mrpStrikeColor;
         cursor: default;
       }
     }
@@ -252,7 +252,7 @@
       align-items: center;
       font-size: 12px;
       font-weight: 600;
-      color: #222222;
+      color: @levisonsDark;
       padding: 24px;
       line-height: 140%;
       border-radius: 8px;
@@ -283,12 +283,12 @@
 .loyaltyWrapper {
   display: flex;
   flex-direction: column;
-  border: 1px solid var(--divider-color, #e0e0e0);
+  border: 1px solid var(--divider-color, @color-bg-surface-active);
 }
 
 .loyaltyCard {
   padding: 24px;
-  border-bottom: 1px solid var(--divider-color, #e0e0e0);
+  border-bottom: 1px solid var(--divider-color, @color-bg-surface-active);
   background-color: white;
   display: flex;
   flex-direction: column;
@@ -298,7 +298,7 @@
 .rewardsTitle {
   font-size: 12px;
   font-weight: 600;
-  color: var(--text-heading, #222222);
+  color: var(--text-heading, @levisonsDark);
 }
 
 .rewardsContainer {
@@ -316,13 +316,13 @@
 .loyaltyMainText {
   font-size: 14px;
   font-weight: 600;
-  color: var(--text-heading, #222222);
+  color: var(--text-heading, @levisonsDark);
   margin-bottom: 8px;
 }
 
 .loyaltySubText {
   font-size: 14px;
-  color: var(--text-body, #424242);
+  color: var(--text-body, @levisonsLightBlack);
 }
 
 .loyaltyPointsTitle {
@@ -331,7 +331,7 @@
   font-size: 14px;
   font-weight: 500;
   gap: 12px;
-  color: #222222;
+  color: @levisonsDark;
 }
 
 .loyaltyCheckbox {
@@ -351,7 +351,7 @@
   font-weight: 600;
   font-family: 'Poppins';
   line-height: 29.9px;
-  color: #222222;
+  color: @levisonsDark;
 
   @media (max-width: 769px) {
     font-size: 20px;
@@ -364,7 +364,7 @@
   font-weight: 600;
   font-family: 'Poppins';
   line-height: 29.9px;
-  color: #222222;
+  color: @levisonsDark;
 
   @media (max-width: 769px) {
     font-size: 20px;
@@ -386,7 +386,7 @@
   font-family: 'Poppins';
   line-height: 16.8px;
   letter-spacing: 0.2px;
-  color: #222222;
+  color: @levisonsDark;
 }
 
 .infoText, .contactUsText{
@@ -395,7 +395,7 @@
   font-family: 'Poppins';
   line-height: 16.8px;
   letter-spacing: 0.2px;
-  color: #424242;
+  color: @levisonsLightBlack;
 }
 
 .orDividerText{
@@ -404,7 +404,7 @@
   font-weight: 400;
   line-height: 12px;
   letter-spacing: 1.25px;
-  color: #222222;
+  color: @levisonsDark;
 }
 
 .orDivider{
@@ -422,7 +422,7 @@
   margin-left: 5px;
   font-family: 'Poppins';
   font-weight: 700;
-  color: #222222;
+  color: @levisonsDark;
   font-size: 20px;
 
   @media (min-width: 768px) {
