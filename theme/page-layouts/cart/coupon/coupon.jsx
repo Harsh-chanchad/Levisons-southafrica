@@ -167,14 +167,14 @@ function Coupon({
             placeholder="Enter Coupon code"
             {...register("couponInput")}
             className={`h-[40px] px-4 border-[1px] border-solid w-full ${
-              errors?.root ? "!border-red-500 focus:!border-red-500" : "!border-[#D8D8D8] focus:!border-[#222222]"
-            } bg-white text-[15px] font-normal text-[#222222] placeholder:text-[#595959] focus:outline-none focus:ring-1 focus:ring-[#222222] rounded-[2px]`}
+              errors?.root ? "!border-red-500 focus:!border-red-500" : "!border-[#D8D8D8] focus:!border-brand-color"
+            } bg-white text-[15px] font-normal text-[#222222] placeholder:text-[#595959] focus:outline-none focus:ring-1 focus:ring-brand-color rounded-[2px]`}
             />
           <button
             disabled={
               (errors?.root && lastSubmittedCoupon === watch("couponInput"))
             }
-            className={`px-4 h-[40px] bg-[#000001] text-white text-[12px] font-normal uppercase tracking-[1.25px] disabled:cursor-not-allowed hover:bg-gray-800 transition-colors rounded-[2px]`}
+            className={`px-4 h-[40px] bg-brand-color hover:opacity-90 text-white text-[12px] font-medium uppercase tracking-[1.25px] disabled:cursor-not-allowed transition-colors rounded-[2px]`}
             type="submit"
           >
             APPLY

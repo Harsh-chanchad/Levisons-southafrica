@@ -159,7 +159,7 @@ function SingleAddressContent({
               <div className="tablet:p-[20px] p-4 border-b border-[#E1E1E1]">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <div className="w-6 h-6 rounded-full bg-black text-white flex items-center justify-center font-bold text-sm leading-[normal] pt-1">
+                    <div className="w-6 h-6 rounded-full bg-black text-white flex items-center justify-center font-bold text-sm leading-[normal]">
                       1
                     </div>
                     <p className="product-heading-2 text-[#000]">
@@ -168,7 +168,7 @@ function SingleAddressContent({
                   </div>
                   <button
                     onClick={showAddNewAddressModal}
-                    className="h-[36px] tablet:px-6 px-4 bg-black text-white tablet:text-[14px] text-[11px] font-normal uppercase tracking-[1.25px] disabled:cursor-not-allowed hover:bg-gray-800 transition-colors rounded-[2px] whitespace-nowrap"
+                    className="h-[36px] tablet:px-6 px-4 font-medium bg-brand-color hover:opacity-90 text-white tablet:text-[14px] text-[11px] font-normal uppercase tracking-[1.25px] disabled:cursor-not-allowed transition-colors rounded-[2px] whitespace-nowrap"
                   >
                     + ADD NEW ADDRESS
                   </button>

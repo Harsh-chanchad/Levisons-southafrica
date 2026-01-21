@@ -45,12 +45,12 @@ export const useAccounts = ({ fpi }) => {
     if (redirect) {
       queryParams?.set(
         "redirectUrl",
-        encodeURIComponent(location.pathname + location.search)
+        encodeURIComponent(location.pathname + location.search),
       );
     }
     navigate?.(
       "/auth/login" +
-      (queryParams?.toString() ? `?${queryParams.toString()}` : "")
+      (queryParams?.toString() ? `?${queryParams.toString()}` : ""),
     );
   };
 
@@ -159,6 +159,7 @@ export const useAccounts = ({ fpi }) => {
       });
   };
 
+
   const signIn = (data) => {
     // return this.$store.dispatch(SIGNIN_USER, data);
     const { isRedirection, password, username } = data;
@@ -178,11 +179,13 @@ export const useAccounts = ({ fpi }) => {
           const queryParams = isRunningOnClient()
             ? new URLSearchParams(location.search)
             : null;
-          const redirectUrl = queryParams?.get("redirectUrl") || "";
-          const finalUrl = getLocalizedRedirectUrl(
-            decodeURIComponent(redirectUrl),
-            locale
-          );
+          const redirectUrl = queryParams?.get("redirectUrl");
+          const targetPath =
+            redirectUrl && redirectUrl.trim() !== ""
+              ? decodeURIComponent(redirectUrl)
+              : "/profile/orders";
+          const finalUrl = getLocalizedRedirectUrl(targetPath, locale);
+
           window.location.href = window.location.origin + finalUrl;
         }
         return res?.data?.loginWithEmailAndPassword;

@@ -348,7 +348,7 @@ const useWishlistPage = ({ fpi }) => {
   const handleWishlistToggle = async (data) => {
     console.log("data", data);
     if (!isLoggedIn) {
-      openLogin();
+      openLogin({ redirect: true });
       return;
     }
 

@@ -105,9 +105,10 @@ const CardPaymentOption = ({
             <label
               key={card.card_id}
               className={`border rounded-lg p-4 cursor-pointer ${selectedCard?.card_id === card.card_id
-                  ? "border-black bg-gray-50"
+                  ? "border-brand-color"
                   : "border-gray-300"
                 }`}
+              style={{ backgroundColor: "#fdf6e7" }}
             >
               <div className="flex items-start">
                 <input
@@ -156,7 +157,7 @@ const CardPaymentOption = ({
 
         {selectedTabData?.stored_payment_details?.length > 0 && (
           <button
-            className="w-full mt-4 px-6 py-3 rounded border-2 border-black text-black font-semibold hover:bg-black hover:text-white transition  tablet:text-base text-sm"
+            className="w-full mt-4 px-6 py-3 !font-medium rounded border-2 border-black text-black font-semibold bg-brand-color hover:opacity-90 text-white transition tablet:text-base text-sm"
             onClick={addNewCardShow}
           >
             + Add New Card
@@ -172,7 +173,7 @@ const CardPaymentOption = ({
               setAddNewCard(false);
               setSelectedCard(null);
             }}
-            className="flex items-center gap-2 mb-4 text-sm font-medium hover:underline"
+            className="flex items-center gap-2 mb-4 text-sm font-medium hover:opacity-90"
           >
             <span>←</span>
             <span>Back to Saved Cards</span>

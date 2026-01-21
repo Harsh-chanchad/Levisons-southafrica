@@ -559,7 +559,7 @@ export function Component({ globalConfig = {}, blocks }) {
                           )} */}
 
                           <button
-                            className={`${styles.priceSummaryLoginButton} body-1 !text-white !font-[400] !tracking-[1.25px] mb-2 mt-4 md:mx-0 mx-3`}
+                            className={`${styles.priceSummaryLoginButton} body-1 font-medium !bg-brand-color hover:opacity-90 !text-white !font-[400] !tracking-[1.25px] mb-2 mt-4 md:mx-0 mx-3`}
                             disabled={
                               !isValid || isOutOfStock || isNotServicable
                             }

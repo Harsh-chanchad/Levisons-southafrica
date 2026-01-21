@@ -326,7 +326,7 @@ function SingleShipmentContent({
           {!showPayment && (
             <div className={styles.proceedBtnWrapper}>
               <button
-                className={`${styles.proceedBtn} body-1`}
+                className={`${styles.proceedBtn} body-1 font-medium !bg-brand-color hover:opacity-90`}
                 onClick={async () => {
                   // Check for newsletter subscription FIRST (before any address operations)
                   if (addressFormRef?.current?.getValues) {

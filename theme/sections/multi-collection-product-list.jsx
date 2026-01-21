@@ -107,7 +107,7 @@ export function Component({ props = {}, blocks = [], globalConfig = {} }) {
 
   const handleWishlistToggle = (data) => {
     if (!isLoggedIn) {
-      openLogin();
+      openLogin({ redirect: true });
       return;
     }
     toggleWishlist(data);

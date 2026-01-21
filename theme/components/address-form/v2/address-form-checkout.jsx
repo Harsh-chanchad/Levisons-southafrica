@@ -818,22 +818,6 @@ const AddressForm = forwardRef(
       };
     }, [getValues()]);
 
-    // Extract state field configuration from formSchema for reuse in billing
-    // const stateFieldConfig = useMemo(() => {
-    //   if (!formSchema || formSchema.length === 0) return null;
-
-    //   for (const group of formSchema) {
-    //     if (group && group.fields) {
-    //       const stateField = group.fields.find(
-    //         (field) => field?.key === "state"
-    //       );
-    //       if (stateField) {
-    //         return stateField;
-    //       }
-    //     }
-    //   }
-    //   return null;
-    // }, [formSchema]);
 
     // Reorder formSchema to match Figma design sequence
     const reorderedFormSchema = useMemo(() => {
@@ -1092,7 +1076,7 @@ const AddressForm = forwardRef(
                       id="email_consent"
                       type="checkbox"
                       defaultChecked={true}
-                      className="w-5 h-5 mt-0.5 accent-black cursor-pointer flex-shrink-0 rounded-[6px]"
+                      className="w-5 h-5 mt-0.5 accent-black !bg-brand-color cursor-pointer flex-shrink-0 rounded-[4px]"
                       {...register("email_consent")}
                     />
                     <label
@@ -1200,39 +1184,6 @@ const AddressForm = forwardRef(
                 )}
               </>
             )}
-            {/* SMS Consent Checkbox */}
-            {/* <div
-              className="flex items-start gap-3 mb-4"
-              style={{
-                paddingTop: "8px",
-              }}
-            >
-              <input
-                id="sms_consent"
-                type="checkbox"
-                className="w-5 h-5 mt-0.5 accent-black cursor-pointer flex-shrink-0 rounded-[6px]"
-                {...register("sms_consent")}
-              />
-              <label
-                htmlFor="sms_consent"
-                className="text-[14px] text-[#000] leading-[140%] cursor-pointer"
-              >
-                Sign up to receive text messages By checking this box, you agree
-                to receive recurring automated promotional and personalized
-                marketing text messages (e.g. cart reminders) from Coach at the
-                cell number used when signing up. Consent is not a condition of
-                any purchase. Reply HELP for help and STOP to cancel. Msg
-                frequency varies. Msg & data rates may apply. View{" "}
-                <a href="#" className="underline hover:no-underline">
-                  Terms
-                </a>{" "}
-                &{" "}
-                <a href="#" className="underline hover:no-underline">
-                  Privacy
-                </a>
-                .
-              </label>
-            </div> */}
 
             {/* Make this my primary address checkbox - Hide for billing addresses and when editing default address */}
             {!isGuestUser &&
@@ -1242,7 +1193,7 @@ const AddressForm = forwardRef(
                   <input
                     id="is_default_address"
                     type="checkbox"
-                    className="w-5 h-5 mt-0.5 accent-black cursor-pointer flex-shrink-0 rounded-[6px]"
+                    className="w-5 h-5 mt-0.5 accent-black !bg-brand-color cursor-pointer flex-shrink-0 rounded-[4px]"
                     {...register("is_default_address")}
                   />
                   <label
@@ -1263,7 +1214,7 @@ const AddressForm = forwardRef(
                     id="is_default_billing"
                     type="checkbox"
                     defaultChecked={true}
-                    className="w-5 h-5 mt-0.5 accent-black cursor-pointer flex-shrink-0 rounded-[6px]"
+                    className="w-5 h-5 mt-0.5 accent-black !bg-brand-color cursor-pointer flex-shrink-0 rounded-[4px]"
                     {...register("is_default_billing")}
                   />
                   <label

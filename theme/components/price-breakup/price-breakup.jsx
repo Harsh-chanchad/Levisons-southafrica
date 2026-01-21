@@ -334,7 +334,7 @@ function PriceBreakup({
       )}
         {/* TODO: make this dynamic and changable */}
         {/* Affirm Payment Info */}
-        <div className="pt-[18px] pb-[10px] text-center">
+        {/* <div className="pt-[18px] pb-[10px] text-center">
           <p className="small-1 text-black">
             Starting at $32/mo with{" "}
             <span className="font-semibold">affirm</span>.{" "}
@@ -342,7 +342,7 @@ function PriceBreakup({
               Learn more
             </a>
           </p>
-        </div>
+        </div> */}
 
         {isLoading ? (
           <Skeleton height={38} className={styles.discountLoading} />
