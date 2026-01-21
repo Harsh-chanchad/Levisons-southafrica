@@ -129,7 +129,7 @@ const useAddress = (setShowShipment, setShowPayment, fpi) => {
           currency: countryInfo.currency.code,
         });
       }
-    } catch (error) {}
+    } catch (error) { }
   };
 
   const handleCountrySearch = (event) => {
@@ -189,6 +189,13 @@ const useAddress = (setShowShipment, setShowPayment, fpi) => {
   }, [location.state, navigate]);
 
   const resetAddressState = () => {
+
+    // If there are no addresses, redirect to cart page instead of showing empty state
+    if (!allAddresses || allAddresses.length === 0) {
+      navigate("/cart/bag");
+      return;
+    }
+
     setOpenModal(false);
     setIssNewAddress(true);
     setAddressItem(false);
@@ -300,7 +307,7 @@ const useAddress = (setShowShipment, setShowPayment, fpi) => {
 
           showSnackbar(
             displayMessage ||
-              t("resource.common.address.new_address_creation_failure"),
+            t("resource.common.address.new_address_creation_failure"),
             "error"
           );
           setAddressLoader(false);
@@ -370,7 +377,7 @@ const useAddress = (setShowShipment, setShowPayment, fpi) => {
           fpi.executeGQL(CHECKOUT_LANDING, { includeBreakup: true, buyNow });
           showSnackbar(
             res?.errors?.[0]?.message ||
-              t("resource.common.address.address_update_failure"),
+            t("resource.common.address.address_update_failure"),
             "error"
           );
         }
@@ -464,7 +471,7 @@ const useAddress = (setShowShipment, setShowPayment, fpi) => {
                 setIsShipmentLoading(false);
               });
           })
-          .catch(() => {});
+          .catch(() => { });
         setShowShipment(true);
         setAddressLoader(false);
         setInvalidAddressError(null);
@@ -562,7 +569,7 @@ const useAddress = (setShowShipment, setShowPayment, fpi) => {
         } else {
           showSnackbar(
             res?.errors?.[0]?.message ||
-              t("resource.common.address.pincode_verification_failure")
+            t("resource.common.address.pincode_verification_failure")
           );
           data.showError = true;
           data.errorMsg =
@@ -612,7 +619,7 @@ const useAddress = (setShowShipment, setShowPayment, fpi) => {
         } else {
           showSnackbar(
             res?.errors?.[0]?.message ||
-              t("resource.common.address.address_update_failure"),
+            t("resource.common.address.address_update_failure"),
             "error"
           );
         }

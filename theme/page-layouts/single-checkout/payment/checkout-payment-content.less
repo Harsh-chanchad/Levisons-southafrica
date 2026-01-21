@@ -46,7 +46,7 @@
 .paymentBtn {
   padding: 14px;
   border-radius: @ButtonRadius;
-  background-color: @color-state-warning;
+  background-color: @BrandColor;
   border: none;
   color: @White;
   width: 120px;
@@ -58,10 +58,11 @@
   line-height: 140%;
   transition: opacity 0.2s ease;
   border-radius: 2px;
+  margin-left: 8px;
 
   &:hover:not(:disabled) {
     opacity: 0.85;
-    background-color: @color-state-warning-hover;
+    background-color: @BrandColor;
   }
 
   &:disabled {
@@ -81,6 +82,7 @@
     width: 200px;
     margin-top: 12px;
     font-size: 14px;
+    margin-left: 0px;
   }
 }
 
@@ -310,7 +312,7 @@
         transition: all 0.2s ease;
 
         &.selected {
-          border-color: @ButtonPrimary;
+          border-color: @BrandColor;
 
           &::after {
             content: '';
@@ -320,8 +322,8 @@
             transform: translate(-50%, -50%);
             width: 12px;
             height: 12px;
-            background-color: @ButtonPrimary;
-            border-radius: 50%;
+            background-color: @BrandColor;
+            border-radius: 50%; 
           }
         }
       }
@@ -399,8 +401,8 @@
   }
 
   .selectedNavigationTab {
-    background-color: @color-bg-surface-neutral;
-    border: 1px solid;
+    background-color: #fafafa;
+    border: 1px solid @BrandColor;
     border-radius: 8px;
     padding: 12px;
 
@@ -443,7 +445,8 @@
   }
 
   .selectedBorder {
-    border: 1px solid #000 !important;
+    border: 1px solid @BrandColor !important;
+    background-color: #fdf6e7 !important;
 
     .modeItemName {
       font-weight: 600 !important;
@@ -1121,7 +1124,7 @@
       }
 
       @media @tablet {
-        padding: 12px 0px;
+        padding: 12px 8px;
 
         &:not(:last-child) {
           border-bottom: 1px solid @DividerStokes;
@@ -1974,7 +1977,6 @@
   scrollbar-width: thin !important;
 
   .selectedBorder {
-    background-color: @color-bg-surface-gray;
     border-radius: 8px;
   }
 
@@ -2144,7 +2146,7 @@
 // Wallet Options Container - Horizontal on Desktop, Vertical on Mobile
 .walletOptionsContainer {
   display: flex;
-  flex-direction: row;
+  flex-direction: column;
   gap: 16px;
   // margin-bottom: 24px;
 
@@ -2158,26 +2160,32 @@
 .walletOptionCard {
   // flex: 1;
   min-width: 0;
-  padding: 0 16px;
+  padding: 8px 16px;
   border: 1px solid var(--dividerStokes);
   border-radius: 4px;
   cursor: pointer;
   transition: all 0.2s ease;
   background: @PageBackground;
 
-  &:hover {
-    border-color: @TextHeading;
-  }
-
   @media @tablet {
     width: fit-content;
+    padding: 0 16px;
   }
 }
 
 // Selected Wallet Card
 .selectedWalletCard {
-  border: 1px solid @TextHeading;
-  background: @color-bg-surface-neutral;
+  border: 1px solid @BrandColor;
+  background: #fdf6e7;
+
+  .paymentBtn{
+    margin-top: 0;
+    margin-bottom: 8px;
+
+    @media @tablet {
+      margin-bottom: 0;
+    }
+  }
 
   .modeItemName {
     font-weight: 600;

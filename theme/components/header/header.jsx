@@ -267,7 +267,7 @@ function Header({ fpi }) {
     }
 
     if (!loggedIn) {
-      openLogin();
+      openLogin({ redirect: false });
       return;
     }
 

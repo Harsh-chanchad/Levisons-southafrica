@@ -62,7 +62,7 @@ function SinglesAddressHeader({
                       backToEdit();
                     }
                   }}
-                  className="h-[36px] px-6 bg-black text-white tablet:text-[14px] text-[11px] font-normal uppercase tracking-[1.25px] disabled:cursor-not-allowed hover:bg-gray-800 transition-colors rounded-[2px] whitespace-nowrap"
+                  className="h-[36px] px-6 font-medium bg-brand-color hover:opacity-90 text-white tablet:text-[14px] text-[11px] font-normal uppercase tracking-[1.25px] disabled:cursor-not-allowed transition-colors rounded-[2px] whitespace-nowrap"
                 >
                   CHANGE ADDRESS
                 </button>
@@ -80,7 +80,7 @@ function SinglesAddressHeader({
               >
                 {/* DEFAULT Badge */}
                 {selectedAddress?.fullItem?.is_default_address && (
-                  <div className="inline-block bg-[#00A650] text-white px-2 py-1 text-[10px] font-[400] rounded mb-3 leading-[100%]">
+                  <div className="bg-brand-color w-fit text-white px-2 py-1 text-[10px] font-normal rounded mb-3">
                     PRIMARY
                   </div>
                 )}

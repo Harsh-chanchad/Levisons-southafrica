@@ -73,14 +73,14 @@ function AddressItem({
   showAddressType = true,
   selectedAddressId = "",
   addressItem = AddressType,
-  onAddressSelect = () => {},
-  onSetAsDefault = () => {},
+  onAddressSelect = () => { },
+  onSetAsDefault = () => { },
   headerRightSlot = <></>,
   belowNameSlot = <></>,
   belowAddressSlot = <></>,
   containerClassName = "",
   billingAddress = null,
-  editBillingAddress = () => {},
+  editBillingAddress = () => { },
   ...restProps
 }) {
   const { t } = useGlobalTranslation("translation");
@@ -94,16 +94,15 @@ function AddressItem({
 
   return (
     <div
-      className={`${containerClassName} p-4 rounded-lg cursor-pointer relative ${
-        isSelected ? "border border-black" : "border border-[#F0F0F0]"
-      }`}
+      className={`${containerClassName} p-4 rounded-lg cursor-pointer relative ${isSelected ? "border border-brand-color" : "border border-[#F0F0F0]"
+        }`}
       style={{ boxShadow: "0px 0px 31px 0px rgba(216, 216, 216, 0.1)" }}
       onClick={() => onAddressSelect(addressItem?.id)}
       {...restProps}
     >
       {/* DEFAULT Badge */}
       {isDefault && (
-        <div className="inline-block bg-[#00A650] text-white px-2 py-1 text-[10px] font-[400] rounded mb-3 leading-[100%]">
+        <div className="bg-brand-color w-fit text-white px-2 py-1 text-[10px] font-normal rounded mb-3">
           PRIMARY
         </div>
       )}
@@ -160,12 +159,12 @@ function AddressItem({
             {(addressItem?.city ||
               addressItem?.state ||
               addressItem?.area_code) && (
-              <div>
-                {[addressItem?.city, addressItem?.state, addressItem?.area_code]
-                  .filter(Boolean)
-                  .join(", ")}
-              </div>
-            )}
+                <div>
+                  {[addressItem?.city, addressItem?.state, addressItem?.area_code]
+                    .filter(Boolean)
+                    .join(", ")}
+                </div>
+              )}
             {addressItem?.country && <div>{addressItem.country}</div>}
           </p>
 
@@ -225,16 +224,16 @@ function AddressItem({
               {(billingAddress?.city ||
                 billingAddress?.state ||
                 billingAddress?.area_code) && (
-                <div>
-                  {[
-                    billingAddress?.city,
-                    billingAddress?.state,
-                    billingAddress?.area_code,
-                  ]
-                    .filter(Boolean)
-                    .join(", ")}
-                </div>
-              )}
+                  <div>
+                    {[
+                      billingAddress?.city,
+                      billingAddress?.state,
+                      billingAddress?.area_code,
+                    ]
+                      .filter(Boolean)
+                      .join(", ")}
+                  </div>
+                )}
               {billingAddress?.country && <div>{billingAddress.country}</div>}
             </p>
 

@@ -10,7 +10,7 @@ import {
 import SvgWrapper from "../../../components/core/svgWrapper/SvgWrapper";
 import QuantityControl from "../quantity-control/quantity-control";
 import Modal from "../../../components/core/modal/modal";
-import { useMobile, useSnackbar } from "../../../helper/hooks";
+import { useMobile, useSnackbar, useAccounts } from "../../../helper/hooks";
 import FreeGiftItem from "../../../components/free-gift-item/free-gift-item";
 import RadioIcon from "../../../assets/images/radio";
 import Accordion from "../../../page-layouts/accordian/accordian";
@@ -61,6 +61,7 @@ export default function ChipItem({
   const { limited_stock_quantity: limitedStockQuantity = 11 } = globalConfig;
   const isMobile = useMobile();
   const { showSnackbar } = useSnackbar();
+  const { openLogin } = useAccounts({ fpi });
   const LoggedIn = useGlobalStore(fpi.getters.LOGGED_IN);
   const [showQuantityError, setShowQuantityError] = useState(false);
   const [showFOModal, setShowFOModal] = useState(false);
@@ -283,7 +284,7 @@ export default function ChipItem({
     }
     if (!LoggedIn) {
       showSnackbar(t("resource.auth.login.please_login_first"));
-      navigate("/auth/login");
+      openLogin({ redirect: true });
       return;
     }
     const values = {

@@ -2127,6 +2127,39 @@ function CheckoutPaymentContent({
                   {translateDynamicLabel(wlt?.display_name ?? "", t)}
                 </div>
               </div>
+
+
+              {/* Pay button inside selected wallet card - Desktop only */}
+              {isSelected && (
+                <div
+                  className={`${styles.modePay} ${styles["view-mobile-up"]}`}
+                >
+                  <button
+                    className={`${styles.commonBtn} ${styles.paymentBtn}`}
+                    onClick={() => {
+                      proceedToPay("WL", selectedPaymentPayload);
+                      if (disbaleCheckout?.message) {
+                        setOpenMoreWalletModal(false);
+                        acceptOrder();
+                      }
+                    }}
+                    disabled={isPaymentLoading}
+                  >
+                    {!isPaymentLoading ? (
+                      <>
+                        {t("resource.common.pay_caps")}{" "}
+                        {priceFormatCurrencySymbol(
+                          getCurrencySymbol,
+                          getTotalValue(),
+                        )}
+                      </>
+                    ) : (
+                      <span>{loader}</span>
+                    )}
+                  </button>
+                </div>
+              )}
+
             </div>
           );
 
@@ -2295,9 +2328,11 @@ function CheckoutPaymentContent({
               </Modal>
             </div>
 
-            {/* Centralized Payment Button - Only show when wallet is selected */}
+            {/* Centralized Payment Button - Mobile only */}
             {selectedWallet?.code && (
-              <div className={styles.walletPaymentButtonContainer}>
+              <div
+                className={`${styles.walletPaymentButtonContainer} ${styles["view-mobile"]}`}
+              >
                 <button
                   className={styles.paymentBtn}
                   onClick={() => {
@@ -3465,10 +3500,10 @@ function CheckoutPaymentContent({
               </div>
             </div>
 
-            {/* Only show card icons when Card payment option is selected */}
-            {opt.subMopIcons &&
+             {/* Only show card icons when Card or Wallet payment option is selected */}
+             {opt.subMopIcons &&
               selectedTab === opt.name &&
-              opt.name === "CARD" && (
+              (opt.name === "CARD" || opt.name === "WL") && (
                 <div className={styles.subMopIcons}>
                   {/* {opt.name === "UPI" && (
                 <>

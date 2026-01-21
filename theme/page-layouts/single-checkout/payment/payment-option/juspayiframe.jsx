@@ -303,7 +303,7 @@ const JuspayIframe = ({
           {/* <label className="block text-sm text-gray-600 mb-2">
             * Cardholder Name (Ex: J.Smith)
           </label> */}
-          <div className="name_on_card_div border border-gray-300 rounded px-4 py-3 bg-white focus-within:border-black transition-colors"></div>
+          <div className="name_on_card_div border border-gray-300 rounded px-4 py-3 bg-white transition-colors"></div>
           {errors.cardName.error && (
             <div className="text-red-500 text-sm mt-1">
               {errors.cardName.message}
@@ -316,13 +316,13 @@ const JuspayIframe = ({
             {/* <label className="block text-sm text-gray-600 mb-2">
               * Expiry (MM)
             </label> */}
-            <div className="card_exp_month_div w-full border border-gray-300 rounded px-4 py-3 bg-white focus-within:border-black transition-colors"></div>
+            <div className="card_exp_month_div w-full border border-gray-300 rounded px-4 py-3 bg-white transition-colors"></div>
           </div>
           <div className="w-full">
             {/* <label className="block text-sm text-gray-600 mb-2">
               * Expiry (YY)
             </label> */}
-            <div className="card_exp_year_div w-full border border-gray-300 rounded px-4 py-3 bg-white focus-within:border-black transition-colors"></div>
+            <div className="card_exp_year_div w-full border border-gray-300 rounded px-4 py-3 bg-white transition-colors"></div>
           </div>
         </div>
         {(errors.mm.error || errors.yy.error) && (
@@ -333,7 +333,7 @@ const JuspayIframe = ({
 
         <div className="mb-3" style={{ maxWidth: "150px" }}>
           {/* <label className="block text-sm text-gray-600 mb-2">* CVC/CVV</label> */}
-          <div className="security_code_div border border-gray-300 rounded px-4 py-3 bg-white focus-within:border-black transition-colors"></div>
+          <div className="security_code_div border border-gray-300 rounded px-4 py-3 bg-white transition-colors"></div>
           {errors.cvv.error && (
             <div className="text-red-500 text-sm mt-1">
               {errors.cvv.message}

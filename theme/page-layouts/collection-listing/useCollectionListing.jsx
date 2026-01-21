@@ -470,7 +470,7 @@ const useCollectionListing = ({ fpi, slug, props }) => {
 
   const handleWishlistToggle = (data) => {
     if (!isLoggedIn) {
-      openLogin();
+      openLogin({ redirect: true });
       return;
     }
     toggleWishlist(data);

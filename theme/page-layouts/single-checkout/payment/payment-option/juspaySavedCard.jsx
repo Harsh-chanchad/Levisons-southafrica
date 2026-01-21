@@ -150,7 +150,7 @@ const JuspaySavedCard = ({
           <button
             type="submit"
             id="saved_card_pay_btn"
-            className={styles.paymentBtn}
+            className={`${styles.paymentBtn} font-medium !bg-brand-color hover:opacity-90`}
             // className="bg-black font-bold text-white rounded text-sm w-full"
             style={{ padding: "14px 16px" }}
           >
