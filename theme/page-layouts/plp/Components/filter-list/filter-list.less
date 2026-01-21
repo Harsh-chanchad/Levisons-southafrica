@@ -42,17 +42,17 @@
       }
 
       &::-webkit-scrollbar-thumb {
-        background: #59595980;
+        background: @mrpStrikeColor80;
         opacity: 0.5;
         border-radius: 1px;
 
         &:hover {
-          background: #59595980;
+          background: @mrpStrikeColor80;
         }
       }
       // Firefox scrollbar
       scrollbar-width: thin;
-      scrollbar-color: #59595980 transparent;
+      scrollbar-color: @mrpStrikeColor80 transparent;
     }
     .filter__item {
       cursor: pointer;
@@ -61,20 +61,20 @@
       letter-spacing: 0%;
       font-weight: 400;
       font-style: Regular;
-      color: #222222;
+      color: @levisonsDark;
 
       &:hover .checkbox-icon:not(.selected) {
-        stroke: #222222;
+        stroke: @levisonsDark;
       }
       .checkbox-icon {
         width: 20px;
         height: 20px;
         flex-shrink: 0;
         margin-inline-end: 8px;
-        stroke: #222222;
+        stroke: @levisonsDark;
         &.selected {
-          fill: #ffffff;
-          stroke: #222222;
+          fill: @White;
+          stroke: @levisonsDark;
         }
       }
       &--color {
@@ -91,7 +91,7 @@
         overflow: hidden;
       }
       &--count {
-        color: #595959;
+        color: @mrpStrikeColor;
         padding: 0 10px 0 0;
       }
     }
@@ -225,7 +225,7 @@
             margin-inline-end: 4px;
           }
           &--count {
-            color: #595959;
+            color: @mrpStrikeColor;
           }
         }
       }

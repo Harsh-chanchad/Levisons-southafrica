@@ -26,7 +26,7 @@
   }
 
   .btnNavGallery {
-    background-color: #e9e9e9;
+    background-color: @color-bg-gray-lighter;
     cursor: pointer;
     display: flex;
     width: 24px;
@@ -34,7 +34,7 @@
     justify-content: center;
     align-items: center;
     border-radius: 50%;
-    border: 1px solid #e9e9e9;
+    border: 1px solid @color-bg-gray-lighter;
     transition: all 0.3s ease-in-out;
     position: absolute;
     left: 50%;
@@ -45,7 +45,7 @@
     opacity: 1;
 
     &:hover:not(:disabled) {
-      background-color: #e9e9e9;
+      background-color: @color-bg-gray-lighter;
     }
 
     &:active:not(:disabled) {
@@ -53,8 +53,8 @@
     }
 
     &:disabled {
-      background-color: rgb(246, 246, 247);
-      border-color: rgb(246, 246, 247);
+      background-color: @color-bg-white-alt;
+      border-color: @color-bg-white-alt;
       cursor: not-allowed;
       pointer-events: none;
       opacity: 1;
@@ -129,13 +129,13 @@
       cursor: pointer;
       position: relative;
       flex-shrink: 0;
-      border: 1px solid #cecece;
+      border: 1px solid @color-border-gray-alt;
       transition:
         border-color 0.2s ease,
         transform 0.2s ease;
 
       &.active {
-        border: 1px solid #1d1d1d;
+        border: 1px solid @color-text-dark-alt;
         // box-shadow: 0 0 0 1px @ButtonPrimary;
       }
 
@@ -159,7 +159,7 @@
       left: 50%;
       transform: translate(-50%, -50%);
       color: white;
-      background-color: rgba(0, 0, 0, 0.5);
+      background-color: @color-shadow-overlay-medium;
       border-radius: 50%;
       padding: 8px;
       pointer-events: none;
@@ -210,7 +210,7 @@
       height: 100%;
 
       path {
-        fill: rgb(0, 0, 0);
+        fill: @Black;
       }
     }
   }
@@ -221,7 +221,7 @@
 
   .btnNavGallery:disabled .navArrowIcon {
     /deep/ svg path {
-      fill: #f6f6f7;
+      fill: @color-bg-gray-very-light;
     }
   }
 }

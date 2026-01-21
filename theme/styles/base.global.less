@@ -47,7 +47,7 @@ html {
 
   // Custom scrollbar styling for html element - override global scrollbar hiding
   scrollbar-width: thin !important; // Firefox
-  scrollbar-color: #2a2a2a !important; // thumb track (Firefox)
+  scrollbar-color: @color-scrollbar-thumb !important; // thumb track (Firefox)
   -ms-overflow-style: scrollbar !important; // Internet Explorer 10+
 
   &::-webkit-scrollbar {
@@ -57,17 +57,17 @@ html {
   }
 
   &::-webkit-scrollbar-track {
-    background: #4242420d !important; // Dark grey/black track
+    background: @color-scrollbar-track !important; // Dark grey/black track
     border-radius: 3px !important; // Rounded track for both desktop and mobile
   }
 
   &::-webkit-scrollbar-thumb {
-    background: #4242420d !important; // Slightly lighter dark grey thumb
+    background: @color-scrollbar-track !important; // Slightly lighter dark grey thumb
     border-radius: 3px !important; // Rounded corners for both desktop and mobile
   }
 
   &::-webkit-scrollbar-thumb:hover {
-    background: #4242420d !important; // Slightly lighter on hover
+    background: @color-scrollbar-track !important; // Slightly lighter on hover
     border-radius: 3px !important; // Maintain border-radius on hover
   }
 
@@ -91,7 +91,7 @@ body {
   width: 100%;
   top: 0;
   z-index: @header;
-  border-bottom: 2px solid #f7f5f4;
+  border-bottom: 2px solid @color-bg-surface-warm;
   max-width: var(--page-max-width);
   margin: 0 auto;
 }
@@ -104,7 +104,7 @@ body {
   margin: 0 auto;
 
   &:has(.checkoutMainContainer) {
-    background-color: #f7f7f7 !important;
+    background-color: @color-bg-surface-light !important;
     margin-top: 0 !important;
     padding-top: 20px !important;
   }
@@ -331,7 +331,7 @@ h5,
   &:active,
   &:focus-visible,
   &:focusvisible {
-    box-shadow: 0px 0px 0px 2px rgba(0, 0, 0, 0.25);
+    box-shadow: 0px 0px 0px 2px @color-shadow-focus;
     border: 1px solid @ButtonPrimary;
   }
 }
@@ -356,7 +356,7 @@ h5,
 
   &:active,
   &:focus-visible {
-    box-shadow: 0px 0px 0px 2px rgba(0, 0, 0, 0.25);
+    box-shadow: 0px 0px 0px 2px @color-shadow-focus;
     border: 1px solid @ButtonSecondary;
   }
 }
@@ -577,7 +577,7 @@ img::selection {
       font-size: 0;
       padding: 0;
       transition: all 300ms ease-in-out;
-      box-shadow: 0 0.25em 0.5em 0 rgba(0, 0, 0, 0.1);
+      box-shadow: 0 0.25em 0.5em 0 @color-shadow-medium;
       &:hover,
       &:focus {
         border: none;
@@ -630,13 +630,13 @@ img::selection {
 }
 
 .react-international-phone-country-selector-dropdown {
-  background-color: var(--pageBackground, #f8f8f8) !important;
-  border: 1px solid var(--dividerStokes, #d4d1d1) !important;
+  background-color: var(--pageBackground, @color-bg-surface-gray) !important;
+  border: 1px solid var(--dividerStokes, @DividerStokes) !important;
   border-radius: var(--buttonRadius, 0) !important;
   width: 350px !important;
   box-shadow:
-    rgba(230, 230, 230, 0.2) 0px 4px 8px 0px,
-    rgba(230, 230, 230, 0.19) 0px 6px 20px 0px !important;
+    @color-shadow-dropdown 0px 4px 8px 0px,
+    @color-shadow-dropdown-dark 0px 6px 20px 0px !important;
 
   @media @mobile {
     width: 345px !important;

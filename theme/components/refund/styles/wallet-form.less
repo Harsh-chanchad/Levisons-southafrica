@@ -21,7 +21,7 @@
       box-shadow: none !important;
       height: 40px;
       /deep/ .dropdown {
-        border: 1px solid #dcdcdc;
+        border: 1px solid @color-border-lighter;
         width: 100px;
         border-radius: @BorderRadius;
         .dropdown-arrow {
@@ -32,7 +32,7 @@
         color: @Mako;
         font-weight: 300;
         border-radius: @BorderRadius;
-        border: 1px solid #dcdcdc;
+        border: 1px solid @color-border-lighter;
         margin-inline-start: 10px;
         .fontSize(@font-xs);
         &:focus {
@@ -50,11 +50,11 @@
     }
     .formInput {
       .paymentInput {
-        border-bottom: 1px solid #dcdcdc;
+        border-bottom: 1px solid @color-border-lighter;
         font-weight: 300;
         font-size: 14px;
-        color: #41434c;
-        border: 1px solid #d7d7d7;
+        color: @color-text-mako;
+        border: 1px solid @color-bg-gray-border-alt;
         border-radius: @BorderRadius;
         width: 348px;
         animation: fadeIn 0.5s ease;

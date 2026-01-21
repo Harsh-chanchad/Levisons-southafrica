@@ -511,9 +511,9 @@
 
     .sizeButton {
       position: relative;
-      border: 1px solid rgba(66, 66, 66, 0.2);
+      border: 1px solid @color-overlay-text;
       border-radius: 3px;
-      background-color: #ffffff;
+      background-color: @White;
       padding: 0;
       margin: 0;
       cursor: pointer;
@@ -535,7 +535,7 @@
         letter-spacing: 0%;
         display: flex;
         align-items: center;
-        color: #1f1919;
+        color: @color-text-dark-brown;
         padding: 14px 16px 14px 21px;
         @media (min-width: 769px) {
           font-size: 14.5px;
@@ -550,7 +550,7 @@
         right: 16px;
         top: 50%;
         transform: translateY(-50%);
-        background: #ffffff;
+        background: @White;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -567,7 +567,7 @@
           path,
           line,
           polyline {
-            stroke: #1f1919;
+            stroke: @color-text-dark-brown;
             stroke-width: 1.69167px;
           }
         }
@@ -594,14 +594,14 @@
     }
     .sizeDropdown {
       position: absolute;
-      background-color: #ffffff;
+      background-color: @White;
       top: calc(100% + 4px);
       min-width: 100%;
       white-space: nowrap;
-      border: 1px solid #d4d1d1;
+      border: 1px solid @DividerStokes;
       box-shadow:
-        0px 4px 4px rgba(0, 0, 0, 0.15),
-        0px 12px 16px rgba(0, 0, 0, 0.16);
+        0px 4px 4px @color-shadow-dark,
+        0px 12px 16px @color-shadow-darker;
       border-radius: min(@ButtonRadius, 8px);
       padding: 0.5rem;
       z-index: 1;
@@ -623,8 +623,8 @@
       }
 
       .selected_size {
-        background-color: #222222;
-        color: #ffffff;
+        background-color: @levisonsDark;
+        color: @White;
       }
 
       .disabled_size {
@@ -635,12 +635,12 @@
 
       .selectable_size {
         cursor: pointer;
-        color: #1f1919;
+        color: @color-text-dark-brown;
         background-color: transparent;
 
         &:hover {
-          background-color: #222222;
-          color: #ffffff;
+          background-color: @levisonsDark;
+          color: @White;
         }
       }
     }
@@ -671,8 +671,8 @@
       letter-spacing: 1.08px;
       text-align: center;
       text-transform: uppercase;
-      color: #b0974a;
-      border: 1px solid #b0974a;
+      color: @BrandColor;
+      border: 1px solid @BrandColor;
       display: flex;
       justify-content: center;
       align-items: center;
@@ -748,8 +748,8 @@
   justify-content: center;
   align-items: center;
   border: 0.8px solid transparent;
-  background-color: #b0974a !important;
-  color: #ffffff;
+  background-color: @BrandColor !important;
+  color: @White;
   border-radius: 0 !important;
   padding: 18px 0;
   font-family: @FontFamily;
@@ -1097,11 +1097,11 @@
     }
   }
   .sizeguide {
-    border-bottom: 1px solid #424242;
+    border-bottom: 1px solid @levisonsLightBlack;
   }
 
   .selectedSize {
-    border-left: 1px solid #42424233;
+    border-left: 1px solid @color-bg-scrollbar-hover;
     padding-left: 5px;
   }
 
@@ -1121,8 +1121,8 @@
     text-overflow: ellipsis;
     overflow: visible;
     position: relative;
-    background-color: #ffffff;
-    border: 1px solid #e0e0e0;
+    background-color: @White;
+    border: 1px solid @color-bg-surface-active;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1146,26 +1146,26 @@
     }
 
     &--selected {
-      background-color: #222222 !important;
-      color: #ffffff;
+      background-color: @levisonsDark !important;
+      color: @White;
       border-color: transparent;
       &:hover {
-        background-color: #222222 !important;
-        color: #ffffff;
+        background-color: @levisonsDark !important;
+        color: @White;
       }
     }
 
     &--selectable {
       cursor: pointer;
       &:hover {
-        background-color: #4242420d;
+        background-color: @color-scrollbar-track;
       }
     }
 
     &--disable {
       cursor: default;
-      color: #424242;
-      border: 1px solid #e0e0e0;
+      color: @levisonsLightBlack;
+      border: 1px solid @color-bg-surface-active;
 
       &::before {
         background: @SizeColor;
@@ -1224,8 +1224,8 @@
 // Product Description Block
 .productDescriptionBlock {
   box-sizing: border-box;
-  border-top: 1px solid rgba(66, 66, 66, 0.2);
-  border-bottom: 1px solid rgba(66, 66, 66, 0.2);
+  border-top: 1px solid @color-overlay-text;
+  border-bottom: 1px solid @color-overlay-text;
   transition: all 0.3s ease;
   overflow: hidden;
   margin-top: 40px;
@@ -1264,7 +1264,7 @@
   line-height: 20px;
   letter-spacing: 1.17px;
   text-transform: uppercase;
-  color: #424242;
+  color: @levisonsLightBlack;
 }
 
 .arrowDownIcon {
@@ -1295,7 +1295,7 @@
   font-weight: 400;
   font-size: 13px;
   line-height: 19.5px;
-  color: #424242;
+  color: @levisonsLightBlack;
 
   &.productDescriptionTextTruncated {
     display: -webkit-box;
@@ -1333,7 +1333,7 @@
   line-height: 22px;
   text-align: center;
   text-decoration-line: underline;
-  color: #424242;
+  color: @levisonsLightBlack;
   background: transparent;
   border: none;
   padding: 0;

@@ -9,7 +9,7 @@
 }
 
 .accordionItem {
-  border-top: 1px solid #e0e0e0;
+  border-top: 1px solid @color-bg-surface-active;
   padding-top: 16px;
   cursor: pointer;
 
@@ -26,7 +26,7 @@
       width: 100%;
 
       .accordionTitle {
-        color: var(--Text-Heading, #1f1f1f);
+        color: var(--Text-Heading, @color-text-dark);
         font-size: 14px;
         font-style: normal;
         font-weight: 600;
@@ -83,7 +83,7 @@
     height: 92px;
     border-radius: 4px;
     background: lightgray 50% / cover no-repeat;
-    box-shadow: 0px 4px 16px 0px rgba(0, 0, 0, 0.16);
+    box-shadow: 0px 4px 16px 0px @color-shadow-darker;
     pointer-events: none;
   }
 }
@@ -108,7 +108,7 @@
 }
 
 .accordionContentValue {
-  color: var(--Text-Heading, #1f1f1f);
+  color: var(--Text-Heading, @color-text-dark);
   font-family: Inter;
   font-size: 12px;
   font-style: normal;

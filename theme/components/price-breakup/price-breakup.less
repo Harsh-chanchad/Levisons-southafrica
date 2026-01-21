@@ -2,7 +2,7 @@
 
 .priceSummaryContainer {
 //   border: 1px solid @DividerStokes;
-  // background-color: #f7f7f7;
+  // background-color: @color-bg-surface-light;
   line-height: 140%;
   // padding: 24px 12px;
   display: flex;
@@ -18,7 +18,7 @@
     align-items: center;
     font-size: 12px;
     font-weight: 500;
-    color: #222222;
+    color: @levisonsDark;
     padding: 0;
     margin-bottom: 14px;
     font-family: 'Poppins', sans-serif;
@@ -35,7 +35,7 @@
         font-weight: 700;
         margin-bottom: 0;
         font-family: 'Poppins', sans-serif;
-        color: #222222;
+        color: @levisonsDark;
     }
   }
 
@@ -53,9 +53,9 @@
     }
   }
   .priceSummaryItemTotal {
-    color: #222222;
-    border-top: 1px dashed #949494;
-    border-bottom: 1px dashed #949494;
+    color: @levisonsDark;
+    border-top: 1px dashed @color-border-dashed;
+    border-bottom: 1px dashed @color-border-dashed;
     margin-top: 4px;
     padding: 16px 0;
     font-size: 16px;
@@ -68,7 +68,7 @@
     }
   }
   .internationalTaxLabel {
-    color: #595959;
+    color: @mrpStrikeColor;
     font-size: 14px;
     font-weight: 400;
     line-height: 140%;
@@ -153,7 +153,7 @@
     line-height: 19.6px !important;
     letter-spacing: 0.2px !important;
     font-weight: 400 !important;
-    color: #424242 !important;
+    color: @levisonsLightBlack !important;
     text-transform: none !important;
   }
   
@@ -167,7 +167,7 @@
     font-weight: 700 !important;
     line-height: 1.2 !important;
     letter-spacing: 0.2px !important;
-    color: #222222 !important;
+    color: @levisonsDark !important;
   }
 
   :global(.small-1) {
@@ -176,7 +176,7 @@
     line-height: 16.8px !important;
     letter-spacing: 0.2px !important;
     font-weight: 400 !important;
-    color: #424242 !important;
+    color: @levisonsLightBlack !important;
   }
 
   :global(.product-heading-text) {
@@ -184,6 +184,6 @@
     font-size: 16px !important;
     font-weight: 700 !important;
     line-height: 19.2px !important;
-    color: #222222 !important;
+    color: @levisonsDark !important;
   }
 }

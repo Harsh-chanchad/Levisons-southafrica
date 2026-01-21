@@ -113,7 +113,7 @@
     position: fixed;
     width: 100px;
     height: 100px;
-    background-color: rgba(0, 0, 0, 0.5);
+    background-color: @color-shadow-overlay-medium;
     cursor: pointer;
     pointer-events: none;
     display: none;
@@ -156,7 +156,7 @@
         width: 100%;
         border-radius: @ImageRadius;
         overflow: hidden;
-        // box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        // box-shadow: 0 2px 8px @color-shadow-medium;
         transition:
           transform 0.2s ease-in-out,
           box-shadow 0.2s ease-in-out;
@@ -164,7 +164,7 @@
 
         &:hover {
           transform: translateY(-2px);
-          // box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+          // box-shadow: 0 4px 16px @color-shadow-dark;
         }
 
         .imageItem {
@@ -243,7 +243,7 @@
 
             &.activeThumbnail {
               border-color: @ButtonPrimary;
-              box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+              box-shadow: 0 2px 8px @color-shadow-dark;
             }
 
             .thumbnailImage {
@@ -317,7 +317,7 @@
             width: 100%;
             border-radius: @ImageRadius;
             overflow: hidden;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            box-shadow: 0 2px 8px @color-shadow-medium;
             transition:
               transform 0.2s ease-in-out,
               box-shadow 0.2s ease-in-out;
@@ -327,7 +327,7 @@
 
             &:hover {
               transform: translateY(-2px);
-              box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+              box-shadow: 0 4px 16px @color-shadow-dark;
             }
 
             .imageItem {

@@ -91,7 +91,155 @@
 @animatioColor: rgba(66, 66, 66, 0.5);
 @SizeColor: #7b7b7b;
 @mrpStrikeColor: #595959;
+@mrpStrikeColor80: rgba(89, 89, 89, 0.502);
 @markedPriceColor: #595959;
 @effectivePriceColor: #424242;
 @SaleDiscountTextColor: #ff3500;
 @FontColorLight: #7a7a7a;
+
+// Text Colors - Semantic
+@color-text-dark: #1f1f1f;
+@color-text-medium: #4d4d4e;
+@color-text-light-gray: #9e9e9e;
+@color-text-near-black: #000001;
+@color-text-dark-brown: #1f1919;
+
+// Background Colors - Semantic
+@color-bg-surface-light: #f7f7f7;
+@color-bg-surface-neutral: #fafafa;
+@color-bg-surface-warm: #f7f5f4;
+@color-bg-surface-gray: #f8f8f8;
+@color-bg-surface-lighter: #f3f3f3;
+@color-bg-surface-hover: #f5f5f5;
+@color-bg-surface-active: #e0e0e0;
+@color-bg-success-light: #edfaf4;
+@color-bg-success-lighter: #e9fbe4;
+@color-bg-error-light: #fbeaea;
+@color-bg-info-light: #eefefa;
+@color-bg-scrollbar: #4242420d;
+@color-bg-scrollbar-hover: #42424233;
+@color-bg-disabled: #b0b0b0;
+@color-bg-disabled-light: #B8B8B8;
+@color-bg-disabled-lighter: #D8D8D8;
+@color-bg-overlay-dark: rgba(66, 66, 66, 0.3);
+@color-bg-overlay-medium: rgba(66, 66, 66, 0.5);
+@color-bg-overlay-heavy: rgba(66, 66, 66, 0.8);
+@color-bg-white-overlay-light: rgba(255, 255, 255, 0.5);
+@color-bg-white-overlay-medium: rgba(255, 255, 255, 0.8);
+@color-bg-white-overlay-heavy: rgba(255, 255, 255, 0.95);
+@color-bg-white-overlay-full: rgba(255, 255, 255, 1);
+@color-overlay-white-light: rgba(255, 255, 255, 0.7);
+@color-overlay-white-medium: rgba(255, 255, 255, 0.4);
+
+// Border Colors - Semantic
+@color-border-default: #e5e5e5;
+@color-border-light: #d1d1d1;
+@color-border-medium: #e2e2e2;
+@color-border-lighter: #dcdcdc;
+@color-border-gray: #ccc;
+@color-border-dark: #333;
+@color-border-header: #f7f5f4;
+@color-border-medium-gray: #666;
+@color-border-light-gray: #c7c7c7;
+@color-border-overlay: #0000001a;
+@Black1a: #0000001a;
+@Black26: #00000026;
+@Black0A: #0000000a;
+@Black14: #00000014;
+@Black66: #00000066;
+@White26: #ffffff26;
+@Whitee5: #ffffffe5;
+@DustyGray2: #979797;
+@Required: @ErrorText;
+@Error: @ErrorText;
+@color-border-success: #169256;
+@color-border-brand: #B09A49;
+
+// State Colors - Semantic
+@color-state-success: #27ae60;
+@color-state-success-dark: #169256;
+@color-state-success-bg: #edfaf4;
+@color-state-error: #FF0000;
+@color-state-error-dark: #d93131;
+@color-state-error-bg: #fbeaea;
+@color-state-warning: #8B0000;
+@color-state-warning-hover: #6B0000;
+@color-state-info: #007aff;
+@color-state-info-facebook: #1877f2;
+@color-spinner-primary: #3498db;
+
+// Shadow Colors - Semantic
+@color-shadow-light: rgba(0, 0, 0, 0.03);
+@color-shadow-default: rgba(0, 0, 0, 0.08);
+@color-shadow-medium: rgba(0, 0, 0, 0.1);
+@color-shadow-dark: rgba(0, 0, 0, 0.15);
+@color-shadow-darker: rgba(0, 0, 0, 0.16);
+@color-shadow-darkest: rgba(0, 0, 0, 0.25);
+@color-shadow-overlay: rgba(0, 0, 0, 0.3);
+@color-shadow-focus: rgba(0, 0, 0, 0.25);
+@color-shadow-dropdown: rgba(230, 230, 230, 0.2);
+@color-shadow-dropdown-dark: rgba(230, 230, 230, 0.19);
+@color-shadow-button-primary: rgba(78, 63, 9, 0.08);
+@color-shadow-overlay-heavy: rgba(0, 0, 0, 0.4);
+@color-shadow-overlay-light: rgba(0, 0, 0, 0.05);
+@color-shadow-overlay-medium: rgba(0, 0, 0, 0.1);
+@color-shadow-overlay-border: rgba(0, 0, 0, 0.1);
+@color-shadow-overlay-text: rgba(66, 66, 66, 0.2);
+@color-shadow-overlay-dark: rgba(20, 19, 14, 0.6);
+@color-overlay-text: rgba(66, 66, 66, 0.2);
+@color-overlay-black-light: rgba(0, 0, 0, 0.1);
+
+// Scrollbar Colors
+@color-scrollbar-thumb: #2a2a2a;
+@color-scrollbar-track: #4242420d;
+@color-scrollbar-gray: #D8D8D8;
+
+// Footer Colors with Opacity
+@color-footer-text-primary: #ffffff;
+@color-footer-text-secondary: #ffffffe5;
+@color-footer-text-tertiary: #060606e5;
+@color-footer-text-quaternary: #060606e6;
+@color-footer-border: #ffffff26;
+
+// Header Colors
+@color-header-announcement-bg: #f7f5f4;
+@color-header-announcement-text: #424242;
+
+// Brand Colors
+@color-brand-gold: #B09A49;
+@color-brand-gold-overlay: rgba(176, 151, 74, 0.1);
+
+// Button States
+@color-button-disabled: #CCCCCC;
+@color-button-disabled-gray: #999999;
+@color-error-red: #d32f2f;
+@color-error-red-alt: #ef4444;
+@color-bg-info-alt: #dde7e8;
+@color-text-button-disabled: #b8b29d;
+@color-bg-gray-light: #e6e6e6;
+@color-bg-gray-medium: #919191;
+@color-bg-gray-border: #ebebeb;
+@color-bg-gray-border-alt: #d7d7d7;
+@color-text-mako: #41434c;
+@color-text-gray-medium: #898a93;
+@color-text-dark-alt: #1d1d1d;
+@color-sale-red: #ff3300;
+@color-bg-white-alt: rgb(246, 246, 247);
+@color-bg-gray-lighter: #e9e9e9;
+@color-bg-warm-light: #edece9;
+@color-border-gray-alt: #cecece;
+@color-border-gray-light: #d1d5db;
+@color-state-success-alt: #057550;
+@color-text-gray-light: #9ca3af;
+@color-bg-gray-very-light: #f6f6f7;
+@color-bg-gray-medium-dark: #6b6b6b;
+@color-state-error-dark-alt: #8A0303;
+@color-bg-gray-pale: #e8e9eb;
+@color-bg-warm-pale: #efe7d6;
+@color-bg-gray-very-pale: #f2f2f2;
+@color-border-dashed: #949494;
+@color-border-dark-opacity: #22222233;
+
+// Other Semantic Colors
+@color-text-opacity-medium: #42424280;
+@color-bg-opacity-medium: #59595980;

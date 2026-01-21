@@ -111,7 +111,7 @@
       }
 
       .filterTagsContainer {
-        border-bottom: 1px solid #ebebeb;
+        border-bottom: 1px solid @color-bg-gray-border;
         margin-bottom: 20px;
       }
 
@@ -325,8 +325,8 @@
     padding: 8px;
     color: @ThemeAccentD2;
     box-shadow:
-      0px 8px 8px -4px rgba(0, 0, 0, 0.6),
-      0px 4px 6px -4px rgba(0, 0, 0, 0.12);
+      0px 8px 8px -4px @color-shadow-overlay,
+      0px 4px 6px -4px @color-shadow-overlay-border;
     background-color: @DialogBackground;
     border-radius: 24px;
     transition: top 0.25s ease-in-out;
@@ -411,7 +411,7 @@
     display: none;
   }
   @media (max-width: 1024px) {
-    border-bottom: 1px solid #ebebeb;
+    border-bottom: 1px solid @color-bg-gray-border;
   }
   .headerLeft {
     display: flex;
@@ -440,11 +440,11 @@
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  border-top: 1px solid #ebebeb;
+  border-top: 1px solid @color-bg-gray-border;
 
   @media (max-width: 1024px) {
-    border-bottom: 1px solid #ebebeb;
-    border-top: 1px solid #ebebeb;
+    border-bottom: 1px solid @color-bg-gray-border;
+    border-top: 1px solid @color-bg-gray-border;
   }
 
   .headerLeft {
@@ -470,7 +470,7 @@
   }
   .sortWrapper {
     @media (max-width: 1023px) {
-      border-right: 1px solid #e0e0e0;
+      border-right: 1px solid @color-bg-surface-active;
       max-width: 50%;
       width: 100%;
     }
@@ -493,7 +493,7 @@
 
   // Active state - change border color
   &.active {
-    border-color: #222222;
+    border-color: @levisonsDark;
   }
 
   &.tablet {
