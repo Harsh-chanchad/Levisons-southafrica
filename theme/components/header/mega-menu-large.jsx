@@ -30,15 +30,50 @@ function MegaMenuLarge({
               />
             )} */}
           </div>
-          <Megamenu navigation={menu} staticHeight={staticHeight} />
+          {menu?.tags?.includes("Brand Model") || menu.display === "Brands" ? (
+            <BrandsMegamenu navigation={menu} staticHeight={staticHeight} />
+          ) : (
+            <Megamenu navigation={menu} staticHeight={staticHeight} />
+          )}
         </div>
       ))}
     </div>
   );
 }
 
-const Megamenu = ({ navigation, staticHeight }) => {
+const BrandsMegamenu = ({ navigation, staticHeight }) => {
+  const fpi = useFPI();
+  const { themeHeaderHeight = 0 } = useGlobalStore(fpi.getters.CUSTOM_VALUE);
 
+  if (!navigation?.sub_navigation?.length) {
+    return null;
+  }
+
+  const dynamicStyles = {
+    "--theme-header-height": `${themeHeaderHeight || staticHeight}px`,
+  };
+
+  return (
+    <div className={styles.brandsMegamenuWrapper} style={dynamicStyles}>
+      <div className={styles.brandsMegamenuContent}>
+        <ul className={styles.brandsList}>
+          {navigation.sub_navigation.map((brand, index) => (
+            <li key={index} className={styles.brandItem}>
+              <FDKLink
+                action={brand?.action}
+                className={styles.brandLink}
+              >
+                {brand.display.toUpperCase()}
+              </FDKLink>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+};
+
+const Megamenu = ({ navigation, staticHeight }) => {
 
   const fpi = useFPI();
   const { themeHeaderHeight = 0 } = useGlobalStore(fpi.getters.CUSTOM_VALUE);
