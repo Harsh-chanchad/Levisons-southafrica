@@ -51,6 +51,7 @@ function Navigation({
   const [isMobileViewport, setIsMobileViewport] = useState(false);
   const [selectedL1Nav, setSelectedL1Nav] = useState(null);
 
+  console.log("navigationList", navigationList);
   const handleMouseEnter = (index) => {
     setActiveItem(index);
   };
