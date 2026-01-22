@@ -20,7 +20,7 @@ export function Component({ props = {}, blocks = [], globalConfig = {} }) {
     <div className="margin0auto basePageContainer">
       {shouldShowShimmer ? (
         <PLPShimmer
-          gridDesktop={props?.grid_desktop?.value || 4}
+          gridDesktop={props?.grid_desktop?.value || 3}
           gridTablet={props?.grid_tablet?.value || 3}
           gridMobile={props?.grid_mob?.value || 2}
           showFilters={true}

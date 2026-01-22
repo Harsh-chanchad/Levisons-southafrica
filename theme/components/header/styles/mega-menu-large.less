@@ -231,6 +231,12 @@
       visibility: visible;
       opacity: 1;
     }
+
+    .brandsMegamenuWrapper {
+      display: block;
+      visibility: visible;
+      opacity: 1;
+    }
   }
 }
 
@@ -240,4 +246,54 @@
   cursor: pointer;
   fill: @HeaderIcon;
   min-width: 24px;
+}
+
+// Brands Menu Styles
+.brandsMegamenuWrapper {
+  position: absolute;
+  top: 100%;
+  inset-inline-start: -35px;
+  padding-top: 4px;
+  display: none;
+  visibility: hidden;
+  opacity: 0;
+  z-index: 1000;
+}
+
+.brandsMegamenuContent {
+  background-color: @White;
+  padding: 6px 32px 18px 32px;
+  min-width: 257.016px;
+  max-width: 320px;
+}
+
+.brandsList {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.brandItem {
+  margin: 0;
+  padding: 0;
+}
+
+.brandLink {
+  display: block;
+  font-family: Poppins, sans-serif;
+  font-weight: 400;
+  font-size: 11.5px;
+  line-height: 17.25px;
+  letter-spacing: 1.035px;
+  text-transform: uppercase;
+  color: @Black;
+  text-decoration: none;
+  transition: opacity 0.2s ease;
+
+  &:hover {
+    opacity: 0.5;
+  }
 }

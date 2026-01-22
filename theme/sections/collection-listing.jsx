@@ -26,9 +26,9 @@ export function Component({ props = {}, blocks = [], globalConfig = {} }) {
   if (listingProps?.isPageLoading && isRunningOnClient()) {
     return (
       <PLPShimmer
-        gridDesktop={props?.grid_desktop?.value || 4}
+        gridDesktop={props?.grid_desktop?.value || 3}
         gridTablet={props?.grid_tablet?.value || 3}
-        gridMobile={props?.grid_mob?.value || 1}
+        gridMobile={props?.grid_mob?.value || 2}
         showFilters={true}
         showSortBy={true}
         showPagination={props?.loading_options?.value === "pagination"}
@@ -166,8 +166,12 @@ export const settings = {
           value: "2",
           text: "t:resource.common.two_cards",
         },
+        {
+          value: "3",
+          text: "t:resource.common.three_cards",
+        },
       ],
-      default: "4",
+      default: "3",
       label: "t:resource.common.default_grid_layout_desktop",
     },
     {
@@ -199,7 +203,7 @@ export const settings = {
           text: "t:resource.common.one_card",
         },
       ],
-      default: "1",
+      default: "2",
       label: "t:resource.common.default_grid_layout_mobile",
     },
     {
