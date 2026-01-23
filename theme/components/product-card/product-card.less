@@ -195,8 +195,18 @@
       flex-direction: column;
       gap: 4px;
       min-height: 71px;
+      width: 100%;
+      max-width: 100%;
       @media (min-width: 769px) {
         min-height: 76px;
+      }
+
+      :global(a) {
+        width: 100%;
+        max-width: 100%;
+        display: block;
+        word-break: break-word;
+        overflow-wrap: break-word;
       }
 
       .productBrand {
@@ -219,9 +229,10 @@
         font-size: 14.5px;
         line-height: 21.75px;
         letter-spacing: 0%;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
+        word-break: break-word;
+        overflow-wrap: break-word;
+        width: 100%;
+        max-width: 100%;
         @media (max-width: 1024px) {
           font-family: Poppins;
           font-weight: 400;
