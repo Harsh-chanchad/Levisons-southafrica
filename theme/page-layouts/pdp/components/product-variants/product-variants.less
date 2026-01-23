@@ -32,6 +32,75 @@
   &::-webkit-scrollbar {
     display: none;
   }
+
+  .colorVariants {
+    .flex-align-center();
+    gap: 12px;
+
+    .colorDot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      display: block;
+      cursor: pointer;
+      text-decoration: none;
+      flex-shrink: 0;
+      position: relative;
+      border: none;
+      background-color: var(--color, @color-border-gray);
+
+      &:hover {
+        z-index: 10;
+      }
+
+      // White color variant - add grey background/border for visibility
+      &.whiteColor {
+        border: 1px solid @color-border-light-gray;
+        background-color: @color-bg-surface-hover;
+
+        &.currentColor {
+          border: 1px solid @TextHeading; // Black outer ring
+          background-color: transparent;
+
+          &::before {
+            background-color: @color-bg-surface-hover; // Grey background for white color
+            border: 1px solid @color-border-light-gray; // Grey border for visibility
+          }
+        }
+      }
+
+      // Only current color gets black outer ring with inner color
+      &.currentColor {
+        border: 1px solid @TextHeading; // Black outer ring
+        background-color: transparent;
+        width: 22px;
+        height: 22px;
+
+        // Inner color circle with spacing for current color only
+        &::before {
+          content: "";
+          position: absolute;
+          top: 2px;
+          left: 2px;
+          right: 2px;
+          bottom: 2px;
+          border-radius: 50%;
+          background-color: var(--color, @color-border-gray);
+          z-index: 1;
+        }
+      }
+    }
+
+    .moreColors {
+      color: @TextBody;
+      font-size: 12px;
+      font-weight: 400;
+      line-height: 14px;
+      letter-spacing: -0.24px;
+      white-space: nowrap;
+    }
+  }
+
   .variantItemImage,
   .variantItemColor .color {
     width: 48px;
