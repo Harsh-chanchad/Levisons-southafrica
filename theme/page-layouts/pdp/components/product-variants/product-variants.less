@@ -38,8 +38,8 @@
     gap: 12px;
 
     .colorDot {
-      width: 16px;
-      height: 16px;
+      width: 34px;
+      height: 34px;
       border-radius: 50%;
       display: block;
       cursor: pointer;
@@ -69,23 +69,24 @@
         }
       }
 
-      // Only current color gets black outer ring with inner color
+      // Only current color gets outer circle with inner circle, both with same color
       &.currentColor {
-        border: 1px solid @TextHeading; // Black outer ring
-        background-color: transparent;
-        width: 22px;
-        height: 22px;
+        background-color: var(--color, @color-border-gray);
+        width: 34px;
+        height: 34px;
 
-        // Inner color circle with spacing for current color only
+        // Inner color circle (28x28 including border) with same color
         &::before {
           content: "";
           position: absolute;
-          top: 2px;
-          left: 2px;
-          right: 2px;
-          bottom: 2px;
+          top: 3px;
+          left: 3px;
+          width: 28px;
+          height: 28px;
           border-radius: 50%;
           background-color: var(--color, @color-border-gray);
+          border: 2px solid @White;
+          box-sizing: border-box;
           z-index: 1;
         }
       }

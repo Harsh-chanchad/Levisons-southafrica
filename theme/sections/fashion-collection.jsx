@@ -91,10 +91,6 @@ export function Component({ props, globalConfig }) {
 
     const collectionValue = props?.collection?.value ?? "";
     const maxCountValue = Number(props?.max_count?.value ?? 4);
-
-    const [isLoading, setIsLoading] = useState(!!collectionValue);
-    const [currentSlideMobile, setCurrentSlideMobile] = useState(0);
-    const [isDragging, setIsDragging] = useState(false);
     const sliderRefMobile = useRef(null);
     const { isRTL } = useLocaleDirection();
     const customValues = useGlobalStore(fpi?.getters?.CUSTOM_VALUE);
@@ -103,6 +99,15 @@ export function Component({ props, globalConfig }) {
     const getGallery =
         customValues?.[`fashionCollectionData-${collectionValue}`]?.data
             ?.collection?.products?.items ?? [];
+
+    // Initialize isLoading: false if data exists (from SSR), true if collection exists but no data
+    const [isLoading, setIsLoading] = useState(() => {
+        if (!collectionValue) return false;
+        const existingData = customValues?.[`fashionCollectionData-${collectionValue}`]?.data;
+        return !existingData;
+    });
+    const [currentSlideMobile, setCurrentSlideMobile] = useState(0);
+    const [isDragging, setIsDragging] = useState(false);
 
     const slug =
         customValues?.[`fashionCollectionData-${collectionValue}`]?.data
@@ -117,7 +122,11 @@ export function Component({ props, globalConfig }) {
     // Fetch collection data
     useEffect(() => {
         if (collectionValue) {
-            setIsLoading(true);
+            // Only set loading if data doesn't already exist
+            const existingData = customValues?.[`fashionCollectionData-${collectionValue}`]?.data;
+            if (!existingData) {
+                setIsLoading(true);
+            }
             setCurrentSlideMobile(0); // Reset mobile slide when collection changes
             const payload = {
                 slug: collectionValue,
@@ -136,7 +145,7 @@ export function Component({ props, globalConfig }) {
                     setIsLoading(false);
                 });
         }
-    }, [collectionValue, fpi]);
+    }, [collectionValue, fpi, customValues]);
 
     // Handler for mobile slider before change - immediate update
     const handleBeforeChangeMobile = React.useCallback((oldIndex, newIndex) => {
