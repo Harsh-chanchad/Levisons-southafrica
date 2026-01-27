@@ -4,7 +4,6 @@ import styles from "./product-variants.less";
 import { isRunningOnClient } from "../../../../helper/utils";
 import { FDKLink } from "fdk-core/components";
 import { useGlobalTranslation } from "fdk-core/utils";
-import CheckIcon from "../../../../assets/images/check.svg";
 
 function ProductVariants({
   variants,
@@ -21,7 +20,7 @@ function ProductVariants({
   const getProductLink = (item) => {
     return `/product/${item.slug}`;
   };
-
+  console.log("variants", variants);
   const getImageURL = (item) => {
     if (Array.isArray(item.medias) && item.medias.length > 0) {
       return item.medias[0].url;
@@ -121,39 +120,46 @@ function ProductVariants({
                     ))}
                   </div>
                 ) : null}
-                {item?.display_type === "color" ? (
+                {(item?.display_type === "color") ? (
                   <div className={styles.variantContainer}>
-                    {item?.items.map((variant) => (
-                      <div
-                        key={variant?.slug}
-                        className={`${styles.variantItemColor} ${isVariantSelected(variant) ? styles.selected : ""
-                          }`}
-                      >
-                        <FDKLink
-                          to={getProductLink(variant)}
-                          title={variant.color_name}
-                        >
-                          <div
-                            style={{
-                              background: `#${variant.color}`,
-                            }}
-                            className={`${styles.color} ${isVariantSelected(variant) ? styles.selected : ""
-                              } ${!variant.is_available ? styles.unavailable : ""
-                              }`}
+                    <div className={styles.colorVariants}>
+                      {item?.items.slice(0, 4).map((variant) => {
+                        const isSelected = isVariantSelected(variant);
+
+                        return !preventRedirect ? (
+                          <FDKLink
+                            key={variant?.slug}
+                            to={getProductLink(variant)}
+                            title={variant.color_name || "Color variant"}
                           >
                             <div
-                              className={`${isVariantSelected(variant)
-                                ? styles.selectedOverlay
-                                : styles.overlay
-                                }`}
-                            >
-                              <span />
-                            </div>
-                            <CheckIcon className={styles.selectedIcon} />
-                          </div>
-                        </FDKLink>
-                      </div>
-                    ))}
+                              className={`${styles.colorDot} ${isSelected ? styles.currentColor : ""} border-rounded-full`}
+                              style={{ "--color": `#${variant.color}` }}
+                              role="button"
+                              tabIndex={0}
+                              aria-label={`Select ${variant.color_name || "color variant"}`}
+                            />
+                          </FDKLink>
+                        ) : (
+                          <div
+                            key={variant?.slug}
+                            className={`${styles.colorDot} ${isSelected ? styles.currentColor : ""} border-rounded-full`}
+                            style={{ "--color": `#${variant.color}` }}
+                            title={variant.color_name || "Color variant"}
+                            onClick={() => setSlug(variant?.slug)}
+                            role="button"
+                            tabIndex={0}
+                            aria-label={`Select ${variant.color_name || "color variant"}`}
+                          />
+                        );
+                      })}
+
+                      {item?.items.length > 4 && (
+                        <span className={styles.moreColors}>
+                          +{item.items.length - 4}
+                        </span>
+                      )}
+                    </div>
                   </div>
                 ) : null}
                 {item?.display_type === "text" ? (

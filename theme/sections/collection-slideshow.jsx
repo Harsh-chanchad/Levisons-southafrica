@@ -95,11 +95,6 @@ export function Component({ props, globalConfig }) {
 
     const collectionValue = props?.collection?.value ?? "";
     const maxCountValue = Number(props?.max_count?.value ?? 10);
-
-    const [isLoading, setIsLoading] = useState(!!collectionValue);
-    const [currentSlide, setCurrentSlide] = useState(0);
-    const [currentSlideMobile, setCurrentSlideMobile] = useState(0);
-    const [isDragging, setIsDragging] = useState(false);
     const sliderRef = useRef(null);
     const sliderRefMobile = useRef(null);
     const { isRTL } = useLocaleDirection();
@@ -109,6 +104,16 @@ export function Component({ props, globalConfig }) {
     const getGallery =
         customValues?.[`collectionSlideshowData-${collectionValue}`]?.data
             ?.collection?.products?.items ?? [];
+
+    // Initialize isLoading: false if data exists (from SSR), true if collection exists but no data
+    const [isLoading, setIsLoading] = useState(() => {
+        if (!collectionValue) return false;
+        const existingData = customValues?.[`collectionSlideshowData-${collectionValue}`]?.data;
+        return !existingData;
+    });
+    const [currentSlide, setCurrentSlide] = useState(0);
+    const [currentSlideMobile, setCurrentSlideMobile] = useState(0);
+    const [isDragging, setIsDragging] = useState(false);
 
     const slug =
         customValues?.[`collectionSlideshowData-${collectionValue}`]?.data
@@ -123,7 +128,11 @@ export function Component({ props, globalConfig }) {
     // Fetch collection data
     useEffect(() => {
         if (collectionValue) {
-            setIsLoading(true);
+            // Only set loading if data doesn't already exist
+            const existingData = customValues?.[`collectionSlideshowData-${collectionValue}`]?.data;
+            if (!existingData) {
+                setIsLoading(true);
+            }
             setCurrentSlide(0); // Reset slide when collection changes
             setCurrentSlideMobile(0); // Reset mobile slide when collection changes
             const payload = {
@@ -143,7 +152,7 @@ export function Component({ props, globalConfig }) {
                     setIsLoading(false);
                 });
         }
-    }, [collectionValue, fpi]);
+    }, [collectionValue, fpi, customValues]);
 
     // Handler for after change (keep state in sync with slick, incl. swipe)
     const handleAfterChange = (index) => {
@@ -650,6 +659,24 @@ export const settings = {
         },
     ],
     blocks: [],
+};
+
+Component.serverFetch = async ({ fpi, props, id }) => {
+    try {
+        const payload = {
+            slug: props.collection.value,
+            first: 20,
+            pageNo: 1,
+        };
+        await fpi.executeGQL(FEATURED_COLLECTION, payload).then((res) => {
+            return fpi.custom.setValue(
+                `collectionSlideshowData-${props.collection.value}`,
+                res
+            );
+        });
+    } catch (err) {
+        console.log(err);
+    }
 };
 
 export default Component;
