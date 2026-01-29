@@ -496,6 +496,7 @@ function ProductGridItem({
     onProductNavigation = () => { },
     handleDesktopModal = () => { },
 }) {
+    console.log("showColorVariants in product grid item", showColorVariants);
     const { t } = useGlobalTranslation("translation");
 
 

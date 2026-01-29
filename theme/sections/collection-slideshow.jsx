@@ -430,6 +430,7 @@ export function Component({ props, globalConfig }) {
                                                                     isAutoplaySlider={true}
                                                                     showImageArrows={false}
                                                                     handleDesktopModal={handleAddToCart}
+                                                                    showColorVariants={globalConfig?.show_color_variants}
                                                                 />
                                                             </FDKLink>
                                                         </div>
