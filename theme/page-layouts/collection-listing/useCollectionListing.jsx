@@ -561,6 +561,7 @@ const useCollectionListing = ({ fpi, slug, props }) => {
     onWishlistClick: handleWishlistToggle,
     onViewMoreClick: handleLoadMoreProducts,
     onLoadMoreProducts: handleLoadMoreProducts,
+    showColorVariants: globalConfig?.show_color_variants,
   };
 };
 
