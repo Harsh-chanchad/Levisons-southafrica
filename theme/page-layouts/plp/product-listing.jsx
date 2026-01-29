@@ -322,7 +322,7 @@ const ProductListing = ({
                                     >
                                         {columnCount?.tablet === 1 ? <SingleViewIcon /> : <SingleViewIconInactive />}
                                     </button> */}
-                                    <button
+                                    {/* <button
                                         className={`${styles.colIconBtn} ${styles.tablet} ${columnCount?.tablet === 3 ? styles.active : ""
                                             }`}
                                         onClick={() =>
@@ -331,7 +331,7 @@ const ProductListing = ({
                                         title={t("resource.product.tablet_grid_four")}
                                     >
                                         {columnCount?.tablet === 3 ? <GridViewIcon /> : <GridViewIconInactive />}
-                                    </button>
+                                    </button> */}
                                 </div>
                             </div>
 
