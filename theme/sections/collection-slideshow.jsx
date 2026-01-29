@@ -130,6 +130,11 @@ export function Component({ props, globalConfig }) {
         if (collectionValue) {
             // Only set loading if data doesn't already exist
             const existingData = customValues?.[`collectionSlideshowData-${collectionValue}`]?.data;
+            
+            if(!!existingData){
+                setIsLoading(false);
+                return;
+            }
             if (!existingData) {
                 setIsLoading(true);
             }
