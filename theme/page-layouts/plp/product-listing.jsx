@@ -387,7 +387,7 @@ const ProductListing = ({
                             closeDialog={restDesktopModalProps?.handleClose}
                             containerClassName={styles.addToCartContainer}
                             hideHeader={true}
-                            disableScrollLock={true}
+                            disableScrollLock={false}
                             isCancellable={true}
                             notCloseOnclickOutside={false}
                         >
