@@ -500,8 +500,7 @@
         "default_address": "Standaardadres",
         "other_address": "Ander adres",
         "address_type": "Adrestype",
-        "make_this_my_default_address": "Maak dit mijn standaardadres",
-        "other_addresses": "Andere Adressen"
+        "make_this_my_default_address": "Maak dit mijn standaardadres"
       },
       "continue_shopping": "VERDER WINKELEN",
       "error_occurred": "Er is een fout opgetreden!",

@@ -114,8 +114,7 @@
         "google_maps": "Bản đồ Google",
         "mobile_logo_max_height": "Chiều cao tối đa của Logo di động",
         "logo_header": "Logo tiêu đề máy tính để bàn chiều cao tối đa",
-        "mobile_logo_header": "Logo tiêu đề di động chiều cao tối đa",
-        "search_and_recommendation_extension": "Search and Recommendation Extension"
+        "mobile_logo_header": "Logo tiêu đề di động chiều cao tối đa"
       },
       "typography": {
         "font_header": "Tiêu đề phông chữ",
@@ -225,9 +224,6 @@
         "enable_google_maps": "Bật Google Maps",
         "google_maps_api_key": "Khóa API Google Maps",
         "google_maps_api_key_info": "Khóa API này giúp kết nối trang web của bạn với Google Maps để bạn có thể hiển thị bản đồ tương tác và thông tin chi tiết về vị trí"
-      },
-      "search_and_recommendation_extension": {
-        "enable": "Enable"
       }
     },
     "sections": {
@@ -327,8 +323,7 @@
         "show_view_all_button": "Hiển thị nút Xem tất cả",
         "button_link": "Nút liên kết",
         "product_text_alignment": "Căn chỉnh văn bản sản phẩm",
-        "product_text_alignment_info": "Căn chỉnh nội dung văn bản sản phẩm",
-        "banner_vertical": "Banner Vertical"
+        "product_text_alignment_info": "Căn chỉnh nội dung văn bản sản phẩm"
       },
       "featured_products": "Sản phẩm nổi bật",
       "hero_image": {

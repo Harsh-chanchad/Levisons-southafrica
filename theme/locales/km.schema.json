@@ -114,8 +114,7 @@
         "google_maps": "ផែនទី Google",
         "mobile_logo_max_height": "និមិត្តសញ្ញាចល័ត កម្ពស់អតិបរមា",
         "logo_header": "កម្ពស់អតិបរិមាក្បាលផ្ទៃតុ",
-        "mobile_logo_header": "កម្ពស់ក្បាលទូរស័ព្ទចល័តអតិបរមា",
-        "search_and_recommendation_extension": "Search and Recommendation Extension"
+        "mobile_logo_header": "កម្ពស់ក្បាលទូរស័ព្ទចល័តអតិបរមា"
       },
       "typography": {
         "font_header": "បឋមកថាពុម្ពអក្សរ",
@@ -225,9 +224,6 @@
         "enable_google_maps": "បើក Google ផែនទី",
         "google_maps_api_key": "Google Maps API Key",
         "google_maps_api_key_info": "គន្លឹះ API នេះជួយភ្ជាប់គេហទំព័ររបស់អ្នកទៅ Google Maps ដូច្នេះអ្នកអាចបង្ហាញផែនទីអន្តរកម្ម និងព័ត៌មានលម្អិតទីតាំង"
-      },
-      "search_and_recommendation_extension": {
-        "enable": "Enable"
       }
     },
     "sections": {
@@ -327,8 +323,7 @@
         "show_view_all_button": "បង្ហាញប៊ូតុងមើលទាំងអស់។",
         "button_link": "តំណភ្ជាប់ប៊ូតុង",
         "product_text_alignment": "ការតម្រឹមអត្ថបទផលិតផល",
-        "product_text_alignment_info": "ការតម្រឹមមាតិកាអត្ថបទផលិតផល",
-        "banner_vertical": "Banner Vertical"
+        "product_text_alignment_info": "ការតម្រឹមមាតិកាអត្ថបទផលិតផល"
       },
       "featured_products": "ផលិតផលពិសេស",
       "hero_image": {

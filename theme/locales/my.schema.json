@@ -114,8 +114,7 @@
         "google_maps": "Google Maps",
         "mobile_logo_max_height": "မိုဘိုင်းလိုဂို Max အမြင့်",
         "logo_header": "desktop header logo max ကိုအမြင့်",
-        "mobile_logo_header": "Mobile header logo max ကိုအမြင့်",
-        "search_and_recommendation_extension": "Search and Recommendation Extension"
+        "mobile_logo_header": "Mobile header logo max ကိုအမြင့်"
       },
       "typography": {
         "font_header": "ဖောင့်ခေါင်း",
@@ -225,9 +224,6 @@
         "enable_google_maps": "Google Maps ကိုဖွင့်ပါ။",
         "google_maps_api_key": "Google Maps API သော့",
         "google_maps_api_key_info": "ဤ API သော့သည် သင့်ဆိုက်ကို Google Maps နှင့် ချိတ်ဆက်ရန် ကူညီပေးသောကြောင့် အပြန်အလှန်အကျိုးသက်ရောက်သောမြေပုံများနှင့် တည်နေရာအသေးစိတ်များကို သင်ပြသနိုင်ပါသည်။"
-      },
-      "search_and_recommendation_extension": {
-        "enable": "Enable"
       }
     },
     "sections": {
@@ -327,8 +323,7 @@
         "show_view_all_button": "View All Button ကိုပြပါ။",
         "button_link": "ခလုတ်လင့်ခ်",
         "product_text_alignment": "ထုတ်ကုန်စာသား ချိန်ညှိခြင်း။",
-        "product_text_alignment_info": "ထုတ်ကုန်စာသား အကြောင်းအရာကို ချိန်ညှိခြင်း။",
-        "banner_vertical": "Banner Vertical"
+        "product_text_alignment_info": "ထုတ်ကုန်စာသား အကြောင်းအရာကို ချိန်ညှိခြင်း။"
       },
       "featured_products": "အထူးအသားပေး ထုတ်ကုန်များ",
       "hero_image": {

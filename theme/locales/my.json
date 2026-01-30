@@ -500,8 +500,7 @@
         "default_address": "မူရင်းလိပ်စာ",
         "other_address": "အခြားလိပ်စာ",
         "address_type": "လိပ်စာအမျိုးအစား",
-        "make_this_my_default_address": "၎င်းကို ကျွန်ုပ်၏ မူရင်းလိပ်စာအဖြစ် သတ်မှတ်ပါ။",
-        "other_addresses": "အခြားလိပ်စာများ"
+        "make_this_my_default_address": "၎င်းကို ကျွန်ုပ်၏ မူရင်းလိပ်စာအဖြစ် သတ်မှတ်ပါ။"
       },
       "continue_shopping": "ဆက်လက်စျေးဝယ်ပါ။",
       "error_occurred": "အမှားဖြစ်သွားသည် !",

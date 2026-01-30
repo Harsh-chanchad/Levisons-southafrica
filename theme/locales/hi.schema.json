@@ -114,8 +114,7 @@
         "google_maps": "गूगल मैप्स",
         "mobile_logo_max_height": "मोबाइल लोगो अधिकतम ऊंचाई",
         "logo_header": "डेस्कटॉप हेडर लोगो अधिकतम ऊंचाई",
-        "mobile_logo_header": "मोबाइल हेडर लोगो अधिकतम ऊंचाई",
-        "search_and_recommendation_extension": "Search and Recommendation Extension"
+        "mobile_logo_header": "मोबाइल हेडर लोगो अधिकतम ऊंचाई"
       },
       "typography": {
         "font_header": "फ़ॉन्ट हेडर",
@@ -225,9 +224,6 @@
         "enable_google_maps": "गूगल मैप्स सक्षम करें",
         "google_maps_api_key": "गूगल मैप्स एपीआई कुंजी",
         "google_maps_api_key_info": "यह API कुंजी आपकी साइट को Google मानचित्र से कनेक्ट करने में मदद करती है ताकि आप इंटरैक्टिव मानचित्र और स्थान विवरण प्रदर्शित कर सकें"
-      },
-      "search_and_recommendation_extension": {
-        "enable": "Enable"
       }
     },
     "sections": {
@@ -327,8 +323,7 @@
         "show_view_all_button": "सभी देखें बटन दिखाएँ",
         "button_link": "बटन लिंक",
         "product_text_alignment": "उत्पाद पाठ संरेखण",
-        "product_text_alignment_info": "उत्पाद पाठ सामग्री का संरेखण",
-        "banner_vertical": "Banner Vertical"
+        "product_text_alignment_info": "उत्पाद पाठ सामग्री का संरेखण"
       },
       "featured_products": "विशेष रुप से प्रदर्शित प्रोडक्टस",
       "hero_image": {

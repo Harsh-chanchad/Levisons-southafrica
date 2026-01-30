@@ -156,8 +156,7 @@
         "default_address": "آدرس پیش فرض",
         "other_address": "آدرس دیگر",
         "address_type": "نوع آدرس",
-        "make_this_my_default_address": "این را آدرس پیش فرض من قرار دهید",
-        "other_addresses": "آدرس‌های دیگر"
+        "make_this_my_default_address": "این را آدرس پیش فرض من قرار دهید"
       },
       "date_filter_options": {
         "last_30_days": "30 روز گذشته",
