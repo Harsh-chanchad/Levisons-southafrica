@@ -500,7 +500,8 @@
         "default_address": "Standardadresse",
         "other_address": "Andere Adresse",
         "address_type": "Adresstyp",
-        "make_this_my_default_address": "Dies als meine Standardadresse festlegen"
+        "make_this_my_default_address": "Dies als meine Standardadresse festlegen",
+        "other_addresses": "Andere Adressen"
       },
       "continue_shopping": "WEITER EINKAUFEN",
       "error_occurred": "Es ist ein Fehler aufgetreten!",

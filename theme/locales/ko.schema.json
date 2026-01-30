@@ -114,7 +114,8 @@
         "google_maps": "구글 지도",
         "mobile_logo_max_height": "모바일 로고 최대 높이",
         "logo_header": "데스크탑 헤더 로고 최대 높이",
-        "mobile_logo_header": "모바일 헤더 로고 최대 높이"
+        "mobile_logo_header": "모바일 헤더 로고 최대 높이",
+        "search_and_recommendation_extension": "Search and Recommendation Extension"
       },
       "typography": {
         "font_header": "글꼴 헤더",
@@ -224,6 +225,9 @@
         "enable_google_maps": "Google 지도 활성화",
         "google_maps_api_key": "Google Maps API 키",
         "google_maps_api_key_info": "이 API 키는 귀하의 사이트를 Google 지도에 연결하여 대화형 지도와 위치 세부 정보를 표시할 수 있도록 도와줍니다."
+      },
+      "search_and_recommendation_extension": {
+        "enable": "Enable"
       }
     },
     "sections": {
@@ -323,7 +327,8 @@
         "show_view_all_button": "모두 보기 버튼 표시",
         "button_link": "버튼 링크",
         "product_text_alignment": "제품 텍스트 정렬",
-        "product_text_alignment_info": "제품 텍스트 콘텐츠 정렬"
+        "product_text_alignment_info": "제품 텍스트 콘텐츠 정렬",
+        "banner_vertical": "Banner Vertical"
       },
       "featured_products": "추천 상품",
       "hero_image": {

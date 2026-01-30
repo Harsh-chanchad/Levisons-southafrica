@@ -218,6 +218,8 @@
       "entered_otp_is_invalid_please_retry": "Entered OTP is invalid, please retry",
       "password_or_username_is_incorrect": "Password or username is incorrect",
       "friends_family": "Friends & Family",
+      "delivery_attempt_requested": "Delivery Attempt Requested",
+      "delivery_attempt_failed": "Delivery Attempt Failed",
       "this_account_has_been_disabled": "This account has been disabled",
       "work": "Work",
       "home": "Home",
@@ -508,7 +510,9 @@
         "default_address": "Default Address",
         "other_address": "Other Address",
         "address_type": "Address Type",
-        "make_this_my_default_address": "Make this my default address"
+        "make_this_my_default_address": "Make this my default address",
+        "default_address_cannot_be_deleted": "Default address cannot be deleted. Please contact support team",
+        "other_addresses": "Other Addresses"
       },
       "continue_shopping": "CONTINUE SHOPPING",
       "error_occurred": "Error Occured !",
@@ -579,6 +583,7 @@
       "share_caps": "SHARE",
       "failed_to_send_reset_link": "Failed to send the reset link to your primary email address.",
       "reset_link_sent": "The reset link has been sent to your primary email address.",
+      "sent_otp_on_registered_mobile": "Sent OTP to your registered mobile number.",
       "and": "and",
       "with": "with",
       "selected": "selected",
@@ -674,15 +679,35 @@
         "product_listing": "Product Listing",
         "wishlist": "Wishlist",
         "about_us": "About Us",
-        "blog": "Blog"
+        "blog": "Blog",
+        "blogs_and_resources": "Blogs and Resources",
+        "categories": "Categories"
       },
       "size_not_available_info_heading": "Size guide currently unavailable",
       "size_not_available_info_description": "We’re adding our universal size table soon. Please contact us for assistance.",
       "size_measure_not_available_info_heading": "How to measure guide currently unavailable",
-      "size_measure_not_available_info_description": "We’re adding how to measure guide soon. Please contact us for assistance."
+      "size_measure_not_available_info_description": "We’re adding how to measure guide soon. Please contact us for assistance.",
+      "all": "All",
+      "back": "Back",
+      "product_image": "Product Image",
+      "product": "Product",
+      "show_fewer_addresses": "SHOW FEWER ADDRESSES",
+      "show_more_addresses": "SHOW MORE ADDRESSES",
+      "yes_caps": "YES",
+      "no_caps": "NO",
+      "file_already_exists": "File already exists",
+      "ifsc_code_required": "IFSC code is required",
+      "fill_bank_account_details": "Fill Bank Account Details",
+      "didnt_receive_otp": "Didn't receive an OTP?",
+      "upi_id_is_required": "UPI ID is required",
+      "track_return_status_caps": "TRACK RETURN STATUS",
+      "no_products_found": "No products found",
+      "order_not_accepting": "We’re currently not accepting new orders at this time. Please try again later."
     },
     "categories": {
-      "empty_state": "No category found"
+      "empty_state": "No category found",
+      "categories_description": "Explore our wide range of categories to find the perfect products that suit your needs and preferences.",
+      "collection_listing_description": "Discover our curated collections featuring the latest trends, exclusive designs, and must-have items to elevate your style and lifestyle."
     },
     "payment_link": {
       "expired_text": "Payment Link Expired",
@@ -707,7 +732,8 @@
       "list": {
         "orders_count_suffix": "Orders",
         "orders_count_singular_suffix": "Order",
-        "my_orders": "My Orders"
+        "my_orders": "My Orders",
+        "my_returns": "My Returns"
       },
       "add_refund_account": "Add Refund Account",
       "new_payment_added_success": "New payment added successfully",
@@ -756,7 +782,14 @@
       "delivery_address": "DELIVERY ADDRESS",
       "video_preview": "Video Preview",
       "image_preview": "Image Preview",
-      "video_not_available": "Video not available"
+      "video_not_available": "Video not available",
+      "filter_by": "Filter by",
+      "order_type": "Order Type",
+      "filter_by_order_type": "Filter by Order Type",
+      "filter_by_order_date": "Filter by Order Date",
+      "search_all_orders": "Search all orders",
+      "please_select_or_add_a_valid_upi_id": "Please select or add a valid UPI ID",
+      "please_select_or_add_a_valid_bank_account": "Please select or add a valid bank account"
     },
     "verify_email": {
       "email_success": "Email Successfully Verified",
@@ -804,7 +837,8 @@
         "emptybtn_title": "RETURN TO ORDER PAGE"
       },
       "testimonials": {
-        "add_customer_review_text": "Add customer reviews and testimonials to showcase your store's happy customers."
+        "add_customer_review_text": "Add customer reviews and testimonials to showcase your store's happy customers.",
+        "author_image": "Author Image"
       }
     },
     "facets": {
@@ -844,10 +878,14 @@
       "submit_action": "Submit",
       "update": "UPDATE",
       "edit": "Edit",
+      "edit_caps": "EDIT",
       "clear_all_caps": "CLEAR ALL",
       "prev": "Prev",
       "reset_all": "Reset All",
-      "filtering_by": "Filtering by"
+      "filtering_by": "Filtering by",
+      "request_reattempt_facet": "REQUEST REATTEMPT",
+      "cancel_request": "Cancel Request",
+      "return_request": "Return Request"
     },
     "localization": {
       "select_language": "Select Language",
@@ -873,7 +911,8 @@
       "product_removed": "Products Removed From Wishlist",
       "no_product_in_wishlist": "You do not have any product added to wishlist",
       "add_products_to_wishlist": "Add products to wishlist",
-      "seo_description": "Save the products you love and build your wishlist. Easily revisit and purchase your favorite items anytime with just a few clicks."
+      "seo_description": "Save the products you love and build your wishlist. Easily revisit and purchase your favorite items anytime with just a few clicks.",
+      "wishlist_icon_default_text": "Wishlist"
     },
     "cart": {
       "no_items": "There are no items in cart",
@@ -942,7 +981,9 @@
       "pay_now": "PAY NOW",
       "add_to_cart_caps": "ADD TO CART",
       "merge": "merge",
-      "replace": "replace"
+      "replace": "replace",
+      "unit_price": "Unit Price",
+      "cart_icon_default_text": "Cart"
     },
     "compare": {
       "product_comparison_limit": "You can only compare 4 products at a time",
@@ -1065,7 +1106,18 @@
       "add_email_address": "Add Email Address",
       "no_phone_number_added": "No Phone Number Added",
       "add_phone_number_caps": "ADD PHONE NUMBER",
-      "profile": "Profile"
+      "profile": "Profile",
+      "select_reattempt_date": "Select Reattempt Date",
+      "request_reattempt": "Request Reattempt",
+      "please_select_reattempt_date": "Please select a reattempt date",
+      "date_cant_be_blank": "Date cannot be blank",
+      "additional_comments_optional": "Additional Comments (Optional)",
+      "enter_remarks": "Enter your remarks here",
+      "reattempt_on": "Reattempt On",
+      "choose_reattempt_date": "Choose when you'd like to schedule your delivery reattempt.",
+      "address_details": "Address Details",
+      "max_characters_250": "Maximum allowed charcters is 250",
+      "profile_icon_default_text": "Profile"
     },
     "footer": {
       "footer_logo_alt_text": "Footer Logo",
@@ -1107,7 +1159,8 @@
       "no_blogs_found": "No blogs found",
       "showing_results": "Showing {{count}} results of",
       "no_blog_found": "No Blog Found",
-      "seo_description": "Discover helpful articles, product tips, and expert insights to stay informed and inspired. Our blog covers everything from trends to how-to guides."
+      "seo_description": "Discover helpful articles, product tips, and expert insights to stay informed and inspired. Our blog covers everything from trends to how-to guides.",
+      "blog_seo_description": "Explore our latest blogs, tips and guides. Browse categories, discover insights and stay updated with our newest posts."
     },
     "about_us": {
       "seo_description": "We’re dedicated to delivering high-quality products and exceptional service. Learn more about our journey, values, and what makes us a trusted choice."
@@ -1218,7 +1271,15 @@
       "card_consent_request_1": "Your bank/card network will securely save your card info via tokenization if you give consent for the same.",
       "card_consent_request_2": "In case you choose to not tokenize, you will have to enter the card details every time you pay.",
       "no_payment_methods_available_heading": "Oops! Payment isn’t working right now.",
-      "no_payment_methods_available_desc": "It looks like our payment options are temporarily unavailable, so we can’t process your order right now. Please try again in a little while, or reach out to us—we’ll be happy to help."
+      "no_payment_methods_available_desc": "It looks like our payment options are temporarily unavailable, so we can’t process your order right now. Please try again in a little while, or reach out to us—we’ll be happy to help.",
+      "upi_id_added_successfully": "UPI ID added successfully",
+      "bank_account_added_successfully": "Bank account added successfully",
+      "failed_to_add_upi_id": "Failed to add UPI ID",
+      "failed_to_add_bank_account": "Failed to add bank account",
+      "recently_used_bank_account": "Recently used Bank Account",
+      "seo_description": "Secure checkout: review order, add address, choose shipping, pay safely with trusted methods and complete your purchase now today",
+      "card_network_logo": "Card Network Logo",
+      "qr_code_image": "QR Code Image"
     },
     "contact_us": {
       "please_enter_your_name": "Please enter your name",
@@ -1231,7 +1292,8 @@
       "please_enter_your_phone_number": "Please enter your phone number",
       "please_enter_a_valid_email_address": "Please enter a valid email address",
       "please_enter_your_email_address": "Please enter your email address",
-      "seo_description": "Reach out to us for any support or questions. We're here to assist with your orders, returns, or product inquiries—quickly and efficiently."
+      "seo_description": "Reach out to us for any support or questions. We're here to assist with your orders, returns, or product inquiries—quickly and efficiently.",
+      "hero_image": "Contact Us Hero Image"
     },
     "faq": {
       "no_frequently_asked_questions_found": "No Frequently Asked Questions Found",
@@ -1278,7 +1340,68 @@
       "enter_bank_details": "Enter Bank Details",
       "refund_amount": "Refund Amount",
       "click_on_send_otp_to_processd": "Click on 'Send OTP' to proceed.",
-      "click_on_send_otp_to_proceed": "Click on 'Send OTP' to proceed."
+      "click_on_send_otp_to_proceed": "Click on 'Send OTP' to proceed.",
+      "confirm_account_number_is_required": "Confirm account number required",
+      "refund_breakup": "Refund Breakup",
+      "has_been_credited_to_this_bank_account_no": "has been credited to this bank account no",
+      "will_be_credited_to_this_bank_account_no": "will be refunded to your Bank A/C No. ending with",
+      "select_refund_option_title": "Select Refund Option",
+      "recently_used_upi": "Recently used UPI",
+      "add_bank_account_caps": "ADD BANK ACCOUNT",
+      "account_number_max_18_digits": "Account number should not be greater than 18 digits",
+      "ifsc_code": "IFSC Code",
+      "other_upi_id": "Other UPI ID",
+      "customer_care": "customer care",
+      "to_get_refund_for_this_please_contact_our": "To get refund for this, please contact our",
+      "or_reach_out_to_us_at": " or reach out to us at",
+      "or_call_us_at": "or call us at",
+      "amount_paid": "Amount Paid",
+      "deductions": "Deductions",
+      "total_refund": "Total Refund",
+      "okay_caps": "OKAY",
+      "ifsc_code_required": "IFSC code is required",
+      "account_holder_name_should_be_at_least_3_characters": "Account holder name should be at least 3 characters",
+      "return_request_submitted": "Return Request Submitted",
+      "your_return_request_has_been_successfully_submitted_msg": "Your return request has been successfully submitted, and we're working to process it as quickly as possible",
+      "store_credit_msg_on_return_summary_page": "store credits will be added to your account instantly after returned bag is picked/received by us.",
+      "store_credits_will_be_added_to_your_account": "store credits will be added to your account.",
+      "store_credits_has_been_added_to_your_account": "store credits has been added to your account.",
+      "will_be_credited_to_this_upi_id": "will be credited to this UPI ID",
+      "has_been_credited_to_this_upi_id": "has been credited to this UPI ID",
+      "will_be_credited_back_to_the_original_payment_method": "will be credited back to the original payment method.",
+      "estimated_refund_within_7_days_msg": "Estimated refund within 7 business days after the returned bag is picked up/received and has passed quality checks.",
+      "refund_will_be_processed_instantly_store_creadit_msg": "Refund will be processed instantly after the returned bag is picked up/received and has passed quality checks.",
+      "order_payment_summary": "Order Payment Summary",
+      "refund_has_been_credited_to_beneficiary_account_msg": "has been credited to the beneficiary’s account.",
+      "refund_will_credited_to_beneficiary_account_msg": "will be credited to the beneficiary’s account. Please submit the required beneficiary details using the form sent to you via email or SMS.",
+      "will_be_refunded_to_your_original_payment_method": "will be refunded to your original payment method",
+      "has_been_refunded_to_your_original_payment_method": "has been refunded to your original payment method",
+      "utr": "UTR",
+      "failed_to_fetch_refund_options": "Failed to fetch refund options",
+      "please_select_a_reason_for_return": "Please select a reason for return",
+      "please_write_a_reason_for_return": "Please write a reason for return, as it will help us serve you better",
+      "please_select_a_refund_option": "Please select a refund option",
+      "I_agree_to_return_all_item_in_original_condition_msg": "I agree to return all items in original condition, with price tags or stickers intact, user manual, warranty cards, and original accessories in manufacturer's packaging.",
+      "view_breakup": "View Breakup",
+      "agree_terms_and_condition": "By clicking on ‘submit’, I agree to Terms & Conditions",
+      "cancel_order_msg": "Are you sure you want to cancel the order?",
+      "view_policy": "VIEW POLICY",
+      "will_be_refunded_to_your_bank_no": "will be refunded to your Bank A/C No.",
+      "upi_vpa": "UPI VPA",
+      "total_estimated_refund": "Total Estimated Refund",
+      "failed_to_set_default_beneficiary": "Failed to set Default Beneficiary",
+      "updated_default_beneficiary_successfully": "Updated default beneficiary successfully",
+      "Failed_to_set_update_default_beneficairy": "Failed to set Update default beneficiary. Please try again.",
+      "if_you_need_help": "If you need help, you can reach us at",
+      "shipment_ineligible_for_bank_transfer": "The shipment you’re trying to access isn’t eligible for Bank Transfer."
+    },
+    "reattempt_shipment": {
+      "name_alt_text": "name",
+      "reattempt_request_success": "Delivery reattempt requested successfully",
+      "your_delivery_request_schedule": "Your delivery reattempt is scheduled for",
+      "delivery_details": "Delivery Details",
+      "reattempt_window_closed_on": "Reattempt window closed on",
+      "powered_by": "Powered By"
     },
     "payment": {
       "payment_failed": "Payment Failed",
@@ -1300,6 +1423,18 @@
       "card_exp_month_placeholder": "MM",
       "card_exp_year_placeholder": "YY",
       "security_code_placeholder": "CVV"
+    },
+    "forgot_password": {
+      "seo_description": "Forgot your password? Securely reset it in minutes using your email or mobile number and regain access to your account."
+    },
+    "order_tracking": {
+      "seo_description": "Track your order in real time. View status, delivery updates and history with your order ID or registered account."
+    },
+    "cart_landing": {
+      "seo_description": "Review your cart, update items, view secure totals and checkout fast with safe payments, easy returns and tracked delivery."
+    },
+    "profile_details": {
+      "seo_description": "Manage your account details, view orders, update addresses, track returns, save Wishlists and personalize your shopping experience."
     }
   }
 }

@@ -500,7 +500,8 @@
         "default_address": "Dirección predeterminada",
         "other_address": "Otra dirección",
         "address_type": "Tipo de dirección",
-        "make_this_my_default_address": "Establecer esta como mi dirección predeterminada"
+        "make_this_my_default_address": "Establecer esta como mi dirección predeterminada",
+        "other_addresses": "Otras Direcciones"
       },
       "continue_shopping": "SEGUIR COMPRANDO",
       "error_occurred": "¡Error ocurrido!",

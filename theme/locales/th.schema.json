@@ -114,7 +114,8 @@
         "google_maps": "แผนที่ Google",
         "mobile_logo_max_height": "ความสูงสูงสุดของโลโก้มือถือ",
         "logo_header": "โลโก้ส่วนหัวของเดสก์ท็อปความสูงสูงสุด",
-        "mobile_logo_header": "โลโก้ส่วนหัวมือถือความสูงสูงสุด"
+        "mobile_logo_header": "โลโก้ส่วนหัวมือถือความสูงสูงสุด",
+        "search_and_recommendation_extension": "Search and Recommendation Extension"
       },
       "typography": {
         "font_header": "ส่วนหัวของแบบอักษร",
@@ -224,6 +225,9 @@
         "enable_google_maps": "เปิดใช้งาน Google Maps",
         "google_maps_api_key": "รหัส API ของ Google Maps",
         "google_maps_api_key_info": "คีย์ API นี้ช่วยเชื่อมต่อไซต์ของคุณกับ Google Maps เพื่อให้คุณสามารถแสดงแผนที่แบบโต้ตอบและรายละเอียดตำแหน่งได้"
+      },
+      "search_and_recommendation_extension": {
+        "enable": "Enable"
       }
     },
     "sections": {
@@ -323,7 +327,8 @@
         "show_view_all_button": "แสดงปุ่มดูทั้งหมด",
         "button_link": "ปุ่มลิงค์",
         "product_text_alignment": "การจัดวางข้อความผลิตภัณฑ์",
-        "product_text_alignment_info": "การจัดวางตำแหน่งเนื้อหาข้อความผลิตภัณฑ์"
+        "product_text_alignment_info": "การจัดวางตำแหน่งเนื้อหาข้อความผลิตภัณฑ์",
+        "banner_vertical": "Banner Vertical"
       },
       "featured_products": "สินค้าแนะนำ",
       "hero_image": {
