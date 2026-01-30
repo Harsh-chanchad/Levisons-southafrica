@@ -114,7 +114,8 @@
         "google_maps": "خرائط جوجل",
         "mobile_logo_max_height": "أقصى ارتفاع لشعار الهاتف المحمول",
         "logo_header": "شعار رأس سطح المكتب أقصى ارتفاع",
-        "mobile_logo_header": "شعار رأس الهاتف المحمول أقصى"
+        "mobile_logo_header": "شعار رأس الهاتف المحمول أقصى",
+        "search_and_recommendation_extension": "Search and Recommendation Extension"
       },
       "typography": {
         "font_header": "رأس الخط",
@@ -224,6 +225,9 @@
         "enable_google_maps": "تمكين خرائط جوجل",
         "google_maps_api_key": "مفتاح API لخرائط Google",
         "google_maps_api_key_info": "يساعد مفتاح واجهة برمجة التطبيقات هذا على ربط موقعك بخرائط Google حتى تتمكن من عرض الخرائط التفاعلية وتفاصيل الموقع"
+      },
+      "search_and_recommendation_extension": {
+        "enable": "Enable"
       }
     },
     "sections": {
@@ -323,7 +327,8 @@
         "show_view_all_button": "زر إظهار عرض الكل",
         "button_link": "رابط الزر",
         "product_text_alignment": "محاذاة نص المنتج",
-        "product_text_alignment_info": "محاذاة محتوى نص المنتج"
+        "product_text_alignment_info": "محاذاة محتوى نص المنتج",
+        "banner_vertical": "Banner Vertical"
       },
       "featured_products": "المنتجات المميزة",
       "hero_image": {

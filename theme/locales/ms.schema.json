@@ -114,7 +114,8 @@
         "google_maps": "Peta Google",
         "mobile_logo_max_height": "Logo Mudah Alih Max Height",
         "logo_header": "Logo header desktop ketinggian maksimum",
-        "mobile_logo_header": "Logo header mudah alih ketinggian maksimum"
+        "mobile_logo_header": "Logo header mudah alih ketinggian maksimum",
+        "search_and_recommendation_extension": "Search and Recommendation Extension"
       },
       "typography": {
         "font_header": "Pengepala Fon",
@@ -224,6 +225,9 @@
         "enable_google_maps": "Dayakan Peta Google",
         "google_maps_api_key": "Kunci API Peta Google",
         "google_maps_api_key_info": "Kunci API ini membantu menyambungkan tapak anda ke Peta Google supaya anda boleh memaparkan peta interaktif dan butiran lokasi"
+      },
+      "search_and_recommendation_extension": {
+        "enable": "Enable"
       }
     },
     "sections": {
@@ -323,7 +327,8 @@
         "show_view_all_button": "Butang Tunjukkan Lihat Semua",
         "button_link": "Pautan Butang",
         "product_text_alignment": "Penjajaran Teks Produk",
-        "product_text_alignment_info": "Penjajaran kandungan teks produk"
+        "product_text_alignment_info": "Penjajaran kandungan teks produk",
+        "banner_vertical": "Banner Vertical"
       },
       "featured_products": "Produk Pilihan",
       "hero_image": {

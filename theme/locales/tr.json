@@ -500,7 +500,8 @@
         "default_address": "Varsayılan Adres",
         "other_address": "Diğer Adres",
         "address_type": "Adres Türü",
-        "make_this_my_default_address": "Bunu varsayılan adresim yap"
+        "make_this_my_default_address": "Bunu varsayılan adresim yap",
+        "other_addresses": "Diğer Adresler"
       },
       "continue_shopping": "ALIŞVERİŞE DEVAM ET",
       "error_occurred": "Hata Oluştu!",

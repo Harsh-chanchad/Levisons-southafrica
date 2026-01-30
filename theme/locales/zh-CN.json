@@ -500,7 +500,8 @@
         "default_address": "默认地址",
         "other_address": "其他地址",
         "address_type": "地址类型",
-        "make_this_my_default_address": "将此设为我的默认地址"
+        "make_this_my_default_address": "将此设为我的默认地址",
+        "other_addresses": "其他地址"
       },
       "continue_shopping": "继续购物",
       "error_occurred": "發生錯誤！",

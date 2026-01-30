@@ -500,7 +500,8 @@
         "default_address": "Địa chỉ mặc định",
         "other_address": "Địa chỉ khác",
         "address_type": "Loại địa chỉ",
-        "make_this_my_default_address": "Đặt đây làm địa chỉ mặc định của tôi"
+        "make_this_my_default_address": "Đặt đây làm địa chỉ mặc định của tôi",
+        "other_addresses": "Địa Chỉ Khác"
       },
       "continue_shopping": "TIẾP TỤC MUA SẮM",
       "error_occurred": "Đã xảy ra lỗi!",

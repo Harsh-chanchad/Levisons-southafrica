@@ -500,7 +500,8 @@
         "default_address": "Domyślny adres",
         "other_address": "Inny adres",
         "address_type": "Typ adresu",
-        "make_this_my_default_address": "Ustaw ten adres jako domyślny"
+        "make_this_my_default_address": "Ustaw ten adres jako domyślny",
+        "other_addresses": "Inne Adresy"
       },
       "continue_shopping": "KONTYNUUJ ZAKUPY",
       "error_occurred": "Wystąpił błąd!",

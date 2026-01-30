@@ -500,7 +500,8 @@
         "default_address": "Alamat Lalai",
         "other_address": "Alamat Lain",
         "address_type": "Jenis Alamat",
-        "make_this_my_default_address": "Jadikan ini alamat lalai saya"
+        "make_this_my_default_address": "Jadikan ini alamat lalai saya",
+        "other_addresses": "Alamat Lain"
       },
       "continue_shopping": "TERUSKAN MEMBELI-BELAH",
       "error_occurred": "Ralat Berlaku!",

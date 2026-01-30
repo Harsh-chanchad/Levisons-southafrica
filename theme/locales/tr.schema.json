@@ -114,7 +114,8 @@
         "google_maps": "Google Haritalar",
         "mobile_logo_max_height": "Mobil Logo Maksimum Yükseklik",
         "logo_header": "Masaüstü başlık logosu maksimum yükseklik",
-        "mobile_logo_header": "Mobil başlık logosu maksimum yükseklik"
+        "mobile_logo_header": "Mobil başlık logosu maksimum yükseklik",
+        "search_and_recommendation_extension": "Search and Recommendation Extension"
       },
       "typography": {
         "font_header": "Yazı Tipi Başlığı",
@@ -224,6 +225,9 @@
         "enable_google_maps": "Google Haritalar'ı etkinleştirin",
         "google_maps_api_key": "Google Haritalar API Anahtarı",
         "google_maps_api_key_info": "Bu API anahtarı, sitenizi Google Haritalar'a bağlamanıza yardımcı olur, böylece etkileşimli haritalar ve konum ayrıntılarını görüntüleyebilirsiniz"
+      },
+      "search_and_recommendation_extension": {
+        "enable": "Enable"
       }
     },
     "sections": {
@@ -323,7 +327,8 @@
         "show_view_all_button": "Tümünü Görüntüle Düğmesini Göster",
         "button_link": "Düğme Bağlantısı",
         "product_text_alignment": "Ürün Metin Hizalaması",
-        "product_text_alignment_info": "Ürün metin içeriğinin hizalanması"
+        "product_text_alignment_info": "Ürün metin içeriğinin hizalanması",
+        "banner_vertical": "Banner Vertical"
       },
       "featured_products": "Öne Çıkan Ürünler",
       "hero_image": {
