@@ -384,14 +384,15 @@ const ProductCard = ({
   }, [displayedProduct, product]);
 
   const isFollowed = useMemo(() => {
-    return !!followedIdList?.includes(currentShade?.uid);
-  }, [followedIdList, currentShade]);
+    const effectiveUid = currentShade?.uid ?? product?.uid;
+    return !!followedIdList?.includes(effectiveUid);
+  }, [followedIdList, currentShade, product?.uid]);
 
 
   const handleWishlistClick = (e) => {
     e.stopPropagation();
     e.preventDefault();
-    onWishlistClick({ currentShade, isFollowed });
+    onWishlistClick({ currentShade, isFollowed, product });
   };
 
   const handleRemoveClick = (e) => {

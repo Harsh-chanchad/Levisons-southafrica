@@ -254,7 +254,7 @@ const WishlistProductCard = ({
         actionButtonText={actionButtonText ?? t("resource.common.add_to_cart")}
         handleAddToCart={handleAddToCart}
         handleDesktopModal={handleAddToCart}
-        showColorVariants={false}
+        showColorVariants={true}
       />
     </FDKLink>
   );
