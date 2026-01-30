@@ -242,14 +242,14 @@ const Megamenu = ({ navigation, staticHeight, isHovered = false }) => {
                             variants={l3ItemVariants}
                           >
                             <FDKLink
-                            action={l3Menu?.action}
-                            className={`${styles.l3NavigationItem}`}
-                          >
-                            <NavLogo nav={l3Menu} />
-                            <div className={`${styles.l3NavigationText}`}>
-                              {l3Menu.display}
-                            </div>
-                          </FDKLink>
+                              action={l3Menu?.action}
+                              className={`${styles.l3NavigationItem}`}
+                            >
+                              <NavLogo nav={l3Menu} />
+                              <div className={`${styles.l3NavigationText}`}>
+                                {l3Menu.display}
+                              </div>
+                            </FDKLink>
                           </motion.div>
                         ))}
                       </motion.div>
