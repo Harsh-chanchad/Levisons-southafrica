@@ -1,4 +1,5 @@
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import { useFPI, useGlobalStore } from "fdk-core/utils";
 import { FDKLink } from "fdk-core/components";
 import styles from "./styles/mega-menu-large.less";
@@ -11,6 +12,7 @@ function MegaMenuLarge({
   l1MenuClassName = "",
   staticHeight,
 }) {
+  const [activeIndex, setActiveIndex] = useState(null);
 
   return (
     <div className={`${styles.headerNavigation}`}>
@@ -19,6 +21,8 @@ function MegaMenuLarge({
           key={index}
           link={menu.link}
           className={`${styles.navigationItem}`}
+          onMouseEnter={() => setActiveIndex(index)}
+          onMouseLeave={() => setActiveIndex(null)}
         >
           <div className={`${styles.l1Category} ${l1MenuClassName}`}>
             <h5 className={`${styles.l1CategoryHeading}`}>
@@ -31,9 +35,17 @@ function MegaMenuLarge({
             )} */}
           </div>
           {menu?.tags?.includes("Brand Model") || menu.display === "Brands" ? (
-            <BrandsMegamenu navigation={menu} staticHeight={staticHeight} />
+            <AnimatePresence>
+              {activeIndex === index && (
+                <BrandsMegamenu navigation={menu} staticHeight={staticHeight} />
+              )}
+            </AnimatePresence>
           ) : (
-            <Megamenu navigation={menu} staticHeight={staticHeight} />
+            <Megamenu
+              navigation={menu}
+              staticHeight={staticHeight}
+              isHovered={activeIndex === index}
+            />
           )}
         </div>
       ))}
@@ -53,28 +65,72 @@ const BrandsMegamenu = ({ navigation, staticHeight }) => {
     "--theme-header-height": `${themeHeaderHeight || staticHeight}px`,
   };
 
+  // Similar to `theme/page-layouts/privacy-policy/privacy-policy.jsx`
+  const containerVariants = {
+    hidden: { opacity: 0, y: -10 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: {
+        duration: 0.35,
+        ease: "easeOut",
+        staggerChildren: 0.06,
+      },
+    },
+    exit: {
+      opacity: 0,
+      y: -10,
+      transition: {
+        duration: 0.2,
+        ease: "easeIn",
+      },
+    },
+  };
+
+  const itemVariants = {
+    hidden: { opacity: 0, y: -10 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: {
+        duration: 0.35,
+        ease: [0.25, 0.1, 0.25, 1],
+      },
+    },
+  };
+
   return (
-    <div className={styles.brandsMegamenuWrapper} style={dynamicStyles}>
-      <div className={styles.brandsMegamenuContent}>
+    <motion.div
+      className={`${styles.brandsMegamenuWrapper} ${styles.brandsMegamenuActive}`}
+      style={dynamicStyles}
+      variants={containerVariants}
+      initial="hidden"
+      animate="visible"
+      exit="exit"
+    >
+      <motion.div className={styles.brandsMegamenuContent} variants={containerVariants}>
         <ul className={styles.brandsList}>
           {navigation.sub_navigation.map((brand, index) => (
-            <li key={index} className={styles.brandItem}>
+            <motion.li
+              key={index}
+              className={styles.brandItem}
+              variants={itemVariants}
+            >
               <FDKLink
                 action={brand?.action}
                 className={styles.brandLink}
               >
                 {brand.display.toUpperCase()}
               </FDKLink>
-            </li>
+            </motion.li>
           ))}
         </ul>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 };
 
-const Megamenu = ({ navigation, staticHeight }) => {
-
+const Megamenu = ({ navigation, staticHeight, isHovered = false }) => {
   const fpi = useFPI();
   const { themeHeaderHeight = 0 } = useGlobalStore(fpi.getters.CUSTOM_VALUE);
   const groupedNav = useMemo(() => {
@@ -97,17 +153,72 @@ const Megamenu = ({ navigation, staticHeight }) => {
     "--theme-header-height": `${themeHeaderHeight || staticHeight}px`,
   };
 
+  // Animation variants - same as Brands menu (top to bottom)
+  const l2ContainerVariants = {
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: {
+        duration: 0.35,
+        ease: "easeOut",
+        staggerChildren: 0.06,
+      },
+    },
+  };
+
+  const l2ItemVariants = {
+    hidden: { opacity: 0, y: -10 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: {
+        duration: 0.35,
+        ease: [0.25, 0.1, 0.25, 1],
+      },
+    },
+  };
+
+  const l3ContainerVariants = {
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: {
+        duration: 0.35,
+        ease: "easeOut",
+        staggerChildren: 0.06,
+      },
+    },
+  };
+
+  const l3ItemVariants = {
+    hidden: { opacity: 0, y: -10 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      transition: {
+        duration: 0.35,
+        ease: [0.25, 0.1, 0.25, 1],
+      },
+    },
+  };
+
   return (
     <div className={styles.megamenuWrapper} style={dynamicStyles}>
       <div className={styles.megamenuContainer}>
         <div className={styles.megamenuContent}>
-          <div className={`${styles.l2Container}`}>
+          <motion.div
+            className={`${styles.l2Container}`}
+            variants={l2ContainerVariants}
+            initial="hidden"
+            animate={isHovered ? "visible" : "hidden"}
+          >
             {groupedNav.map((l2Navigation, index) => (
               <div key={`col_${index}`} className={styles.l2Column}>
                 {l2Navigation.map((l2Menu, l2index) => (
-                  <div
+                  <motion.div
                     key={`${l2Menu.display}_${l2index}`}
                     className={`${styles.l2NavigationBlock}`}
+                    variants={l2ItemVariants}
                   >
                     <FDKLink
                       action={l2Menu?.action}
@@ -119,26 +230,35 @@ const Megamenu = ({ navigation, staticHeight }) => {
                       </div>
                     </FDKLink>
                     {!!l2Menu?.sub_navigation?.length && (
-                      <div className={`${styles.l3NavigationBlock}`}>
+                      <motion.div
+                        className={`${styles.l3NavigationBlock}`}
+                        variants={l3ContainerVariants}
+                        initial="hidden"
+                        animate={isHovered ? "visible" : "hidden"}
+                      >
                         {l2Menu?.sub_navigation.map((l3Menu, l3index) => (
-                          <FDKLink
+                          <motion.div
                             key={`${l3Menu.display}_${l3index}`}
-                            action={l3Menu?.action}
-                            className={`${styles.l3NavigationItem}`}
+                            variants={l3ItemVariants}
                           >
-                            <NavLogo nav={l3Menu} />
-                            <div className={`${styles.l3NavigationText}`}>
-                              {l3Menu.display}
-                            </div>
-                          </FDKLink>
+                            <FDKLink
+                              action={l3Menu?.action}
+                              className={`${styles.l3NavigationItem}`}
+                            >
+                              <NavLogo nav={l3Menu} />
+                              <div className={`${styles.l3NavigationText}`}>
+                                {l3Menu.display}
+                              </div>
+                            </FDKLink>
+                          </motion.div>
                         ))}
-                      </div>
+                      </motion.div>
                     )}
-                  </div>
+                  </motion.div>
                 ))}
               </div>
             ))}
-          </div>
+          </motion.div>
           {!!navigation?.image && (
             <div className={`${styles.navigationImage}`}>
               <FDKLink action={navigation?.action} className="w-full h-full block">
