@@ -114,8 +114,7 @@
         "google_maps": "谷歌地图",
         "mobile_logo_max_height": "移动徽标最大高度",
         "logo_header": "桌面标题徽标最大高度",
-        "mobile_logo_header": "移动标头徽标最大高度",
-        "search_and_recommendation_extension": "Search and Recommendation Extension"
+        "mobile_logo_header": "移动标头徽标最大高度"
       },
       "typography": {
         "font_header": "字体标题",
@@ -225,9 +224,6 @@
         "enable_google_maps": "启用 Google 地图",
         "google_maps_api_key": "Google 地图 API 密钥",
         "google_maps_api_key_info": "此 API 密钥可帮助您的网站连接到 Google 地图，以便您可以显示交互式地图和位置详细信息"
-      },
-      "search_and_recommendation_extension": {
-        "enable": "Enable"
       }
     },
     "sections": {
@@ -327,8 +323,7 @@
         "show_view_all_button": "显示“查看全部”按钮",
         "button_link": "按钮链接",
         "product_text_alignment": "产品文本对齐",
-        "product_text_alignment_info": "产品文本内容的对齐",
-        "banner_vertical": "Banner Vertical"
+        "product_text_alignment_info": "产品文本内容的对齐"
       },
       "featured_products": "特色产品",
       "hero_image": {

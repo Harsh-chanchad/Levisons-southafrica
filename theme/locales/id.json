@@ -500,8 +500,7 @@
         "default_address": "Alamat Default",
         "other_address": "Alamat Lainnya",
         "address_type": "Jenis Alamat",
-        "make_this_my_default_address": "Jadikan ini alamat default saya",
-        "other_addresses": "Alamat Lainnya"
+        "make_this_my_default_address": "Jadikan ini alamat default saya"
       },
       "continue_shopping": "LANJUTKAN BELANJA",
       "error_occurred": "Terjadi Kesalahan!",

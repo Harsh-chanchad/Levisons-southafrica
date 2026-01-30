@@ -501,8 +501,7 @@
         "default_address": "Indirizzo predefinito",
         "other_address": "Altro indirizzo",
         "address_type": "Tipo di indirizzo",
-        "make_this_my_default_address": "Rendi questo il mio indirizzo predefinito",
-        "other_addresses": "Altri Indirizzi"
+        "make_this_my_default_address": "Rendi questo il mio indirizzo predefinito"
       },
       "continue_shopping": "CONTINUA A FARE ACQUISTI",
       "error_occurred": "Si è verificato un errore!",

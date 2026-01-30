@@ -500,8 +500,7 @@
         "default_address": "デフォルトアドレス",
         "other_address": "その他の住所",
         "address_type": "住所タイプ",
-        "make_this_my_default_address": "これをデフォルトのアドレスにする",
-        "other_addresses": "その他のアドレス"
+        "make_this_my_default_address": "これをデフォルトのアドレスにする"
       },
       "continue_shopping": "買い物を続ける",
       "error_occurred": "エラーが発生しました!",

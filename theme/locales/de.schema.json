@@ -114,8 +114,7 @@
         "google_maps": "Google Maps",
         "mobile_logo_max_height": "Maximale Höhe des mobilen Logos",
         "logo_header": "Desktop -Header -Logo Maximalhöhe",
-        "mobile_logo_header": "Mobile Header -Logo Maximale Höhe",
-        "search_and_recommendation_extension": "Search and Recommendation Extension"
+        "mobile_logo_header": "Mobile Header -Logo Maximale Höhe"
       },
       "typography": {
         "font_header": "Schriftart-Header",
@@ -225,9 +224,6 @@
         "enable_google_maps": "Google Maps aktivieren",
         "google_maps_api_key": "Google Maps API-Schlüssel",
         "google_maps_api_key_info": "Dieser API-Schlüssel hilft Ihnen, Ihre Site mit Google Maps zu verbinden, sodass Sie interaktive Karten und Standortdetails anzeigen können"
-      },
-      "search_and_recommendation_extension": {
-        "enable": "Enable"
       }
     },
     "sections": {
@@ -327,8 +323,7 @@
         "show_view_all_button": "Schaltfläche „Alle anzeigen“ anzeigen",
         "button_link": "Schaltflächenlink",
         "product_text_alignment": "Produkttextausrichtung",
-        "product_text_alignment_info": "Ausrichtung des Produkttextinhalts",
-        "banner_vertical": "Banner Vertical"
+        "product_text_alignment_info": "Ausrichtung des Produkttextinhalts"
       },
       "featured_products": "Empfohlene Produkte",
       "hero_image": {

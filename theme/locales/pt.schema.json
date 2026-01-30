@@ -114,8 +114,7 @@
         "google_maps": "Google Maps",
         "mobile_logo_max_height": "Altura máxima do logotipo móvel",
         "logo_header": "Logotipo de cabeçalho da área de trabalho altura máxima",
-        "mobile_logo_header": "Logotipo de cabeçalho móvel altura máxima",
-        "search_and_recommendation_extension": "Search and Recommendation Extension"
+        "mobile_logo_header": "Logotipo de cabeçalho móvel altura máxima"
       },
       "typography": {
         "font_header": "Cabeçalho da fonte",
@@ -225,9 +224,6 @@
         "enable_google_maps": "Habilitar o Google Maps",
         "google_maps_api_key": "Chave da API do Google Maps",
         "google_maps_api_key_info": "Esta chave de API ajuda a conectar seu site ao Google Maps para que você possa exibir mapas interativos e detalhes de localização"
-      },
-      "search_and_recommendation_extension": {
-        "enable": "Enable"
       }
     },
     "sections": {
@@ -327,8 +323,7 @@
         "show_view_all_button": "Mostrar botão Ver tudo",
         "button_link": "Link do botão",
         "product_text_alignment": "Alinhamento de texto do produto",
-        "product_text_alignment_info": "Alinhamento do conteúdo do texto do produto",
-        "banner_vertical": "Banner Vertical"
+        "product_text_alignment_info": "Alinhamento do conteúdo do texto do produto"
       },
       "featured_products": "Produtos em destaque",
       "hero_image": {

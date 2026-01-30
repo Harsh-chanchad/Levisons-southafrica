@@ -114,8 +114,7 @@
         "google_maps": "Google Maps",
         "mobile_logo_max_height": "Maximale hoogte mobiel logo",
         "logo_header": "Desktop header logo max hoogte",
-        "mobile_logo_header": "Mobile header logo max hoogte",
-        "search_and_recommendation_extension": "Search and Recommendation Extension"
+        "mobile_logo_header": "Mobile header logo max hoogte"
       },
       "typography": {
         "font_header": "Lettertypekoptekst",
@@ -225,9 +224,6 @@
         "enable_google_maps": "Google Maps inschakelen",
         "google_maps_api_key": "Google Maps API-sleutel",
         "google_maps_api_key_info": "Met deze API-sleutel kunt u uw site verbinden met Google Maps, zodat u interactieve kaarten en locatiegegevens kunt weergeven"
-      },
-      "search_and_recommendation_extension": {
-        "enable": "Enable"
       }
     },
     "sections": {
@@ -327,8 +323,7 @@
         "show_view_all_button": "Knop Alles weergeven",
         "button_link": "Knop Link",
         "product_text_alignment": "Uitlijning van producttekst",
-        "product_text_alignment_info": "Uitlijning van producttekstinhoud",
-        "banner_vertical": "Banner Vertical"
+        "product_text_alignment_info": "Uitlijning van producttekstinhoud"
       },
       "featured_products": "Aanbevolen producten",
       "hero_image": {
