@@ -114,7 +114,8 @@
         "google_maps": "Карты Google",
         "mobile_logo_max_height": "Максимальная высота мобильного логотипа",
         "logo_header": "Логотип заголовка на рабочем столе максимальная высота",
-        "mobile_logo_header": "Mobile Logo Logo Max Height"
+        "mobile_logo_header": "Mobile Logo Logo Max Height",
+        "search_and_recommendation_extension": "Search and Recommendation Extension"
       },
       "typography": {
         "font_header": "Заголовок шрифта",
@@ -224,6 +225,9 @@
         "enable_google_maps": "Включить Карты Google",
         "google_maps_api_key": "Ключ API Карт Google",
         "google_maps_api_key_info": "Этот ключ API поможет подключить ваш сайт к Google Maps, чтобы вы могли отображать интерактивные карты и сведения о местоположении."
+      },
+      "search_and_recommendation_extension": {
+        "enable": "Enable"
       }
     },
     "sections": {
@@ -323,7 +327,8 @@
         "show_view_all_button": "Показать кнопку «Просмотреть все»",
         "button_link": "Кнопка Ссылка",
         "product_text_alignment": "Выравнивание текста продукта",
-        "product_text_alignment_info": "Выравнивание текстового содержимого продукта"
+        "product_text_alignment_info": "Выравнивание текстового содержимого продукта",
+        "banner_vertical": "Banner Vertical"
       },
       "featured_products": "Рекомендуемые продукты",
       "hero_image": {

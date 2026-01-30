@@ -500,7 +500,8 @@
         "default_address": "Адрес по умолчанию",
         "other_address": "Другой адрес",
         "address_type": "Тип адреса",
-        "make_this_my_default_address": "Сделать это моим адресом по умолчанию"
+        "make_this_my_default_address": "Сделать это моим адресом по умолчанию",
+        "other_addresses": "Другие адреса"
       },
       "continue_shopping": "ПРОДОЛЖИТЬ ПОКУПКИ",
       "error_occurred": "Произошла ошибка!",

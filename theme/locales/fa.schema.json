@@ -114,7 +114,8 @@
         "google_maps": "نقشه های گوگل",
         "mobile_logo_max_height": "حداکثر ارتفاع لوگوی موبایل",
         "logo_header": "آرم هدر رومیزی حداکثر ارتفاع",
-        "mobile_logo_header": "آرم هدر موبایل حداکثر ارتفاع"
+        "mobile_logo_header": "آرم هدر موبایل حداکثر ارتفاع",
+        "search_and_recommendation_extension": "Search and Recommendation Extension"
       },
       "typography": {
         "font_header": "سربرگ فونت",
@@ -224,6 +225,9 @@
         "enable_google_maps": "Google Maps را فعال کنید",
         "google_maps_api_key": "کلید Google Maps API",
         "google_maps_api_key_info": "این کلید API به اتصال سایت شما به Google Maps کمک می کند تا بتوانید نقشه های تعاملی و جزئیات مکان را نمایش دهید"
+      },
+      "search_and_recommendation_extension": {
+        "enable": "Enable"
       }
     },
     "sections": {
@@ -323,7 +327,8 @@
         "show_view_all_button": "دکمه نمایش همه",
         "button_link": "لینک دکمه",
         "product_text_alignment": "تراز متن محصول",
-        "product_text_alignment_info": "تراز محتوای متن محصول"
+        "product_text_alignment_info": "تراز محتوای متن محصول",
+        "banner_vertical": "Banner Vertical"
       },
       "featured_products": "محصولات ویژه",
       "hero_image": {

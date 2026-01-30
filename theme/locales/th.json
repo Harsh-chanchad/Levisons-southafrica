@@ -500,7 +500,8 @@
         "default_address": "ที่อยู่เริ่มต้น",
         "other_address": "ที่อยู่อื่น ๆ",
         "address_type": "ประเภทที่อยู่",
-        "make_this_my_default_address": "ทำให้ที่นี่เป็นที่อยู่เริ่มต้นของฉัน"
+        "make_this_my_default_address": "ทำให้ที่นี่เป็นที่อยู่เริ่มต้นของฉัน",
+        "other_addresses": "ที่อยู่อื่นๆ"
       },
       "continue_shopping": "ช้อปปิ้งต่อ",
       "error_occurred": "เกิดข้อผิดพลาด!",

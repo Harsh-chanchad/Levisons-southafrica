@@ -500,7 +500,8 @@
         "default_address": "العنوان الافتراضي",
         "other_address": "عنوان آخر",
         "address_type": "نوع العنوان",
-        "make_this_my_default_address": "اجعل هذا عنواني الافتراضي"
+        "make_this_my_default_address": "اجعل هذا عنواني الافتراضي",
+        "other_addresses": "عناوين أخرى"
       },
       "continue_shopping": "مواصلة التسوق",
       "error_occurred": "حدث خطأ!",
