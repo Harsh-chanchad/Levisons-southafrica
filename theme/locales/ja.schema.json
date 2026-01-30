@@ -114,8 +114,7 @@
         "google_maps": "Googleマップ",
         "mobile_logo_max_height": "モバイルロゴの最大高さ",
         "logo_header": "デスクトップヘッダーロゴ最大高さ",
-        "mobile_logo_header": "モバイルヘッダーロゴ最大高さ",
-        "search_and_recommendation_extension": "Search and Recommendation Extension"
+        "mobile_logo_header": "モバイルヘッダーロゴ最大高さ"
       },
       "typography": {
         "font_header": "フォントヘッダー",
@@ -225,9 +224,6 @@
         "enable_google_maps": "Googleマップを有効にする",
         "google_maps_api_key": "Google マップ API キー",
         "google_maps_api_key_info": "このAPIキーを使用すると、サイトをGoogleマップに接続して、インタラクティブな地図や場所の詳細を表示できるようになります。"
-      },
-      "search_and_recommendation_extension": {
-        "enable": "Enable"
       }
     },
     "sections": {
@@ -327,8 +323,7 @@
         "show_view_all_button": "すべて表示ボタンを表示",
         "button_link": "ボタンリンク",
         "product_text_alignment": "製品テキストの配置",
-        "product_text_alignment_info": "製品テキストコンテンツの配置",
-        "banner_vertical": "Banner Vertical"
+        "product_text_alignment_info": "製品テキストコンテンツの配置"
       },
       "featured_products": "おすすめ商品",
       "hero_image": {
