@@ -60,8 +60,6 @@ import { FDKLink } from "fdk-core/components";
 import OutsideClickHandler from "react-outside-click-handler";
 import { GET_PRODUCT_DETAILS, PRODUCT_SIZE_PRICE } from "../../queries/pdpQuery";
 
-const variantPriceCache = new Map();
-
 const ProductCard = ({
   product,
   customClass = [],
@@ -240,12 +238,6 @@ const ProductCard = ({
       const size = defaultSize || "";
       if (!size) return null;
       const pin = pincode || "";
-      const cacheKey = `${slug}|${size}|${pin}`;
-      const cached = variantPriceCache.get(cacheKey);
-      if (cached) {
-        setVariantPriceMap((prev) => ({ ...prev, [slug]: cached }));
-        return cached;
-      }
       setIsLoadingVariantPrice(true);
       try {
         const { data } = await fpi.executeGQL(PRODUCT_SIZE_PRICE, {
@@ -255,10 +247,7 @@ const ProductCard = ({
           fulfillmentOptionSlug: null,
         });
         const p = data?.productPrice;
-        if (!p?.price) {
-          setIsLoadingVariantPrice(false);
-          return null;
-        }
+        if (!p?.price) return null;
         const { effective, marked, currency_symbol } = p.price;
         const normalized = {
           price: {
@@ -275,7 +264,6 @@ const ProductCard = ({
           },
           discount: p.discount ?? null,
         };
-        variantPriceCache.set(cacheKey, normalized);
         setVariantPriceMap((prev) => ({ ...prev, [slug]: normalized }));
         return normalized;
       } catch {
