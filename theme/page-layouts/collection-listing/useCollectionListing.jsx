@@ -81,7 +81,14 @@ const useCollectionListing = ({ fpi, slug, props }) => {
     name: collectionName,
     description: collectionDesc,
     seo,
+    _custom_json: customJson,
   } = customCollection || {};
+
+  // Extract banner images from _custom_json (e.g. { "am-bentton": [{ url, target }] })
+  const collectionBannerImages = useMemo(() => {
+    if (!customJson || typeof customJson !== "object") return [];
+    return Object.values(customJson).flat().filter((item) => item?.url);
+  }, [customJson]);
   const {
     filters = [],
     sort_on: sortOn,
@@ -530,6 +537,7 @@ const useCollectionListing = ({ fpi, slug, props }) => {
       desktopBanner: desktop_banner,
       mobileBanner: mobile_banner,
       redirectLink: button_link,
+      collectionBannerImages,
     },
     isPageLoading,
     loadingOption: loading_options,
