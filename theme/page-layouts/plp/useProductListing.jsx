@@ -151,9 +151,9 @@ const useProductListing = ({ fpi, props }) => {
 
   const {
     user_plp_columns = {
-      desktop: props?.grid_desktop?.value || 3,
-      tablet: props?.grid_tablet?.value || 3,
-      mobile: props?.grid_mob?.value || 2,
+      desktop: Number(props?.grid_desktop?.value) || 3,
+      tablet: Number(props?.grid_tablet?.value) || 3,
+      mobile: Number(props?.grid_mob?.value) || 2,
     },
   } = useGlobalStore(fpi?.getters?.CUSTOM_VALUE) ?? {};
   const [isResetFilterDisable, setIsResetFilterDisable] = useState(true);
