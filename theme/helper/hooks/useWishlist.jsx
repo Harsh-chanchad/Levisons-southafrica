@@ -33,6 +33,11 @@ export const useWishlist = ({ fpi }) => {
     return fpi
       .executeGQL(ADD_WISHLIST, payload)
       .then((res) => {
+        if (res?.errors?.length) {
+          const msg = res.errors[0]?.message || t("resource.wishlist.product_removed");
+          showSnackbar(msg, "error");
+          return Promise.reject(new Error(msg));
+        }
         if (res?.data?.followById?.message) {
           showSnackbar(t("resource.common.wishlist_add_success"), "success");
           return fetchFollowedProductsId().then(() => res?.data?.followById);
@@ -50,14 +55,29 @@ export const useWishlist = ({ fpi }) => {
       collectionId: product?.uid?.toString(),
     };
     if (fromWishlist) {
-      return fpi.executeGQL(REMOVE_WISHLIST, payload).finally(() => {
-        setIsLoading(false);
-        showSnackbar(t("resource.wishlist.product_removed"), "success");
-      });
+      return fpi
+        .executeGQL(REMOVE_WISHLIST, payload)
+        .then((res) => {
+          if (res?.errors?.length) {
+            const msg = res.errors[0]?.message || t("resource.wishlist.product_removed");
+            showSnackbar(msg, "error");
+            return Promise.reject(new Error(msg));
+          }
+          showSnackbar(t("resource.wishlist.product_removed"), "success");
+          return res;
+        })
+        .finally(() => {
+          setIsLoading(false);
+        });
     } else {
       return fpi
         .executeGQL(REMOVE_WISHLIST, payload)
         .then((res) => {
+          if (res?.errors?.length) {
+            const msg = res.errors[0]?.message || t("resource.wishlist.product_removed");
+            showSnackbar(msg, "error");
+            return Promise.reject(new Error(msg));
+          }
           if (res?.data?.unfollowById?.message) {
             showSnackbar(t("resource.wishlist.product_removed"), "success");
             return fetchFollowedProductsId().then(
@@ -74,12 +94,12 @@ export const useWishlist = ({ fpi }) => {
   function toggleWishlist({ product, isFollowed }) {
     console.log("data inside toggleWishlist", product, isFollowed);
     if (isLoading) {
-      return;
+      return Promise.resolve();
     }
     if (isFollowed) {
-      removeFromWishlist(product);
+      return removeFromWishlist(product, true);
     } else {
-      addToWishList(product);
+      return addToWishList(product);
     }
   }
 
