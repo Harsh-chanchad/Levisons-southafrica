@@ -1,7 +1,6 @@
 import React from "react";
 import { FDKLink } from "fdk-core/components";
 import FyImage from "../../../../components/core/fy-image/fy-image";
-import SvgWrapper from "../../../../components/core/svgWrapper/SvgWrapper";
 import styles from "./product-variants.less";
 import { isRunningOnClient } from "../../../../helper/utils";
 import { useGlobalTranslation } from "fdk-core/utils";
@@ -28,12 +27,6 @@ function ProductVariants({
     }
     return "";
   };
-
-  const getVariantColor = (item) => {
-    // Return the color hex code
-    console.log("item", item?.value, item?.color);
-    return item?.value || item?.color || '';
-  }
 
   const isVariantSelected = (item) => {
     if (currentSlug) {
@@ -108,85 +101,82 @@ function ProductVariants({
                 })()}
                 {item.display_type === "image" ? (
                   <div className={styles.variantContainer}>
-                    {item?.items.map((variant, index) => (
-                      <div
-                        key={variant.slug + index}
-                        className={`${styles.variantItemImage} ${isVariantSelected(variant) ? styles.selected : ""
-                          } ${!variant.is_available ? styles.unavailable : ""}`}
-                      >
-                        <FDKLink
-                          to={getProductLink(variant)}
-                          onClick={(event) => {
-                            handleLink(event, variant?.slug);
-                          }}
+                    {item?.items.map((variant, index) => {
+                      const isSelected = isVariantSelected(variant);
+                      return (
+                        <div
+                          key={variant.slug + index}
+                          className={`${styles.variantItemImage} ${isSelected ? styles.selected : ""
+                            } ${!variant.is_available ? styles.unavailable : ""}`}
+                          style={isSelected && variant.color ? {
+                            backgroundColor: `#${variant.color}`,
+                          } : {}}
                         >
-                          <div
-                            style={{
-                              width: '30px',
-                              height: '30px',
-                              borderRadius: '50%',
-                              backgroundColor: `${isVariantSelected(variant) ? `#${getVariantColor(variant)}` : 'transparent'}`, // outer hex color
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
+                          <FDKLink
+                            to={getProductLink(variant)}
+                            onClick={(event) => {
+                              handleLink(event, variant?.slug);
                             }}
                           >
-                            <div
-                              style={{
-                                width: '28px',
-                                height: '28px',
-                                borderRadius: '50%',
-                                backgroundColor: `#${getVariantColor(variant)}`, // inner hex color
-                                border: '2px solid white',
-                                boxSizing: 'border-box',
-                              }}
+                            <FyImage
+                              src={getImageURL(variant)}
+                              alt={variant?.name}
+                              globalConfig={globalConfig}
                             />
-                          </div>
-
-                        </FDKLink>
-                      </div>
-                    ))}
+                          </FDKLink>
+                          <div
+                            className={`${isSelected
+                              ? styles.selectedOverlay
+                              : styles.overlay
+                              }`}
+                          ></div>
+                        </div>
+                      );
+                    })}
                   </div>
                 ) : null}
                 {item?.display_type === "color" ? (
                   <div className={styles.variantContainer}>
-                    {item?.items.map((variant) => (
-                      <div
-                        key={variant?.slug}
-                        className={`${styles.variantItemColor} ${isVariantSelected(variant) ? styles.selected : ""
-                          }`}
-                      >
-                        <FDKLink
-                          to={getProductLink(variant)}
-                          title={variant?.color_name}
-                          onClick={(event) => {
-                            handleLink(event, variant?.slug);
-                          }}
-                        >
-                          <div
-                            style={{
-                              background: `#${variant.color}`,
+                    <div className={styles.colorVariants}>
+                      {item?.items.slice(0, 4).map((variant) => {
+                        const isSelected = isVariantSelected(variant);
+                        return !preventRedirect ? (
+                          <FDKLink
+                            key={variant?.slug}
+                            to={getProductLink(variant)}
+                            title={variant.color_name || "Color variant"}
+                            onClick={(event) => {
+                              handleLink(event, variant?.slug);
                             }}
-                            className={`${styles.color} ${isVariantSelected(variant) ? styles.selected : ""
-                              } ${!variant.is_available ? styles.unavailable : ""
-                              }`}
                           >
                             <div
-                              className={`${isVariantSelected(variant)
-                                ? styles.selectedOverlay
-                                : styles.overlay
-                                }`}
-                            >
-                              <span />
-                            </div>
-                            <SvgWrapper
-                              className={styles.selectedIcon}
-                              svgSrc="check"
+                              className={`${styles.colorDot} ${isSelected ? styles.currentColor : ""} border-rounded-full`}
+                              style={{ "--color": `#${variant.color}` }}
+                              role="button"
+                              tabIndex={0}
+                              aria-label={`Select ${variant.color_name || "color variant"}`}
                             />
-                          </div>
-                        </FDKLink>
-                      </div>
-                    ))}
+                          </FDKLink>
+                        ) : (
+                          <div
+                            key={variant?.slug}
+                            className={`${styles.colorDot} ${isSelected ? styles.currentColor : ""} border-rounded-full`}
+                            style={{ "--color": `#${variant.color}` }}
+                            title={variant.color_name || "Color variant"}
+                            onClick={() => setSlug(variant?.slug)}
+                            role="button"
+                            tabIndex={0}
+                            aria-label={`Select ${variant.color_name || "color variant"}`}
+                          />
+                        );
+                      })}
+
+                      {item?.items.length > 4 && (
+                        <span className={styles.moreColors}>
+                          +{item.items.length - 4}
+                        </span>
+                      )}
+                    </div>
                   </div>
                 ) : null}
                 {item?.display_type === "text" ? (
