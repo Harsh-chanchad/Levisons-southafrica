@@ -200,7 +200,8 @@
             "is_serviceability_mandatory": false,
             "is_delivery_promise": false,
             "serviceability_max_hour": 3,
-            "delivery_promise_type": "range"
+            "delivery_promise_type": "range",
+            "storefront_copilot_actions": false 
           }
         }
       },
