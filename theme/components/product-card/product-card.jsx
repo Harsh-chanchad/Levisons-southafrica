@@ -303,6 +303,17 @@ const ProductCard = ({
     });
   }, [cartData, displayedProduct?.uid, product?.uid, currentShade?.uid]);
 
+  // Check limit based on currently selected variant
+  // This must be after displayedProduct is defined so we can use the variant UID
+  const isMaxQtyReached = useMemo(() => {
+    const currentProductUid = displayedProduct?.uid || product?.uid;
+
+    return isProductQuantityLimitReachedHelper({
+      cartData,
+      productUid: currentProductUid,
+    });
+  }, [cartData, displayedProduct?.uid, product?.uid, currentShade?.uid]);
+
   // Optimized image processing with memoization
   const getProductImages = useCallback(
     (variant = null) => {
