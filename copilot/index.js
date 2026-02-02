@@ -94,35 +94,47 @@ const registerCopilotTools = async (
  * Initialize Copilot registration with safety checks
  * This is the main entry point for copilot initialization
  */
-const initializeCopilot = async () => {
+const initializeCopilot = async (config = {}) => {
   try {
-    console.log("🚀 [COPILOT] Initializing copilot registration...");
-
-    // Check if we're in a browser environment
     if (typeof window === "undefined") {
-      console.warn(
-        "⚠️ [COPILOT] Not in browser environment, skipping registration"
-      );
       return false;
     }
+
+    if (!window.copilot) {
+      return false;
+    }
+
+    const storefrontCopilotActions = config?.storefrontCopilotActions ?? false;
+
+    // If Storefront Copilot Actions is disabled, don't register storefront actions
+    // The Copilot will use Backend API based results instead
+    if (!storefrontCopilotActions) {
+      console.log(
+        "ℹ️ [COPILOT] Storefront Copilot Actions disabled. Copilot will use Backend API based results."
+      );
+      return true;
+    }
+
+    console.log("🚀 [COPILOT] Initializing copilot registration...", {
+      storefrontCopilotActions,
+    });
 
     const success = await registerCopilotTools();
 
     if (success) {
       console.log("🎉 [COPILOT] Copilot initialization completed successfully");
     } else {
-      console.error("💥 [COPILOT] Copilot initialization failed");
+      console.debug(
+        "ℹ️ [COPILOT] Copilot initialization completed (using backend API)"
+      );
     }
-
     return success;
   } catch (error) {
-    console.error(
-      "💥 [COPILOT] Critical error during copilot initialization:",
-      error
-    );
+    console.debug("ℹ️ [COPILOT] Copilot initialization note:", error.message);
     return false;
   }
 };
+
 
 // Export the registration function and actions for external use
 export {
