@@ -519,28 +519,65 @@ function Navigation({
               ))}
             </ul>
 
-            {sidebarl2Nav.state && (
-              <ul key="l2_Nav">
-                <li
-                  onClick={() => goBack("l1")}
-                  className={`${styles["sidebar__navigation--item"]} ${styles.title
-                    } ${styles.flexAlignCenter} ${styles.fontBody
-                    } b1 ${styles.flexCenter}`}
-                  style={{ display: sidebarl2Nav.title ? "flex" : "none" }}
-                >
-                  <ArrowDownIcon
-                    className={`${styles.arrowLeftIcon} ${styles.sidebarIcon} ${styles.menuIcon}`}
-                  />
-                  <span className={`${styles.textEllipsis} ${styles.flexCenter}`}>
-                    {sidebarl2Nav.title}
-                  </span>
-                </li>
-                {sidebarl2Nav.navigation.map((nav, index) => (
-                  <li
-                    key={index}
-                    className={`${styles["sidebar__navigation--item"]} ${styles.flexAlignCenter
-                      } ${styles.flexAlignCenter} ${styles.fontBody} h5 ${styles.flexCenter}`}
+            {sidebarl2Nav.state && !sidebarl3Nav.state && (
+              <motion.ul
+                key="l2_Nav"
+                initial="hidden"
+                animate="visible"
+                variants={{
+                  hidden: { opacity: 0 },
+                  visible: {
+                    opacity: 1,
+                    transition: {
+                      duration: 0.35,
+                      ease: "easeOut",
+                      staggerChildren: 0.06,
+                    },
+                  },
+                }}
+              >
+                  <motion.li
+                    onClick={() => goBack("l1")}
+                    className={`${styles["sidebar__navigation--item"]} ${styles.title
+                      } ${styles.flexAlignCenter} ${styles.fontBody
+                      } b1 ${styles.flexCenter}`}
+                    style={{ display: sidebarl2Nav.title ? "flex" : "none" }}
+                    variants={{
+                      hidden: { opacity: 0, y: -10 },
+                      visible: {
+                        opacity: 1,
+                        y: 0,
+                        transition: {
+                          duration: 0.35,
+                          ease: [0.25, 0.1, 0.25, 1],
+                        },
+                      },
+                    }}
                   >
+                    <ArrowDownIcon
+                      className={`${styles.arrowLeftIcon} ${styles.sidebarIcon} ${styles.menuIcon}`}
+                    />
+                    <span className={`${styles.textEllipsis} ${styles.flexCenter}`}>
+                      {sidebarl2Nav.title}
+                    </span>
+                  </motion.li>
+                  {sidebarl2Nav.navigation.map((nav, index) => (
+                    <motion.li
+                      key={index}
+                      className={`${styles["sidebar__navigation--item"]} ${styles.flexAlignCenter
+                        } ${styles.flexAlignCenter} ${styles.fontBody} h5 ${styles.flexCenter}`}
+                      variants={{
+                        hidden: { opacity: 0, y: -10 },
+                        visible: {
+                          opacity: 1,
+                          y: 0,
+                          transition: {
+                            duration: 0.35,
+                            ease: [0.25, 0.1, 0.25, 1],
+                          },
+                        },
+                      }}
+                    >
                     {convertActionToUrl(nav?.action) ? (
                       <FDKLink
                         className={`${styles.navLink} ${styles.textEllipsis}${styles.flexCenter}`}
@@ -577,12 +614,12 @@ function Navigation({
                         />
                       </div>
                     )}
-                  </li>
+                  </motion.li>
                 ))}
-              </ul>
+              </motion.ul>
             )}
             {/* need to render image here - only show when L2 navigation is active and L1 category has an image */}
-            {sidebarl2Nav.state && selectedL1Nav?.image && (
+            {sidebarl2Nav.state && !sidebarl3Nav.state && selectedL1Nav?.image && (
               <div className={styles.imageContainer}>
                 <FyImage
                   src={selectedL1Nav.image}
@@ -613,32 +650,78 @@ function Navigation({
                 )}
               </div>
             )}
-            {sidebarl3Nav.state && (
-              <ul key="l3_Nav">
-                <li
-                  onClick={() => goBack("l2")}
-                  className={`${styles["sidebar__navigation--item"]} ${styles.title
-                    } ${styles.flexAlignCenter} ${styles.justifyStart} ${styles.fontBody
-                    } b1 ${styles.flexCenter}`}
-                  style={{ display: sidebarl3Nav.title ? "flex" : "none" }}
+            <AnimatePresence mode="wait">
+              {sidebarl3Nav.state && (
+                <motion.ul
+                  key="l3_Nav"
+                  initial="hidden"
+                  animate="visible"
+                  exit="hidden"
+                  variants={{
+                    hidden: { opacity: 0 },
+                    visible: {
+                      opacity: 1,
+                      transition: {
+                        duration: 0.35,
+                        ease: "easeOut",
+                        staggerChildren: 0.06,
+                      },
+                    },
+                    exit: {
+                      opacity: 0,
+                      transition: {
+                        duration: 0.2,
+                        ease: "easeIn",
+                      },
+                    },
+                  }}
                 >
-                  <ArrowDownIcon
-                    className={`${styles.arrowLeftIcon} ${styles.sidebarIcon} ${styles.menuIcon}`}
-                    style={{
-                      display: "block",
+                  <motion.li
+                    onClick={() => goBack("l2")}
+                    className={`${styles["sidebar__navigation--item"]} ${styles.title
+                      } ${styles.flexAlignCenter} ${styles.justifyStart} ${styles.fontBody
+                      } b1 ${styles.flexCenter}`}
+                    style={{ display: sidebarl3Nav.title ? "flex" : "none" }}
+                    variants={{
+                      hidden: { opacity: 0, y: -10 },
+                      visible: {
+                        opacity: 1,
+                        y: 0,
+                        transition: {
+                          duration: 0.35,
+                          ease: [0.25, 0.1, 0.25, 1],
+                        },
+                      },
                     }}
-                  />
-
-                  <span className={`${styles.textEllipsis} ${styles.flexCenter}`}>
-                    {sidebarl3Nav.title}
-                  </span>
-                </li>
-                {sidebarl3Nav.navigation.map((nav, index) => (
-                  <li
-                    key={index}
-                    className={`${styles["sidebar__navigation--item"]} ${styles.flexAlignCenter
-                      } ${styles.flexCenter} ${styles.fontBody} h5`}
                   >
+                    <ArrowDownIcon
+                      className={`${styles.arrowLeftIcon} ${styles.sidebarIcon} ${styles.menuIcon}`}
+                      style={{
+                        display: "block",
+                      }}
+                    />
+
+                    <span className={`${styles.textEllipsis} ${styles.flexCenter}`}>
+                      {sidebarl3Nav.title}
+                    </span>
+                  </motion.li>
+                  {sidebarl3Nav.navigation.map((nav, index) => (
+                    <motion.li
+                      key={index}
+                      className={`${styles["sidebar__navigation--item"]} ${styles.flexAlignCenter
+                        } ${styles.flexCenter} ${styles.fontBody} h5`}
+                      variants={{
+                        hidden: { opacity: 0, y: -10 },
+                        visible: {
+                          opacity: 1,
+                          y: 0,
+                          transition: {
+                            duration: 0.35,
+                            ease: [0.25, 0.1, 0.25, 1],
+                          },
+                        },
+                      }}
+                    >
                     {convertActionToUrl(nav?.action) ? (
                       <FDKLink
                         action={nav?.action}
@@ -661,11 +744,12 @@ function Navigation({
                       >
                         {nav.display}
                       </button>
-                    )}
-                  </li>
+                     )}
+                  </motion.li>
                 ))}
-              </ul>
-            )}
+                </motion.ul>
+              )}
+            </AnimatePresence>
           </nav>
 
 
