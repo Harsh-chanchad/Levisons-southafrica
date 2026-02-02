@@ -1,0 +1,355 @@
+@import "../../styles/main.less";
+
+.locateUsContainer {
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 20px 0px;
+}
+
+.headerSection {
+  width: 100%;
+  padding: 30px 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: #000000;
+  color: #ffffff;
+  border-radius: 4px;
+
+  @media @tablet {
+    padding: 40px 16px;
+    border-radius: 0px;
+  }
+}
+
+.headerContent {
+  max-width: 400px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+}
+
+.headerTitle {
+  font-size: 22px;
+  font-weight: bold;
+  line-height: 100%;
+  color: @White;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.headerDescription {
+  font-size: 14px;
+  font-weight: 300;
+  color: @White;
+}
+
+.searchForm {
+  width: 100%;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-top: 22px;
+  position: relative;
+}
+
+.searchInput {
+  flex: 1;
+  height: 44px;
+  padding: 0 16px;
+  background-color: #ffffff;
+  font-size: 14px;
+  font-weight: normal;
+  color: #000000;
+  outline: none;
+
+  &::placeholder {
+    color: #999999;
+  }
+}
+
+.searchButton {
+  position: absolute;
+  right: 4px;
+  top: 4px;
+  padding: 10px 28px 6px;
+  background-color: #000000;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: normal;
+  cursor: pointer;
+  white-space: nowrap;
+
+  &:hover {
+    background-color: #333333;
+  }
+
+}
+
+.mainContent {
+  display: flex;
+  width: 100%;
+  gap: 20px;
+
+  @media (max-width: 1024px) {
+    flex-direction: column-reverse;
+  }
+}
+
+.storesListContainer {
+  flex: 0 0 40%;
+  border-radius: 4px;
+  max-width: 480px;
+  padding: 20px;
+  background-color: @White;
+  max-height: 600px;
+
+  @media (max-width: 1024px) {
+    flex: 1;
+    border-radius: 0px;
+    max-width: 100%;
+    padding: 20px;
+    max-height: 600px;
+  }
+}
+
+.storesListTitle {
+  font-size: 20px;
+  font-weight: bold;
+  color: @Black;
+  line-height: 100%;
+  padding-bottom: 24px;
+  border-bottom: 1px solid @Gray;
+}
+
+.storesList {
+  margin: 20px 0px;
+  display: flex;
+  flex-direction: column;
+  height: 515px;
+  gap: 20px;
+  overflow-y: auto;
+}
+
+.storesList>div:last-child {
+  margin-bottom: 20px;
+}
+
+.storeCard {
+  border-radius: 8px;
+  padding: 16px;
+  cursor: pointer;
+  border: 1px solid #f0f0f0;
+
+  @media @tablet {
+    padding: 16px;
+  }
+
+  &.active {
+    border-color: @ButtonPrimary;
+    background-color: rgba(0, 0, 0, 0.02);
+  }
+}
+
+.storeCardHeader {
+  display: flex;
+  align-items: start;
+  gap: 5px;
+  margin-bottom: 10px;
+}
+
+.storeCardContent {
+  width: 100%;
+}
+
+.storeName {
+  font-size: 16px;
+  font-weight: bold;
+  line-height: 30px;
+  color: @Black;
+  margin: 0;
+}
+
+.storeAddress {
+  font-size: 14px;
+  color: #575757;
+  margin: 0 0 10px 0;
+  line-height: 1.5;
+}
+
+.storeContact {
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.contactItem {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  color: @TextBody;
+}
+
+.contactSeparator {
+  color: @TextBody;
+  font-size: 14px;
+}
+
+.moreDetailsBtn {
+  width: 100%;
+  padding: 12px;
+  background-color: transparent;
+  border: 1px solid @ButtonPrimary;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: normal;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.noStoresFound {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: @Black;
+  font-size: 16px;
+  height: 100%;
+}
+
+.loaderContainer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  max-height: 600px;
+  height: 100%;
+  gap: 16px;
+}
+
+.loader {
+  width: 40px;
+  height: 40px;
+  border: 4px solid #f3f3f3;
+  border-top: 4px solid @Black;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+.loaderText {
+  color: @Black;
+  font-size: 14px;
+  margin: 0;
+}
+
+@keyframes spin {
+  0% {
+    transform: rotate(0deg);
+  }
+
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.mapWrapper {
+  flex: 1;
+  position: relative;
+  max-height: 600px;
+
+  @media (max-width: 1024px) {
+    order: -1;
+  }
+}
+
+.skeletonIcon {
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+.skeletonTitle {
+  width: 60%;
+  height: 20px;
+  margin-bottom: 10px;
+  border-radius: 4px;
+}
+
+.skeletonAddressContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 10px;
+}
+
+.skeletonAddress {
+  width: 90%;
+  height: 14px;
+  border-radius: 4px;
+
+  &:first-child {
+    width: 100%;
+  }
+
+  &:last-child {
+    width: 75%;
+  }
+}
+
+.skeletonContactIcon {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.skeletonContactText {
+  width: 120px;
+  height: 14px;
+  border-radius: 4px;
+}
+
+.skeletonButton {
+  width: 100%;
+  height: 40px;
+  border-radius: 4px;
+  margin-top: 20px;
+}
+
+.skeletonShimmer {
+  background: linear-gradient(90deg,
+      rgba(0, 0, 0, 0.06) 25%,
+      rgba(0, 0, 0, 0.12) 50%,
+      rgba(0, 0, 0, 0.06) 75%);
+  background-size: 200% 100%;
+  animation: skeletonWave 1.5s ease-in-out infinite;
+
+  &::after {
+    background: none;
+    animation: none;
+  }
+}
+
+@keyframes skeletonWave {
+  0% {
+    background-position: -200% 0;
+  }
+
+  100% {
+    background-position: 200% 0;
+  }
+}

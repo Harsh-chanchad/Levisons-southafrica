@@ -145,15 +145,19 @@ function Footer({ fpi }) {
                 <div className={styles.footerTopLeftItemList} key={index}>
                   <div className={styles.footerTopLeftItemListTitle}>{item.display || item.title}</div>
                   <div className={styles.footerTopLeftItemListItems}>
-                    {item.sub_navigation?.map((subItem, subIndex) => (
-                      <FDKLink
-                        key={subIndex}
-                        action={subItem.action}
-                        className={styles.footerTopLeftItemListLink}
-                      >
-                        {subItem.display || subItem.title}
-                      </FDKLink>
-                    ))}
+                    {item.sub_navigation?.map((subItem, subIndex) => {
+                      const label = subItem.display || subItem.title || "";
+                      const isStoreLocator = /store\s*locator/i.test(label);
+                      return (
+                        <FDKLink
+                          key={subIndex}
+                          {...(isStoreLocator ? { to: "/locate-us" } : { action: subItem.action })}
+                          className={styles.footerTopLeftItemListLink}
+                        >
+                          {label}
+                        </FDKLink>
+                      );
+                    })}
                   </div>
                 </div>
               ))}
@@ -262,15 +266,19 @@ function Footer({ fpi }) {
                       </div>
                       {isItemOpen && (
                         <div className={styles.mobileFooterNavigationItemLinks}>
-                          {item.sub_navigation?.map((subItem, subIndex) => (
-                            <FDKLink
-                              key={subIndex}
-                              action={subItem.action}
-                              className={styles.mobileFooterNavigationItemLink}
-                            >
-                              {subItem.display || subItem.title}
-                            </FDKLink>
-                          ))}
+                          {item.sub_navigation?.map((subItem, subIndex) => {
+                            const label = subItem.display || subItem.title || "";
+                            const isStoreLocator = /store\s*locator/i.test(label);
+                            return (
+                              <FDKLink
+                                key={subIndex}
+                                {...(isStoreLocator ? { to: "/locate-us" } : { action: subItem.action })}
+                                className={styles.mobileFooterNavigationItemLink}
+                              >
+                                {label}
+                              </FDKLink>
+                            );
+                          })}
                         </div>
                       )}
                     </div>
@@ -314,6 +322,11 @@ function Footer({ fpi }) {
             </div>
           )}
           {/* about us */}
+          <FDKLink to="/locate-us" className={styles.storesLink}>
+            <SvgWrapper svgSrc="location" className={styles.locationIcon} />
+            <span className={styles.storesText}>Stores</span>
+          </FDKLink>
+
           {
             globalConfig?.footer_about_us_url && (
               <FDKLink
