@@ -120,6 +120,17 @@ function HeaderDesktop({
               alt={t("resource.header.shop_logo_alt_text")}
             />
           </FDKLink>
+          {!hideNavList && (
+            <FDKLink
+              to={globalConfig?.store_locator_path ?? "/locate-us"}
+              className={styles.storesNavLink}
+            >
+              <SvgWrapper svgSrc="location" className={styles.storesNavIcon} />
+              <span className={styles.storesNavLabel}>
+                {globalConfig?.store_locator_label ?? "Stores"}
+              </span>
+            </FDKLink>
+          )}
           {isServiceability &&
             globalConfig?.always_on_search &&
             ["layout_1", "layout_2", "layout_3"].includes(

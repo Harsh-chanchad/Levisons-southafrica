@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useGlobalStore, useNavigate } from "fdk-core/utils";
 import { useGoogleMapConfig, useThemeConfig } from "../../helper/hooks";
-import { generateStoreSlug, DUMMY_STORE_DATA } from "../../helper/store-utils";
+import { generateStoreSlug } from "../../helper/utils";
 import { isRunningOnClient } from "../../helper/utils";
 import SvgWrapper from "../../components/core/svgWrapper/SvgWrapper";
 import styles from "./locate-us-custom.less";
@@ -114,11 +114,23 @@ function LocateUsCustom({
     }
   }, [storeList]);
 
-  // Use dummy store data – no API call. Replace with real API when ready.
-  useEffect(() => {
+  const fetchStoreData = () => {
     setIsLoading(true);
-    fpi.custom.setValue("storeData", DUMMY_STORE_DATA);
-    setIsLoading(false);
+    const apiUrl = "/ext/store-locator/v1.0/getStores/?perPage=100";
+    fetch(apiUrl)
+      .then((res) => res.json())
+      .then((data) => {
+        fpi.custom.setValue("storeData", data.data ?? []);
+        setIsLoading(false);
+      })
+      .catch((err) => {
+        console.error("Error fetching store data:", err);
+        setIsLoading(false);
+      });
+  };
+
+  useEffect(() => {
+    fetchStoreData();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- run once on mount
   }, []);
 

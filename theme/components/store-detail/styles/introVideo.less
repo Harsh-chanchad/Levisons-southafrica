@@ -1,0 +1,95 @@
+@import "../../../styles/main.less";
+
+.storeIntroSection {
+    position: relative;
+    width: 100%;
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 40px 0px 50px;
+    height: 100%;
+    max-height: 832px;
+
+    @media @tablet {
+        padding: 20px 0px 30px;
+        height: 650px;
+    }
+
+    @media (min-width: 768px) and (max-width: 1360px) {
+        padding: 0px 12px;
+    }
+}
+
+.storeIntroVideoWrapper {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    height: 100%;
+    max-height: 742px;
+
+    @media @tablet {
+        padding: 0 12px;
+        max-height: 600px;
+    }
+}
+
+.storeIntroVideo,
+.storeIntroPoster {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    height: 100%;
+    max-height: 742px;
+
+    @media @tablet {
+        border-radius: 8px;
+        max-height: 600px;
+    }
+}
+
+.storeIntroCard {
+    position: absolute;
+    right: 3%;
+    bottom: 5%;
+    transform: translateY(0);
+    background-color: @White;
+    padding: 40px;
+    max-width: 548px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+
+    @media @tablet {
+        transform: translate(50%, 0%);
+        bottom: 3%;
+        right: 50%;
+        padding: 20px 24px;
+        width: 100%;
+        max-width: 322px;
+    }
+}
+
+.storeIntroLogoWrapper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.storeIntroLogo {
+    max-height: 12px;
+    width: auto;
+}
+
+.storeIntroTitle {
+    font-size: 26px;
+    line-height: 100%;
+    font-weight: 700;
+    margin-top: 18px;
+    text-align: center;
+}
+
+.storeIntroSubtitle {
+    font-size: 16px;
+    line-height: 100%;
+    text-align: center;
+}

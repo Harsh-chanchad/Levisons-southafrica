@@ -585,6 +585,249 @@
       "info": "t:resource.settings_schema.google_maps.google_maps_api_key_info"
     },
     {
+      "type": "header",
+      "category": "Store Detail Page",
+      "value": "Store Detail Intro Video Section"
+    },
+    {
+      "type": "url",
+      "id": "store_detail_intro_video",
+      "category": "Store Detail Page",
+      "default": "",
+      "label": "Intro Video",
+      "info": "Video URL for the intro section"
+    },
+    {
+      "type": "image_picker",
+      "id": "store_detail_intro_poster_mobile",
+      "category": "Store Detail Page",
+      "default": "",
+      "label": "Intro Poster Image (Mobile)",
+      "info": "Poster image for mobile devices"
+    },
+    {
+      "type": "image_picker",
+      "id": "store_detail_intro_poster_desktop",
+      "category": "Store Detail Page",
+      "default": "",
+      "label": "Intro Poster Image (Desktop)",
+      "info": "Poster image for desktop devices"
+    },
+    {
+      "type": "image_picker",
+      "id": "store_detail_intro_logo",
+      "category": "Store Detail Page",
+      "default": "",
+      "label": "Intro Logo",
+      "info": "Logo displayed in the intro card overlay"
+    },
+    {
+      "type": "text",
+      "id": "store_detail_intro_title",
+      "category": "Store Detail Page",
+      "default": "",
+      "label": "Intro Title",
+      "info": "Title displayed in the intro card"
+    },
+    {
+      "type": "text",
+      "id": "store_detail_intro_subtitle",
+      "category": "Store Detail Page",
+      "default": "",
+      "label": "Intro Subtitle",
+      "info": "Subtitle displayed in the intro card"
+    },
+    {
+      "type": "header",
+      "category": "Store Detail Page",
+      "value": "Store Info Section"
+    },
+    {
+      "type": "text",
+      "id": "store_detail_info_title",
+      "category": "Store Detail Page",
+      "default": "Store Information",
+      "label": "Store Info Title",
+      "info": "Title for the store information section"
+    },
+    {
+      "type": "textarea",
+      "id": "store_detail_info_description",
+      "category": "Store Detail Page",
+      "default": "",
+      "label": "Store Info Description",
+      "info": "Description text for the store information section"
+    },
+    {
+      "type": "image_picker",
+      "id": "store_detail_info_image",
+      "category": "Store Detail Page",
+      "default": "",
+      "label": "Store Info Image",
+      "info": "Store image for the store information section"
+    },
+    {
+      "type": "header",
+      "category": "Store Detail Page",
+      "value": "Coach Handbag Section"
+    },
+    {
+      "type": "text",
+      "id": "store_detail_coach_headline",
+      "category": "Store Detail Page",
+      "default": "Let us be your Coach Handbag Guide.",
+      "label": "Coach Handbag Headline",
+      "info": "Headline text for the coach handbag section"
+    },
+    {
+      "type": "textarea",
+      "id": "store_detail_coach_description",
+      "category": "Store Detail Page",
+      "default": "",
+      "label": "Coach Handbag Description",
+      "info": "Description text for the coach handbag section"
+    },
+    {
+      "type": "text",
+      "id": "store_detail_coach_button_text",
+      "category": "Store Detail Page",
+      "default": "Read the handbag guide",
+      "label": "Coach Handbag Button Text",
+      "info": "Text displayed on the CTA button"
+    },
+    {
+      "type": "text",
+      "id": "store_detail_coach_button_link",
+      "category": "Store Detail Page",
+      "default": "",
+      "label": "Coach Handbag Button Link",
+      "info": "URL for the CTA button"
+    },
+    {
+      "type": "image_picker",
+      "id": "store_detail_coach_image",
+      "category": "Store Detail Page",
+      "default": "",
+      "label": "Coach Handbag Image",
+      "info": "Image for the coach handbag section"
+    },
+    {
+      "type": "header",
+      "category": "Store Detail Page",
+      "value": "Product Showcase Section"
+    },
+    {
+      "type": "header",
+      "category": "Store Detail Page",
+      "value": "Product Showcase Item 1"
+    },
+    {
+      "type": "image_picker",
+      "id": "store_detail_product_showcase_1_image",
+      "category": "Store Detail Page",
+      "default": "",
+      "label": "Product Showcase Item 1 Image",
+      "info": "Image for the first product showcase item"
+    },
+    {
+      "type": "text",
+      "id": "store_detail_product_showcase_1_title",
+      "category": "Store Detail Page",
+      "default": "",
+      "label": "Product Showcase Item 1 Title",
+      "info": "Title for the first product showcase item"
+    },
+    {
+      "type": "text",
+      "id": "store_detail_product_showcase_1_link_text",
+      "category": "Store Detail Page",
+      "default": "",
+      "label": "Product Showcase Item 1 Link Text",
+      "info": "Text for the CTA link of the first product showcase item"
+    },
+    {
+      "type": "text",
+      "id": "store_detail_product_showcase_1_link_url",
+      "category": "Store Detail Page",
+      "default": "",
+      "label": "Product Showcase Item 1 Link URL",
+      "info": "URL for the CTA link of the first product showcase item"
+    },
+    {
+      "type": "header",
+      "category": "Store Detail Page",
+      "value": "Product Showcase Item 2"
+    },
+    {
+      "type": "image_picker",
+      "id": "store_detail_product_showcase_2_image",
+      "category": "Store Detail Page",
+      "default": "",
+      "label": "Product Showcase Item 2 Image",
+      "info": "Image for the second product showcase item"
+    },
+    {
+      "type": "text",
+      "id": "store_detail_product_showcase_2_title",
+      "category": "Store Detail Page",
+      "default": "",
+      "label": "Product Showcase Item 2 Title",
+      "info": "Title for the second product showcase item"
+    },
+    {
+      "type": "text",
+      "id": "store_detail_product_showcase_2_link_text",
+      "category": "Store Detail Page",
+      "default": "",
+      "label": "Product Showcase Item 2 Link Text",
+      "info": "Text for the CTA link of the second product showcase item"
+    },
+    {
+      "type": "text",
+      "id": "store_detail_product_showcase_2_link_url",
+      "category": "Store Detail Page",
+      "default": "",
+      "label": "Product Showcase Item 2 Link URL",
+      "info": "URL for the CTA link of the second product showcase item"
+    },
+    {
+      "type": "header",
+      "category": "Store Detail Page",
+      "value": "Product Showcase Item 3"
+    },
+    {
+      "type": "image_picker",
+      "id": "store_detail_product_showcase_3_image",
+      "category": "Store Detail Page",
+      "default": "",
+      "label": "Product Showcase Item 3 Image",
+      "info": "Image for the third product showcase item"
+    },
+    {
+      "type": "text",
+      "id": "store_detail_product_showcase_3_title",
+      "category": "Store Detail Page",
+      "default": "",
+      "label": "Product Showcase Item 3 Title",
+      "info": "Title for the third product showcase item"
+    },
+    {
+      "type": "text",
+      "id": "store_detail_product_showcase_3_link_text",
+      "category": "Store Detail Page",
+      "default": "",
+      "label": "Product Showcase Item 3 Link Text",
+      "info": "Text for the CTA link of the third product showcase item"
+    },
+    {
+      "type": "text",
+      "id": "store_detail_product_showcase_3_link_url",
+      "category": "Store Detail Page",
+      "default": "",
+      "label": "Product Showcase Item 3 Link URL",
+      "info": "URL for the CTA link of the third product showcase item"
+    },
+    {
       "type": "checkbox",
       "id": "transparent_header",
       "category": "t:resource.common.header",

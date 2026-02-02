@@ -1183,6 +1183,21 @@ export const renderAnswer = (answer, options = {}) => {
 };
 
 /**
+ * Render description text (plain or HTML). Used by store-detail CoachHandbag etc.
+ * @param {string} text - Description text
+ * @param {Object} options - Optional { LinkComponent, useParagraphMargin }
+ * @returns {React.ReactNode}
+ */
+export const renderDescription = (text, options = {}) => {
+  if (!text) return null;
+  if (typeof text !== "string") return text;
+  if (text.includes("<a ") || text.includes("<p>") || text.includes("<br")) {
+    return <span dangerouslySetInnerHTML={{ __html: text }} />;
+  }
+  return text;
+};
+
+/**
  * Get return status from shipment_status.title
  * Maps Return flow statuses to display labels
  * @param {Object} shipmentStatus - Shipment status object with title property
@@ -1214,3 +1229,25 @@ export const getReturnStatusFromShipmentStatus = (shipmentStatus) => {
 
   return null;
 };
+
+export function generateStoreSlug(storeName) {
+  if (!storeName) return "";
+
+  return storeName
+      .toLowerCase()
+      .trim()
+      // Replace spaces, hyphens, and special characters with hyphens
+      .replace(/[^\w\s-]/g, "")
+      .replace(/[\s_-]+/g, "-")
+      // Remove leading/trailing hyphens
+      .replace(/^-+|-+$/g, "");
+}
+
+export function findStoreBySlug(stores, slug) {
+  if (!stores || !Array.isArray(stores) || !slug) return null;
+
+  return stores.find((store) => {
+      const storeSlug = generateStoreSlug(store.store_name);
+      return storeSlug === slug;
+  }) || null;
+}
