@@ -9,7 +9,7 @@
     width: 80vw;
     max-width: 960px;
     height: 100%;
-    max-height: 640px;
+    max-height: 581px;
   }
 
   .shimmer {
@@ -52,6 +52,7 @@
     box-sizing: border-box;
     position: relative;
     overflow-y: auto;
+    max-height: 100%;
     @media @tablet {
       width: 100%;
       box-sizing: border-box;
@@ -68,7 +69,6 @@
     .productInfo {
       .product {
         padding: 32px 24px 24px 30px;
-        overflow: auto;
 
         @media @desktop {
         }
@@ -101,7 +101,7 @@
 
         &__brand {
           color: @FontColorLight;
-          font-size: 12px;
+          font-size: 14px;
           line-height: 20px;
           letter-spacing: 0%;
           font-weight: 400;
@@ -408,7 +408,6 @@
         padding: 0px 32px;
         z-index: 9;
         background-color: @DialogBackground;
-        height: 100%;
         margin-bottom: 15px;
 
         .cartIcon {
