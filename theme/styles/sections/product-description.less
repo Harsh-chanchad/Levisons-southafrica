@@ -1344,3 +1344,66 @@
     opacity: 0.8;
   }
 }
+
+.maxQtyErrorContainer {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px;
+  background-color: #fff6f6;
+  margin-top: 4px;
+  width: 100%;
+  animation: fadeInSlideDown 0.3s ease-out;
+  overflow: hidden;
+  transition: opacity 0.3s ease-out, transform 0.3s ease-out, max-height 0.3s ease-out, margin-top 0.3s ease-out, padding 0.3s ease-out;
+
+  &.maxQtyErrorContainerExiting {
+    animation: fadeOutSlideUp 0.3s ease-out forwards;
+  }
+}
+
+.maxQtyErrorText {
+  font-size: 13.05px;
+  line-height: 20px;
+  color: #d02e2e;
+  font-weight: 400;
+}
+
+@keyframes fadeInSlideDown {
+  0% {
+    opacity: 0;
+    transform: translateY(-10px);
+    max-height: 0;
+    margin-top: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+    max-height: 100px;
+    margin-top: 4px;
+    padding-top: 12px;
+    padding-bottom: 12px;
+  }
+}
+
+@keyframes fadeOutSlideUp {
+  0% {
+    opacity: 1;
+    transform: translateY(0);
+    max-height: 100px;
+    margin-top: 4px;
+    padding-top: 12px;
+    padding-bottom: 12px;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-10px);
+    max-height: 0;
+    margin-top: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+}

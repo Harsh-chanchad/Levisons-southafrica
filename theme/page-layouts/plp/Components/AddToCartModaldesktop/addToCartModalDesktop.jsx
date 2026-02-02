@@ -77,6 +77,7 @@ const AddToCart = ({
     const preSelectFirstOfMany = pageConfig?.preselect_size;
     const [selectedQuantity, setSelectedQuantity] = useState(1);
     const [showMaxQtyExceededError, setShowMaxQtyExceededError] = useState(false);
+    const [isErrorExiting, setIsErrorExiting] = useState(false);
 
     // Calculate max quantity restrictions
     const productUid = product?.uid;
@@ -174,7 +175,22 @@ const AddToCart = ({
     useEffect(() => {
         setSelectedQuantity(minCartQuantity || 1);
         setShowMaxQtyExceededError(false);
+        setIsErrorExiting(false);
     }, [slug, selectedSize, minCartQuantity]);
+
+    // Handle exit animation for error message
+    useEffect(() => {
+        if (showMaxQtyExceededError) {
+            setIsErrorExiting(false);
+        } else if (!showMaxQtyExceededError && !isErrorExiting) {
+            // Start exit animation
+            setIsErrorExiting(true);
+            const timer = setTimeout(() => {
+                setIsErrorExiting(false);
+            }, 300); // Match animation duration
+            return () => clearTimeout(timer);
+        }
+    }, [showMaxQtyExceededError]);
 
     const handleImageSelect = (index) => {
         setCurrentImageIndex(index);
@@ -478,25 +494,9 @@ const AddToCart = ({
                                         </div>
 
                                         {/* Max quantity error message */}
-                                        {(showMaxQtyExceededError) && (
-                                            <div
-                                                style={{
-                                                    display: "flex",
-                                                    alignItems: "flex-start",
-                                                    gap: "8px",
-                                                    padding: "12px",
-                                                    backgroundColor: "#fff6f6",
-                                                    marginTop: "4px",
-                                                }}
-                                            >
-                                                <span
-                                                    style={{
-                                                        fontSize: "13.05px",
-                                                        lineHeight: "20px",
-                                                        color: "#d02e2e",
-                                                        fontWeight: "400",
-                                                    }}
-                                                >
+                                        {(showMaxQtyExceededError || isErrorExiting) && (
+                                            <div className={`${styles.maxQtyErrorContainer} ${isErrorExiting ? styles.maxQtyErrorContainerExiting : ''}`}>
+                                                <span className={styles.maxQtyErrorText}>
                                                     {getMaxQtyMessage(t)}
                                                 </span>
                                             </div>
