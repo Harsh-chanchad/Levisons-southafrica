@@ -272,6 +272,27 @@ export function ThemeProvider({ children }) {
     }
   }, [i18nDetails?.countryCode]);
 
+  const storefrontCopilotActions =
+      globalConfig?.storefront_copilot_actions ?? false;
+
+
+  useEffect(() => {
+    const initCopilot = () => {
+      initializeCopilot({
+        storefrontCopilotActions,
+      }).catch(() => {
+        console.error("Error initializing copilot", error);
+      });
+    };
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", initCopilot);
+    } else {
+      initCopilot();
+    }
+  }, [globalConfig?.storefront_copilot_actions]);
+
+
   const content = (
     <>
       <Helmet>
