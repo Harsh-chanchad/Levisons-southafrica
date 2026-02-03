@@ -19,6 +19,17 @@
     }
 }
 
+.storeIntroBreadcrumb {
+    font-weight: 400;
+    font-style: normal;
+    font-size: 12.9px;
+    line-height: 18.06px;
+    letter-spacing: 0.2px;
+    vertical-align: middle;
+    color: @TextBody;
+    margin: 0 0 8px 0;
+}
+
 .storeIntroVideoWrapper {
     position: relative;
     width: 100%;
@@ -58,6 +69,8 @@
     display: flex;
     flex-direction: column;
     gap: 12px;
+    border: 1px solid @DividerStokes;
+    border-radius: min(@ButtonRadius, 8px);
 
     @media @tablet {
         transform: translate(50%, 0%);
@@ -86,10 +99,12 @@
     font-weight: 700;
     margin-top: 18px;
     text-align: center;
+    color: @TextHeading;
 }
 
 .storeIntroSubtitle {
     font-size: 16px;
-    line-height: 100%;
+    line-height: 24px;
     text-align: center;
+    color: @TextBody;
 }

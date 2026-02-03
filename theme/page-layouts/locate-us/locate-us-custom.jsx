@@ -190,7 +190,7 @@ function LocateUsCustom({
     <div className={styles.locateUsContainer}>
       <div
         className={styles.headerSection}
-        style={{ backgroundColor: bgColor || "var(--themeAccentD5)" }}
+        style={{ backgroundColor: bgColor || "#ffffff" }}
       >
         <div className={styles.headerContent}>
           <h1 className={styles.headerTitle}>{title}</h1>
@@ -205,7 +205,11 @@ function LocateUsCustom({
               {...register("searchInput")}
               className={styles.searchInput}
             />
-            <button type="submit" className={styles.searchButton}>
+            <button
+              type="submit"
+              className={styles.searchButton}
+              aria-label="Search"
+            >
               Search
             </button>
           </form>

@@ -21,10 +21,14 @@
     margin-top: 16px;
     font-family: @FontFamily;
     font-size: 14px;
-    color: @fontColor;
+    color: @ButtonLink;
     text-decoration: none;
-}
 
-.backLink:hover {
-    opacity: 0.8;
+    &:hover {
+        color: @ButtonLinkL1;
+    }
+
+    &:focus-visible {
+        box-shadow: 0 0 0 2px @color-shadow-focus;
+    }
 }

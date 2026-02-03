@@ -622,22 +622,6 @@
       "info": "Logo displayed in the intro card overlay"
     },
     {
-      "type": "text",
-      "id": "store_detail_intro_title",
-      "category": "Store Detail Page",
-      "default": "",
-      "label": "Intro Title",
-      "info": "Title displayed in the intro card"
-    },
-    {
-      "type": "text",
-      "id": "store_detail_intro_subtitle",
-      "category": "Store Detail Page",
-      "default": "",
-      "label": "Intro Subtitle",
-      "info": "Subtitle displayed in the intro card"
-    },
-    {
       "type": "header",
       "category": "Store Detail Page",
       "value": "Store Info Section"
@@ -657,14 +641,6 @@
       "default": "",
       "label": "Store Info Description",
       "info": "Description text for the store information section"
-    },
-    {
-      "type": "image_picker",
-      "id": "store_detail_info_image",
-      "category": "Store Detail Page",
-      "default": "",
-      "label": "Store Info Image",
-      "info": "Store image for the store information section"
     },
     {
       "type": "header",

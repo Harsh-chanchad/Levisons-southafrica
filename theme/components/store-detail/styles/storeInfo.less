@@ -47,25 +47,25 @@
 
 .storeInfoHeading {
     margin: 0;
-    font-size: 26px;
+    font-size: 22px;
     line-height: 100%;
-    font-weight: 700;
-    color: @Black;
+    font-weight: 600;
+    color: @TextHeading;
 }
 
 .storeInfoDescription {
     margin: 0;
     font-size: 16px;
     line-height: 24px;
-    color: @Black;
+    color: @TextBody;
 }
 
 .storeInfoTextBlock div a {
     text-decoration: underline;
-    color: @Black;
+    color: @TextHeading;
 
     &:hover {
-        color: @TextSecondary;
+        color: @ButtonPrimary;
     }
 }
 
@@ -83,11 +83,16 @@
     display: flex;
     flex-direction: column;
     gap: 20px;
+    align-self: stretch;
+
+    .infoCard:last-child {
+        flex: 1;
+    }
 }
 
 .infoCard {
     background: transparent;
-    border: 1px solid @Gray;
+    border: 1px solid @DividerStokes;
     border-radius: 8px;
     padding: 24px 16px;
     display: flex;
@@ -106,7 +111,7 @@
     font-weight: 700;
     line-height: 100%;
     text-transform: uppercase;
-    color: @Black;
+    color: @TextHeading;
 }
 
 .infoCardBody {
@@ -119,9 +124,13 @@
 .infoCardLink {
     font-size: 14px;
     line-height: 20px;
-    color: @Black;
+    color: @TextHeading;
     text-decoration: underline;
     word-break: break-all;
+
+    &:hover {
+        color: @ButtonPrimary;
+    }
 }
 
 .hoursCard {
@@ -140,7 +149,7 @@
     font-weight: 400;
     line-height: 17px;
     text-transform: uppercase;
-    color: @Black;
+    color: @TextHeading;
     margin-top: 18px;
 }
 
@@ -159,7 +168,7 @@
     font-size: 14px;
     font-weight: 300;
     line-height: 100%;
-    color: @Black;
+    color: @TextBody;
 }
 
 

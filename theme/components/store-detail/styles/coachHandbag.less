@@ -1,6 +1,7 @@
 @import "../../../styles/main.less";
 
 .coachHandbagSection {
+    font-family: @FontFamily;
     width: 100%;
     padding: 50px 0;
     background: @White;
@@ -18,7 +19,7 @@
     width: 100%;
     max-width: 1080px;
     margin: 0 auto;
-    border: 1px solid @Gray;
+    border: 1px solid @DividerStokes;
     border-radius: 8px;
     padding: 40px;
 
@@ -70,11 +71,13 @@
 
 .coachHandbagHeading {
     margin: 0;
+    font-family: @FontFamily;
     font-size: 40px;
     text-align: center;
     line-height: 100%;
     font-weight: 700;
-    color: @Black;
+    letter-spacing: 0px;
+    color: @TextHeading;
 
     @media @tablet {
         font-size: 20px;
@@ -86,7 +89,7 @@
     text-align: center;
     font-size: 16px;
     line-height: 24px;
-    color: @Black;
+    color: @TextBody;
 
     @media @tablet {
         font-size: 14px;
@@ -105,6 +108,10 @@
     text-transform: uppercase;
     cursor: pointer;
     transition: all 0.3s ease;
+
+    &:focus-visible {
+        box-shadow: 0 0 0 2px @color-shadow-focus;
+    }
 }
 
 .coachHandbagRight {

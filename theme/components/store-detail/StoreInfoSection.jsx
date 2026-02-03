@@ -7,7 +7,7 @@ import { FDKLink } from "fdk-core/components";
 function StoreInfoSection({ globalConfig = {}, currentStore = null }) {
   const heading = globalConfig?.store_detail_info_title || "Store Information";
   const description = globalConfig?.store_detail_info_description || "Coach is a global fashion house founded in New York in 1941—a leader in leatherware from handbags to men's wallets and women's shoes. Inspired by the courageous vision of Creative Director Stuart Vevers and the spirit of our hometown. Stop by the store location at 12679 Wayzata Blvd, Minnetonka, MN 55305 and get your bags customized, repaired, pampered and more. Need a little inspo? Check out our Handbag Guide. We've got your backpack and clothing needs covered too. Just give us a call at 9525931718. We can't wait to welcome you in.";
-  const imageUrl = globalConfig?.store_detail_info_image || "";
+  const imageUrl = currentStore?.store_image?.[0] ?? "";
 
   const address = currentStore
     ? [currentStore.store_address_line_1, currentStore.store_address_line_2, currentStore.store_city, currentStore.store_state]
@@ -64,7 +64,7 @@ function StoreInfoSection({ globalConfig = {}, currentStore = null }) {
                   {email && (
                     <>
                       <div className={styles.infoCardHeader}>
-                        <SvgWrapper svgSrc="email-small" />
+                        <SvgWrapper svgSrc="email" />
                         <span className={styles.infoCardTitle}>Email</span>
                       </div>
                       <a href={`mailto:${email}`} className={styles.infoCardLink}>
@@ -75,7 +75,7 @@ function StoreInfoSection({ globalConfig = {}, currentStore = null }) {
                   {phone && (
                     <>
                       <div className={styles.infoCardHeader}>
-                        <SvgWrapper svgSrc="phone-small" />
+                        <SvgWrapper svgSrc="call" />
                         <span className={styles.infoCardTitle}>Phone Number</span>
                       </div>
                       <a href={`tel:${phone}`} className={styles.infoCardLink}>
@@ -90,7 +90,7 @@ function StoreInfoSection({ globalConfig = {}, currentStore = null }) {
             {businessHours && businessHours.length > 0 && (
               <div className={`${styles.infoCard} ${styles.hoursCard}`}>
                 <div className={styles.infoCardHeader}>
-                  <SvgWrapper svgSrc="email-small" />
+                  <SvgWrapper svgSrc="opening-hours" />
                   <span className={styles.infoCardTitle}>Opening Hours</span>
                 </div>
                 <div className={styles.hoursList}>
@@ -104,7 +104,7 @@ function StoreInfoSection({ globalConfig = {}, currentStore = null }) {
                         : "Closed";
                       return (
                         <li key={index} className={styles.hoursRow}>
-                          <span className={styles.hoursDay}>{day}:</span>
+                          <span className={styles.hoursDay}>{day.slice(0, 3)}:</span>
                           <span className={styles.hoursTime}>{hours}</span>
                         </li>
                       );
@@ -122,7 +122,7 @@ function StoreInfoSection({ globalConfig = {}, currentStore = null }) {
               <img
                 className={styles.storeImage}
                 src={imageUrl}
-                alt="Store front"
+                alt={currentStore?.store_name ? `${currentStore.store_name} store front` : "Store front"}
               />
             </div>
           </div>

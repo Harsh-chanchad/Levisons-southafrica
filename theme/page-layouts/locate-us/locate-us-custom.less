@@ -17,8 +17,8 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  background-color: @Black;
-  color: @ButtonSecondary;
+  background-color: #ffffff;
+  color: @TextHeading;
   border-radius: 4px;
 
   @media @tablet {
@@ -39,9 +39,9 @@
 
 .headerTitle {
   font-size: 22px;
-  font-weight: bold;
+  font-weight: 700;
   line-height: 100%;
-  color: @White;
+  color: @TextHeading;
   text-transform: uppercase;
   letter-spacing: 1px;
 }
@@ -49,7 +49,7 @@
 .headerDescription {
   font-size: 14px;
   font-weight: 300;
-  color: @White;
+  color: @TextBody;
 }
 
 .searchForm {
@@ -65,28 +65,32 @@
   flex: 1;
   height: 44px;
   padding: 0 16px;
-  background-color: @ButtonSecondary;
+  background-color: #ffffff;
   font-size: 14px;
   font-weight: normal;
-  color: @TextHeading;
+  color: #000000;
   outline: none;
 
   &::placeholder {
-    color: @color-button-disabled-gray;
+    color: #999999;
   }
 }
 
 .searchButton {
-  .btnPrimary();
   position: absolute;
   right: 4px;
   top: 4px;
   padding: 10px 28px 6px;
+  background-color: #000000;
+  color: #ffffff;
   font-size: 14px;
   font-weight: normal;
   cursor: pointer;
   white-space: nowrap;
-  border-radius: @ButtonRadius;
+
+  &:hover {
+    background-color: #333333;
+  }
 }
 
 .mainContent {
@@ -118,11 +122,11 @@
 
 .storesListTitle {
   font-size: 20px;
-  font-weight: bold;
+  font-weight: 700;
   color: @Black;
   line-height: 100%;
   padding-bottom: 24px;
-  border-bottom: 1px solid @Gray;
+  border-bottom: 1px solid @DividerStokes;
 }
 
 .storesList {
@@ -142,7 +146,7 @@
   border-radius: 8px;
   padding: 16px;
   cursor: pointer;
-  border: 1px solid @color-bg-surface-hover;
+  border: 1px solid #f0f0f0;
 
   @media @tablet {
     padding: 16px;
@@ -167,7 +171,7 @@
 
 .storeName {
   font-size: 16px;
-  font-weight: bold;
+  font-weight: 700;
   line-height: 30px;
   color: @Black;
   margin: 0;
@@ -175,7 +179,7 @@
 
 .storeAddress {
   font-size: 14px;
-  color: @TextBody;
+  color: #575757;
   margin: 0 0 10px 0;
   line-height: 1.5;
 }
@@ -203,12 +207,11 @@
 }
 
 .moreDetailsBtn {
-  .button-font();
   width: 100%;
   padding: 12px;
   background-color: transparent;
   border: 1px solid @ButtonPrimary;
-  border-radius: @ButtonRadius;
+  border-radius: 0 !important;
   font-size: 12px;
   font-weight: normal;
   text-transform: uppercase;
@@ -216,13 +219,6 @@
   cursor: pointer;
   transition: background-color 0.2s;
   color: @ButtonPrimary;
-
-  @media @desktop {
-    &:hover {
-      background-color: @ButtonPrimary;
-      color: @ButtonSecondary;
-    }
-  }
 }
 
 .noStoresFound {
@@ -247,7 +243,7 @@
 .loader {
   width: 40px;
   height: 40px;
-  border: 4px solid @color-bg-surface-lighter;
+  border: 4px solid #f3f3f3;
   border-top: 4px solid @Black;
   border-radius: 50%;
   animation: spin 1s linear infinite;
@@ -336,9 +332,9 @@
 
 .skeletonShimmer {
   background: linear-gradient(90deg,
-      @color-shadow-light 25%,
-      @color-shadow-default 50%,
-      @color-shadow-light 75%);
+      rgba(0, 0, 0, 0.06) 25%,
+      rgba(0, 0, 0, 0.12) 50%,
+      rgba(0, 0, 0, 0.06) 75%);
   background-size: 200% 100%;
   animation: skeletonWave 1.5s ease-in-out infinite;
 

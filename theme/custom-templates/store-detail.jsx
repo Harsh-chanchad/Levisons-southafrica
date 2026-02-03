@@ -61,7 +61,7 @@ function StoreDetail() {
 
   return (
     <div className={styles.storeDetailContainer}>
-      <IntroVideoSection globalConfig={globalConfig} />
+      <IntroVideoSection globalConfig={globalConfig} currentStore={currentStore} />
       <StoreInfoSection
         globalConfig={globalConfig}
         currentStore={currentStore}
