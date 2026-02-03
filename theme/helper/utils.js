@@ -1230,6 +1230,26 @@ export const getReturnStatusFromShipmentStatus = (shipmentStatus) => {
   return null;
 };
 
+export const sanitizeAddressForApi = (obj) => {
+  if (!obj || typeof obj !== "object") return obj;
+  const out = { ...obj };
+  Object.keys(out).forEach((key) => {
+    const val = out[key];
+    if (val != null && typeof val === "object" && !Array.isArray(val)) {
+      // Don't treat phone as dropdown: it has .mobile/.countryCode, not .key/.display
+      if (key === "phone" && ("mobile" in val || "countryCode" in val)) return;
+      // Dropdowns return { key, display }; normalize to string
+      if (typeof val.key !== "undefined" || typeof val.display !== "undefined") {
+        out[key] = val.key != null ? String(val.key) : String(val.display ?? "");
+      }
+    }
+  });
+  delete out.firstName;
+  delete out.lastName;
+  return out;
+};
+
+
 export function generateStoreSlug(storeName) {
   if (!storeName) return "";
 
