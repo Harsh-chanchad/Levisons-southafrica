@@ -247,6 +247,7 @@ export const COLLECTION_WITH_ITEMS = `query collectionWithItems(
     name
     description
     slug
+     _custom_json
     seo {
       title
       description
