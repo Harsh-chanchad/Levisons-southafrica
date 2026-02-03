@@ -215,6 +215,8 @@ export const useAddressFormSchema = ({
   };
 
   const getLocalityValues = async (slug, key, restFields = {}) => {
+    // FETCH_LOCALITIES requires $country: String!; skip until country is ready to avoid BAD_USER_INPUT
+    if (!countryIso) return;
     const payload = {
       pageNo: 1,
       pageSize: 1000,
