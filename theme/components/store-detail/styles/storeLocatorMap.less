@@ -14,8 +14,8 @@
     justify-content: center;
     height: 100%;
     max-height: 600px;
-    background-color: #F7F7F7;
-    color: #666666;
+    background-color: @color-bg-surface-light;
+    color: @TextSecondary;
     font-size: 16px;
     text-align: center;
     padding: 20px;
@@ -27,28 +27,28 @@
     left: 16px;
     z-index: 10;
     display: flex;
-    background-color: #ffffff;
+    background-color: @ButtonSecondary;
     border-radius: 4px;
     overflow: hidden;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    box-shadow: 0 2px 4px @color-shadow-default;
 }
 
 .mapToggleBtn {
     padding: 8px 16px;
     border: none;
     background-color: transparent;
-    color: #666666;
+    color: @TextSecondary;
     font-size: 14px;
     cursor: pointer;
     transition: all 0.2s;
 
     &.active {
-        background-color: #000000;
-        color: #ffffff;
+        background-color: @ButtonPrimary;
+        color: @ButtonSecondary;
     }
 
     &:hover:not(.active) {
-        background-color: #F7F7F7;
+        background-color: @color-bg-surface-light;
     }
 }
 
@@ -64,13 +64,13 @@
     align-items: center;
     margin-bottom: 12px;
     padding-bottom: 8px;
-    border-bottom: 1px solid #E0E0E0;
+    border-bottom: 1px solid @color-bg-surface-active;
 }
 
 .infoWindowTitle {
     font-size: 16px;
     font-weight: bold;
-    color: #333333;
+    color: @TextHeading;
     margin: 0;
     flex: 1;
 }
@@ -79,7 +79,7 @@
     background: none;
     border: none;
     font-size: 24px;
-    color: #666666;
+    color: @TextSecondary;
     cursor: pointer;
     padding: 0;
     width: 24px;
@@ -90,7 +90,7 @@
     line-height: 1;
 
     &:hover {
-        color: #000000;
+        color: @TextHeading;
     }
 }
 
@@ -100,7 +100,7 @@
 
 .storeAddress {
     font-size: 14px;
-    color: #575757;
+    color: @TextBody;
     margin: 0 0 8px 0;
     line-height: 1.5;
 }
@@ -111,10 +111,10 @@
     font-size: 13px;
     font-weight: bold;
     text-decoration: underline;
-    color: #000000;
+    color: @TextHeading;
 
     &:hover {
-        color: #333333;
+        color: @color-bg-dark;
     }
 }
 
@@ -126,7 +126,7 @@
         font-weight: bold;
         text-transform: uppercase;
         letter-spacing: 1px;
-        color: #333333;
+        color: @TextHeading;
         margin: 0 0 8px 0;
     }
 }
@@ -136,7 +136,7 @@
     flex-direction: column;
     gap: 4px;
     font-size: 14px;
-    color: #666666;
+    color: @TextSecondary;
 
     div {
         line-height: 1.5;

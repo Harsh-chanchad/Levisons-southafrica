@@ -190,7 +190,7 @@ function LocateUsCustom({
     <div className={styles.locateUsContainer}>
       <div
         className={styles.headerSection}
-        style={{ backgroundColor: bgColor || "#000000" }}
+        style={{ backgroundColor: bgColor || "var(--themeAccentD5)" }}
       >
         <div className={styles.headerContent}>
           <h1 className={styles.headerTitle}>{title}</h1>

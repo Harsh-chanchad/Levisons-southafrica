@@ -6,10 +6,63 @@
     // padding: 7px 0;
 
     .middle {
-      .logo,
-      a {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      flex-wrap: nowrap;
+      gap: 24px;
+
+      .logo {
+        display: block;
         max-width: 294px;
         max-height: 65px;
+      }
+
+      > a:first-of-type {
+        max-width: 294px;
+        max-height: 65px;
+        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+      }
+
+      .storesNavLink {
+        align-items: center;
+        cursor: pointer;
+        display: inline-flex;
+        flex-direction: row;
+        flex-shrink: 0;
+        text-decoration: none;
+        color: @HeaderNav;
+        // gap: 6px;
+        white-space: nowrap;
+        padding: 12px 0;
+
+        .storesNavIcon {
+          flex-shrink: 0;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+
+          svg {
+            display: block;
+          }
+
+          g > path {
+            fill: @HeaderNav !important;
+          }
+        }
+
+        .storesNavLabel {
+          font-size: 12px;
+          font-weight: 400;
+          line-height: 1;
+          letter-spacing: -0.02em;
+        }
+
+        &:hover {
+          opacity: 0.8;
+        }
       }
     }
 

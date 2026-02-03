@@ -9,7 +9,7 @@ function Component({ props = {} }) {
 
   const title = pageConfig?.title?.value || "FIND A STORE";
   const description = pageConfig?.description?.value || "Here's how to locate your nearest coach.";
-  const bgColor = pageConfig?.bgColor?.value || "#000000";
+  const bgColor = pageConfig?.bgColor?.value || "var(--themeAccentD5)";
 
   return (
     <LocateUsCustom
