@@ -154,7 +154,7 @@ const ProductListing = ({
                             if (hasCollectionImages || hasConfigBanners) {
                                 return (
                                     <div className={styles.collectionHero}>
-                                        {hasCollectionImages ? (
+                                        {hasCollectionImages && (
                                             <div className={styles.collectionHeroGrid} style={{ "--hero-col-count": collectionImages.length }}>
                                                 {collectionImages.map((item, idx) => {
                                                     const content = (
@@ -186,29 +186,6 @@ const ProductListing = ({
                                                     return <div key={idx} className={styles.collectionHeroLink}>{content}</div>;
                                                 })}
                                             </div>
-                                        ) : (
-                                            <>
-                                                <div className={`${styles.bannerContainer} ${styles.desktopBanner}`}>
-                                                    <FDKLink to={redirectLink || "#"} className={styles.redirectionLink}>
-                                                        <div className={styles.imageHeroFrame}>
-                                                            <div className={styles.imageHeroPane}>
-                                                                <img src={desktopBanner} alt={title} className={styles.collectionHeroImage} loading="eager" sizes="100vw" />
-                                                            </div>
-                                                        </div>
-                                                    </FDKLink>
-                                                </div>
-                                                {mobileBanner && (
-                                                    <div className={`${styles.bannerContainer} ${styles.mobileBanner}`}>
-                                                        <FDKLink to={redirectLink || "#"} className={styles.redirectionLink}>
-                                                            <div className={styles.imageHeroFrame}>
-                                                                <div className={styles.imageHeroPane}>
-                                                                    <img src={mobileBanner} alt={title} className={styles.collectionHeroImage} loading="eager" sizes="100vw" />
-                                                                </div>
-                                                            </div>
-                                                        </FDKLink>
-                                                    </div>
-                                                )}
-                                            </>
                                         )}
                                     </div>
                                 );
