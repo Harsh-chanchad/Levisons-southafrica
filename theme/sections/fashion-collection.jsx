@@ -371,6 +371,7 @@ export function Component({ props, globalConfig }) {
                                                             isAutoplay={true}
                                                             isAutoplaySlider={true}
                                                             handleDesktopModal={handleAddToCart}
+                                                            showColorVariants={globalConfig?.show_color_variants}
                                                         // showImageArrows={false}
                                                         // centerAlign={true}
                                                         />
@@ -435,6 +436,7 @@ export function Component({ props, globalConfig }) {
                                                             isAutoplay={true}
                                                             isAutoplaySlider={true}
                                                             handleDesktopModal={handleAddToCart}
+                                                            showColorVariants={globalConfig?.show_color_variants}
                                                         // showImageArrows={false}
                                                         />
                                                     </FDKLink>

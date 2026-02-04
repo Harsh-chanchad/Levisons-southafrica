@@ -58,7 +58,7 @@ import CartIcon from "../../assets/images/cart-dark.svg";
 import WhiteCartIcon from "../../assets/images/cart.svg";
 import { FDKLink } from "fdk-core/components";
 import OutsideClickHandler from "react-outside-click-handler";
-import { GET_PRODUCT_DETAILS } from "../../queries/pdpQuery";
+import { GET_PRODUCT_DETAILS, PRODUCT_SIZE_PRICE } from "../../queries/pdpQuery";
 import {
   isProductQuantityLimitReached as isProductQuantityLimitReachedHelper,
 } from "../../helper/cartHelpers";
@@ -117,6 +117,8 @@ const ProductCard = ({
   const isMobile = useMobile();
   const locationDetails = useGlobalStore(fpi?.getters?.LOCATION_DETAILS);
   const pincodeDetails = useGlobalStore(fpi?.getters?.PINCODE_DETAILS);
+  const pincode = pincodeDetails?.localityValue ?? locationDetails?.pincode ?? locationDetails?.sector ?? "";
+  const defaultSize = product?.sizes?.sizes?.[0]?.value ?? product?.sizes?.[0] ?? "";
   const [isImageHover, setIsImageHover] = useState(false);
   const [isHoverOnProductCard, setIsHoverOnProductCard] = useState(false);
   const mediaSliderRef = useRef(null);
@@ -224,26 +226,71 @@ const ProductCard = ({
     };
   }, [product.variants, product.slug]);
 
-  console.log("colorVariants", colorVariants);
-
   // Optimized state management for selected variant
   const [selectedVariant, setSelectedVariant] = useState();
   const currentShade = selectedVariant || colorVariants.defaultVariant;
+  const [variantPriceMap, setVariantPriceMap] = useState({});
+  const [isLoadingVariantPrice, setIsLoadingVariantPrice] = useState(false);
 
+  const fetchVariantPrice = useCallback(
+    async (slug) => {
+      const size = defaultSize || "";
+      if (!size) return null;
+      const pin = pincode || "";
+      setIsLoadingVariantPrice(true);
+      try {
+        const { data } = await fpi.executeGQL(PRODUCT_SIZE_PRICE, {
+          slug,
+          size,
+          pincode: pin,
+          fulfillmentOptionSlug: null,
+        });
+        const p = data?.productPrice;
+        if (!p?.price) return null;
+        const { effective, marked, currency_symbol } = p.price;
+        const normalized = {
+          price: {
+            effective: {
+              min: effective,
+              max: effective,
+              currency_symbol: currency_symbol ?? "",
+            },
+            marked: {
+              min: marked,
+              max: marked,
+              currency_symbol: currency_symbol ?? "",
+            },
+          },
+          discount: p.discount ?? null,
+        };
+        setVariantPriceMap((prev) => ({ ...prev, [slug]: normalized }));
+        return normalized;
+      } catch {
+        return null;
+      } finally {
+        setIsLoadingVariantPrice(false);
+      }
+    },
+    [fpi, defaultSize, pincode]
+  );
 
   const displayedProduct = useMemo(() => {
     if (!currentShade) return product;
+    const slug = currentShade.slug ?? product.slug;
+    const fetched = variantPriceMap[slug];
+    const price = fetched?.price ?? currentShade.price ?? product.price;
+    const discount = fetched?.discount ?? currentShade.discount ?? product.discount;
     return {
       ...product,
       uid: currentShade.uid ?? product.uid,
-      slug: currentShade.slug ?? product.slug,
+      slug,
       name: currentShade.name ?? product.name,
       media: currentShade.medias?.length ? currentShade.medias : product.media,
-      price: currentShade.price ?? product.price,
-      discount: currentShade.discount ?? product.discount,
+      price,
+      discount,
       brand: currentShade.brand ?? product.brand,
     };
-  }, [product, currentShade]);
+  }, [product, currentShade, variantPriceMap]);
 
   // Check limit based on currently selected variant
   // This must be after displayedProduct is defined so we can use the variant UID
@@ -347,15 +394,15 @@ const ProductCard = ({
   }, [displayedProduct, product]);
 
   const isFollowed = useMemo(() => {
-    return !!followedIdList?.includes(currentShade?.uid);
-  }, [followedIdList, currentShade]);
+    const effectiveUid = currentShade?.uid ?? product?.uid;
+    return !!followedIdList?.includes(effectiveUid);
+  }, [followedIdList, currentShade, product?.uid]);
 
 
   const handleWishlistClick = (e) => {
     e.stopPropagation();
     e.preventDefault();
-    console.log("currentShade", currentShade, isFollowed);
-    onWishlistClick({ currentShade, isFollowed });
+    onWishlistClick({ currentShade, isFollowed, product });
   };
 
   const handleRemoveClick = (e) => {
@@ -423,16 +470,19 @@ const ProductCard = ({
       event?.preventDefault();
       event?.stopPropagation();
 
-      // Only update if different variant is selected
       if (variant.uid !== currentShade?.uid) {
-        const fullMedia = await fetchProductVariantMedias(variant.slug);
         setSelectedVariant({
           ...variant,
-          medias: fullMedia.length > 0 ? fullMedia : variant.medias || [],
+          medias: variant.medias || [],
         });
+        fetchVariantPrice(variant.slug);
+        const fullMedia = await fetchProductVariantMedias(variant.slug);
+        setSelectedVariant((prev) =>
+          prev?.uid === variant.uid ? { ...prev, medias: fullMedia.length > 0 ? fullMedia : variant.medias || [] } : prev
+        );
       }
     },
-    [currentShade?.uid, fetchProductVariantMedias]
+    [currentShade?.uid, fetchProductVariantMedias, fetchVariantPrice]
   );
 
 
@@ -686,7 +736,7 @@ const ProductCard = ({
 
 
           {/* OPTIMIZED COLOR VARIANTS SECTION */}
-          {colorVariants.hasVariants && (
+          {colorVariants.hasVariants && showColorVariants && (
             <div className={styles.productVariants}>
               <div className={styles.colorVariants}>
                 {orderedVariants.slice(0, 4).map((variant) => {
@@ -733,9 +783,7 @@ const ProductCard = ({
                 </span>
               )}
               {hasDiscount && (
-                <span
-                  className={`${styles["productPrice--regular"]}`}
-                >
+                <span className={styles["productPrice--regular"]}>
                   <ForcedLtr text={getListingPrice("marked")} />
                 </span>
               )}
@@ -745,6 +793,9 @@ const ProductCard = ({
                 >
                   ({displayedProduct.discount})
                 </span>
+              )}
+              {isLoadingVariantPrice && selectedVariant && !variantPriceMap[currentShade?.slug] && (
+                <span className={styles["productPrice--sale"]}> …</span>
               )}
             </div>
           )}

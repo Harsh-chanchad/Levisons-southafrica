@@ -9,7 +9,6 @@ import FilterItem from "../../page-layouts/plp/Components/filter-item/filter-ite
 import StickyColumn from "../../page-layouts/plp/Components/sticky-column/sticky-column";
 import Pagination from "../../page-layouts/plp/Components/pagination/pagination";
 import FilterTags from "../../page-layouts/plp/Components/filter-tags/filter-tags";
-import ListingDescription from "../../components/listing-description/listing-description";
 import SortModal from "../../components/sort-modal/sort-modal";
 import FilterModal from "../../components/filter-modal/filter-modal";
 import ScrollTop from "../../components/scroll-top/scroll-top";
@@ -141,14 +140,73 @@ const ProductListing = ({
                         <Breadcrumb breadcrumb={breadcrumb} />
                     </div> */}
 
-                    <div className="flex justify-center items-center w-full md:pt-[37px] md:pb-[1.5px] pt-[22px] pb-[1.5px]">
-                        <h1 className="font-tenorsans font-normal md:text-[32px] text-[24px] md:leading-[40px] leading-[32px] tracking-[0%] text-center align-middle text-[#424242]">
-                            {title}
-                        </h1>
-                    </div>
+                    {/* Collection hero - matches levisons.co.za structure */}
+                    <section className={styles.collectionHeroSection}>
+                        {/* Hero image - full bleed, aspect ratio ~2.28:1 */}
+                        {(() => {
+                            const collectionImages = banner?.collectionBannerImages || [];
+                            const desktopBanner = banner?.desktopBanner;
+                            const mobileBanner = banner?.mobileBanner;
+                            const redirectLink = banner?.redirectLink;
+                            const hasCollectionImages = collectionImages?.length > 0;
+                            const hasConfigBanners = desktopBanner || mobileBanner;
 
+                            if (hasCollectionImages || hasConfigBanners) {
+                                return (
+                                    <div className={styles.collectionHero}>
+                                        {hasCollectionImages && (
+                                            <div className={styles.collectionHeroGrid} style={{ "--hero-col-count": collectionImages.length }}>
+                                                {collectionImages.map((item, idx) => {
+                                                    const content = (
+                                                        <div className={styles.imageHeroFrame}>
+                                                            <div className={styles.imageHeroPane}>
+                                                                <img
+                                                                    src={item.url}
+                                                                    alt={title || "Collection"}
+                                                                    className={styles.collectionHeroImage}
+                                                                    loading="eager"
+                                                                    fetchPriority="high"
+                                                                    sizes="100vw"
+                                                                />
+                                                            </div>
+                                                        </div>
+                                                    );
+                                                    if (item.target) {
+                                                        const isFullUrl = /^https?:\/\//i.test(item.target);
+                                                        return isFullUrl ? (
+                                                            <a key={idx} href={item.target} className={styles.collectionHeroLink}>
+                                                                {content}
+                                                            </a>
+                                                        ) : (
+                                                            <FDKLink key={idx} to={item.target} className={styles.collectionHeroLink}>
+                                                                {content}
+                                                            </FDKLink>
+                                                        );
+                                                    }
+                                                    return <div key={idx} className={styles.collectionHeroLink}>{content}</div>;
+                                                })}
+                                            </div>
+                                        )}
+                                    </div>
+                                );
+                            }
+                            return null;
+                        })()}
 
-
+                        {/* Text content - heading + description, 36px spacing from hero */}
+                        {(title || description) && (
+                            <div className={styles.collectionTextContent}>
+                                <div className={styles.collectionHeading}>
+                                    {title && <h1 className={styles.collectionTitle}>{title}</h1>}
+                                    {description && (
+                                        <div className={styles.collectionDescription}>
+                                            {description}
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                        )}
+                    </section>
 
                     <div className={`${styles.contentWrapper} ${isFilterSidebarOpen ? styles.filterSidebarOpen : ""}`}>
 
@@ -387,7 +445,7 @@ const ProductListing = ({
                             closeDialog={restDesktopModalProps?.handleClose}
                             containerClassName={styles.addToCartContainer}
                             hideHeader={true}
-                            disableScrollLock={true}
+                            disableScrollLock={false}
                             isCancellable={true}
                             notCloseOnclickOutside={false}
                         >
@@ -496,6 +554,7 @@ function ProductGridItem({
     onProductNavigation = () => { },
     handleDesktopModal = () => { },
 }) {
+    console.log("showColorVariants in product grid item", showColorVariants);
     const { t } = useGlobalTranslation("translation");
 
 

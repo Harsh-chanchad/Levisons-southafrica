@@ -375,18 +375,45 @@ const useWishlistPage = ({ fpi }) => {
         return newSet;
       });
 
-      // Remove from wishlist - the API will update the global store count after removal
-      removeFromWishlist(productToUse, true, handleUndo, () => {
-        handleConfirmRemove(productToUse);
-      });
+      try {
+        await removeFromWishlist(productToUse, true);
+      } catch (err) {
+        // Revert optimistic update so heart and list stay in sync with backend
+        setHiddenProducts((prev) => {
+          const newSet = new Set(prev);
+          newSet.delete(productToUse.uid);
+          return newSet;
+        });
+        setOptimisticFollowedIds((prev) => {
+          const newSet = new Set(prev);
+          newSet.add(productToUse.uid);
+          return newSet;
+        });
+        return;
+      }
     } else {
-      // Pass productToUse instead of data to ensure toggleWishlist receives the correct product
-      await toggleWishlist({ product: productToUse, isFollowed });
+      // Optimistically add uid so heart icon shows filled immediately (mirrors remove path)
+      setOptimisticFollowedIds((prev) => {
+        const newSet = new Set(prev);
+        newSet.add(productToUse.uid);
+        return newSet;
+      });
+      try {
+        await toggleWishlist({ product: productToUse, isFollowed });
+      } catch (err) {
+        // Revert optimistic update if add fails
+        setOptimisticFollowedIds((prev) => {
+          const newSet = new Set(prev);
+          newSet.delete(productToUse.uid);
+          return newSet;
+        });
+        return;
+      }
     }
     await fetchProducts();
   };
 
-  const handleRemoveClick = ({ product }, index) => {
+  const handleRemoveClick = async ({ product }, index) => {
     if (isSharedWishlist) {
       return;
     }
@@ -401,10 +428,23 @@ const useWishlistPage = ({ fpi }) => {
       });
     }
 
-    // Remove from wishlist - the API will update the global store count after removal
-    removeFromWishlist(product, true, handleUndo, () => {
-      handleConfirmRemove(product);
-    });
+    try {
+      await removeFromWishlist(product, true);
+    } catch (err) {
+      // Revert optimistic update so heart and list stay in sync with backend
+      setHiddenProducts((prev) => {
+        const newSet = new Set(prev);
+        newSet.delete(product.uid);
+        return newSet;
+      });
+      if (product?.uid) {
+        setOptimisticFollowedIds((prev) => {
+          const newSet = new Set(prev);
+          newSet.add(product.uid);
+          return newSet;
+        });
+      }
+    }
   };
 
   // Handler for removing from wishlist when called from modal
