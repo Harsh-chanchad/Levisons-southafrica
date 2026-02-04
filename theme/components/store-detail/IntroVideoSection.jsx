@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from "react";
+import { FDKLink } from "fdk-core/components";
 import styles from "./styles/introVideo.less";
 
 const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
@@ -75,15 +76,18 @@ function IntroVideoSection({ globalConfig = {}, currentStore = null }) {
 
     const subtitle = useMemo(() => getOpenCloseSubtitle(timingData), [timingData]);
 
-    const locationBreadcrumb = useMemo(() => {
-        if (!currentStore) return "";
+    const { locationBreadcrumb, breadcrumbTail } = useMemo(() => {
+        if (!currentStore) return { locationBreadcrumb: "", breadcrumbTail: "" };
         const parts = [
             "All locations",
             currentStore?.store_state ?? "",
             currentStore?.store_city ?? "",
             [currentStore?.store_address_line_1, currentStore?.store_address_line_2].filter(Boolean).join(", ") || ""
         ].filter(Boolean);
-        return parts.join(" / ");
+        return {
+            locationBreadcrumb: parts.join(" / "),
+            breadcrumbTail: parts.slice(1).join(" / ")
+        };
     }, [currentStore]);
 
     const videoSrc = globalConfig?.store_detail_intro_video || "";
@@ -106,7 +110,12 @@ function IntroVideoSection({ globalConfig = {}, currentStore = null }) {
     return (
         <section className={styles.storeIntroSection}>
             {locationBreadcrumb && (
-                <p className={styles.storeIntroBreadcrumb}>{locationBreadcrumb}</p>
+                <p className={styles.storeIntroBreadcrumb}>
+                    <FDKLink to="/locate-us" className={styles.storeIntroBreadcrumbLink}>
+                        All locations
+                    </FDKLink>
+                    {breadcrumbTail ? ` / ${breadcrumbTail}` : ""}
+                </p>
             )}
             <div className={styles.storeIntroVideoWrapper}>
                 {!shouldShowPoster && videoSrc && videoSrc !== "" ? (

@@ -64,15 +64,21 @@ function StoreCard({ store, isActive, onClick, onMoreDetailsClick }) {
           <h3 className={styles.storeName}>{store.name}</h3>
           <p className={styles.storeAddress}>{store.address}</p>
           <div className={styles.storeContact}>
-            <div className={styles.contactItem}>
-              <SvgWrapper svgSrc="phone-small" />
-              <span>{store.phone}</span>
-            </div>
-            <span className={styles.contactSeparator}>|</span>
-            <div className={styles.contactItem}>
-              <SvgWrapper svgSrc="email-small" />
-              <span>{store.email}</span>
-            </div>
+            {store.phone && (
+              <div className={styles.contactItem}>
+                <SvgWrapper svgSrc="phone-small" />
+                <span>{store.phone}</span>
+              </div>
+            )}
+            {store.phone && store.email && (
+              <span className={styles.contactSeparator}>|</span>
+            )}
+            {store.email && (
+              <div className={styles.contactItem}>
+                <SvgWrapper svgSrc="email" />
+                <span>{store.email}</span>
+              </div>
+            )}
           </div>
           <button
             type="button"
