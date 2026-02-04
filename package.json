@@ -71,6 +71,7 @@
     "@pixelbin/core": "^6.1.0",
     "@react-google-maps/api": "^2.19.3",
     "@svgr/webpack": "^8.0.1",
+    "@vis.gl/react-google-maps": "^1.7.1",
     "awesome-snackbar": "^2.0.7",
     "babel-loader": "^9.1.0",
     "buffer": "^6.0.3",

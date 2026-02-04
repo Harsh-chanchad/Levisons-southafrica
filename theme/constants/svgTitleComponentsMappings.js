@@ -199,8 +199,10 @@ import FavoriteLarge from "../assets/images/icons/favorite-large.svg";
 import AccountLarge from "../assets/images/icons/account-large.svg";
 import OrderLarge from "../assets/images/icons/order-large.svg";
 import LocationLarge from "../assets/images/icons/location-large.svg";
+import OpeningHoursIcon from "../assets/images/icons/opening-hours.svg";
 import EmailLarge from "../assets/images/icons/email-large.svg";
 import PhoneLarge from "../assets/images/icons/phone-large.svg";
+import PhoneSmall from "../assets/images/icons/phone-small.svg";
 import OrderMedium from "../assets/images/icons/order-medium.svg";
 import ContactUsMedium from "../assets/images/icons/contact-us-medium.svg";
 import PromotionIcon from "../assets/images/icons/ApplyCouponIcon.svg";
@@ -417,8 +419,10 @@ export const svgTitleComponentsMappings = {
   "account-large": AccountLarge,
   "order-large": OrderLarge,
   "location-large": LocationLarge,
+  "opening-hours": OpeningHoursIcon,
   "email-large": EmailLarge,
   "phone-large": PhoneLarge,
+  "phone-small": PhoneSmall,
   "order-medium": OrderMedium,
   "contact-us-medium": ContactUsMedium,
 };

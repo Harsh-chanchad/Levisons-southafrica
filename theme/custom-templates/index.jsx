@@ -1,4 +1,7 @@
+import React from "react";
+import { Route } from "react-router-dom";
+import StoreDetail from "./store-detail";
+
 export default [
-  // <Route path="cart" element={<Cart></Cart>} />,
-  // <Route path="profile" element={<Profile></Profile>} />,
+  <Route key="store-detail" path="locate-us/:storeSlug" element={<StoreDetail />} />,
 ];

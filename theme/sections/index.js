@@ -53,6 +53,8 @@ const LifestyleBannerSectionChunk = loadable(() => import(/* webpackChunkName:"L
 
 const LinkSectionChunk = loadable(() => import(/* webpackChunkName:"LinkSectionChunk" */ './link.jsx'));
 
+const LocateUsSectionChunk = loadable(() => import(/* webpackChunkName:"LocateUsSectionChunk" */ './locate-us.jsx'));
+
 const LoginSectionChunk = loadable(() => import(/* webpackChunkName:"LoginSectionChunk" */ './login.jsx'));
 
 const MediaWithTextSectionChunk = loadable(() => import(/* webpackChunkName:"MediaWithTextSectionChunk" */ './media-with-text.jsx'));
@@ -136,6 +138,8 @@ const getbundle = (type) => {
             return (props) => <LifestyleBannerSectionChunk {...props}/>;
         case 'link':
             return (props) => <LinkSectionChunk {...props}/>;
+        case 'locate-us':
+            return (props) => <LocateUsSectionChunk {...props}/>;
         case 'login':
             return (props) => <LoginSectionChunk {...props}/>;
         case 'media-with-text':
@@ -197,6 +201,7 @@ export default {
         'image-slideshow': { ...ImageSlideshowSectionChunk, Component: getbundle('image-slideshow') },
         'lifestyleBanner': { ...LifestyleBannerSectionChunk, Component: getbundle('lifestyleBanner') },
         'link': { ...LinkSectionChunk, Component: getbundle('link') },
+        'locate-us': { ...LocateUsSectionChunk, Component: getbundle('locate-us') },
         'login': { ...LoginSectionChunk, Component: getbundle('login') },
         'media-with-text': { ...MediaWithTextSectionChunk, Component: getbundle('media-with-text') },
         'multi-collection-product-list': { ...MultiCollectionProductListSectionChunk, Component: getbundle('multi-collection-product-list') },

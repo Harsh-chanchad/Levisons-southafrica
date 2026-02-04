@@ -1183,6 +1183,21 @@ export const renderAnswer = (answer, options = {}) => {
 };
 
 /**
+ * Render description text (plain or HTML). Used by store-detail CoachHandbag etc.
+ * @param {string} text - Description text
+ * @param {Object} options - Optional { LinkComponent, useParagraphMargin }
+ * @returns {React.ReactNode}
+ */
+export const renderDescription = (text, options = {}) => {
+  if (!text) return null;
+  if (typeof text !== "string") return text;
+  if (text.includes("<a ") || text.includes("<p>") || text.includes("<br")) {
+    return <span dangerouslySetInnerHTML={{ __html: text }} />;
+  }
+  return text;
+};
+
+/**
  * Get return status from shipment_status.title
  * Maps Return flow statuses to display labels
  * @param {Object} shipmentStatus - Shipment status object with title property
@@ -1214,3 +1229,45 @@ export const getReturnStatusFromShipmentStatus = (shipmentStatus) => {
 
   return null;
 };
+
+export const sanitizeAddressForApi = (obj) => {
+  if (!obj || typeof obj !== "object") return obj;
+  const out = { ...obj };
+  Object.keys(out).forEach((key) => {
+    const val = out[key];
+    if (val != null && typeof val === "object" && !Array.isArray(val)) {
+      // Don't treat phone as dropdown: it has .mobile/.countryCode, not .key/.display
+      if (key === "phone" && ("mobile" in val || "countryCode" in val)) return;
+      // Dropdowns return { key, display }; normalize to string
+      if (typeof val.key !== "undefined" || typeof val.display !== "undefined") {
+        out[key] = val.key != null ? String(val.key) : String(val.display ?? "");
+      }
+    }
+  });
+  delete out.firstName;
+  delete out.lastName;
+  return out;
+};
+
+
+export function generateStoreSlug(storeName) {
+  if (!storeName) return "";
+
+  return storeName
+      .toLowerCase()
+      .trim()
+      // Replace spaces, hyphens, and special characters with hyphens
+      .replace(/[^\w\s-]/g, "")
+      .replace(/[\s_-]+/g, "-")
+      // Remove leading/trailing hyphens
+      .replace(/^-+|-+$/g, "");
+}
+
+export function findStoreBySlug(stores, slug) {
+  if (!stores || !Array.isArray(stores) || !slug) return null;
+
+  return stores.find((store) => {
+      const storeSlug = generateStoreSlug(store.store_name);
+      return storeSlug === slug;
+  }) || null;
+}

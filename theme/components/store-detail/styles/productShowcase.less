@@ -1,0 +1,105 @@
+@import "../../../styles/main.less";
+
+.productShowcaseSection {
+    width: 100%;
+    padding: 50px 0;
+    background: @White;
+
+    @media @tablet {
+        padding: 30px 0;
+    }
+}
+
+.productShowcaseContainer {
+    width: 100%;
+    max-width: 1320px;
+    margin: 0 auto;
+
+    @media (min-width: 768px) and (max-width: 1360px) {
+        padding: 0 12px;
+    }
+
+    @media @tablet {
+        padding: 0 12px;
+    }
+
+}
+
+.productShowcaseGrid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    align-items: start;
+
+    @media @tablet-strict {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px;
+    }
+
+    @media @mobile {
+        grid-template-columns: 1fr;
+        gap: 24px;
+    }
+}
+
+.productCard {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    width: 100%;
+}
+
+.productImageWrapper {
+    width: 100%;
+    max-width: 420px;
+    aspect-ratio: 1 / 1;
+    margin: 0 auto;
+    overflow: hidden;
+    background: @LightGray;
+
+    @media (min-width: 481px) and (max-width: 768px) {
+        max-width: 420px;
+        border-radius: 8px;
+    }
+
+    @media @mobile {
+        max-width: 100%;
+        border-radius: 8px;
+    }
+}
+
+.productImage {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.productContent {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    align-items: start;
+}
+
+.productHeadline {
+    font-size: 22px;
+    line-height: 100%;
+    font-weight: 700;
+    color: @TextHeading;
+}
+
+.productCta {
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: 400;
+    color: @ButtonLink;
+    text-decoration: underline;
+    text-transform: uppercase;
+    letter-spacing: 0.2px;
+    transition: color 0.3s ease;
+
+    &:hover {
+        color: @ButtonLinkL1;
+    }
+}

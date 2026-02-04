@@ -470,6 +470,43 @@
       }
     }
   }
+  .storesLink {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: Poppins;
+    font-weight: 400;
+    font-style: Regular;
+    font-size: 13px;
+    line-height: 19.5px;
+    letter-spacing: 1.17px;
+    text-transform: uppercase;
+    color: @color-footer-text-quaternary;
+    text-decoration: none;
+    transition: opacity 0.2s ease;
+    &:hover {
+      opacity: 0.9;
+    }
+    @media @tablet {
+      font-size: 12px;
+      line-height: 18px;
+      letter-spacing: 1.08px;
+    }
+  }
+  .locationIcon {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    color: @color-footer-text-quaternary;
+  }
+  .storesText {
+    font-family: inherit;
+    font-weight: inherit;
+    font-size: inherit;
+    line-height: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+  }
   .footerBottomLink {
     font-family: Poppins;
     font-weight: 400;
