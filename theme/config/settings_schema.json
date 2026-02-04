@@ -591,7 +591,15 @@
       "default": false,
       "label": "t:resource.settings_schema.header.transparent_header",
       "info": "t:resource.settings_schema.header.transparent_header_info"
+    },
+    {
+      "type": "checkbox",
+      "id": "storefront_copilot_actions",
+      "default": false,
+      "category": "Copilot Configuration",
+      "label": "Storefront Copilot Actions",
+      "info": "Enable Storefront Copilot Actions. When disabled, Copilot will give system based results instead."
     }
-    
+
   ]
 }

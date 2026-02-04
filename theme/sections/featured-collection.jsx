@@ -1004,6 +1004,7 @@ const ProductCardItem = ({
           isSlider={isSlider}
           centerAlign={product_text_alignment?.value === "center"}
           handleDesktopModal={handleAddToCart}
+          showColorVariants={globalConfig?.show_color_variants}
         />
       </FDKLink>
     </div>
