@@ -20,7 +20,12 @@ import TruckIcon from "../../../../assets/images/truck-icon.svg";
 import CartIcon from "../../../../assets/images/cart.svg";
 import BuyNowIcon from "../../../../assets/images/buy-now.svg";
 import { useGlobalTranslation, useGlobalStore, useFPI } from "fdk-core/utils";
-import RightBlackIcon from "../../../../assets/images/right-black.svg"
+import RightBlackIcon from "../../../../assets/images/right-black.svg";
+import {
+    getProductQuantityFromCartData,
+    getMaxQtyMessage,
+    HARD_CODED_MAX_QTY,
+} from "../../../../helper/cartHelpers";
 
 const AddToCart = ({
     productData = {},
@@ -54,6 +59,8 @@ const AddToCart = ({
     const locale = language?.locale ? language?.locale : "en";
     const { t } = useGlobalTranslation("translation");
     const { product = {}, productPrice = {} } = productData;
+    // Get cart data to check max quantity
+    const cartData = useGlobalStore(fpi?.getters?.CART);
 
     const { button_options, disable_cart, show_price, show_quantity_control } =
         globalConfig;
@@ -69,6 +76,27 @@ const AddToCart = ({
     const isSizeCollapsed = pageConfig?.hide_single_size && isSingleSize;
     const preSelectFirstOfMany = pageConfig?.preselect_size;
     const [selectedQuantity, setSelectedQuantity] = useState(1);
+    const [showMaxQtyExceededError, setShowMaxQtyExceededError] = useState(false);
+    const [isErrorExiting, setIsErrorExiting] = useState(false);
+
+    // Calculate max quantity restrictions
+    const productUid = product?.uid;
+    const currentCartQuantity = useMemo(() => {
+        if (!productUid) return 0;
+        return getProductQuantityFromCartData(cartData, productUid);
+    }, [productUid, cartData]);
+
+    // Calculate remaining quantity that can be added
+    const remainingMaxQty = useMemo(() => {
+        return Math.max(0, HARD_CODED_MAX_QTY - currentCartQuantity);
+    }, [currentCartQuantity]);
+
+    // Check if adding selectedQuantity would exceed max quantity
+    const wouldExceedMaxQty = useMemo(() => {
+        if (!productUid || isMto) return false;
+        const totalAfterAdd = currentCartQuantity + selectedQuantity;
+        return totalAfterAdd > HARD_CODED_MAX_QTY;
+    }, [currentCartQuantity, selectedQuantity, productUid, isMto]);
 
 
     const getProductPrice = (key) => {
@@ -146,7 +174,23 @@ const AddToCart = ({
     // Reset selectedQuantity when product changes or size changes
     useEffect(() => {
         setSelectedQuantity(minCartQuantity || 1);
+        setShowMaxQtyExceededError(false);
+        setIsErrorExiting(false);
     }, [slug, selectedSize, minCartQuantity]);
+
+    // Handle exit animation for error message
+    useEffect(() => {
+        if (showMaxQtyExceededError) {
+            setIsErrorExiting(false);
+        } else if (!showMaxQtyExceededError && !isErrorExiting) {
+            // Start exit animation
+            setIsErrorExiting(true);
+            const timer = setTimeout(() => {
+                setIsErrorExiting(false);
+            }, 300); // Match animation duration
+            return () => clearTimeout(timer);
+        }
+    }, [showMaxQtyExceededError]);
 
     const handleImageSelect = (index) => {
         setCurrentImageIndex(index);
@@ -155,26 +199,54 @@ const AddToCart = ({
     const handleDecrementQuantity = (e) => {
         e.stopPropagation();
         e.preventDefault();
-        setSelectedQuantity(selectedQuantity - incrementDecrementUnit);
+        const newQty = Math.max(
+            minCartQuantity || 1,
+            selectedQuantity - incrementDecrementUnit
+        );
+        setSelectedQuantity(newQty);
     };
 
     const handleIncrementQuantity = (e) => {
         e.stopPropagation();
         e.preventDefault();
-        setSelectedQuantity(selectedQuantity + incrementDecrementUnit);
+        const newQty = selectedQuantity + incrementDecrementUnit;
+        if (newQty < minCartQuantity) {
+            setSelectedQuantity(minCartQuantity);
+        } else {
+            setSelectedQuantity(newQty);
+        }
     };
 
-    const handleInputQuantityChange = (e) => {
-        e.stopPropagation();
-        e.preventDefault();
-        const inputValue = parseInt(e.target.value, 10) || minCartQuantity || 1;
+    const handleInputQuantityChange = (e, quantity) => {
+        e?.stopPropagation();
+        e?.preventDefault();
+        // QuantityControl passes (event, quantity) on blur
+        const inputValue = quantity !== undefined ? quantity : (parseInt(e?.target?.value, 10) || minCartQuantity || 1);
+        
         if (inputValue < minCartQuantity) {
             setSelectedQuantity(minCartQuantity);
-        } else if (inputValue > maxCartQuantity) {
-            setSelectedQuantity(maxCartQuantity);
         } else {
             setSelectedQuantity(inputValue);
         }
+    };
+
+    // Handle add to cart with max quantity check
+    const handleAddToCart = (e) => {
+        if (wouldExceedMaxQty) {
+            // Set quantity to remaining allowed quantity (maxQty - currentCartQuantity)
+            const allowedQuantity = Math.max(minCartQuantity || 1, remainingMaxQty);
+            setSelectedQuantity(allowedQuantity);
+            setShowMaxQtyExceededError(true);
+            setTimeout(() => setShowMaxQtyExceededError(false), 5000);
+            return;
+        }
+        setShowMaxQtyExceededError(false);
+        addProductForCheckout(
+            e,
+            selectedSize,
+            false,
+            selectedQuantity
+        );
     };
 
 
@@ -404,41 +476,36 @@ const AddToCart = ({
                             <>
                                 {true && (
                                     <>
-                                        {true && (
-                                            <div className="flex flex-col items-start gap-[10px]">
-                                                <div className="flex items-center">
-                                                    <span className="text-[14.5px] leading-[21.75px] !font-normal font-poppins tracking-[0%] text-[#222222]">Quantity:</span>
-                                                </div>
-                                                <QuantityControl
-                                                    isCartUpdating={isCartUpdating}
-                                                    count={selectedQuantity}
-                                                    onDecrementClick={handleDecrementQuantity}
-                                                    onIncrementClick={handleIncrementQuantity}
-                                                    onQtyChange={handleInputQuantityChange}
-                                                    maxCartQuantity={
-                                                        maxCartQuantity
-                                                    }
-                                                    minCartQuantity={minCartQuantity}
-                                                    containerClassName={styles.qtyContainer}
-                                                    inputClassName={styles.inputContainer}
-
-                                                />
-
+                                        <div className="flex flex-col items-start gap-[10px]">
+                                            <div className="flex items-center">
+                                                <span className="text-[14.5px] leading-[21.75px] !font-normal font-poppins tracking-[0%] text-[#222222]">Quantity:</span>
                                             </div>
+                                            <QuantityControl
+                                                isCartUpdating={isCartUpdating}
+                                                count={selectedQuantity}
+                                                onDecrementClick={handleDecrementQuantity}
+                                                onIncrementClick={handleIncrementQuantity}
+                                                onQtyChange={handleInputQuantityChange}
+                                                maxCartQuantity={maxCartQuantity}
+                                                minCartQuantity={minCartQuantity}
+                                                containerClassName={styles.qtyContainer}
+                                                inputClassName={styles.inputContainer}
+                                            />
+                                        </div>
 
+                                        {/* Max quantity error message */}
+                                        {(showMaxQtyExceededError || isErrorExiting) && (
+                                            <div className={`${styles.maxQtyErrorContainer} ${isErrorExiting ? styles.maxQtyErrorContainerExiting : ''}`}>
+                                                <span className={styles.maxQtyErrorText}>
+                                                    {getMaxQtyMessage(t)}
+                                                </span>
+                                            </div>
                                         )}
 
                                         <button
                                             type="button"
                                             className={`${styles.addToCartButton} "text-[14.5px] leading-[21.75px] !font-normal font-poppins tracking-[0%] text-[#222222]"`}
-                                            onClick={(e) => {
-                                                addProductForCheckout(
-                                                    e,
-                                                    selectedSize,
-                                                    false,
-                                                    selectedQuantity
-                                                );
-                                            }}
+                                            onClick={handleAddToCart}
                                         >
                                             Add to Cart
                                         </button>

@@ -176,6 +176,26 @@
           transform: translateY(0);
         }
       }
+
+      .itemLimitReachedButton {
+        background-color: #e1e1e1 !important;
+        color: #575757 !important;
+        cursor: not-allowed;
+        opacity: 0.6;
+
+        svg {
+          fill: #575757 !important;
+        }
+
+        span {
+          color: #575757 !important;
+        }
+
+        &:hover {
+          background-color: #e1e1e1 !important;
+          color: #575757 !important;
+        }
+      }
     }
   }
   .productDescContainer {
@@ -615,6 +635,7 @@
   -moz-transform: none !important;
   -ms-transform: none !important;
   -o-transform: none !important;
+  max-height: 581px !important;
 }
 
 .addToCartModalCustomClassName {
@@ -631,6 +652,7 @@
   -ms-transform: none !important;
   -o-transform: none !important;
   position: unset !important;
+   max-height: 581px !important;
   // need to unset before too
   &:before {
     display: none !important;

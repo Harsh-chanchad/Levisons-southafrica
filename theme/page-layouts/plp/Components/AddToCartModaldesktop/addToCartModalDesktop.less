@@ -9,7 +9,7 @@
     width: 80vw;
     max-width: 960px;
     height: 100%;
-    max-height: 640px;
+    max-height: 581px;
   }
 
   .shimmer {
@@ -52,6 +52,7 @@
     box-sizing: border-box;
     position: relative;
     overflow-y: auto;
+    max-height: 100%;
     @media @tablet {
       width: 100%;
       box-sizing: border-box;
@@ -68,7 +69,6 @@
     .productInfo {
       .product {
         padding: 32px 24px 24px 30px;
-        overflow: auto;
 
         @media @desktop {
         }
@@ -101,7 +101,7 @@
 
         &__brand {
           color: @FontColorLight;
-          font-size: 12px;
+          font-size: 14px;
           line-height: 20px;
           letter-spacing: 0%;
           font-weight: 400;
@@ -408,7 +408,6 @@
         padding: 0px 32px;
         z-index: 9;
         background-color: @DialogBackground;
-        height: 100%;
         margin-bottom: 15px;
 
         .cartIcon {
@@ -694,4 +693,65 @@
   border: 1px solid @levisonsDark;
   border-radius: 4px;
   padding: 8px 60px;
+}
+
+.maxQtyErrorContainer {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 12px;
+  background-color: #fff6f6;
+  margin-top: 4px;
+  animation: fadeInSlideDown 0.3s ease-out;
+  overflow: hidden;
+  transition: opacity 0.3s ease-out, transform 0.3s ease-out, max-height 0.3s ease-out, margin-top 0.3s ease-out, padding 0.3s ease-out;
+
+  &.maxQtyErrorContainerExiting {
+    animation: fadeOutSlideUp 0.3s ease-out forwards;
+  }
+}
+
+.maxQtyErrorText {
+  font-size: 13.05px;
+  line-height: 20px;
+  color: #d02e2e;
+  font-weight: 400;
+}
+
+@keyframes fadeInSlideDown {
+  0% {
+    opacity: 0;
+    transform: translateY(-10px);
+    max-height: 0;
+    margin-top: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+    max-height: 100px;
+    margin-top: 4px;
+    padding-top: 12px;
+    padding-bottom: 12px;
+  }
+}
+
+@keyframes fadeOutSlideUp {
+  0% {
+    opacity: 1;
+    transform: translateY(0);
+    max-height: 100px;
+    margin-top: 4px;
+    padding-top: 12px;
+    padding-bottom: 12px;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-10px);
+    max-height: 0;
+    margin-top: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
 }

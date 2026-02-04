@@ -7,7 +7,7 @@ import {
   useLocale,
   useGlobalTranslation,
 } from "fdk-core/utils";
-import { CART_COUNT } from "../../queries/headerQuery";
+import { fetchCartDetails } from "../../page-layouts/cart/useCart";
 import {
   isRunningOnClient,
   isEmptyOrNull,
@@ -170,18 +170,29 @@ function Header({ fpi }) {
   }, [activeLocale]); // <-- only when the selected locale changes
 
   useEffect(() => {
+    // Check if we already have full cart data (not just count)
+    const hasFullCartData = 
+      CART_ITEMS?.cart_items && 
+      (CART_ITEMS.cart_items.items || CART_ITEMS.cart_items.breakup_values || CART_ITEMS.cart_items.id);
+    
+    // Check if cart_items only has user_cart_items_count (partial data from CART_COUNT)
+    const hasOnlyCount = 
+      CART_ITEMS?.cart_items && 
+      Object.keys(CART_ITEMS.cart_items).length === 1 && 
+      CART_ITEMS.cart_items.hasOwnProperty('user_cart_items_count');
+    
     if (
-      isEmptyOrNull(CART_ITEMS?.cart_items) &&
+      (isEmptyOrNull(CART_ITEMS?.cart_items) || hasOnlyCount) &&
+      !hasFullCartData &&
       location.pathname !== "/cart/bag/" &&
       !show_quantity_control
     ) {
+      // Fetch full cart details instead of just count to prevent overwriting store with partial data
+      // This ensures cartData.cart_items.items is always available in components
       const payload = {
-        includeAllItems: true,
-        includeCodCharges: true,
-        includeBreakup: true,
         buyNow: buyNow === "true",
       };
-      fpi.executeGQL(CART_COUNT, payload);
+      fetchCartDetails(fpi, payload);
     }
 
     const observers = [];

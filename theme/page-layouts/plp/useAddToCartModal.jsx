@@ -28,6 +28,10 @@ import {
   areObjectsEqual as areObjectsEqualUtils,
   getVariantIdsObject as getVariantIdsObjectUtils,
 } from "../../helper/utils";
+import {
+  isProductQuantityLimitReached,
+  getMaxQtyMessage,
+} from "../../helper/cartHelpers";
 
 const useAddToCartModal = ({ fpi, pageConfig }) => {
   const { t } = useGlobalTranslation("translation");
@@ -71,7 +75,6 @@ const useAddToCartModal = ({ fpi, pageConfig }) => {
   const { getFormattedPromise } = useDeliverPromise({ fpi });
   const { isServiceability } = useThemeFeature({ fpi });
   const { onUpdateCartItems, isCartUpdating, cartItems } = useCart(fpi, false);
-
   const isMto = useMemo(
     () => productData?.product?.custom_order?.is_custom_order || false,
     [productData?.product]
@@ -198,8 +201,11 @@ const useAddToCartModal = ({ fpi, pageConfig }) => {
             product: product,
           });
         }
+        
+        return product; // Return product for max quantity check
       } catch (error) {
         console.error(error);
+        return null;
       }
     },
     [fetchProductPrice, fpi, compareVariants]
@@ -217,14 +223,16 @@ const useAddToCartModal = ({ fpi, pageConfig }) => {
         fpi.custom.setValue("isServiceabilityModalOpen", true);
         isOpenPending.current = true;
         await fetchProductData(productSlug);
+        
         setIsLoading(false);
       } else {
         await fetchProductData(productSlug);
+      
         setIsLoading(false);
         setIsOpen(true);
       }
     },
-    [fetchProductData, selectedAddress]
+    [fetchProductData, selectedAddress, fpi, pageConfig, isServiceability]
   );
 
   const onSizeSelection = useCallback(
@@ -349,6 +357,23 @@ const useAddToCartModal = ({ fpi, pageConfig }) => {
         return;
       }
 
+      // Check max quantity limit before proceeding
+      const productUid = productData?.product?.uid;
+      if (productUid) {
+        const isMaxQtyReached = isProductQuantityLimitReached({
+          cartItems,
+          productUid,
+        });
+
+        if (isMaxQtyReached) {
+          showSnackbar(
+            getMaxQtyMessage(t),
+            "error"
+          );
+          return;
+        }
+      }
+
       if (productData?.productPrice !== null) {
         let finalQuantity;
 
@@ -391,9 +416,9 @@ const useAddToCartModal = ({ fpi, pageConfig }) => {
           },
         };
 
-        return fpi.executeGQL(ADD_TO_CART, payload).then((outRes) => {
+        return fpi.executeGQL(ADD_TO_CART, payload).then(async (outRes) => {
           if (outRes?.data?.addItemsToCart?.success) {
-            if (!buyNow) fetchCartDetails(fpi);
+            if (!buyNow) await fetchCartDetails(fpi);
             showSnackbar(
               translateDynamicLabel(outRes?.data?.addItemsToCart?.message, t) ||
               t("resource.common.add_to_cart_success"),
@@ -426,6 +451,9 @@ const useAddToCartModal = ({ fpi, pageConfig }) => {
       fetchCartDetails,
       showSnackbar,
       navigate,
+      cartItems,
+      t,
+      handleClose,
     ]
   );
 

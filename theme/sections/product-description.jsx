@@ -39,7 +39,11 @@ import {
   BUNDLES_BY_CHILD,
 } from "../queries/pdpQuery";
 import QuantityController from "../components/quantity-control/quantity-control";
-
+import {
+  getMaxQtyMessage,
+  getProductQuantityFromCartData,
+  HARD_CODED_MAX_QTY,
+} from "../helper/cartHelpers";
 import useCart from "../page-layouts/cart/useCart";
 import { createPortal } from "react-dom";
 import ShareDesktopIcon from "../assets/images/share-desktop.svg";
@@ -225,6 +229,25 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
 
 
   const { onUpdateCartItems, isCartUpdating, cartItems } = useCart(fpi, false);
+  const cartData = useGlobalStore(fpi?.getters?.CART);
+
+  // Calculate remaining quantity and effective max cart quantity
+  const currentCartQuantity = useMemo(() => {
+    if (!productDetails?.uid) return 0;
+    return getProductQuantityFromCartData(cartData, productDetails?.uid);
+  }, [cartData, productDetails?.uid]);
+
+  const remainingMaxQty = useMemo(() => {
+    return Math.max(0, HARD_CODED_MAX_QTY - currentCartQuantity);
+  }, [currentCartQuantity]);
+
+  const effectiveMaxCartQuantity = useMemo(() => {
+    // Take the minimum of MOQ/stock limit and remaining quantity
+    return Math.min(
+      maxCartQuantity,
+      remainingMaxQty > 0 ? remainingMaxQty : 0
+    );
+  }, [maxCartQuantity, remainingMaxQty]);
 
   const singleItemDetails = useMemo(() => {
     let selectedItemDetails = {};
@@ -267,6 +290,8 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
   });
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
   const [selectedQuantity, setSelectedQuantity] = useState(1);
+  const [showMaxQtyExceededError, setShowMaxQtyExceededError] = useState(false);
+  const [isErrorExiting, setIsErrorExiting] = useState(false);
   // const [isHoveringGallery, setIsHoveringGallery] = useState(false);
   // const [triggerLightbox, setTriggerLightbox] = useState(false);
   const isMobile = useViewport(0, 768);
@@ -487,16 +512,12 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
     } else setShowSocialLinks(true);
   };
 
-  // Internal quantity state handlers
+  // Internal quantity state handlers - no restrictions, let user input any quantity
   const handleIncrementQuantity = () => {
     setSelectedQuantity((prev) => {
       const newQuantity = prev + incrementDecrementUnit;
-      if (!isMto && newQuantity > maxCartQuantity) {
-        showSnackbar(
-          `${t("resource.product.max_quantity")} ${maxCartQuantity}.`,
-          "error"
-        );
-        return prev;
+      if (newQuantity < minCartQuantity) {
+        return minCartQuantity;
       }
       return newQuantity;
     });
@@ -506,11 +527,7 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
     setSelectedQuantity((prev) => {
       const newQuantity = prev - incrementDecrementUnit;
       if (newQuantity < minCartQuantity) {
-        showSnackbar(
-          `${t("resource.product.min_quantity")} ${minCartQuantity}.`,
-          "error"
-        );
-        return prev;
+        return minCartQuantity;
       }
       return newQuantity;
     });
@@ -520,18 +537,6 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
     const numQuantity = parseInt(newQuantity, 10);
     if (isNaN(numQuantity) || numQuantity < minCartQuantity) {
       setSelectedQuantity(minCartQuantity);
-      showSnackbar(
-        `${t("resource.product.min_quantity")} ${minCartQuantity}.`,
-        "error"
-      );
-      return;
-    }
-    if (!isMto && numQuantity > maxCartQuantity) {
-      setSelectedQuantity(maxCartQuantity);
-      showSnackbar(
-        `${t("resource.product.max_quantity")} ${maxCartQuantity}.`,
-        "error"
-      );
       return;
     }
     setSelectedQuantity(numQuantity);
@@ -539,8 +544,51 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
 
   // Reset quantity when size changes
   useEffect(() => {
-    setSelectedQuantity(1);
-  }, [currentSize?.value]);
+    setSelectedQuantity(minCartQuantity || 1);
+    setShowMaxQtyExceededError(false);
+    setIsErrorExiting(false);
+  }, [currentSize?.value, minCartQuantity]);
+
+  // Handle exit animation for error message
+  useEffect(() => {
+    if (showMaxQtyExceededError) {
+      setIsErrorExiting(false);
+    } else if (!showMaxQtyExceededError && !isErrorExiting) {
+      // Start exit animation
+      setIsErrorExiting(true);
+      const timer = setTimeout(() => {
+        setIsErrorExiting(false);
+      }, 300); // Match animation duration
+      return () => clearTimeout(timer);
+    }
+  }, [showMaxQtyExceededError]);
+
+  // Check if adding selectedQuantity would exceed max quantity
+  const wouldExceedMaxQty = useMemo(() => {
+    if (!productDetails?.uid || isMto) return false;
+    const totalAfterAdd = currentCartQuantity + selectedQuantity;
+    return totalAfterAdd > HARD_CODED_MAX_QTY;
+  }, [currentCartQuantity, selectedQuantity, productDetails?.uid, isMto]);
+
+  // Handle add to cart with max quantity check
+  const handleAddToCart = (e, buyNow = false) => {
+    if (wouldExceedMaxQty) {
+      // Set quantity to remaining allowed quantity (maxQty - currentCartQuantity)
+      const allowedQuantity = Math.max(minCartQuantity, remainingMaxQty);
+      setSelectedQuantity(allowedQuantity);
+      setShowMaxQtyExceededError(true);
+      setTimeout(() => setShowMaxQtyExceededError(false), 5000);
+      return;
+    }
+    setShowMaxQtyExceededError(false);
+    addProductForCheckout(
+      e,
+      selectedSize,
+      buyNow,
+      productPriceBySlug,
+      selectedQuantity
+    );
+  };
 
   const cartUpdateHandler = async (
     event,
@@ -557,21 +605,19 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
     }
 
     if (!isMto) {
-      if (totalQuantity > maxCartQuantity) {
-        totalQuantity = maxCartQuantity;
-        showSnackbar(
-          `${t("resource.product.max_quantity")} ${maxCartQuantity}.`,
-          "error"
-        );
+      // Calculate max for this specific cart item considering remaining quantity
+      const quantityInOtherItems = currentCartQuantity - (itemDetails?.quantity || 0);
+      const maxForThisItem = HARD_CODED_MAX_QTY - quantityInOtherItems;
+      const articleMax = itemDetails?.article?.quantity || Number.POSITIVE_INFINITY;
+      const effectiveMaxForItem = Math.min(articleMax, maxForThisItem, effectiveMaxCartQuantity);
+
+      if (totalQuantity > effectiveMaxForItem) {
+        totalQuantity = effectiveMaxForItem;
       }
 
       if (totalQuantity < minCartQuantity) {
         if (operation === "edit_item") {
           totalQuantity = minCartQuantity;
-          showSnackbar(
-            `${t("resource.product.min_quantity")} ${minCartQuantity}.`,
-            "error"
-          );
         } else if (itemDetails?.quantity > minCartQuantity) {
           totalQuantity = minCartQuantity;
         } else {
@@ -1163,72 +1209,69 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
                               {
                                 true && (
                                   <>
-                                    {
-                                      true && (
-                                        <>
-                                          <QuantityController
-                                            isCartUpdating={isCartUpdating}
-                                            count={selectedQuantity}
-                                            onDecrementClick={handleDecrementQuantity}
-                                            onIncrementClick={handleIncrementQuantity}
-                                            onQtyChange={(evt, currentNum) =>
-                                              handleInputQuantityChange(currentNum)
-                                            }
-                                            maxCartQuantity={
-                                              singleItemDetails?.article
-                                                ?.quantity ?? maxCartQuantity
-                                            }
-                                            minCartQuantity={minCartQuantity}
-                                            containerClassName={
-                                              styles.qtyContainer
-                                            }
-                                            inputClassName={styles.inputContainer}
-                                          />
+                                    <QuantityController
+                                      isCartUpdating={isCartUpdating}
+                                      count={selectedQuantity}
+                                      onDecrementClick={handleDecrementQuantity}
+                                      onIncrementClick={handleIncrementQuantity}
+                                      onQtyChange={(evt, currentNum) =>
+                                        handleInputQuantityChange(currentNum)
+                                      }
+                                      maxCartQuantity={
+                                        singleItemDetails?.article
+                                          ?.quantity ?? maxCartQuantity
+                                      }
+                                      minCartQuantity={minCartQuantity}
+                                      containerClassName={
+                                        styles.qtyContainer
+                                      }
+                                      inputClassName={styles.inputContainer}
+                                    />
 
+                                    {/* Max quantity error message */}
+                                    {(showMaxQtyExceededError || isErrorExiting) && (
+                                      <div className={`${styles.maxQtyErrorContainer} ${isErrorExiting ? styles.maxQtyErrorContainerExiting : ''}`}>
+                                        <span className={styles.maxQtyErrorText}>
+                                          {getMaxQtyMessage(t)}
+                                        </span>
+                                      </div>
+                                    )}
 
-                                          {/* {
+                                    {/* {
 
-                                            singleItemDetails?.article?.quantity < 5 && (
-                                              <div className={styles.limitedQtyBox}>
-                                                {t("resource.common.hurry_only_left", {
-                                                  quantity: getMaxQuantity(singleItemDetails),
-                                                })}
-                                              </div>
+                                      singleItemDetails?.article?.quantity < 5 && (
+                                        <div className={styles.limitedQtyBox}>
+                                          {t("resource.common.hurry_only_left", {
+                                            quantity: getMaxQuantity(singleItemDetails),
+                                          })}
+                                        </div>
 
-                                            )} */}
+                                      )} */}
+                                    
+                                    <button
+                                      type="button"
+                                      ref={addToCartBtnRef}
+                                      className={`${styles.button} ${styles.addToCart}`}
+                                      onClick={(e) => {
+                                        handleAddToCart(e, false);
+                                        setIsLaodingCart(true);
+                                        setTimeout(() => {
+                                          setIsLaodingCart(false);
+                                        }, 1000);
+                                      }}
+                                      disabled={isLoadingCart}
+                                    >
+                                      {t("resource.common.add_to_cart")}
 
-                                          <button
-                                            type="button"
-                                            ref={addToCartBtnRef}
-                                            className={`${styles.button} ${styles.addToCart}`}
-                                            onClick={(e) => {
-                                              addProductForCheckout(
-                                                e,
-                                                selectedSize,
-                                                false,
-                                                productPriceBySlug,
-                                                selectedQuantity
-                                              );
-                                              setIsLaodingCart(true);
-                                              setTimeout(() => {
-                                                setIsLaodingCart(false);
-                                              }, 1000);
-                                            }}
-                                            disabled={isLoadingCart}
-                                          >
-                                            {t("resource.common.add_to_cart")}
-
-                                            <span className="text-[13px] leading-[100%] tracking-[1.17px] font-medium font-poppins uppercase
-                                           text-[#ffffff] rounded-[4px] flex items-center justify-center">
-                                              {/* price */}
-                                              <DotIcon />
-                                              <span className="text-[13px] leading-[100%] tracking-[1.17px] font-medium font-poppins uppercase text-brand-color pl-[10px]">
-                                                {getCalculationOfQuantityWithPrice()}
-                                              </span>
-                                            </span>
-                                          </button>
-                                        </>
-                                      )}
+                                      <span className="text-[13px] leading-[100%] tracking-[1.17px] font-medium font-poppins uppercase
+                                     text-[#ffffff] rounded-[4px] flex items-center justify-center">
+                                        {/* price */}
+                                        <DotIcon />
+                                        <span className="text-[13px] leading-[100%] tracking-[1.17px] font-medium font-poppins uppercase text-brand-color pl-[10px]">
+                                          {getCalculationOfQuantityWithPrice()}
+                                        </span>
+                                      </span>
+                                    </button>
                                   </>
                                 )
                               }
@@ -1260,7 +1303,7 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
                                           selectedSize,
                                           true,
                                           productPriceBySlug,
-                                          selectedQuantity
+                                          1
                                         );
                                         setIsLaodingCart(true);
                                         setTimeout(() => {
@@ -1290,7 +1333,7 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
                                         selectedSize,
                                         true,
                                         productPriceBySlug,
-                                        selectedQuantity
+                                        1
                                       );
                                       setIsLaodingCart(true);
                                       setTimeout(() => {

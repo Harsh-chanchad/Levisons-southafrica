@@ -31,12 +31,23 @@ import {
   areObjectsEqual as areObjectsEqualUtils,
   getVariantIdsObject as getVariantIdsObjectUtils,
 } from "../../../helper/utils";
-import { fetchCartDetails } from "../../cart/useCart";
+import useCart from "../../cart/useCart";
 import {
   useGlobalStore,
   useNavigate,
   useGlobalTranslation,
 } from "fdk-core/utils";
+import {
+  isProductQuantityLimitReached,
+  getMaxQtyMessage,
+  buildAddToCartPayload,
+  handleAddToCartResponse,
+  postAddToCartSuccess,
+  getMoqQuantity,
+  getMoqLimits,
+  getProductQuantityFromCartItems,
+  HARD_CODED_MAX_QTY,
+} from "../../../helper/cartHelpers";
 
 const useProductDescription = ({
   fpi,
@@ -85,6 +96,11 @@ const useProductDescription = ({
   const [bundleProducts, setBundleProducts] = useState(ssrBundleProducts);
   const [bundles, setBundles] = useState(ssrBundles);
   const [isBundlesLoading, setIsBundlesLoading] = useState(false);
+  const [isAtcQuantityLimitReached, setIsAtcQuantityLimitReached] = useState(false);
+  const {  cartItems } = useCart(fpi, false);
+
+  // Get cart data from global store to check max quantity
+  // const cartData = useGlobalStore(fpi?.getters?.CART);
 
   const isProductDataLoading = useMemo(
     () => isPageLoading && isEmptyOrNull(cachedProductData),
@@ -166,6 +182,11 @@ const useProductDescription = ({
     selectedFO?.fulfillment_option || {}
   );
   const [fulfillmentOptions, setFulfillmentOptions] = useState(foItems);
+
+  // Reset limit state when product changes
+  useEffect(() => {
+    setIsAtcQuantityLimitReached(false);
+  }, [product_details?.uid]);
 
   const [productPriceBySlug, setProductPriceBySlug] = useState(
     selectedFO || {}
@@ -499,63 +520,80 @@ const useProductDescription = ({
       return;
     }
     if (itemDetails !== null) {
-      const payload = {
-        buyNow,
-        areaCode: locationPincode.toString(),
-        addCartRequestInput: {
-          items: [
-            {
-              article_assignment: {
-                level: `${itemDetails?.article_assignment?.level}`,
-                strategy: `${itemDetails?.article_assignment?.strategy}`,
-              },
-              article_id: itemDetails?.article_id?.toString(),
-              item_id: product_details?.uid,
-              item_size: size?.toString(),
-              quantity: quantity !== null ? quantity : getQty(),
-              seller_id: itemDetails?.seller?.uid,
-              store_id: itemDetails?.store?.uid,
-              fulfillment_option_slug: currentFO?.slug || "",
-            },
-          ],
-        },
-      };
-      return fpi.executeGQL(ADD_TO_CART, payload).then((outRes) => {
-        if (outRes?.data?.addItemsToCart?.success) {
-          // fpi.executeGQL(CART_ITEMS_COUNT, null).then((res) => {
-          if (!buyNow) {
-            fetchCartDetails(fpi);
-          }
+      // Use the provided quantity if valid, otherwise fall back to MOQ calculation
+      const finalQuantity = quantity !== null && quantity > 0 
+      ? quantity 
+      : getMoqQuantity(
+          product_details?.moq,
+          currentSize?.quantity,
+          undefined,
+        );
+
+      // Check max quantity limit before proceeding (skip for buy now)
+      const productUid = product_details?.uid;
+      if (productUid && !buyNow) {
+        const currentQty = getProductQuantityFromCartItems(cartItems, productUid);
+        const totalAfterAdd = currentQty + finalQuantity;
+        
+        if (totalAfterAdd > HARD_CODED_MAX_QTY) {
           showSnackbar(
-            translateDynamicLabel(outRes?.data?.addItemsToCart?.message, t) ||
-            t("resource.common.add_to_cart_success"),
-            "success"
+            getMaxQtyMessage(t),
+            "error"
           );
-          if (buyNow) {
-            navigate(
-              `/cart/checkout/?buy_now=true&id=${outRes?.data?.addItemsToCart?.cart?.id}`
-            );
-          }
-          // });
-        } else {
-          const errorMessage =
-            translateDynamicLabel(outRes?.data?.addItemsToCart?.message, t) ||
-            translateDynamicLabel(outRes?.errors?.[0]?.message, t) ||
-            t("resource.common.add_cart_failure");
-          showSnackbar(errorMessage, "error");
+          return;
         }
-        return outRes;
+      }
+
+      const payload = buildAddToCartPayload({
+        buyNow,
+        areaCode: locationPincode,
+        productUid: product_details?.uid,
+        size,
+        quantity: finalQuantity,
+        productPrice: itemDetails,
+        fulfillmentOptionSlug: currentFO?.slug,
+      });
+      
+      // Skip max quantity check for buy now
+      if (!buyNow) {
+        if (
+          isProductQuantityLimitReached({
+            cartItems,
+            productUid: product_details?.uid,
+          })
+        ) {
+          setIsAtcQuantityLimitReached(true);
+          showSnackbar(
+            getMaxQtyMessage(t),
+            "error"
+          );
+          return;
+        }
+        setIsAtcQuantityLimitReached(false);
+
+        // Check if product already has 5 items in cart
+        if (isAtcQuantityLimitReached) {
+          return;
+        }
+      }
+
+      return handleAddToCartResponse({
+        fpi,
+        payload,
+        t,
+        showSnackbar,
+        navigate,
+        buyNow,
+        showSuccess: true,
+        onSuccess: async () => {
+          await postAddToCartSuccess(fpi, buyNow);
+        },
       });
     }
   }
 
   const moq = product_details?.moq;
-  const incrementDecrementUnit = moq?.increment_unit ?? 1;
-  const maxCartQuantity = Math.min(
-    moq?.maximum || Number.POSITIVE_INFINITY,
-    currentSize?.quantity || 0
-  );
-  const minCartQuantity = moq?.minimum || 1;
+  const { incrementDecrementUnit, minCartQuantity, maxCartQuantity } = getMoqLimits(moq, currentSize?.quantity);
 
   return {
     isProductDataLoading,
@@ -607,6 +645,7 @@ const useProductDescription = ({
     bundles,
     setBundles,
     fetchBundlesByChild,
+    isAtcQuantityLimitReached,
   };
 };
 

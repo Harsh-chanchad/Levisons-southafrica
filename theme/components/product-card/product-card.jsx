@@ -59,6 +59,9 @@ import WhiteCartIcon from "../../assets/images/cart.svg";
 import { FDKLink } from "fdk-core/components";
 import OutsideClickHandler from "react-outside-click-handler";
 import { GET_PRODUCT_DETAILS, PRODUCT_SIZE_PRICE } from "../../queries/pdpQuery";
+import {
+  isProductQuantityLimitReached as isProductQuantityLimitReachedHelper,
+} from "../../helper/cartHelpers";
 
 const ProductCard = ({
   product,
@@ -104,8 +107,6 @@ const ProductCard = ({
   isAutoplaySlider = true,
   handleDesktopModal,
 }) => {
-
-
   const { t } = useGlobalTranslation("translation");
   const fpi = useFPI();
   const navigate = useNavigate();
@@ -126,8 +127,8 @@ const ProductCard = ({
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const isTablet = useViewport(0, 768);
   const { globalConfig } = useThemeConfig({ fpi });
-
-
+  const cartData = useGlobalStore(fpi?.getters?.CART);
+ 
 
   const addToCartConfigs = {
     mandatory_pincode: false,
@@ -137,8 +138,6 @@ const ProductCard = ({
 
   const addToCartModalProps = useAddToCartModal({ fpi, pageConfig: addToCartConfigs });
   const { handleAddToCart: handleAddToCartModal, isOpen: isAddToCartOpen, showSizeGuide, handleCloseSizeGuide, ...restAddToModalProps } = addToCartModalProps;
-
-
 
   const handleMouseEnterInProductCard = () => {
     setIsHoverOnProductCard(true);
@@ -293,6 +292,17 @@ const ProductCard = ({
     };
   }, [product, currentShade, variantPriceMap]);
 
+  // Check limit based on currently selected variant
+  // This must be after displayedProduct is defined so we can use the variant UID
+  const isMaxQtyReached = useMemo(() => {
+    const currentProductUid = displayedProduct?.uid || product?.uid;
+
+    return isProductQuantityLimitReachedHelper({
+      cartData,
+      productUid: currentProductUid,
+    });
+  }, [cartData, displayedProduct?.uid, product?.uid, currentShade?.uid]);
+
   // Optimized image processing with memoization
   const getProductImages = useCallback(
     (variant = null) => {
@@ -412,6 +422,16 @@ const ProductCard = ({
   const handleAddToCartClick = (event) => {
     event?.preventDefault();
     event?.stopPropagation();
+
+    if (isMaxQtyReached) {
+      showSnackbar(
+        "You have reached maximum purchase limit for this item",
+        "error",
+        "bottom-center",
+      );
+      return;
+    }
+
     // Use handleAddToCartModal to open the modal (which uses ADD_TO_CART with full product details)
     // OR use handleAddToCart prop if it's provided (which uses PLP_ADD_TO_CART)
     if (handleAddToCartModal) {
@@ -579,7 +599,7 @@ const ProductCard = ({
                     >
                       <AddToCart
                         {...restAddToModalProps}
-                        globalConfig={globalConfig}
+                        globalConfig={globalConfig} 
                       />
                     </Modal>
                   </OutsideClickHandler>
@@ -591,18 +611,29 @@ const ProductCard = ({
             <div className={`${styles.addToCartContainer} ${styles.hideOnTablet} relative flex justify-center items-center`}>
               {showAddToCart && isHoverOnProductCard && (
                 <>
-                  <button
-                    // className={styles.addToCart}
-                    className="flex items-center gap-2 bg-[#222222] text-white px-4 py-2 cursor-pointer w-full h-[40px] justify-center"
-                    onClick={handleAddToCartClick}
-                  >
+                  {product.sellable && !isMaxQtyReached ? (
+                    <button
+                      // className={styles.addToCart}
+                      className="flex items-center gap-2 bg-[#222222] text-white px-4 py-2 cursor-pointer w-full h-[40px] justify-center"
+                      onClick={handleAddToCartClick}
+                    >
+                      <WhiteCartIcon width={20} height={20} fill="#ffffff" />
+                      <span className="text-[14.5px] leading-[20.71px] tracking-normal font-normal">Select options</span>
+                      <div>
 
-                    <WhiteCartIcon width={20} height={20} fill="#ffffff" />
-                    <span className="text-[14.5px] leading-[20.71px] tracking-normal font-normal">Select options</span>
-                    <div>
-
-                    </div>
-                  </button>
+                      </div>
+                    </button>
+                  ) : (
+                    <button
+                      className={`flex items-center gap-2 px-4 py-2 cursor-not-allowed w-full h-[40px] justify-center ${styles.itemLimitReachedButton}`}
+                      disabled={true}
+                    >
+                      <WhiteCartIcon width={20} height={20} fill="#575757" />
+                      <span className="text-[14.5px] leading-[20.71px] tracking-normal font-normal">
+                        {isMaxQtyReached ? "Item Limit Reached" : "SOLD OUT"}
+                      </span>
+                    </button>
+                  )}
                   <div className={`${styles.eyeButton} cursor-pointer bg-[#ffffff] flex flex-shrink-0 items-center justify-center w-[40px] h-[40px] box-border`}
                     onClick={
                       (e) => {
