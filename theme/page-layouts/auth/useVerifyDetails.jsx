@@ -1,12 +1,13 @@
 import { useState, useMemo, useEffect, useRef } from "react";
 import { useAccounts } from "../../helper/hooks";
-import { useGlobalTranslation } from "fdk-core/utils";
+import { useGlobalTranslation, useNavigate } from "fdk-core/utils";
 import { translateDynamicLabel } from "../../helper/utils";
 import { useSnackbar } from "../../helper/hooks";
 
 const useVerifyDetails = ({ fpi, verifyBothData }) => {
   const { t } = useGlobalTranslation("translation");
   const { showSnackbar } = useSnackbar();
+  const navigate = useNavigate();
   const [mobileFormError, setMobileFormError] = useState(null);
   const [isValidMobileOtp, setIsValidMobileOtp] = useState(false);
   const [mobileOtpResendTime, setMobileOtpResendTime] = useState(30);
@@ -22,6 +23,7 @@ const useVerifyDetails = ({ fpi, verifyBothData }) => {
     resendVerifyMobileOtp,
     verifyEmailOtp,
     resendVerifyEmailOtp,
+    openHomePage,
   } = useAccounts({
     fpi,
   });

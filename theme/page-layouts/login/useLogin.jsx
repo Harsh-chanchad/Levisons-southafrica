@@ -15,12 +15,15 @@ import {
   APPLE_LOGIN,
 } from "../../queries/socialLoginQuery";
 import { jwtDecode } from "jwt-decode";
+import { useSnackbar } from "../../helper/hooks";
+import useLoginEmailOtp from "./useLoginEmailOtp";
 
 const useLogin = ({ fpi }) => {
   const { locale } = useParams();
   const { t } = useGlobalTranslation("translation");
   const location = useLocation();
   const [isPasswordToggle, setIsPasswordToggle] = useState(false);
+  const [checkUserLoading, setCheckUserLoading] = useState(false);
   const platformData = useGlobalStore(fpi.getters.PLATFORM_DATA);
   const { application_id } = useGlobalStore(fpi.getters.THEME) || {};
   const appFeatures = useGlobalStore(fpi.getters.APP_FEATURES);
@@ -29,12 +32,20 @@ const useLogin = ({ fpi }) => {
     fpi,
     isLoginToggle: isPasswordToggle,
   });
-  const { handleLoginWthPassword, setPasswordError, ...restPassword } =
+  const { handleLoginWthPassword, setPasswordError, isPasswordLoading, ...restPassword } =
     useLoginPassword({ fpi });
 
-  const { openRegister } = useAccounts({ fpi });
-  const navigate = useNavigate();
+  const {
+    handleLoginWithEmailOtp,
+    handleVerifyEmailOtp,
+    handleResendEmailOtp,
+    // getOtpLoading: getEmailOtpLoading,
+    // isFormSubmitSuccess: isEmailOtpSuccess,
+  } = useLoginEmailOtp({ fpi });
 
+  const { openRegister, checkUserExists } = useAccounts({ fpi });
+  const navigate = useNavigate();
+  const { showSnackbar } = useSnackbar();
   const logo = useMemo(
     () => ({
       desktop: {
@@ -252,6 +263,40 @@ const useLogin = ({ fpi }) => {
     console.error("Google login failed:", error);
   };
 
+  const handlePreLoginContinue = ({ email, onUserExists }) => {
+    setCheckUserLoading(true);
+    checkUserExists(email)
+      .then((userExists) => {
+        if (!userExists) {     
+          showSnackbar(
+            "Account not found. Please create an account to continue.",
+            "error"
+          );
+          return;
+        }
+
+        // User exists - call callback to show password form with email
+        if (onUserExists) {
+          onUserExists(email);
+        }
+      })
+      .catch((error) => {
+        console.error("Failed to check user existence:", error);
+        showSnackbar(
+          "Failed to verify account. Please try again.",
+          "error"
+        );
+      })
+      .finally(() => {
+        setCheckUserLoading(false);
+      });
+  };
+
+  const handleSignInWithEmailCode = (email) => {
+    // Call handleLoginWithEmailOtp to send email OTP and return the promise
+    return handleLoginWithEmailOtp({ email });
+  };
+
   return {
     logo,
     title: platformData?.display,
@@ -269,12 +314,17 @@ const useLogin = ({ fpi }) => {
     registerButtonLabel: t("resource.common.go_to_register"),
     loginButtonText: appFeatures?.landing_page?.login_btn_text,
     isForgotPassword: platformData?.forgot_password,
+    checkUserLoading,
     ...restOtp,
     ...restPassword,
     getOtpLoading,
     onLoginToggleClick: handleLoginModeToggle,
     onRegisterButtonClick: handleRegisterClick,
     onLoginFormSubmit: handleLoginFormSubmit,
+    onPreLoginContinue: handlePreLoginContinue,
+    onSignInWithEmailCode: handleSignInWithEmailCode,
+    onVerifyEmailOtp: handleVerifyEmailOtp,
+    onResendEmailOtp: handleResendEmailOtp,
     onGoogleCredential,
     onAppleCredential,
     loginWithFacebookMutation,
