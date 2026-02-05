@@ -81,8 +81,6 @@ function IntroVideoSection({ globalConfig = {}, currentStore = null }) {
         const parts = [
             "All locations",
             currentStore?.store_state ?? "",
-            currentStore?.store_city ?? "",
-            [currentStore?.store_address_line_1, currentStore?.store_address_line_2].filter(Boolean).join(", ") || ""
         ].filter(Boolean);
         return {
             locationBreadcrumb: parts.join(" / "),
