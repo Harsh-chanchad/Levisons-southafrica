@@ -73,15 +73,15 @@ function StoreInfoSection({ globalConfig = {}, currentStore = null }) {
                     </>
                   )}
                   {phone && (
-                    <>
-                      <div className={styles.infoCardHeader}>
-                        <SvgWrapper svgSrc="call" />
-                        <span className={styles.infoCardTitle}>Phone Number</span>
-                      </div>
-                      <a href={`tel:${phone}`} className={styles.infoCardLink}>
-                        {phone}
-                      </a>
-                    </>
+                  <>
+                    <div className={styles.infoCardHeader}>
+                        <SvgWrapper svgSrc="phone-small" />
+                        <span className={styles.infoCardTitle}>Call</span>
+                    </div>
+                    <a href={`tel:+27${phone}`} className={styles.infoCardLink}>
+                        +27 {phone}
+                    </a>
+                  </>
                   )}
                 </div>
               )}
