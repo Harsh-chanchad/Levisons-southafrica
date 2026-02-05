@@ -123,8 +123,8 @@ function ContactUsPage({
       type: "textarea",
       label: t("resource.contact_us.message"),
       name: "comment",
-      showAsterik: false,
-      required: false,
+      showAsterik: true,
+      required: true,
       error: errors?.comment,
       pattern: null,
       errorMessage: t("resource.contact_us.please_enter_your_comment"),
@@ -363,6 +363,7 @@ function ContactUsPage({
               name="comment"
               control={control}
               rules={{
+                required: t("resource.contact_us.please_enter_your_comment"),
                 validate: (val) => {
                   if (val && val.length > 500) {
                     return t("resource.contact_us.entered_msg_greater_than_500_char");
