@@ -32,7 +32,6 @@ const useRegister = ({ fpi }) => {
   };
 
   const handleFormSubmit = (formData) => {
-    console.log("formData", formData);
     const user = { ...formData, registerToken: "" };
     signUp(user)
       .then((res) => {
@@ -41,11 +40,19 @@ const useRegister = ({ fpi }) => {
           left: 0,
           behavior: "smooth",
         });
-        setVerifyBothData(res);
-        if (res?.verify_mobile_otp || res?.verify_email_otp) {
+        const normalizedVerifyData = {
+          ...res,
+          verify_mobile_otp: false,
+        };
+        console.log("normalizedVerifyData", normalizedVerifyData);
+        setVerifyBothData(normalizedVerifyData);
+        if (normalizedVerifyData?.verify_mobile_otp ||
+            normalizedVerifyData?.verify_email_otp
+        ) {
           setIsFormSubmitSuccess(true);
         } else {
-          openHomePage();
+          console.log("redirecting to home page temp");
+          openHomePage();          
         }
       })
       .catch((err) => {
@@ -53,6 +60,12 @@ const useRegister = ({ fpi }) => {
           message: err?.message || t("resource.common.error_message"),
         });
       });
+  };
+
+  const handleBackToRegister = () => {
+    setIsFormSubmitSuccess(false);
+    setVerifyBothData(null);
+    setError(null);
   };
 
   return {
@@ -71,6 +84,7 @@ const useRegister = ({ fpi }) => {
     verifyDetailsProp,
     onLoginButtonClick: handleLoginClick,
     onRegisterFormSubmit: handleFormSubmit,
+    onBackToRegister: handleBackToRegister,
   };
 };
 

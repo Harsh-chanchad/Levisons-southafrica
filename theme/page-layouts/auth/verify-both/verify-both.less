@@ -131,3 +131,199 @@
     }
   }
 }
+
+// Email Code Form Styles (matching login-page.less)
+.emailCodeFormWrapper {
+  background-color: @White;
+  padding: 50px;
+
+  @media (max-width: 768px) {
+    padding: 30px 14px;
+  }
+}
+
+.titleWithBack {
+  position: relative;
+  margin-bottom: 32px;
+
+  @media (max-width: 768px) {
+    margin-bottom: 24px;
+  }
+
+  .backButton {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    background-color: transparent;
+    border: none;
+    cursor: pointer;
+    font-family: "Poppins", sans-serif;
+    font-weight: 500;
+    font-size: 13px;
+    line-height: 19.5px;
+    letter-spacing: 1.17px;
+    color: @fontColor;
+    text-transform: uppercase;
+    transition: opacity 0.2s ease-in-out;
+    flex-shrink: 0;
+
+    @media (max-width: 768px) {
+      font-size: 12px;
+      line-height: 18px;
+      letter-spacing: 1.08px;
+    }
+
+    &:hover {
+      opacity: 0.7;
+    }
+
+    &:focus {
+      outline: none;
+    }
+
+    :global(svg) {
+      width: 24px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+  }
+
+  .initialLoginTitle {
+    margin: 0 !important;
+    text-align: center;
+    width: 100%;
+    
+    &.emailCodeTitleMargin {
+      margin-bottom: 8px !important;
+    }
+  }
+}
+
+.initialLoginTitle {
+  font-family: "Poppins", sans-serif;
+  font-weight: 500;
+  font-size: 14.5px;
+  line-height: 18.13px;
+  letter-spacing: 1.3px;
+  text-align: center;
+  text-transform: uppercase;
+  color: @fontColor;
+  margin: 0 0 32px 0;
+
+  @media (max-width: 768px) {
+    font-size: 13.5px;
+    line-height: 16.875px;
+    letter-spacing: 1.215px;
+  }
+}
+
+.emailCodeTitleMargin {
+  margin-bottom: 8px;
+}
+
+.emailCodeMessage {
+  font-family: "Poppins", sans-serif;
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 21px;
+  text-align: center;
+  color: @fontColor;
+  margin: 0 0 32px 0;
+}
+
+.emailCodeInputs {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.emailCodeInput {
+  width: 60px;
+  height: 60px;
+  border: 1px solid @fontColor;
+  border-radius: 3px;
+  text-align: center;
+  font-family: "Poppins", sans-serif;
+  font-weight: 500;
+  font-size: 24px;
+  line-height: 32px;
+  color: @fontColor;
+  background-color: @White;
+  outline: none;
+  transition: border-color 0.2s ease-in-out;
+
+  @media (max-width: 768px) {
+    width: 50px;
+    height: 50px;
+    font-size: 20px;
+    line-height: 28px;
+  }
+
+  &:focus {
+    border-color: @BrandColor;
+    outline: none;
+  }
+
+  &::placeholder {
+    color: transparent;
+  }
+}
+
+.emailCodeInputError {
+  border-color: @color-error-red-input !important;
+
+  &:focus {
+    border-color: @color-error-red-input !important;
+  }
+}
+
+.emailCodeError {
+  font-family: "Poppins", sans-serif;
+  font-weight: 400;
+  font-size: 13px;
+  line-height: 19.5px;
+  color: @color-error-red;
+  text-align: center;
+  margin-bottom: 16px;
+}
+
+.emailCodeResend {
+  font-family: "Poppins", sans-serif;
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 21px;
+  text-align: center;
+  color: @fontColor;
+  margin-bottom: 24px;
+}
+
+.resendLink {
+  font-family: "Poppins", sans-serif;
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 21px;
+  color: @fontColor;
+  text-decoration: underline;
+  background-color: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+
+  &:hover:not(:disabled) {
+    opacity: 0.7;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  &:focus {
+    outline: none;
+  }
+}

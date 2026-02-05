@@ -206,6 +206,7 @@ import PhoneSmall from "../assets/images/icons/phone-small.svg";
 import OrderMedium from "../assets/images/icons/order-medium.svg";
 import ContactUsMedium from "../assets/images/icons/contact-us-medium.svg";
 import PromotionIcon from "../assets/images/icons/ApplyCouponIcon.svg";
+import EmailExtraLarge from "../assets/images/icons/email-extra-large.svg";
 
 export const svgTitleComponentsMappings = {
   "accordion-arrow": AccordionArrow,
@@ -425,4 +426,6 @@ export const svgTitleComponentsMappings = {
   "phone-small": PhoneSmall,
   "order-medium": OrderMedium,
   "contact-us-medium": ContactUsMedium,
+  "soft-left-arrow": SoftLeftArrow,
+  "email-extra-large": EmailExtraLarge,
 };

@@ -32,6 +32,7 @@ function Register({
   onLoginButtonClick = () => { },
   onRegisterFormSubmit = () => { },
   verifyDetailsProp = {},
+  onBackToRegister = () => { },
   ...props
 }) {
   const { t } = useGlobalTranslation("translation");
@@ -107,16 +108,7 @@ function Register({
     return "";
   }, [emailLevel]);
 
-  const isMobileRequired = useMemo(() => {
-    if (mobileLevel === "soft") {
-      return "optional";
-    }
-    if (mobileLevel === "hard") {
-      return "required";
-    }
-    return "";
-  }, [mobileLevel]);
-
+  const isMobileRequired = "required";
 
 
   const togglePasswordDisplay = (e) => {
@@ -496,42 +488,10 @@ function Register({
               )} */}
             </div>
 
-            {/* Gender Radio */}
-            <div className="mb-3 mr-6">
-              <div className="font-poppins font-normal text-[13px] md:text-[14.5px] leading-[16px] md:leading-[18px] tracking-[0.09em] md:tracking-[0.09em] text-[#424242] mb-1">
-                {t("resource.profile.gender")}{" "}
-              </div>
-              <div className="mt-1 flex justify-start items-center gap-2">
-                {GENDER_OPTIONS.map(({ value, display }) => (
-                  <div key={value} className="flex items-center justify-start gap-2 p-1.5 cursor-pointer">
-                    <input
-                      type="radio"
-                      id={`gender-${value}`}
-                      name="gender"
-                      value={value}
-                      {...register("gender", { required: true })}
-                      className={sharedStyles.customRadio}
-                    />
-                    <label
-                      className="font-poppins font-light text-sm text-[#424242] cursor-pointer"
-                      htmlFor={`gender-${value}`}
-                    >
-                      {t(display)}
-                    </label>
-                  </div>
-                ))}
-              </div>
-              {errors?.gender && (
-                <p className="text-xs font-normal leading-[140%] mt-2 text-red-500">
-                  {t("resource.common.required")}
-                </p>
-              )}
-            </div>
-
 
             {/* Mobile Input */}
             {isMobile && (
-              <div className={`mb-5 ${errors.phone ? sharedStyles.error : ""}`}>
+              <div className={`${errors.phone ? sharedStyles.error : ""}`}>
                 <Controller
                   name="phone"
                   control={control}
@@ -566,6 +526,37 @@ function Register({
               </div>
             )}
 
+            {/* Gender Radio */}
+            <div className="mb-3 mr-6">
+              {/* <div className="font-poppins font-normal text-[13px] md:text-[14.5px] leading-[16px] md:leading-[18px] tracking-[0.09em] md:tracking-[0.09em] text-[#424242] mb-1">
+                {t("resource.profile.gender")}{" "}
+              </div> */}
+              <div className="mt-1 flex justify-start items-center gap-2">
+                {GENDER_OPTIONS.map(({ value, display }) => (
+                  <div key={value} className="flex items-center justify-start gap-2 p-1.5 cursor-pointer">
+                    <input
+                      type="radio"
+                      id={`gender-${value}`}
+                      name="gender"
+                      value={value}
+                      {...register("gender", { required: true })}
+                      className={sharedStyles.customRadio}
+                    />
+                    <label
+                      className="font-poppins font-light text-sm text-[#424242] cursor-pointer"
+                      htmlFor={`gender-${value}`}
+                    >
+                      {t(display)}
+                    </label>
+                  </div>
+                ))}
+              </div>
+              {errors?.gender && (
+                <p className="text-xs font-normal leading-[140%] mt-2 text-red-500">
+                  {t("resource.common.required")}
+                </p>
+              )}
+            </div>
 
           </div>
 
@@ -642,7 +633,7 @@ function Register({
           /> */}
         </form >
       ) : (
-        <VerifyBoth {...verifyDetailsProp} />
+        <VerifyBoth {...verifyDetailsProp} isShowMobileOtp={false} onBackClick={onBackToRegister} />
       )
       }
     </div >

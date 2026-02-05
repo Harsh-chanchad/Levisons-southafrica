@@ -1,5 +1,51 @@
 @import "../../styles/main.less";
 
+.inputError {
+  border-color: @color-error-red-alt !important;
+
+  &:focus {
+    border-color: @color-error-red-alt !important;
+  }
+}
+
+.emailError {
+  color: @color-error-red-alt;
+  font-size: 12px;
+  margin-top: 4px;
+  display: block;
+  font-family: "Poppins", sans-serif;
+  font-weight: 400;
+}
+
+// Error box styling (similar to register page)
+.errorBox {
+  padding: 12px;
+  margin-bottom: 20px;
+  background-color: @color-bg-error-very-light; // Light red background
+  border: 1px solid @ErrorText; // Red border
+  border-radius: 3px;
+}
+
+.errorList {
+  list-style: disc;
+  list-style-position: inside;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.errorItem {
+  font-size: 13.5px;
+  line-height: 19.5px;
+  font-weight: 400;
+  letter-spacing: normal;
+  color: @ErrorText; // Red text
+  font-family: "Poppins", sans-serif;
+  letter-spacing: 0.09em;
+}
+
 .loginWrapper {
   max-width: 620px;
   width: 100%;
@@ -46,6 +92,648 @@
   }
   .loginBtnGroup {
     margin-top: 48px;
+  }
+
+  // Initial Login Form Styles
+  .initialLoginForm {
+    background-color: @White;
+    padding: 50px;
+
+    @media (max-width: 768px) {
+      padding: 30px 14px;
+    }
+  }
+
+  .titleWithBack {
+    position: relative;
+    margin-bottom: 32px;
+
+    @media (max-width: 768px) {
+      margin-bottom: 24px;
+    }
+
+    .backButton {
+      position: absolute;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 1;
+    }
+
+    .initialLoginTitle {
+      margin: 0 !important; // Override base margin when inside titleWithBack
+      text-align: center;
+      width: 100%;
+      
+      &.emailCodeTitleMargin {
+        margin-bottom: 8px !important; // Preserve emailCodeTitleMargin behavior
+      }
+    }
+  }
+
+  .backButton {
+    display: flex;
+    align-items: center;
+    background-color: transparent;
+    border: none;
+    cursor: pointer;
+    // padding: 4px 8px;
+    font-family: "Poppins", sans-serif;
+    font-weight: 500;
+    font-size: 13px;
+    line-height: 19.5px;
+    letter-spacing: 1.17px;
+    color: @fontColor;
+    text-transform: uppercase;
+    transition: opacity 0.2s ease-in-out;
+    flex-shrink: 0;
+
+    @media (max-width: 768px) {
+      font-size: 12px;
+      line-height: 18px;
+      letter-spacing: 1.08px;
+    }
+
+    &:hover {
+      opacity: 0.7;
+    }
+
+    &:focus {
+      outline: none;
+    }
+
+    :global(svg) {
+      width: 24px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+  }
+
+  .initialLoginTitle {
+    font-family: "Poppins", sans-serif;
+    font-weight: 500;
+    font-size: 14.5px;
+    line-height: 18.13px;
+    letter-spacing: 1.3px;
+    text-align: center;
+    text-transform: uppercase;
+    color: @fontColor;
+    margin: 0 0 32px 0;
+
+    @media (max-width: 768px) {
+      font-size: 13.5px;
+      line-height: 16.875px;
+      letter-spacing: 1.215px;
+    }
+  }
+
+  .emailCodeTitleMargin {
+    margin-bottom: 8px;
+  }
+
+  .initialLoginSubtitle {
+    font-family: "Poppins", sans-serif;
+    font-weight: 400;
+    font-size: 14.5px;
+    line-height: 21.75px;
+    text-align: center;
+    color: @mrpStrikeColor;
+    margin: 0 0 24px 0;
+  }
+
+  .emailInputWrapper {
+    margin-bottom: 24px;
+  }
+
+  .emailInput {
+    width: 100%;
+    border: 1px solid @color-bg-surface-active;
+    border-radius: 3px;
+    padding: 8px 10px;
+    background-color: @White;
+    font-family: "Poppins", sans-serif;
+    font-weight: 400;
+    font-size: 16px;
+    line-height: 100%;
+    color: @levisonsLightBlack;
+    transition: border-color 0.2s ease-in-out;
+    outline: none;
+
+    @media (min-width: 769px) {
+      font-size: 14.5px;
+      line-height: 18px;
+    }
+
+    &::placeholder {
+      color: @color-button-disabled-gray;
+      font-family: "Poppins", sans-serif;
+      font-weight: 400;
+      font-size: 14.5px;
+      line-height: 100%;
+    }
+
+    &:focus {
+      border-color: @BrandColor;
+      outline: none;
+    }
+  }
+
+  .continueButton {
+    width: 100%;
+    font-family: "Poppins", sans-serif;
+    font-weight: 500;
+    font-size: 13px;
+    line-height: 19.5px;
+    letter-spacing: 1.17px;
+    text-align: center;
+    text-transform: uppercase;
+    color: @fontColor;
+    background-color: @White;
+    padding: 12px 24px;
+    border: 1px solid @fontColor;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: all 0.2s ease-in-out;
+    margin-bottom: 24px;
+
+    @media (max-width: 768px) {
+      font-size: 12px;
+      line-height: 18px;
+      letter-spacing: 1.08px;
+      padding: 10px;
+    }
+
+    &:hover:not(:disabled) {
+      background-color: @color-bg-scrollbar;
+    }
+
+    &:focus {
+      outline: none;
+    }
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      background-color: @color-bg-surface-hover;
+      border-color: @color-bg-surface-active;
+    }
+  }
+
+  .footerSeparator {
+    height: 1px;
+    background-color: @color-bg-surface-active;
+    margin-bottom: 24px;
+  }
+
+  .footerLinks {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 13px;
+  }
+
+  .footerLink {
+    font-family: "Poppins", sans-serif;
+    font-weight: 500;
+    font-size: 13px;
+    line-height: 19.5px;
+    letter-spacing: 1.17px;
+    text-align: center;
+    text-transform: uppercase;
+    color: @fontColor;
+    background-color: transparent;
+    padding: 0;
+    border: none;
+    cursor: pointer;
+    position: relative;
+    border-bottom: 2px solid transparent;
+
+    @media (max-width: 768px) {
+      font-size: 12px;
+      line-height: 18px;
+      letter-spacing: 1.08px;
+    }
+
+    &::after {
+      content: "";
+      position: absolute;
+      bottom: -2px;
+      right: 0;
+      left: auto;
+      width: 0;
+      height: 2px;
+      background-color: @Black;
+      opacity: 0.3;
+      transition: width 0.3s ease, left 0.3s ease, right 0.3s ease;
+    }
+
+    &:hover {
+      &::after {
+        width: 100%;
+        left: 0;
+        right: auto;
+      }
+    }
+
+    &:focus {
+      outline: none;
+    }
+  }
+
+  .linkDot {
+    width: 6px;
+    height: 6px;
+    background-color: @mrpStrikeColor;
+    border-radius: 50%;
+  }
+
+  // Password Form Wrapper
+  .passwordFormWrapper {
+    background-color: @White;
+    padding: 50px;
+
+    @media (max-width: 768px) {
+      padding: 30px 14px;
+    }
+  }
+
+  // Email Code Form Wrapper
+  .emailCodeFormWrapper {
+    background-color: @White;
+    padding: 50px;
+
+    @media (max-width: 768px) {
+      padding: 30px 14px;
+    }
+  }
+
+  // Email Field with Edit Button
+  .emailFieldWithEdit {
+    margin-bottom: 24px;
+  }
+
+  .emailFieldContainer {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border: 1px solid @fontColor;
+    border-radius: 3px;
+    padding-right: 10px;
+    background-color: @color-bg-surface-light;
+
+    .floatingLabelActive {
+      background-color: @color-bg-surface-light;
+    }
+  }
+
+  .emailFieldReadonly {
+    flex: 1;
+    border: none;
+    background-color: transparent;
+    font-family: "Poppins", sans-serif;
+    font-weight: 400;
+    font-size: 16px;
+    line-height: 100%;
+    color: @levisonsLightBlack;
+    outline: none;
+    pointer-events: none;
+
+    @media (min-width: 769px) {
+      font-size: 14.5px;
+      line-height: 18px;
+    }
+  }
+
+  .editEmailButton {
+    font-family: "Poppins", sans-serif;
+    font-weight: 500;
+    font-size: 13px;
+    line-height: 19.5px;
+    letter-spacing: 1.17px;
+    color: @levisonsLightBlack;
+    padding: 0;
+    border: none;
+    background-color: transparent;
+    text-align: center;
+    cursor: pointer;
+    text-decoration: underline;
+    white-space: nowrap;
+
+    @media (max-width: 768px) {
+      font-size: 12px;
+      line-height: 18px;
+      letter-spacing: 1.08px;
+    }
+
+    &:focus {
+      outline: none;
+    }
+  }
+
+  // OR Separator
+  .orSeparator {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 24px 0;
+  }
+
+  .orLine {
+    flex: 1;
+    height: 1px;
+    background-color: @DividerStokes;
+  }
+
+  .orText {
+    font-family: "Poppins", sans-serif;
+    font-weight: 400;
+    font-size: 14px;
+    line-height: 21px;
+    color: @mrpStrikeColor;
+    text-transform: uppercase;
+  }
+
+  // Sign in with Email Code Button
+  .emailCodeButton {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    border: 1px solid @DividerStokes;
+    border-radius: 4px;
+    background-color: @White;
+    cursor: pointer;
+    transition: all 0.2s ease-in-out;
+    margin-top: 12px;
+    height: auto;
+    min-height: 48px;
+    box-sizing: border-box;
+
+    @media (max-width: 768px) {
+      padding: 10px;
+      gap: 10px;
+      min-height: 44px;
+    }
+
+    &:hover {
+      background-color: @color-bg-scrollbar;
+      border-color: @fontColor;
+    }
+
+    &:focus {
+      outline: none;
+      border-color: @BrandColor;
+    }
+
+    &:active {
+      background-color: @color-bg-scrollbar-hover;
+    }
+
+    // Email icon (first child) - 48px
+    > :first-child {
+      flex: 0 0 48px;
+      width: 48px;
+      height: 48px;
+
+      :global(svg) {
+        width: 100%;
+        height: 100%;
+      }
+    }
+
+    // Arrow icon (last child) - 24px
+    > :last-child {
+      flex: 0 0 24px;
+      width: 24px;
+      height: 24px;
+
+      :global(svg) {
+        width: 100%;
+        height: 100%;
+      }
+    }
+  }
+
+  .emailIcon {
+    font-size: 20px;
+    color: @fontColor;
+    flex-shrink: 0;
+  }
+
+  .emailCodeContent {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    min-width: 0; // Allow text truncation
+  }
+
+  .emailCodeTitle {
+    font-family: "Poppins", sans-serif;
+    font-weight: 500;
+    font-size: 14px;
+    line-height: 19.6px;
+    color: @TextHeading;
+    text-align: left;
+    text-transform: uppercase;
+    width: 100%;
+
+    @media (max-width: 768px) {
+      font-size: 12px;
+      line-height: 18px;
+    }
+  }
+
+  .emailCodeEmail {
+    font-family: "Poppins", sans-serif;
+    font-weight: 400;
+    font-size: 12px;
+    line-height: 18px;
+    color: @mrpStrikeColor;
+    text-align: left;
+    width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    @media (max-width: 768px) {
+      font-size: 11px;
+      line-height: 16px;
+    }
+  }
+
+  .chevronIcon {
+    font-size: 20px;
+    color: @fontColor;
+    flex-shrink: 0;
+  }
+
+  .emailCodeMessage {
+    font-family: "Poppins", sans-serif;
+    font-weight: 400;
+    font-size: 14px;
+    line-height: 21px;
+    text-align: center;
+    color: @fontColor;
+    margin: 0 0 32px 0;
+  }
+
+  .emailCodeInputs {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .emailCodeInput {
+    width: 60px;
+    height: 60px;
+    border: 1px solid @fontColor;
+    border-radius: 3px;
+    text-align: center;
+    font-family: "Poppins", sans-serif;
+    font-weight: 500;
+    font-size: 24px;
+    line-height: 32px;
+    color: @fontColor;
+    background-color: @White;
+    outline: none;
+    transition: border-color 0.2s ease-in-out;
+
+    @media (max-width: 768px) {
+      width: 50px;
+      height: 50px;
+      font-size: 20px;
+      line-height: 28px;
+    }
+
+    &:focus {
+      border-color: @BrandColor;
+      outline: none;
+    }
+
+    &::placeholder {
+      color: transparent;
+    }
+  }
+
+  .emailCodeInputError {
+    border-color: @color-error-red-alt !important;
+
+    &:focus {
+      border-color: @color-error-red-alt !important;
+    }
+  }
+
+  .emailCodeError {
+    font-family: "Poppins", sans-serif;
+    font-weight: 400;
+    font-size: 13px;
+    line-height: 19.5px;
+    color: @color-error-red;
+    text-align: center;
+    margin-bottom: 16px;
+  }
+
+  .emailCodeResend {
+    font-family: "Poppins", sans-serif;
+    font-weight: 400;
+    font-size: 14px;
+    line-height: 21px;
+    text-align: center;
+    color: @fontColor;
+    margin-bottom: 24px;
+  }
+
+  .resendLink {
+    font-family: "Poppins", sans-serif;
+    font-weight: 400;
+    font-size: 14px;
+    line-height: 21px;
+    color: @fontColor;
+    text-decoration: underline;
+    background-color: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+
+    &:hover:not(:disabled) {
+      opacity: 0.7;
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+
+    &:focus {
+      outline: none;
+    }
+  }
+
+  .otherOptionsLink {
+    font-family: "Poppins", sans-serif;
+    font-weight: 400;
+    font-size: 14px;
+    line-height: 21px;
+    color: @fontColor;
+    text-decoration: underline;
+    background-color: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    display: block;
+    margin: 0 auto 24px;
+    text-align: center;
+
+    &:hover {
+      opacity: 0.7;
+    }
+
+    &:focus {
+      outline: none;
+    }
+  }
+
+  .emailCodeSignInButton {
+    width: 100%;
+    font-family: "Poppins", sans-serif;
+    font-weight: 500;
+    font-size: 13px;
+    line-height: 19.5px;
+    letter-spacing: 1.17px;
+    text-align: center;
+    text-transform: uppercase;
+    color: @White;
+    background-color: @fontColor;
+    padding: 12px 24px;
+    border: none;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: all 0.2s ease-in-out;
+
+    @media (max-width: 768px) {
+      font-size: 12px;
+      line-height: 18px;
+      letter-spacing: 1.08px;
+      padding: 10px;
+    }
+
+    &:hover {
+      background-color: @color-bg-dark;
+    }
+
+    &:focus {
+      outline: none;
+    }
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
   }
 }
 

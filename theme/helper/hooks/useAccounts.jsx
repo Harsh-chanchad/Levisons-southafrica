@@ -14,6 +14,7 @@ import {
   LOGIN_WITH_EMAIL_AND_PASSWORD,
   LOGOUT,
   FORGOT_PASSWORD,
+  USER_EXISTS,
 } from "../../queries/authQuery";
 import { useSnackbar } from "./hooks";
 import { isRunningOnClient, getLocalizedRedirectUrl } from "../utils";
@@ -276,7 +277,6 @@ export const useAccounts = ({ fpi }) => {
   };
 
   const signUp = (data) => {
-    console.log("data", data);
     // return this.$store.dispatch(SIGNUP_USER, data);
     const id = window.APP_DATA.applicationID;
     const {
@@ -304,7 +304,7 @@ export const useAccounts = ({ fpi }) => {
     // if (countryCode && mobile) {
     formRegisterRequestSchemaInput.phone = {
       country_code: countryCode || "",
-      mobile: mobile || "",
+      mobile: mobile,
     };
     // }
     const payload = {
@@ -385,6 +385,24 @@ export const useAccounts = ({ fpi }) => {
 
   const sendResetPasswordMobile = (data) => {
     // return this.$store.dispatch(SEND_RESET_PASSWORD_MOBILE, data);
+  };
+
+  const sendEmailOtpForLogin = ({ email }) => {
+    const id = window.APP_DATA.applicationID;
+
+    const payload = {
+      platform: id,
+      sendEmailOtpRequestSchemaInput: {
+        email,
+        action: "send",
+      },
+    };
+    return fpi.executeGQL(SEND_OTP_ON_EMAIL, payload).then((res) => {
+      if (res?.errors) {
+        throw res?.errors?.[0];
+      }
+      return res?.data?.sendOTPOnEmail;
+    });
   };
 
   const resendVerifyMobileOtp = (data) => {
@@ -599,6 +617,27 @@ export const useAccounts = ({ fpi }) => {
     // return this.$store.dispatch(RESET_FORGOT_PASSWORD, data);
   };
 
+  const checkUserExists = (email) => {
+    if (!isRunningOnClient()) return;
+    const payload = {
+      q: email,
+    };
+    return fpi
+      .executeGQL(USER_EXISTS, payload)
+      .then((res) => {
+        if (res?.errors) {
+          console.error("Error checking user existence:", res.errors[0]);
+          throw res.errors[0];
+        }
+        const userExists = res?.data?.userExists?.user_exists;
+        return userExists;
+      })
+      .catch((error) => {
+        console.error("Failed to check user existence:", error);
+        throw error;
+      });
+  };
+
   return {
     userData,
     platformData,
@@ -618,6 +657,7 @@ export const useAccounts = ({ fpi }) => {
     sendOtpMobile,
     sendResetPasswordEmail,
     sendResetPasswordMobile,
+    sendEmailOtpForLogin,
     resendVerifyMobileOtp,
     resendVerifyEmailOtp,
     verifyMobileOtp,
@@ -625,5 +665,6 @@ export const useAccounts = ({ fpi }) => {
     sendVerificationLinkEmail,
     facebook,
     addEmail,
+    checkUserExists,
   };
 };
