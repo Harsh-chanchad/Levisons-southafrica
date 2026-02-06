@@ -340,9 +340,10 @@ function ShipmentTracking({
                 )} */}
             </div>
           </div>
-          {shipmentInfo?.delivery_date && (
+          {shipmentInfo?.promise?.timestamp?.max && (
             <div className={styles.deliveryDateText}>
-              Delivery by {formatDeliveryDate(shipmentInfo.delivery_date)}
+              {/* TODO: Need show range of delivery date */}
+              Delivery by {formatDeliveryDate(shipmentInfo?.promise?.timestamp?.max)}
             </div>
           )}
         </div>

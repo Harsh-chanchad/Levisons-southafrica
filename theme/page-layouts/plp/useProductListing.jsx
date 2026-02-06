@@ -157,6 +157,7 @@ const useProductListing = ({ fpi, props }) => {
     },
   } = useGlobalStore(fpi?.getters?.CUSTOM_VALUE) ?? {};
   const [isResetFilterDisable, setIsResetFilterDisable] = useState(true);
+  const [isAddingToCart, setIsAddingToCart] = useState(false);
 
   const hasRestoredScroll = useRef(false);
   const isRestoringFromPDP = useRef(hasSavedState);
@@ -653,14 +654,21 @@ const useProductListing = ({ fpi, props }) => {
   };
 
   const handleAddToCart = async (product) => {
-
-    if (!product?.sizes?.[0]) {
-      toast.error("Product size information is not available");
-      console.log("product does not have sizes", product);
-      return;
+    if (isAddingToCart) {
+      return; // Prevent multiple requests
     }
 
-    let sellerId, storeId;
+    // Set loading state IMMEDIATELY to prevent concurrent requests
+    setIsAddingToCart(true);
+
+    try {
+      if (!product?.sizes?.[0]) {
+        toast.error("Product size information is not available");
+        console.log("product does not have sizes", product);
+        return;
+      }
+
+      let sellerId, storeId;
 
     if (!product?.seller?.uid || !product?.store?.uid) {
       try {
@@ -689,26 +697,25 @@ const useProductListing = ({ fpi, props }) => {
         return;
       }
     } else {
-      sellerId = product.seller.uid;
-      storeId = product.store.uid;
-    }
+        sellerId = product.seller.uid;
+        storeId = product.store.uid;
+      }
 
-    const payload = {
-      addCartRequestInput: {
-        items: [
-          {
-            item_id: product?.uid,
-            item_size: product?.sizes?.sizes?.[0].value || product?.sizes?.[0],
-            quantity: 1,
-            seller_id: sellerId,
-            store_id: storeId,
-          },
-        ],
-      },
-      buyNow: false,
-    };
+      const payload = {
+        addCartRequestInput: {
+          items: [
+            {
+              item_id: product?.uid,
+              item_size: product?.sizes?.sizes?.[0].value || product?.sizes?.[0],
+              quantity: 1,
+              seller_id: sellerId,
+              store_id: storeId,
+            },
+          ],
+        },
+        buyNow: false,
+      };
 
-    try {
       const { data } = await fpi.executeGQL(PLP_ADD_TO_CART, payload);
 
       if (data?.addItemsToCart?.success) {
@@ -727,6 +734,8 @@ const useProductListing = ({ fpi, props }) => {
     } catch (error) {
       console.error("Failed to add product to cart", error);
       toast.error("Failed to add product to cart. Please try again.");
+    } finally {
+      setIsAddingToCart(false);
     }
   };
 

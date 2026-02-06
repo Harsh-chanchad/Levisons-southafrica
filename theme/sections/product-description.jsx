@@ -225,6 +225,7 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
     bundles,
     setBundles,
     fetchBundlesByChild,
+    isAddingToCart,
   } = useProductDescription({ fpi, slug, size, props, cachedProductData });
 
 
@@ -571,7 +572,12 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
   }, [currentCartQuantity, selectedQuantity, productDetails?.uid, isMto]);
 
   // Handle add to cart with max quantity check
-  const handleAddToCart = (e, buyNow = false) => {
+  const handleAddToCart = async (e, buyNow = false) => {
+
+    if (isAddingToCart || isLoadingCart) {
+      return; // Prevent multiple clicks
+    }
+    
     if (wouldExceedMaxQty) {
       // Set quantity to remaining allowed quantity (maxQty - currentCartQuantity)
       const allowedQuantity = Math.max(minCartQuantity, remainingMaxQty);
@@ -581,7 +587,8 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
       return;
     }
     setShowMaxQtyExceededError(false);
-    addProductForCheckout(
+    // addProductForCheckout will set isAddingToCart immediately to prevent concurrent requests
+    await addProductForCheckout(
       e,
       selectedSize,
       buyNow,
@@ -1254,12 +1261,8 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
                                       className={`${styles.button} ${styles.addToCart}`}
                                       onClick={(e) => {
                                         handleAddToCart(e, false);
-                                        setIsLaodingCart(true);
-                                        setTimeout(() => {
-                                          setIsLaodingCart(false);
-                                        }, 1000);
                                       }}
-                                      disabled={isLoadingCart}
+                                      disabled={isAddingToCart || isCartUpdating}
                                     >
                                       {t("resource.common.add_to_cart")}
 
@@ -1305,12 +1308,8 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
                                           productPriceBySlug,
                                           1
                                         );
-                                        setIsLaodingCart(true);
-                                        setTimeout(() => {
-                                          setIsLaodingCart(false);
-                                        }, 500);
                                       }}
-                                      disabled={isLoadingCart}
+                                      disabled={isLoadingCart || isAddingToCart || isCartUpdating}
                                     >
                                       BUY IT NOW
                                     </button>
@@ -1335,12 +1334,8 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
                                         productPriceBySlug,
                                         1
                                       );
-                                      setIsLaodingCart(true);
-                                      setTimeout(() => {
-                                        setIsLaodingCart(false);
-                                      }, 500);
                                     }}
-                                    disabled={isLoadingCart}
+                                    disabled={isLoadingCart || isAddingToCart || isCartUpdating}
                                   >
                                     {t("resource.common.buy_now_caps")}
                                   </FyButton>
