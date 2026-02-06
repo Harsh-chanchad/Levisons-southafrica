@@ -1086,7 +1086,7 @@ const AddressForm = forwardRef(
                       Sign up to receive emails ( you can withdraw your consent
                       at any time). Read our{" "}
                       <FDKLink
-                        to={"/privacy-policy"}
+                        to={"/sections/privacy-policy"}
                         className="underline hover:no-underline"
                       >
                         Privacy Policy

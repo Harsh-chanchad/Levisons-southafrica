@@ -1,0 +1,98 @@
+@import "../../../styles/main.less";
+
+.needHelpSection {
+  margin-top: 24px;
+  padding-top: 24px;
+
+  .needHelpHeading {
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 20px;
+    letter-spacing: 0.2px;
+    color: @TextHeading;
+    margin-bottom: 16px;
+  }
+
+  .needHelpCtaList {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    max-width: 300px;
+  }
+
+  .needHelpCta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid #D8D8D8;
+  }
+
+  .needHelpIcon {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    color: @TextHeading;
+  }
+
+  .needHelpText {
+    font-size: 14px;
+    font-weight: 400;
+    color: @TextHeading;
+    letter-spacing: 0.1px;
+    display: flex;
+    gap: 8px;
+  }
+
+  .needHelpMessage {
+    margin-top: 16px;
+    font-size: 14px;
+    font-weight: 400;
+    color: @TextHeading;
+    letter-spacing: 0.1px;
+    line-height: 20px;
+    max-width: 300px;
+
+
+
+    .needHelpTextCta {
+      display: flex;
+      flex-direction: column;
+      align-items: start;
+      gap: 12px;
+      padding: 16px;
+      border: 1px solid #D8D8D8;
+      margin-top: 32px;
+      margin-bottom: 16px;
+    }
+  }
+
+  @media @tablet {
+    padding-left: 16px;
+    padding-right: 16px;
+
+    .needHelpHeading {
+      text-align: start;
+      font-size: 20px;
+    }
+
+    .needHelpCtaList {
+      align-items: flex-start;
+      max-width: 100%;
+    }
+
+    .needHelpCta {
+      justify-content: flex-start;
+      width: 100%;
+    }
+
+    .needHelpMessage {
+      text-align: start;
+      max-width: 100%;
+
+      .needHelpTextCta {
+        align-items: flex-start;
+      }
+    }
+  }
+}

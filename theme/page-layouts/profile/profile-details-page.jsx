@@ -1,6 +1,5 @@
 import React from "react";
 import ProfileDetails from "./components/profile-details/profile-details";
-// import "@gofynd/theme-template/pages/profile/profile-details.css";
 import {
   useGlobalStore,
   useGlobalTranslation,
@@ -12,31 +11,55 @@ function ProfileDetailsPage({ fpi }) {
   const { t } = useGlobalTranslation("translation");
   const windowWidth = useWindowWidth();
   const navigate = useNavigate();
-  const { first_name, last_name, gender, user } = useGlobalStore(
-    fpi.getters.USER_DATA
-  );
+  const {
+    first_name,
+    last_name,
+    gender,
+    user,
+    emails,
+    phone_numbers,
+  } = useGlobalStore(fpi.getters.USER_DATA) || {};
+
+  const primaryEmail =
+    emails?.find((e) => e.primary)?.email ||
+    emails?.[0]?.email ||
+    user?.emails?.[0]?.email;
+    const primaryPhone =
+    phone_numbers?.find((p) => p.primary) ||
+    user?.phone_numbers?.find((p) => p.primary) ||
+    phone_numbers?.[0] ||
+    user?.phone_numbers?.[0];
+  const mobile = primaryPhone?.phone ?? "";
+  const countryCode = primaryPhone?.country_code ?? "27";
 
   const userData = {
     firstName: first_name ?? user?.first_name,
     lastName: last_name ?? user?.last_name,
     gender: gender ?? user?.gender,
+    email: primaryEmail,
+    mobile,
+    countryCode: String(countryCode || "27"),
   };
 
-  const { updateProfile } = useAccounts({ fpi });
-
+  const { updateProfile, sendResetPasswordEmail } = useAccounts({ fpi });
   const { showSnackbar } = useSnackbar();
 
-  const handleSave = async ({ firstName, lastName, gender }) => {
+  const handleSave = async ({ firstName, lastName, gender, phone }) => {
     try {
       await updateProfile({
         firstName,
         lastName,
         gender,
+        phone: phone
+          ? {
+              countryCode: phone.countryCode || "27",
+              mobile: phone.mobile || "",
+            }
+          : undefined,
       });
       if (windowWidth <= 768) {
-        navigate("/profile/profile-tabs");
+        navigate("/profile");
       }
-
       showSnackbar(
         t("resource.common.updated_success"),
         "success",
@@ -47,7 +70,27 @@ function ProfileDetailsPage({ fpi }) {
     }
   };
 
-  return <ProfileDetails handleSave={handleSave} userData={userData} />;
+  const handleSendResetPasswordEmail = async ({ email }) => {
+    try {
+      await sendResetPasswordEmail({ email });
+      showSnackbar(
+        t("resource.common.reset_link_sent") ||
+          "Reset link sent to your email",
+        "success",
+        "top-center"
+      );
+    } catch (error) {
+      showSnackbar(error?.message, "error");
+    }
+  };
+
+  return (
+    <ProfileDetails
+      handleSave={handleSave}
+      userData={userData}
+      handleSendResetPasswordEmail={handleSendResetPasswordEmail}
+    />
+  );
 }
 
 export default ProfileDetailsPage;

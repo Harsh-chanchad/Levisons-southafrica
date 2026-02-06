@@ -1,39 +1,20 @@
-import React, { useState, useEffect, useMemo, useLayoutEffect } from "react";
-import { useLocation } from "react-router-dom";
-import { LOCALITY } from "../../queries/logisticsQuery";
+import React, { useState, useEffect, useMemo } from "react";
 import useAddress from "../address/useAddress";
-import Loader from "@gofynd/theme-template/components/loader/loader";
-import "@gofynd/theme-template/components/loader/loader.css";
+import Loader from "../../components/loader/loader";
 import { useSnackbar, useAddressFormSchema } from "../../helper/hooks";
-import { capitalize, resetScrollPosition } from "../../helper/utils";
 import styles from "./profile-address-page.less";
-import AddressForm from "../../components/address-form/v2/address-form";
-import AddressItem from "../../components/address-item/address-item";
-// import "@gofynd/theme-template/components/address-form/address-form.css";
-// import "@gofynd/theme-template/components/address-item/address-item.css";
+import ProfileAddressForm from "../../components/address-form/v2/profile-address-form";
 import useInternational from "../../components/header/useInternational";
-import {
-  useNavigate,
-  useGlobalTranslation,
-  useGlobalStore,
-} from "fdk-core/utils";
-import ProfileEmptyState from "@gofynd/theme-template/pages/profile/components/empty-state/empty-state";
-import "@gofynd/theme-template/pages/profile/components/empty-state/empty-state.css";
-import PlusAddressIcon from "../../assets/images/plus-address.svg";
-import AddAddressIcon from "../../assets/images/add-address.svg";
-
-const DefaultAddress = () => {
-  const { t } = useGlobalTranslation("translation");
-  return (
-    <span className={styles.defaultAdd}>{t("resource.common.default")}</span>
-  );
-};
+import { useGlobalTranslation, useGlobalStore } from "fdk-core/utils";
+import AddressDetailsItem from "../../components/profile/address-details-item/address-details-item";
+import Modal from "../../components/core/modal/modal";
 
 const ProfileAddressPage = ({ fpi }) => {
   const { t } = useGlobalTranslation("translation");
-  const location = useLocation();
-  const navigate = useNavigate();
-  const searchParams = new URLSearchParams(location?.search);
+  const tt = (key, fallback) => {
+    const v = t(key);
+    return v && v !== key ? v : fallback;
+  };
   const allAddresses = useGlobalStore(fpi.getters.ADDRESS)?.address || [];
   const {
     isInternational,
@@ -47,7 +28,6 @@ const ProfileAddressPage = ({ fpi }) => {
   });
 
   const {
-    mapApiKey,
     fetchAddresses,
     addAddress,
     updateAddress,
@@ -55,6 +35,7 @@ const ProfileAddressPage = ({ fpi }) => {
   } = useAddress(fpi, "cart");
 
   const { showSnackbar } = useSnackbar();
+  const [isAddressModalOpen, setIsAddressModalOpen] = useState(false);
   const [isEditMode, setIsEditMode] = useState(false);
   const [isCreateMode, setIsCreateMode] = useState(false);
   const [selectedAddress, setSelectedAddress] = useState(null);
@@ -62,23 +43,25 @@ const ProfileAddressPage = ({ fpi }) => {
   const [isLoading, setIsLoading] = useState(true);
   const [countrySearchText, setCountrySearchText] = useState("");
   const [selectedCountry, setSelectedCountry] = useState(currentCountry);
-  const queryAddressId = searchParams.get("address_id");
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [addressToDelete, setAddressToDelete] = useState(null);
   const userDetails = useGlobalStore(fpi.getters.USER_DATA);
-  const memoizedSelectedAdd = useMemo(() => {
-    if (!queryAddressId) return;
 
-    const selectedAdd = allAddresses?.find((add) => add.id === queryAddressId);
-    if (!selectedAdd) return;
+  const memoizedSelectedAdd = useMemo(() => {
+    if (!selectedAddress) return null;
 
     return {
-      ...selectedAdd,
+      ...selectedAddress,
       phone: {
-        mobile: selectedAdd?.phone,
-        countryCode: selectedAdd?.country_code?.replace("+", ""),
+        mobile: selectedAddress?.phone,
+        countryCode:
+          (
+            selectedAddress?.country_phone_code || selectedAddress?.country_code
+          )?.replace("+", "") || "27",
         isValidNumber: true,
       },
     };
-  }, [allAddresses, queryAddressId]);
+  }, [selectedAddress]);
 
   useEffect(() => {
     if (currentCountry) {
@@ -89,11 +72,11 @@ const ProfileAddressPage = ({ fpi }) => {
   const { formSchema, defaultAddressItem } = useAddressFormSchema({
     fpi,
     countryCode:
-      memoizedSelectedAdd?.country_phone_code ?? countryDetails?.phone_code,
-    countryIso: memoizedSelectedAdd?.country_iso_code ?? countryDetails?.iso2,
+      selectedAddress?.country_phone_code ?? countryDetails?.phone_code,
+    countryIso: selectedAddress?.country_iso_code ?? countryDetails?.iso2,
     addressTemplate: countryDetails?.fields?.address_template?.checkout_form,
     addressFields: countryDetails?.fields?.address,
-    addressItem: memoizedSelectedAdd,
+    addressItem: selectedAddress,
   });
 
   useEffect(() => {
@@ -101,54 +84,39 @@ const ProfileAddressPage = ({ fpi }) => {
     fetchAddresses().finally(() => setIsLoading(false));
   }, []);
 
-  useLayoutEffect(() => {
+  const closeAddressModal = () => {
+    setIsAddressModalOpen(false);
     setSelectedAddress(null);
-    const queryEdit = searchParams.get("edit");
-    const queryAddressId = searchParams.get("address_id");
-    if (queryEdit) {
-      if (queryAddressId) {
-        setIsCreateMode(false);
-        setIsEditMode(true);
-      } else {
-        setIsCreateMode(true);
-        setIsEditMode(false);
-      }
-    } else {
-      setIsEditMode(false);
-      setIsCreateMode(false);
-    }
-  }, [searchParams, allAddresses]);
-
-  const navigateToLocation = (replace = true) => {
-    navigate(`${location.pathname}?${searchParams.toString()}`, {
-      replace,
-    });
+    setIsEditMode(false);
+    setIsCreateMode(false);
   };
 
-  const resetPage = () => {
-    searchParams.delete("edit");
-    searchParams.delete("address_id");
-    navigateToLocation();
-  };
   const onCreateClick = () => {
+    setSelectedAddress(null);
     setIsCreateMode(true);
-    searchParams.set("edit", true);
-    navigateToLocation(false);
+    setIsEditMode(false);
+    setIsAddressModalOpen(true);
   };
+
   const onEditClick = (addressId) => {
     const addressItem = allAddresses?.find(
-      (address) => address?.id === addressId
+      (address) => address?.id === addressId,
     );
-    setI18nDetails({
-      iso: addressItem.country_iso_code,
-      phoneCode: addressItem.country_code,
-      name: addressItem.country,
-    });
-    navigate(location.pathname + `?edit=true&address_id=${addressId}`);
-    resetScrollPosition();
+    if (addressItem) {
+      setSelectedAddress(addressItem);
+      setI18nDetails({
+        iso: addressItem.country_iso_code,
+        phoneCode: addressItem.country_phone_code || addressItem.country_code,
+        name: addressItem.country,
+      });
+      setIsCreateMode(false);
+      setIsEditMode(true);
+      setIsAddressModalOpen(true);
+    }
   };
+
   const onCancelClick = () => {
-    resetPage();
+    closeAddressModal();
   };
 
   const addAddressHandler = (obj) => {
@@ -160,172 +128,142 @@ const ProfileAddressPage = ({ fpi }) => {
     }
     for (const key in obj) {
       if (obj[key] === undefined) {
-        delete obj[key]; // Removes undefined values directly from the original object
+        delete obj[key];
       }
     }
+
+    if (obj.firstName || obj.lastName) {
+      obj.name = `${obj.firstName || ""} ${obj.lastName || ""}`.trim();
+      delete obj.firstName;
+      delete obj.lastName;
+    }
+
     obj.country_phone_code = `+${obj.phone.countryCode}`;
     obj.phone = obj.phone.mobile;
     setAddressLoader(true);
     addAddress(obj).then(async (res) => {
       if (res?.data?.addAddress?.success) {
         showSnackbar(
-          t("resource.common.address.address_addition_success"),
-          "success"
+          tt("resource.common.address.address_addition_success", "Address added successfully"),
+          "success",
         );
         await fetchAddresses().then(() => {
-          resetPage();
+          closeAddressModal();
           setAddressLoader(false);
         });
       } else {
         showSnackbar(
           res?.errors?.[0]?.message ??
-          t("resource.common.address.new_address_creation_failure"),
-          "error"
+            tt("resource.common.address.new_address_creation_failure", "Failed to create new address"),
+          "error",
         );
+        setAddressLoader(false);
       }
-      window.scrollTo({
-        top: 0,
-      });
     });
   };
 
   const updateAddressHandler = (obj) => {
+    if (obj.firstName || obj.lastName) {
+      obj.name = `${obj.firstName || ""} ${obj.lastName || ""}`.trim();
+      delete obj.firstName;
+      delete obj.lastName;
+    }
+
     obj.country_phone_code = `+${obj.phone.countryCode}`;
     obj.phone = obj.phone.mobile;
     setAddressLoader(true);
     updateAddress(obj, memoizedSelectedAdd?.id).then(async (res) => {
       if (res?.data?.updateAddress?.success) {
         showSnackbar(
-          t("resource.common.address.address_update_success"),
-          "success"
+          tt("resource.common.address.address_update_success", "Address updated successfully"),
+          "success",
         );
         await fetchAddresses().then(() => {
-          resetPage();
+          closeAddressModal();
           setAddressLoader(false);
         });
       } else {
         showSnackbar(
           res?.errors?.[0]?.message ??
-          t("resource.common.address.address_update_failure"),
-          "error"
+            tt("resource.common.address.address_update_failure", "Failed to update an address"),
+          "error",
         );
+        setAddressLoader(false);
       }
-      window.scrollTo({
-        top: 0,
-      });
     });
   };
 
-  const removeAddressHandler = (id) => {
+  const handleRemoveClick = (id) => {
+    setAddressToDelete(id);
+    setShowDeleteConfirm(true);
+  };
+
+  const confirmRemoveAddress = () => {
+    if (!addressToDelete) return;
     setAddressLoader(true);
-    removeAddress(id).then(async (res) => {
+    setShowDeleteConfirm(false);
+    removeAddress(addressToDelete).then(async (res) => {
       if (res?.data?.removeAddress?.is_deleted) {
         showSnackbar(
-          t("resource.common.address.address_deletion_success"),
-          "success"
+          tt("resource.common.address.address_deletion_success", "Address deleted successfully"),
+          "success",
         );
         await fetchAddresses().then(() => {
-          resetPage();
+          setAddressLoader(false);
+          setAddressToDelete(null);
+        });
+      } else {
+        showSnackbar(
+          tt("resource.common.address.address_deletion_failure", "Failed to delete an address"),
+          "error",
+        );
+        setAddressLoader(false);
+        setAddressToDelete(null);
+      }
+    });
+  };
+
+  const cancelRemoveAddress = () => {
+    setShowDeleteConfirm(false);
+    setAddressToDelete(null);
+  };
+
+  const makePrimaryHandler = (id) => {
+    const addressItem = allAddresses?.find((address) => address?.id === id);
+    if (!addressItem) return;
+
+    setAddressLoader(true);
+    const updateData = { ...addressItem };
+    updateData.is_default_address = true;
+    delete updateData.custom_json;
+    delete updateData.otherAddressType;
+    delete updateData.__typename;
+    Object.keys(updateData).forEach((key) => {
+      if (updateData[key] === null) {
+        delete updateData[key];
+      }
+    });
+
+    updateAddress(updateData, id).then(async (res) => {
+      if (res?.data?.updateAddress?.success) {
+        showSnackbar(
+          tt("resource.common.address.address_update_success", "Address updated successfully"),
+          "success",
+        );
+        await fetchAddresses().then(() => {
           setAddressLoader(false);
         });
       } else {
         showSnackbar(
-          t("resource.common.address.address_deletion_failure"),
-          "error"
+          res?.errors?.[0]?.message ??
+            tt("resource.common.address.address_update_failure", "Failed to update an address"),
+          "error",
         );
+        setAddressLoader(false);
       }
-      window.scrollTo({
-        top: 0,
-      });
     });
   };
 
-  const getLocality = (posttype, postcode) => {
-    return fpi
-      .executeGQL(LOCALITY, {
-        locality: posttype,
-        localityValue: `${postcode}`,
-        country:
-          memoizedSelectedAdd?.country_iso_code ??
-          selectedCountry?.meta?.country_code,
-      })
-      .then((res) => {
-        const data = { showError: false, errorMsg: "" };
-        const localityObj = res?.data?.locality || false;
-        if (localityObj) {
-          if (posttype === "pincode") {
-            localityObj?.localities.forEach((locality) => {
-              switch (locality.type) {
-                case "city":
-                  data.city = capitalize(locality.display_name);
-                  break;
-                case "state":
-                  data.state = capitalize(locality.display_name);
-                  break;
-                case "country":
-                  data.country = capitalize(locality.display_name);
-                  break;
-                default:
-                  break;
-              }
-            });
-          }
-
-          return data;
-        } else {
-          showSnackbar(
-            res?.errors?.[0]?.message ||
-            t("resource.common.address.pincode_verification_failure"),
-            "error"
-          );
-          data.showError = true;
-          data.errorMsg =
-            res?.errors?.[0]?.message ||
-            t("resource.common.address.pincode_verification_failure");
-          return data;
-        }
-      });
-  };
-
-  const customFooter = (
-    <div className={styles.actionBtns}>
-      {!isEditMode ? (
-        <button
-          // disabled={addressLoader}
-          className={`${styles.commonBtn} ${styles.btn}`}
-          type="submit"
-        >
-          {t("resource.facets.save_caps")}
-        </button>
-      ) : (
-        <button
-          // disabled={addressLoader}
-          className={`${styles.commonBtn} ${styles.btn}`}
-          type="submit"
-        >
-          {t("resource.common.address.update_address_caps")}
-        </button>
-      )}
-      {!isEditMode ? (
-        <button
-          type="button"
-          className={`${styles.commonBtn} ${styles.btn} ${styles.cancelBtn}`}
-          onClick={onCancelClick}
-        >
-          {t("resource.facets.cancel_caps")}
-        </button>
-      ) : (
-        <button
-          // disabled={addressLoader}
-          type="button"
-          className={`${styles.commonBtn} ${styles.btn} ${styles.cancelBtn}`}
-          onClick={() => removeAddressHandler(memoizedSelectedAdd?.id)}
-        >
-          {t("resource.facets.remove_caps")}
-        </button>
-      )}
-    </div>
-  );
   if (isLoading) {
     return (
       <div className={styles.loader}>
@@ -338,13 +276,13 @@ const ProfileAddressPage = ({ fpi }) => {
   }
 
   const handleCountryChange = async (e) => {
-    const selectedCountry = countries.find(
-      (country) => country.display_name === e
+    const selectedCountryObj = countries.find(
+      (country) => country.display_name === e,
     );
-    setSelectedCountry(selectedCountry);
+    setSelectedCountry(selectedCountryObj);
     try {
       const response = await fetchCountrieDetails({
-        countryIsoCode: selectedCountry?.meta?.country_code,
+        countryIsoCode: selectedCountryObj?.meta?.country_code,
       });
       if (response?.data?.country) {
         const countryInfo = response.data.country;
@@ -355,19 +293,21 @@ const ProfileAddressPage = ({ fpi }) => {
           currency: countryInfo.currency.code,
         });
       }
-    } catch (error) { }
+    } catch (error) {}
   };
 
   const handleCountrySearch = (event) => {
     setCountrySearchText(event);
   };
+
   function convertDropDownField(inputField) {
     return {
       key: inputField.display_name,
       display: inputField.display_name,
     };
   }
-  const getFilteredCountries = (selectedCountry) => {
+
+  const getFilteredCountries = (selectedCountryParam) => {
     if (!countrySearchText) {
       return countries?.map((country) => convertDropDownField(country)) || [];
     }
@@ -376,115 +316,144 @@ const ProfileAddressPage = ({ fpi }) => {
         country?.display_name
           ?.toLowerCase()
           ?.indexOf(countrySearchText?.toLowerCase()) !== -1 &&
-        country?.id !== selectedCountry?.id
+        country?.id !== selectedCountryParam?.id,
     );
   };
+
   return (
     <div className={styles.main}>
-      {!isEditMode && !isCreateMode ? (
-        <div>
-          <div className={styles.addressContainer}>
-            <div className={styles.addressHeader}>
-              <div className={`${styles.title} ${styles["bold-md"]}`}>
-                {t("resource.common.address.my_address")}
-                <span
-                  className={`${styles.savedAddress} ${styles["bold-xxs"]}`}
-                >
-                  {allAddresses?.length
-                    ? `${allAddresses?.length} ${t("resource.profile.saved")}`
-                    : ""}{" "}
-                </span>
-              </div>
-              {allAddresses && allAddresses.length > 0 && (
-                <div
-                  className={`${styles.addAddr} ${styles["bold-md"]}`}
-                  onClick={onCreateClick}
-                >
-                  <div className={styles.flexAlignCenter}>
-                    <PlusAddressIcon className={styles.addAddressIcon} />
-                  </div>
-                  {t("resource.common.address.add_new_address_caps")}
-                </div>
-              )}
-            </div>
+      <div>
+        <div className={styles.orderHeader}>
+          <div className={`${styles.title} ${styles.boldmd}`}>
+            {tt("resource.common.address.address_book", "Address Book")}
           </div>
-          {allAddresses.length > 0 && (
-            <div className={styles.addressItemContainer}>
-              {allAddresses.map((item, index) => (
-                <AddressItem
-                  key={index}
-                  onAddressSelect={onEditClick}
-                  addressItem={item}
-                  headerRightSlot={
-                    item?.is_default_address && <DefaultAddress />
-                  }
-                  containerClassName={styles.addressItem}
-                  style={{ border: "none" }}
-                />
-              ))}
-            </div>
-          )}
-
-          {allAddresses && allAddresses.length === 0 && !addressLoader && (
-            <ProfileEmptyState
-              title={t("resource.common.address.no_address_added")}
-              btnTitle={t("resource.common.address.add_new_address")}
-              onBtnClick={onCreateClick}
-              icon={<AddAddressIcon />}
-            />
-          )}
         </div>
-      ) : (
-        <>
-          {(memoizedSelectedAdd || isCreateMode) && (
-            <div className={styles.addressContainer}>
-              <div className={styles.addressHeader}>
-                <div className={`${styles.title} ${styles["bold-md"]}`}>
-                  {isEditMode
-                    ? t("resource.common.address.update_address")
-                    : t("resource.common.address.add_new_address")}
-                </div>
-              </div>
-            </div>
-          )}
-          {isEditMode && !memoizedSelectedAdd && !addressLoader ? (
-            <ProfileEmptyState
-              title={t("resource.common.address.address_not_found")}
-              btnTitle={t("resource.common.address.return_to_my_address")}
-              onBtnClick={() => navigate(location?.pathname)}
-              style={{ height: "100%", paddingTop: "0", paddingBottom: "0" }}
-            />
-          ) : (
-            <div className={styles.addressFormWrapper}>
-              <AddressForm
-                key={countryDetails?.meta?.country_code}
-                internationalShipping={isInternational}
-                formSchema={formSchema}
-                addressItem={memoizedSelectedAdd ?? defaultAddressItem}
-                showGoogleMap={!!mapApiKey?.length}
-                mapApiKey={mapApiKey}
-                isNewAddress={isCreateMode}
-                onAddAddress={addAddressHandler}
-                onUpdateAddress={updateAddressHandler}
-                onGetLocality={getLocality}
-                customFooter={customFooter}
-                fpi={fpi}
-                setI18nDetails={handleCountryChange}
-                handleCountrySearch={handleCountrySearch}
-                getFilteredCountries={getFilteredCountries}
-                selectedCountry={
-                  memoizedSelectedAdd?.country
-                    ? memoizedSelectedAdd?.country
-                    : (selectedCountry?.display_name ??
-                      countryDetails?.display_name)
+        {allAddresses && allAddresses.length > 0 && (
+          <div className={styles.addAddressButtonContainer}>
+            <button
+              type="button"
+              className={styles.addAddressButton}
+              onClick={onCreateClick}
+            >
+              {tt("resource.common.address.add_new_address_caps", "ADD NEW ADDRESS")}
+            </button>
+          </div>
+        )}
+        {allAddresses.length > 0 && (
+          <div className={styles.cardsGrid}>
+            {allAddresses.map((item, index) => (
+              <AddressDetailsItem
+                key={item?.id || index}
+                addressItem={item}
+                onEditClick={onEditClick}
+                onRemoveClick={handleRemoveClick}
+                onMakePrimaryClick={makePrimaryHandler}
+                headerRightSlot={
+                  item?.is_default_address ? (
+                    <span className={styles.defaultAdd}>
+                      {tt("resource.common.primary", "Primary")}
+                    </span>
+                  ) : null
                 }
-                countryDetails={countryDetails}
-                user={userDetails}
               />
-            </div>
-          )}
-        </>
-      )}
+            ))}
+          </div>
+        )}
+
+        {allAddresses && allAddresses.length === 0 && !addressLoader && (
+          <div className={styles.emptyAddressContainer}>
+            <p className={styles.emptyAddressText}>
+              {tt("resource.common.address.no_saved_addresses", "There are no saved addresses associated with your account at this time.")}
+            </p>
+            <button
+              type="button"
+              className={styles.emptyAddressButton}
+              onClick={onCreateClick}
+            >
+              {tt("resource.common.address.add_new_address_caps", "ADD NEW ADDRESS")}
+            </button>
+          </div>
+        )}
+
+        <div className={styles.privacyPolicyContainer}>
+          <span className={styles.privacyPolicy}>
+            {tt("resource.common.address.privacy_disclaimer", "Your information will be collected and handled in accordance with our ")}
+          </span>
+          {" "}
+          <a
+            href="/sections/privacy-policy"
+            className={styles.privacyPolicyLink}
+          >
+            {tt("resource.common.privacy_policy", "Privacy Policy")}
+          </a>
+        </div>
+      </div>
+
+      <Modal
+        isOpen={isAddressModalOpen}
+        closeDialog={closeAddressModal}
+        modalType="center-modal"
+        headerClassName={styles.modalHeader}
+        containerClassName={styles.modalContainer}
+        bodyClassName={styles.modalBody}
+        title=""
+        ignoreClickOutsideForClass="fydrop"
+      >
+        {memoizedSelectedAdd || isCreateMode ? (
+          <ProfileAddressForm
+            key={countryDetails?.meta?.country_code}
+            internationalShipping={isInternational}
+            formSchema={formSchema}
+            addressItem={memoizedSelectedAdd ?? defaultAddressItem}
+            isNewAddress={isCreateMode}
+            onAddAddress={addAddressHandler}
+            onUpdateAddress={updateAddressHandler}
+            setI18nDetails={handleCountryChange}
+            handleCountrySearch={handleCountrySearch}
+            getFilteredCountries={getFilteredCountries}
+            selectedCountry={
+              memoizedSelectedAdd?.country
+                ? memoizedSelectedAdd?.country
+                : (selectedCountry?.display_name ??
+                    countryDetails?.display_name)
+            }
+            countryDetails={countryDetails}
+            user={userDetails}
+            isGuestUser={false}
+            onCancel={onCancelClick}
+          />
+        ) : null}
+      </Modal>
+
+      <Modal
+        isOpen={showDeleteConfirm}
+        closeDialog={cancelRemoveAddress}
+        modalType="center-modal"
+        title=""
+        headerClassName={styles.deleteConfirmModalHeader}
+      >
+        <div className={styles.deleteConfirmModal}>
+          <div className={styles.deleteConfirmTitle}>
+            {tt("resource.common.address.confirm_remove_address", "Are you sure you want to remove this address?")}
+          </div>
+          <div className={styles.deleteConfirmActions}>
+            <button
+              type="button"
+              className={styles.confirmButton}
+              onClick={confirmRemoveAddress}
+            >
+              {tt("resource.common.confirm", "Confirm")}
+            </button>
+            <button
+              type="button"
+              className={styles.cancelConfirmButton}
+              onClick={cancelRemoveAddress}
+            >
+              {tt("resource.common.cancel", "Cancel")}
+            </button>
+          </div>
+        </div>
+      </Modal>
     </div>
   );
 };

@@ -46,7 +46,7 @@ function OrdersList({ fpi }) {
           animate="visible"
           className="basePageContainer margin0auto"
         >
-          <>
+          <div className={styles.orderDetailsContainer}>
             <OrdersHeader
               filters={orderShipments?.filters}
               title={t("resource.order.list.my_orders")}
@@ -76,7 +76,7 @@ function OrdersList({ fpi }) {
                 ))}
               </div>
             )}
-          </>
+          </div>
         </motion.div>
       )}
     </ProfileRoot>
