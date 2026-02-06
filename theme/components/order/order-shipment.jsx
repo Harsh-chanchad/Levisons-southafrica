@@ -207,7 +207,7 @@ const ShipmentDetails = ({
                   <FDKLink
                     key={index}
                     to={`/product/${imageData.slug_key}`}
-                    onClick={handleImageClick}
+                    // onClick={handleImageClick}
                     className={styles.shipmentImageLink}
                   >
                     <img
