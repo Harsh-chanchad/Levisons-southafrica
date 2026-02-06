@@ -1,183 +1,171 @@
 @import "../../../styles/main.less";
 
 .profilePageContainer {
-  color: @Mako;
+  background-color: @HeaderBackground;
+  padding-inline: 0;
+
   @media @desktop {
-    padding-inline: 40px;
+    padding-inline: 67px;
+  }
+
+  @media @tablet-range {
+    padding-inline: 45px;
   }
 
   .mainView {
     display: flex;
-    // padding: 24px;
-    background-color: @PageBackground;
-    gap: 24px;
+    background-color: @HeaderBackground;
+
     @media @desktop {
-      margin-top: 40px;
+      padding-top: 48px;
     }
+
     .profileContent {
-      flex: 1;
+      flex: 0 0 100%;
+      max-width: 100%;
       min-width: 0;
+
+      @media @desktop {
+        flex: 0 0 75%;
+        max-width: 75%;
+      }
+    }
+
+    .mobileNeedHelpSection {
+      display: none;
+
+      @media @tablet {
+        display: block;
+      }
     }
 
     .navContainer {
-      border-inline-end: 1px solid @DividerStokes;
-      padding: 16px 16px 16px 0;
-      width: 25%;
+      display: none;
 
-      .userData {
+      @media @desktop {
+        display: block;
+        width: 100%;
+        color: @TextHeading;
+        flex: 0 0 25%;
+        max-width: 25%;
+      }
+
+      @media @tablet-extend {
+        flex: 0 0 25%;
+        max-width: 25%;
+      }
+
+      .sectionList {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+
+      .section {
+        &:not(:first-child) {
+          margin-top: 12px;
+        }
+      }
+
+      .sectionHeading {
+        margin-bottom: 16px;
+        margin-top: 24px;
+        font-size: 16px;
+        font-weight: 600;
+        line-height: 20px;
+        letter-spacing: 0.2px;
+        color: @TextHeading;
+      }
+
+      // Remove top margin for first section heading (My Account)
+      .section:first-child .sectionHeading {
+        margin-top: 0;
+      }
+
+      .linkList {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .linkItem {
+        line-height: 18px;
+
+        &.selected {
+          .link {
+            color: @ButtonPrimary;
+            text-decoration: underline;
+
+            svg {
+              path {
+                fill: @ButtonPrimary;
+              }
+            }
+          }
+        }
+      }
+
+      .link {
+        font-size: 14px;
+        font-weight: 400;
+        color: @TextHeading;
+        text-decoration: none;
+        letter-spacing: 0.1px;
         display: flex;
         align-items: center;
         gap: 12px;
 
-        .defaultImage {
-          height: 50px;
-          aspect-ratio: 1;
-          border-radius: 50%;
-
-          .accountIcon {
-            height: 100%;
-            aspect-ratio: 1;
-          }
-        }
-        .nameContainer {
-          display: flex;
-          flex-direction: column;
-          gap: 8px;
-          flex: 1;
-          min-width: 0;
-          .name {
-            font-size: 14.5px;
-            line-height: 20px;
-            font-weight: 700;
-            color: @levisonsDark;
-            text-overflow: ellipsis;
-            overflow: hidden;
-            white-space: nowrap;
-            max-width: 100%;
-            @media @tablet {
-              font-size: 13px;
-              line-height: 18px;
-            }
-          }
-
-          .editLink {
-            font-size: 13px;
-            line-height: 18px;
-            cursor: pointer;
-            color: @levisonsLightBlack;
-            font-weight: 400;
-
-            @media @tablet {
-              font-size: 12px;
-              line-height: 16px;
-              font-weight: 400;
-            }
-            &:hover {
-              color: @BrandColor;
-            }
-          }
-        }
-      }
-
-      .accountHeader {
-        text-transform: uppercase;
-        padding: 24px 0 8px;
-        font-weight: 700;
-        font-size: 16px;
-        line-height: 22.4px;
-        color: @levisonsDark;
-        font-weight: 700;
-      }
-
-      .nav {
-        font-size: 14.5px;
-        line-height: 20.71px;
-        font-weight: 400;
-        display: flex;
-        padding: 16px 0;
-        align-items: center;
-        border-bottom: 1px solid @DividerStokes;
-        cursor: pointer;
-        color: @levisonsLightBlack;
-        letter-spacing: 0.09px;
-        @media @tablet {
-          font-size: 13px;
-          line-height: 18px;
-          letter-spacing: 0.08px;
-        }
-
-        &.selected,
         &:hover {
-          font-weight: 600;
-          color: @BrandColor;
-
-          // svg {
-          //   path {
-          //     fill: @ButtonPrimary;
-          //   }
-          // }
+          text-decoration: underline;
         }
 
         .menuIcon {
           height: 20px;
-          aspect-ratio: 1;
-          margin-inline-end: 12px;
+          width: 20px;
+          flex-shrink: 0;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+
+          svg {
+            width: 100%;
+            height: 100%;
+          }
+        }
+
+        .itemTitle {
+          flex: 1;
         }
       }
 
       .versionContainer {
-        // display: flex;
-        // justify-content: flex-end;
-        padding: 16px 0;
+        display: flex;
+        justify-content: flex-start;
+        margin-top: 24px;
 
         .signOut {
-          font-size: 13px;
-          line-height: 19.5px;
+          font-size: 12px;
           font-weight: 400;
-          color: @levisonsLightBlack;
-          @media @tablet {
-            font-size: 12px;
-            line-height: 18px;
-          }
           cursor: pointer;
-        }
-      }
-    }
+          color: #444444;
+          text-decoration: none;
+          letter-spacing: 0.1px;
+          border: 1px solid #d8d8d8;
+          text-transform: uppercase;
+          padding: 8px;
+          line-height: normal;
 
-    @media @tablet {
-      flex-direction: column;
-      gap: 0;
-
-      .profileContent {
-        width: 100%;
-      }
-
-      .navContainer {
-        width: 100%;
-        border-inline-end: 0;
-        padding: 16px;
-        .userData {
-          .nameContainer {
-            .name {
-              font-size: 14px;
-            }
+          &:hover {
+            background-color: @BrandColor;
+            color: @ButtonSecondary;
           }
         }
       }
-
-      .accountHeader,
-      .nav {
-        font-size: 14px;
-        line-height: 1.5;
-      }
-
-      .accountHeader {
-        padding: 16px 0 4px;
-      }
-
-      .nav {
-        padding: 12px 0;
-      }
     }
+
+
   }
 }

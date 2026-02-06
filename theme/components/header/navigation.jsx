@@ -395,7 +395,7 @@ function Navigation({
           >
             <div className="flex items-center gap-3">
 
-              <FDKLink to="/profile/profile-tabs" onClick={() => {
+              <FDKLink to="/profile" onClick={() => {
                 setShowSidebar(false);
                 closeSidebarNav();
               }}>

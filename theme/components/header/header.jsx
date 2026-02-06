@@ -283,8 +283,8 @@ function Header({ fpi }) {
     }
 
     const routes = {
-      profile: "/profile/details",
-      profile_mobile: "/profile/profile-tabs",
+      profile: "/profile",
+      profile_mobile: "/profile",
       wishlist: "/wishlist",
     };
 

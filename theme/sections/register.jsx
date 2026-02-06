@@ -49,13 +49,13 @@ export const settings = {
     {
       type: "url",
       id: "privacy_policy_url",
-      default: "/privacy-policy",
+      default: "/sections/privacy-policy",
       label: "Privacy Policy URL",
     },
     {
       type: "url",
       id: "terms_of_service_url",
-      default: "/terms-and-conditions",
+      default: "/sections/terms-of-service",
       label: "Terms of Service URL",
     }
   ],

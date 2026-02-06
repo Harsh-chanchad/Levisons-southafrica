@@ -10,9 +10,36 @@
   line-height: 16.8px;
   display: flex;
   gap: 8px;
-  .checkbox {
-    accent-color: var(--buttonPrimary);
+  input[type="checkbox"].checkbox {
+    accent-color: @BrandColor !important;
     cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    width: 16px;
+    height: 16px;
+    min-width: 16px;
+    min-height: 16px;
+    border: 1px solid @BrandColor;
+    border-radius: 2px;
+    background-color: transparent;
+    display: grid;
+    place-content: center;
+    flex-shrink: 0;
+
+    &:checked {
+      background-color: @BrandColor;
+      border-color: @BrandColor;
+    }
+
+    &:checked::before {
+      content: "";
+      width: 4px;
+      height: 8px;
+      border: solid @White;
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg);
+      margin-bottom: 2px;
+    }
   }
 
   a {

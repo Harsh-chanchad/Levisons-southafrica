@@ -390,7 +390,8 @@
       "password_didnt_match_try_again": "Password didn't match. Try again",
       "continue_shopping_caps": "CONTINUE SHOPPING",
       "terms_and_condition": "To continue, please accept our Terms of Service & Privacy Policy",
-      "terms_and_privacy": "Accept Terms and Privacy Policy"
+      "terms_and_privacy": "Accept Terms and Privacy Policy",
+      "terms_and_privacy_required": "You must accept the Terms & conditions"
     },
     "common": {
       "fynd": "Fynd",
@@ -463,6 +464,9 @@
       "yes": "Yes",
       "no": "No",
       "confirm": "Confirm",
+      "cancel": "Cancel",
+      "primary": "Primary",
+      "privacy_policy": "Privacy Policy",
       "social_accounts": {
         "continue_as": "Continue as",
         "login_with_facebook": "Login with Facebook",
@@ -494,7 +498,11 @@
         "update_address_caps": "UPDATE ADDRESS",
         "my_address": "MY ADDRESSES",
         "add_new_address_caps": "ADD NEW ADDRESS",
+        "address_book": "Address Book",
+        "confirm_remove_address": "Are you sure you want to remove this address?",
         "no_address_available": "No address available",
+        "no_saved_addresses": "There are no saved addresses associated with your account at this time.",
+        "privacy_disclaimer": "Your information will be collected and handled in accordance with our ",
         "address_not_found": "Address not found!",
         "return_to_my_address": "RETURN TO MY ADDRESS",
         "edit_address": "Edit Address",
@@ -625,6 +633,7 @@
       "go_to_register": "GO TO REGISTER",
       "required_lower": "required",
       "required": "Required",
+      "terms_and_privacy_required": "You must accept the Terms & conditions",
       "mobile": "Mobile",
       "otp_sent_to": "OTP sent to",
       "resend_otp": "Resend OTP",
@@ -1065,7 +1074,13 @@
       "add_email_address": "Add Email Address",
       "no_phone_number_added": "No Phone Number Added",
       "add_phone_number_caps": "ADD PHONE NUMBER",
-      "profile": "Profile"
+      "profile": "Profile",
+      "my_profile": "My Profile",
+      "my_details": "My Details",
+      "change_password": "Change password",
+      "change_password_description": "We'll send you an email with instructions to securely change your password.",
+      "send_email": "Send Email",
+      "privacy_notice_prefix": "Your information will be collected and handled in accordance with our"
     },
     "footer": {
       "footer_logo_alt_text": "Footer Logo",
