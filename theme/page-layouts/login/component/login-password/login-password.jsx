@@ -13,7 +13,9 @@ function loginPassword({
   isForgotPassword = true,
   onForgotPasswordClick = () => { },
   onLoginFormSubmit = () => { },
-  onCreateAccountClick = () => { },
+  initialEmail = "",
+  isLoading = false,
+  onErrorsChange = () => { },
 }) {
   const { t } = useGlobalTranslation("translation");
   const usernameInputId = useId();
@@ -47,7 +49,7 @@ function loginPassword({
     formState: { errors, isValid },
   } = useForm({
     defaultValues: {
-      username: "",
+      username: initialEmail || "",
       phone: {
         countryCode: "27",
         mobile: "",
@@ -58,6 +60,19 @@ function loginPassword({
     mode: "onBlur",
     reValidateMode: "onChange",
   });
+
+  // Clear all errors on component mount
+  useEffect(() => {
+    clearErrors();
+    onErrorsChange({});
+  }, []); 
+
+  useEffect(() => {
+    if (initialEmail) {
+      setValue("username", initialEmail);
+      setIsEmailFocused(true);
+    }
+  }, [initialEmail, setValue]);
 
   useEffect(() => {
     if (error) {
@@ -81,6 +96,19 @@ function loginPassword({
     }
   }, [watch("password"), watch("username"), watch("phone")]);
 
+  // Expose errors to parent component
+  // Track individual error messages to detect field validation errors
+  useEffect(() => {
+    onErrorsChange(errors);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    errors?.username?.message,
+    errors?.password?.message,
+    errors?.phone?.message,
+    errors?.root?.message,
+    onErrorsChange
+  ]);
+
   const handleFormSubmit = ({ username, phone, password }) => {
     const data = {
       username: showInputNumber
@@ -89,12 +117,6 @@ function loginPassword({
       password,
     };
     onLoginFormSubmit(data);
-  };
-
-  const handleCreateAccountClick = (e) => {
-    e.stopPropagation();
-    e.preventDefault();
-    onCreateAccountClick(e);
   };
   const handlePasswordChange = () => {
     // when password is changed, set the password focused state to true, and when password have length == 0, set the password focused state to false
@@ -114,100 +136,76 @@ function loginPassword({
 
   return (
     <form
-      className="bg-[#ffffff] lg:p-[50px] md:p-[30px] p-[14px]"
+      className={initialEmail ? "" : "bg-[#ffffff] lg:p-[50px] md:p-[30px] p-[14px]"}
       onSubmit={handleSubmit(handleFormSubmit)}
     >
-      {/* LOGIN Title */}
-      <h1 className="font-poppins font-medium text-[14.5px] md:text-[13px] leading-[18.13px] md:leading-[16.25px] tracking-[1.3px] md:tracking-[1.17px]  text-center align-middle uppercase text-[#424242] mb-4 md:mb-6 ">
-        {t("resource.auth.login.login_caps")}
-      </h1>
-
-      {/* Display all validation errors */}
-      {(Object.keys(errors).length > 0 || errors.root) && (
-        <div className={styles.errorBox}>
-          <ul className={styles.errorList}>
-            {errors.username && (
-              <li className={styles.errorItem}>
-                {errors.username.message}
-              </li>
-            )}
-            {errors.phone && (
-              <li className={styles.errorItem}>
-                {errors.phone.message}
-              </li>
-            )}
-            {errors.password && (
-              <li className={styles.errorItem}>
-                {errors.password.message}
-              </li>
-            )}
-            {errors.root && (
-              <li className={styles.errorItem}>
-                {translateDynamicLabel(errors.root.message, t)}
-              </li>
-            )}
-          </ul>
-        </div>
+      {/* LOGIN Title - Hide if initialEmail is provided (shown on parent) */}
+      {!initialEmail && (
+        <h1 className="font-poppins font-medium text-[14.5px] md:text-[13px] leading-[18.13px] md:leading-[16.25px] tracking-[1.3px] md:tracking-[1.17px]  text-center align-middle uppercase text-[#424242] mb-4 md:mb-6 ">
+          {t("resource.auth.login.login_caps")}
+        </h1>
       )}
 
-      <div className="mt-6 mb-8">
-        {/* Email/Phone Input */}
-        <div className={`mb-5 ${sharedStyles.inputWrapper} ${errors?.username || errors?.phone || errors?.root ? sharedStyles.error : ""}`}>
-          {!showInputNumber ? (
-            <div className={sharedStyles.inputContainer}>
-              {(isEmailFocused || (watch("username") && watch("username") !== "")) && (
-                <label
-                  htmlFor={usernameInputId}
-                  className={`${sharedStyles.floatingLabel} ${sharedStyles.floatingLabelActive}`}
-                >
-                  Email
-                </label>
-              )}
-              <input
-                id={usernameInputId}
-                type="text"
-                placeholder={!(isEmailFocused || (watch("username") && watch("username") !== "")) ? "Email" : ""}
-                className={`${sharedStyles.inputField} ${errors?.username || errors?.phone || errors?.root ? sharedStyles.inputError : ""}`}
-                onChange={() => handleEmailChange()}
-                {...register("username", {
+      <div className="mt-6 mb-2">
+        {/* Email/Phone Input - Hide if initialEmail is provided (shown separately with Edit button) */}
+        {!initialEmail && (
+          <div className={`mb-5 ${sharedStyles.inputWrapper} ${errors?.username || errors?.phone || errors?.root ? sharedStyles.error : ""}`}>
+            {!showInputNumber ? (
+              <div className={sharedStyles.inputContainer}>
+                {(isEmailFocused || (watch("username") && watch("username") !== "")) && (
+                  <label
+                    htmlFor={usernameInputId}
+                    className={`${sharedStyles.floatingLabel} ${sharedStyles.floatingLabelActive}`}
+                  >
+                    Email
+                  </label>
+                )}
+                <input
+                  id={usernameInputId}
+                  type="text"
+                  placeholder={!(isEmailFocused || (watch("username") && watch("username") !== "")) ? "Email" : ""}
+                  className={`${sharedStyles.inputField} ${errors?.username || errors?.phone || errors?.root ? sharedStyles.inputError : ""}`}
+                  onChange={() => handleEmailChange()}
+                  {...register("username", {
+                    validate: (value) => {
+                      if (showInputNumber) {
+                        return true;
+                      }
+                      return !!value || t("resource.common.enter_valid_username");
+                    },
+                  })}
+                />
+              </div>
+            ) : (
+              <Controller
+                name="phone"
+                control={control}
+                rules={{
                   validate: (value) => {
-                    if (showInputNumber) {
+                    if (!showInputNumber) {
                       return true;
                     }
-                    return !!value || t("resource.common.enter_valid_username");
+                    return (
+                      value.isValidNumber || t("resource.common.enter_valid_phone_number")
+                    );
                   },
-                })}
+                }}
+                render={({ field, fieldState: { error } }) => (
+                  <MobileNumber
+                    isShowLabel={false}
+                    isFocused={true}
+                    mobile={field.value.mobile}
+                    countryCode={field.value.countryCode}
+                    error={error}
+                    onChange={(value) => {
+                      field.onChange(value);
+                    }}
+                  />
+                )}
               />
-            </div>
-          ) : (
-            <Controller
-              name="phone"
-              control={control}
-              rules={{
-                validate: (value) => {
-                  if (!showInputNumber) {
-                    return true;
-                  }
-                  return (
-                    value.isValidNumber || t("resource.common.enter_valid_phone_number")
-                  );
-                },
-              }}
-              render={({ field, fieldState: { error } }) => (
-                <MobileNumber
-                  isShowLabel={false}
-                  isFocused={true}
-                  mobile={field.value.mobile}
-                  countryCode={field.value.countryCode}
-                  error={error}
-                  onChange={(value) => {
-                    field.onChange(value);
-                  }}
-                />
-              )}
-            />
-          )}
-        </div>
+            )}
+          </div>
+        )}
 
         {/* Password Input */}
         <div className={`mb-5 ${sharedStyles.inputWrapper} ${errors?.password || errors?.root ? sharedStyles.error : ""}`}>
@@ -248,28 +246,10 @@ function loginPassword({
           </div>
         </div>
       </div>
-
-      {/* Sign In Button */}
-      <button
-        className="w-full font-poppins font-medium text-[12px] md:text-[13px] leading-[18px] md:leading-[19.5px]  tracking-[1.08px] md:tracking-[1.17px]  text-center align-middle uppercase text-[#424242] bg-white py-[10px] md:py-3
-        rounded focus:outline-none disabled:bg-[#dde7e8] disabled:text-[#b8b29d] disabled:border-[#dde7e8] hover:bg-[#4242420d]"
-        style={{ border: "1px solid #424242" }}
-        type="submit"
-      >
-        {loginButtonText}
-      </button>
-
-      {/* Create Account and Forgot Password Links */}
-      <div className="flex items-center justify-center gap-[13px] mt-6">
-        <button
-          className={`${sharedStyles.loginActionButton} bg-transparent border-none font-poppins font-medium text-[12px] md:text-[13px] leading-[18px] md:leading-[19.5px]  tracking-[1.08px] md:tracking-[1.17px] text-center align-middle uppercase text-[#424242] cursor-pointer focus:outline-none`}
-          type="button"
-          onClick={handleCreateAccountClick}
-        >
-          CREATE ACCOUNT
-        </button>
-        <span className="font-poppins font-normal text-[14.5px] leading-[21.75px] text-center align-middle bg-[#595959] w-1.5 h-1.5  rounded-full"></span>
-        {isForgotPassword && (
+      
+      {/* Forgot Password Link */}
+      {isForgotPassword && (
+        <div className="flex items-center justify-end mb-2">
           <button
             className={`${sharedStyles.loginActionButton} bg-transparent border-none font-poppins font-medium text-[12px] md:text-[13px] leading-[18px] md:leading-[19.5px]  tracking-[1.08px] md:tracking-[1.17px] text-center align-middle uppercase text-[#424242] cursor-pointer focus:outline-none`}
             type="button"
@@ -277,8 +257,19 @@ function loginPassword({
           >
             FORGOT PASSWORD
           </button>
-        )}
-      </div>
+        </div>
+      )}
+
+      {/* Sign In Button */}
+      <button
+        className="w-full font-poppins font-medium text-[12px] md:text-[13px] leading-[18px] md:leading-[19.5px]  tracking-[1.08px] md:tracking-[1.17px]  text-center align-middle uppercase text-[#424242] bg-white py-[10px] md:py-3
+        rounded focus:outline-none disabled:bg-[#dde7e8] disabled:text-[#b8b29d] disabled:border-[#dde7e8] hover:bg-[#4242420d]"
+        style={{ border: "1px solid #424242" }}
+        type="submit"
+        disabled={isLoading}
+      >
+        {isLoading ? "LOADING..." : loginButtonText}
+      </button>
     </form>
   );
 }

@@ -12,7 +12,7 @@ function Component({ props }) {
 
   return (
     <AuthContainer bannerAlignment={pageConfig?.image_layout}>
-      <Register {...registerProps} pageConfig={pageConfig} />
+      <Register {...registerProps} isMobile={true} pageConfig={pageConfig} />
     </AuthContainer>
   );
 }

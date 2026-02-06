@@ -325,3 +325,9 @@ export const SEND_RESET_TOKEN = `mutation sendResetToken(
     status
   }
 }`;
+
+export const USER_EXISTS = `query userExists($q: String) {
+  userExists(q: $q) {
+    user_exists
+  }
+}`
