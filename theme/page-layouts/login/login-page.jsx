@@ -146,7 +146,7 @@ function Login({
         setShowEmailCodeForm(true); // Show OTP form
         // Start timer after a small delay to ensure state is updated
         setTimeout(() => {
-          startEmailCodeTimer(5);
+          startEmailCodeTimer(90);
         }, 100);
       })
       .catch((error) => {
@@ -257,7 +257,7 @@ function Login({
     onResendEmailOtp({ email })
       .then(() => {
         // OTP resent successfully - restart the timer
-        startEmailCodeTimer(5);
+        startEmailCodeTimer(90);
         emailCodeInputRefs.current[0]?.focus();
       })
       .catch((error) => {
