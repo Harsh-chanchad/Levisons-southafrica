@@ -1,4 +1,4 @@
-import React, { useMemo, useState, useEffect } from "react";
+import React, { useMemo, useState, useEffect, useRef } from "react";
 import styles from "./addToCartModalDesktop.less";
 import ImageGallery from "../image-gallery/image-gallery";
 import ProductVariants from "../product-variants/product-variants";
@@ -43,6 +43,7 @@ const AddToCart = ({
     handleClose = () => { },
     selectedItemDetails = {},
     isCartUpdating = false,
+    isAddingToCart = false,
     cartUpdateHandler = () => { },
     minCartQuantity,
     maxCartQuantity,
@@ -78,6 +79,7 @@ const AddToCart = ({
     const [selectedQuantity, setSelectedQuantity] = useState(1);
     const [showMaxQtyExceededError, setShowMaxQtyExceededError] = useState(false);
     const [isErrorExiting, setIsErrorExiting] = useState(false);
+    const prevErrorStateRef = useRef(false);
 
     // Calculate max quantity restrictions
     const productUid = product?.uid;
@@ -176,14 +178,17 @@ const AddToCart = ({
         setSelectedQuantity(minCartQuantity || 1);
         setShowMaxQtyExceededError(false);
         setIsErrorExiting(false);
+        prevErrorStateRef.current = false;
     }, [slug, selectedSize, minCartQuantity]);
 
     // Handle exit animation for error message
     useEffect(() => {
         if (showMaxQtyExceededError) {
             setIsErrorExiting(false);
-        } else if (!showMaxQtyExceededError && !isErrorExiting) {
-            // Start exit animation
+            prevErrorStateRef.current = true;
+        } else if (prevErrorStateRef.current && !showMaxQtyExceededError) {
+            // Only start exit animation if error was previously showing
+            prevErrorStateRef.current = false;
             setIsErrorExiting(true);
             const timer = setTimeout(() => {
                 setIsErrorExiting(false);
@@ -232,6 +237,8 @@ const AddToCart = ({
 
     // Handle add to cart with max quantity check
     const handleAddToCart = (e) => {
+        if (isAddingToCart || isCartUpdating) return; // Prevent multiple clicks
+        
         if (wouldExceedMaxQty) {
             // Set quantity to remaining allowed quantity (maxQty - currentCartQuantity)
             const allowedQuantity = Math.max(minCartQuantity || 1, remainingMaxQty);
@@ -506,8 +513,9 @@ const AddToCart = ({
                                             type="button"
                                             className={`${styles.addToCartButton} "text-[14.5px] leading-[21.75px] !font-normal font-poppins tracking-[0%] text-[#222222]"`}
                                             onClick={handleAddToCart}
+                                            disabled={isAddingToCart || isCartUpdating}
                                         >
-                                            Add to Cart
+                                            {isAddingToCart ? "Adding..." : "Add to Cart"}
                                         </button>
                                         <div className="text-[14.5px] leading-[19.2px] !font-norma tracking-normal 
                                         font-poppins text-[#0f0f0f] underline flex justify-center items-center gap-[5px] cursor-pointer">

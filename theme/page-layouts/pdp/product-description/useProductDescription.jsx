@@ -31,7 +31,7 @@ import {
   areObjectsEqual as areObjectsEqualUtils,
   getVariantIdsObject as getVariantIdsObjectUtils,
 } from "../../../helper/utils";
-import useCart from "../../cart/useCart";
+import useCart, { fetchCartDetails } from "../../cart/useCart";
 import {
   useGlobalStore,
   useNavigate,
@@ -41,8 +41,6 @@ import {
   isProductQuantityLimitReached,
   getMaxQtyMessage,
   buildAddToCartPayload,
-  handleAddToCartResponse,
-  postAddToCartSuccess,
   getMoqQuantity,
   getMoqLimits,
   getProductQuantityFromCartItems,
@@ -197,6 +195,7 @@ const useProductDescription = ({
   const [isLoading, setIsLoading] = useState(false);
   const [isSellerLoading, setIsSellerLoading] = useState(false);
   const [isLoadingPriceBySize, setIsLoadingPriceBySize] = useState(false);
+  const [isAddingToCart, setIsAddingToCart] = useState(false);
   const locationPincode = locationDetails?.pincode || "";
   // const isLoading =
   //   productMetaLoading ||
@@ -490,7 +489,7 @@ const useProductDescription = ({
       });
   };
 
-  function addProductForCheckout(
+  async function addProductForCheckout(
     event,
     size,
     buyNow = false,
@@ -500,26 +499,33 @@ const useProductDescription = ({
     if (event) {
       event.stopPropagation();
     }
-    if (isLoadingPriceBySize) {
+    // Check and set loading state IMMEDIATELY to prevent concurrent requests
+    if (isAddingToCart) {
       return;
     }
-    if (mandatory_pincode?.value && !isValidDeliveryLocation) {
-      if (isServiceabilityPincodeOnly) {
-        setSelectPincodeError(true);
-        setPincodeErrorMessage("");
-      } else if (isServiceability) {
-        fpi.custom.setValue("isServiceabilityModalOpen", true);
-      } else {
-        fpi.custom.setValue("isI18ModalOpen", true);
+    
+    // Set loading state IMMEDIATELY before any async operations
+    setIsAddingToCart(true);
+    // Use try-finally to ensure loading state is reset on early returns
+    try {
+      if (mandatory_pincode?.value && !isValidDeliveryLocation) {
+        if (isServiceabilityPincodeOnly) {
+          setSelectPincodeError(true);
+          setPincodeErrorMessage("");
+        } else if (isServiceability) {
+          fpi.custom.setValue("isServiceabilityModalOpen", true);
+        } else {
+          fpi.custom.setValue("isI18ModalOpen", true);
+        }
+        showSnackbar(t("resource.product.enter_valid_location"), "error");
+        return;
       }
-      showSnackbar(t("resource.product.enter_valid_location"), "error");
-      return;
-    }
-    if (!size) {
-      showSnackbar(t("resource.product.select_size_first"), "error");
-      return;
-    }
-    if (itemDetails !== null) {
+      if (!size) {
+        showSnackbar(t("resource.product.select_size_first"), "error");
+        return;
+      }
+      
+      if (itemDetails !== null) {
       // Use the provided quantity if valid, otherwise fall back to MOQ calculation
       const finalQuantity = quantity !== null && quantity > 0 
       ? quantity 
@@ -577,18 +583,34 @@ const useProductDescription = ({
         }
       }
 
-      return handleAddToCartResponse({
-        fpi,
-        payload,
-        t,
-        showSnackbar,
-        navigate,
-        buyNow,
-        showSuccess: true,
-        onSuccess: async () => {
-          await postAddToCartSuccess(fpi, buyNow);
-        },
-      });
+        // NEW CODE - Inline operation like useAddToCartModal.jsx
+        const outRes = await fpi.executeGQL(ADD_TO_CART, payload);
+        if (outRes?.data?.addItemsToCart?.success) {
+          if (!buyNow) await fetchCartDetails(fpi);
+          showSnackbar(
+            translateDynamicLabel(outRes?.data?.addItemsToCart?.message, t) ||
+            t("resource.common.add_to_cart_success"),
+            "success"
+          );
+          if (buyNow && navigate) {
+            navigate(
+              `/cart/checkout/?buy_now=true&id=${outRes?.data?.addItemsToCart?.cart?.id}`
+            );
+          }
+        } else {
+          const errorMessage =
+            translateDynamicLabel(outRes?.data?.addItemsToCart?.message, t) ||
+            translateDynamicLabel(outRes?.errors?.[0]?.message, t) ||
+            t("resource.common.add_cart_failure");
+          showSnackbar(errorMessage, "error");
+        }
+        return outRes;
+      }
+    } catch (error) {
+      console.error("Error in addProductForCheckout:", error);
+      // Reset loading state on error
+    } finally {
+      setIsAddingToCart(false);
     }
   }
 
@@ -612,6 +634,7 @@ const useProductDescription = ({
     isLoading,
     isPageLoading,
     isLoadingPriceBySize,
+    isAddingToCart,
     followed,
     selectPincodeError,
     pincodeErrorMessage,

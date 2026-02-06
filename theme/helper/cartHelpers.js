@@ -1,7 +1,3 @@
-import { ADD_TO_CART, FULFILLMENT_OPTIONS } from "../queries/pdpQuery";
-import { fetchCartDetails } from "../page-layouts/cart/useCart";
-import { translateDynamicLabel } from "./utils";
-
 export const HARD_CODED_MAX_QTY = 5;
 export const MAX_QTY_MESSAGE =
   "The maximum quantity of this item is already in your cart.";
@@ -65,61 +61,6 @@ export const getMoqLimits = (moq, availableQty) => ({
     availableQty || 0,
   ),
 });
-
-export const postAddToCartSuccess = async (fpi, buyNow = false) => {
-  if (!buyNow) {
-    fetchCartDetails(fpi);
-    if (typeof window !== "undefined") {
-      window.dispatchEvent(new CustomEvent("itemAddedToCart"));
-    }
-  }
-};
-
-export const executeAddToCart = (fpi, payload) =>
-  fpi.executeGQL(ADD_TO_CART, payload);
-
-export const handleAddToCartResponse = async ({
-  fpi,
-  payload,
-  t,
-  showSnackbar,
-  navigate,
-  buyNow = false,
-  showSuccess = true,
-  showError = true,
-  onSuccess,
-}) => {
-
-  const outRes = await executeAddToCart(fpi, payload);
-
-  if (outRes?.data?.addItemsToCart?.success) {
-    if (onSuccess) {
-      await onSuccess(outRes);
-    }
-    if (showSuccess) {
-      showSnackbar(
-        translateDynamicLabel(outRes?.data?.addItemsToCart?.message, t) ||
-          t("resource.common.add_to_cart_success"),
-        "success",
-      );
-    }
-    if (buyNow && navigate) {
-      navigate(
-        `/cart/checkout/?buy_now=true&id=${outRes?.data?.addItemsToCart?.cart?.id}`,
-      );
-    }
-  } else {
-    const errorMessage =
-      translateDynamicLabel(outRes?.data?.addItemsToCart?.message, t) ||
-      translateDynamicLabel(outRes?.errors?.[0]?.message, t) ||
-      t("resource.common.add_cart_failure");
-    if (showError) {
-      showSnackbar(errorMessage, "error");
-    }
-  }
-
-  return outRes;
-};
 
 export const buildAddToCartPayload = ({
   buyNow = false,
