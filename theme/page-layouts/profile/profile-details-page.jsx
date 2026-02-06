@@ -24,7 +24,11 @@ function ProfileDetailsPage({ fpi }) {
     emails?.find((e) => e.primary)?.email ||
     emails?.[0]?.email ||
     user?.emails?.[0]?.email;
-  const primaryPhone = phone_numbers?.[0] || user?.phone_numbers?.[0];
+    const primaryPhone =
+    phone_numbers?.find((p) => p.primary) ||
+    user?.phone_numbers?.find((p) => p.primary) ||
+    phone_numbers?.[0] ||
+    user?.phone_numbers?.[0];
   const mobile = primaryPhone?.phone ?? "";
   const countryCode = primaryPhone?.country_code ?? "27";
 

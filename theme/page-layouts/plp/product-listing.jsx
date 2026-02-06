@@ -144,7 +144,9 @@ const ProductListing = ({
                     <section className={styles.collectionHeroSection}>
                         {/* Hero image - full bleed, aspect ratio ~2.28:1 */}
                         {(() => {
-                            const collectionImages = banner?.collectionBannerImages || [];
+
+                            const rawCollectionImages = banner?.collectionBannerImages || [];
+                            const collectionImages = rawCollectionImages.length > 0 ? [rawCollectionImages[0]] : [];
                             const desktopBanner = banner?.desktopBanner;
                             const mobileBanner = banner?.mobileBanner;
                             const redirectLink = banner?.redirectLink;
@@ -154,37 +156,25 @@ const ProductListing = ({
                             if (hasCollectionImages || hasConfigBanners) {
                                 return (
                                     <div className={styles.collectionHero}>
-                                        {hasCollectionImages && (
+                                        {collectionImages && (
                                             <div className={styles.collectionHeroGrid} style={{ "--hero-col-count": collectionImages.length }}>
-                                                {collectionImages.map((item, idx) => {
-                                                    const content = (
-                                                        <div className={styles.imageHeroFrame}>
-                                                            <div className={styles.imageHeroPane}>
-                                                                <img
-                                                                    src={item.url}
-                                                                    alt={title || "Collection"}
-                                                                    className={styles.collectionHeroImage}
-                                                                    loading="eager"
-                                                                    fetchPriority="high"
-                                                                    sizes="100vw"
-                                                                />
-                                                            </div>
+                                            {collectionImages.map((item, idx) => {
+                                                const content = (
+                                                    <div className={styles.imageHeroFrame}>
+                                                        <div className={styles.imageHeroPane}>
+                                                            <img
+                                                                src={item.url}
+                                                                alt={title || "Collection"}
+                                                                className={styles.collectionHeroImage}
+                                                                loading="eager"
+                                                                fetchPriority="high"
+                                                                sizes="100vw"
+                                                            />
                                                         </div>
-                                                    );
-                                                    if (item.target) {
-                                                        const isFullUrl = /^https?:\/\//i.test(item.target);
-                                                        return isFullUrl ? (
-                                                            <a key={idx} href={item.target} className={styles.collectionHeroLink}>
-                                                                {content}
-                                                            </a>
-                                                        ) : (
-                                                            <FDKLink key={idx} to={item.target} className={styles.collectionHeroLink}>
-                                                                {content}
-                                                            </FDKLink>
-                                                        );
-                                                    }
-                                                    return <div key={idx} className={styles.collectionHeroLink}>{content}</div>;
-                                                })}
+                                                    </div>
+                                                );
+                                                return <div key={idx} className={styles.collectionHeroLink}>{content}</div>;
+                                            })}
                                             </div>
                                         )}
                                     </div>
