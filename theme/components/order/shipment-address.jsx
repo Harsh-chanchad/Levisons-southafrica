@@ -2,7 +2,7 @@ import React from "react";
 import styles from "./styles/shipment-address.less";
 import { useGlobalTranslation } from "fdk-core/utils";
 
-function ShipmentAddress({ address }) {
+function ShipmentAddress({ address, shipmentMethod }) {
   const { t } = useGlobalTranslation("translation");
   const getOptionalFields = (item) => {
     return `${item?.sector ? `${item?.sector}, ` : ""}${item?.city}, ${
@@ -41,7 +41,7 @@ function ShipmentAddress({ address }) {
           <div className={`${styles.subtitle} ${styles.boldsm}`}>
             {"Shipping Speed"}
           </div>
-          <div className={styles.lightsm}>{"Not Available"}</div>
+          <div className={styles.lightsm}>{shipmentMethod}</div>
         </div>
       </div>
     </div>
