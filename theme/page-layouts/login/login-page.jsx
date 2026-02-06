@@ -59,7 +59,7 @@ function Login({
   const { t } = useGlobalTranslation("translation");
   const emailId = useId();
   const [showInitialForm, setShowInitialForm] = useState(true);
-  const [email, setEmail] = useState("wovegic848@dnsclick.com");
+  const [email, setEmail] = useState("");
 
   // const [email, setEmail] = useState("");
 
