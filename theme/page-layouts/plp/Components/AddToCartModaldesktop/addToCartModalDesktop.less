@@ -69,6 +69,11 @@
     .productInfo {
       .product {
         padding: 32px 24px 24px 30px;
+        box-sizing: border-box;
+        min-width: 0;
+        overflow-x: hidden;
+        word-wrap: break-word;
+        overflow-wrap: break-word;
 
         @media @desktop {
         }
@@ -403,10 +408,7 @@
         display: flex;
         align-items: flex-start;
         gap: 33px;
-        position: sticky;
-        bottom: 0;
         padding: 0px 32px;
-        z-index: 9;
         background-color: @DialogBackground;
         margin-bottom: 15px;
 
@@ -705,6 +707,8 @@
   animation: fadeInSlideDown 0.3s ease-out;
   overflow: hidden;
   transition: opacity 0.3s ease-out, transform 0.3s ease-out, max-height 0.3s ease-out, margin-top 0.3s ease-out, padding 0.3s ease-out;
+  max-width: 100%;
+  box-sizing: border-box;
 
   &.maxQtyErrorContainerExiting {
     animation: fadeOutSlideUp 0.3s ease-out forwards;
@@ -716,6 +720,9 @@
   line-height: 20px;
   color: #d02e2e;
   font-weight: 400;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  min-width: 0;
 }
 
 @keyframes fadeInSlideDown {

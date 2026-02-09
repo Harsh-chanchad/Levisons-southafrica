@@ -71,7 +71,6 @@ export function Component({ blocks, globalConfig, fpi }) {
   const [isMediaModalOpen, setIsMediaModalOpen] = useState(false);
   const [mediaLoadError, setMediaLoadError] = useState(false);
   const [bagQuantities, setBagQuantities] = useState({});
-  
   // Get shipments to display - shipmentDetails is now an array
   const shipmentsToDisplay = useMemo(() => {
     const allShipments =
@@ -458,6 +457,7 @@ export function Component({ blocks, globalConfig, fpi }) {
                     >
                       <ShipmentAddress
                         address={firstShipment?.delivery_address}
+                        shipmentMethod={firstShipment?.fulfillment_option?.name ?? 'N/A'}
                       ></ShipmentAddress>
                     </div>
                   )}

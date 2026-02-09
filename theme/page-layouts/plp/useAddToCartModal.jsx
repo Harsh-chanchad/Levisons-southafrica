@@ -47,6 +47,7 @@ const useAddToCartModal = ({ fpi, pageConfig }) => {
   const isOpenPending = useRef(false);
   const [isOpen, setIsOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [isAddingToCart, setIsAddingToCart] = useState(false);
   const [productData, setProductData] = useState({
     product: {},
     productPrice: {},
@@ -325,56 +326,64 @@ const useAddToCartModal = ({ fpi, pageConfig }) => {
 
   const addProductForCheckout = useCallback(
     async (event, size, buyNow = false, quantity = null) => {
-      if (event) {
-        event.stopPropagation();
+      if (isAddingToCart) {
+        return; // Prevent multiple requests
       }
+      
+      // Set loading state IMMEDIATELY to prevent concurrent requests
+      setIsAddingToCart(true);
+      
+      try {
+        if (event) {
+          event.stopPropagation();
+        }
 
-      if (
-        pageConfig?.mandatory_pincode &&
-        (currentPincode?.length !== 6 || pincodeErrorMessage.length)
-      ) {
-        setPincodeErrorMessage(t("resource.product.enter_valid_location"));
-        return;
-      }
-      if (
-        !pageConfig?.mandatory_pincode &&
-        ((currentPincode?.length > 0 && currentPincode?.length < 6) ||
-          pincodeErrorMessage.length)
-      ) {
-        setPincodeErrorMessage(t("resource.product.enter_valid_location"));
-        return;
-      }
-      if (
-        !pageConfig?.mandatory_pincode &&
-        (!currentPincode?.length || currentPincode?.length === 6) &&
-        !pincodeErrorMessage.length
-      ) {
-        setPincodeErrorMessage("");
-      }
-
-      if (!size) {
-        setSizeError(true);
-        return;
-      }
-
-      // Check max quantity limit before proceeding
-      const productUid = productData?.product?.uid;
-      if (productUid) {
-        const isMaxQtyReached = isProductQuantityLimitReached({
-          cartItems,
-          productUid,
-        });
-
-        if (isMaxQtyReached) {
-          showSnackbar(
-            getMaxQtyMessage(t),
-            "error"
-          );
+        if (
+          pageConfig?.mandatory_pincode &&
+          (currentPincode?.length !== 6 || pincodeErrorMessage.length)
+        ) {
+          setPincodeErrorMessage(t("resource.product.enter_valid_location"));
           return;
         }
-      }
+        if (
+          !pageConfig?.mandatory_pincode &&
+          ((currentPincode?.length > 0 && currentPincode?.length < 6) ||
+            pincodeErrorMessage.length)
+        ) {
+          setPincodeErrorMessage(t("resource.product.enter_valid_location"));
+          return;
+        }
+        if (
+          !pageConfig?.mandatory_pincode &&
+          (!currentPincode?.length || currentPincode?.length === 6) &&
+          !pincodeErrorMessage.length
+        ) {
+          setPincodeErrorMessage("");
+        }
 
-      if (productData?.productPrice !== null) {
+        if (!size) {
+          setSizeError(true);
+          return;
+        }
+
+        // Check max quantity limit before proceeding
+        const productUid = productData?.product?.uid;
+        if (productUid) {
+          const isMaxQtyReached = isProductQuantityLimitReached({
+            cartItems,
+            productUid,
+          });
+
+          if (isMaxQtyReached) {
+            showSnackbar(
+              getMaxQtyMessage(t),
+              "error"
+            );
+            return;
+          }
+        }
+
+        if (productData?.productPrice !== null) {
         let finalQuantity;
 
         // If quantity is not provided (null/undefined), calculate based on MOQ (backward compatibility)
@@ -416,7 +425,7 @@ const useAddToCartModal = ({ fpi, pageConfig }) => {
           },
         };
 
-        return fpi.executeGQL(ADD_TO_CART, payload).then(async (outRes) => {
+          const outRes = await fpi.executeGQL(ADD_TO_CART, payload);
           if (outRes?.data?.addItemsToCart?.success) {
             if (!buyNow) await fetchCartDetails(fpi);
             showSnackbar(
@@ -437,7 +446,11 @@ const useAddToCartModal = ({ fpi, pageConfig }) => {
             );
           }
           return outRes;
-        });
+        }
+      } catch (error) {
+        console.error("Error in addProductForCheckout:", error);
+      } finally {
+        setIsAddingToCart(false);
       }
     },
     [
@@ -454,6 +467,7 @@ const useAddToCartModal = ({ fpi, pageConfig }) => {
       cartItems,
       t,
       handleClose,
+      isAddingToCart,
     ]
   );
 
@@ -672,6 +686,7 @@ const useAddToCartModal = ({ fpi, pageConfig }) => {
     setCurrentFO,
     availableFOCount: fulfillment_option?.count || 1,
     getDeliveryPromise: getFormattedPromise,
+    isAddingToCart,
   };
 };
 
