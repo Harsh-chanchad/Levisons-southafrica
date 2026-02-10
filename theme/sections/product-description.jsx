@@ -334,6 +334,17 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
   }
 
   const getProductPrice = (key) => {
+    // Prefer first API (priceDataDefault from product details) when available for immediate display
+    if (selectedSize && priceDataDefault?.[key]) {
+      return (
+        currencyFormat(
+          priceDataDefault?.[key]?.min,
+          priceDataDefault?.[key]?.currency_symbol,
+          formatLocale(locale, countryCode, true)
+        ) || ""
+      );
+    }
+    // Fallback to second API (productPriceBySlug) for set products or when first API has no price
     if (selectedSize && !isEmptyOrNull(productPriceBySlug.price)) {
       if (productPriceBySlug?.set) {
         return (
@@ -349,15 +360,6 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
         currencyFormat(
           price?.[key],
           price?.currency_symbol,
-          formatLocale(locale, countryCode, true)
-        ) || ""
-      );
-    }
-    if (selectedSize && priceDataDefault) {
-      return (
-        currencyFormat(
-          priceDataDefault?.[key]?.min,
-          priceDataDefault?.[key]?.currency_symbol,
           formatLocale(locale, countryCode, true)
         ) || ""
       );
@@ -381,8 +383,11 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
   const currentPriceData = useMemo(() => {
     if (!productMeta?.sellable) return null;
 
-    // Helper to get currency symbol for current effective price
+    // Helper to get currency symbol – prefer first API (priceDataDefault)
     const getCurrentCurrency = () => {
+      if (selectedSize && priceDataDefault?.effective?.currency_symbol) {
+        return priceDataDefault.effective.currency_symbol;
+      }
       if (selectedSize && !isEmptyOrNull(productPriceBySlug.price)) {
         if (productPriceBySlug?.set) {
           const price = productPriceBySlug?.price || {};
@@ -391,36 +396,31 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
         const price = productPriceBySlug?.price || {};
         return price?.currency_symbol || "";
       }
-      if (selectedSize && priceDataDefault) {
-        return priceDataDefault?.effective?.currency_symbol || "";
-      }
-      if (priceDataDefault) {
-        return priceDataDefault?.effective?.currency_symbol || "";
+      if (priceDataDefault?.effective?.currency_symbol) {
+        return priceDataDefault.effective.currency_symbol;
       }
       return "";
     };
 
-    // Remove currency symbol from currentPrice
+    // Get raw effective price – prefer first API (priceDataDefault) when available
     const getRawPrice = () => {
+      if (selectedSize && priceDataDefault?.effective != null) {
+        return priceDataDefault.effective.min ?? priceDataDefault.effective.max ?? "";
+      }
       if (selectedSize && !isEmptyOrNull(productPriceBySlug.price)) {
         if (productPriceBySlug?.set) {
-          // Use raw number for set products
           return productPriceBySlug?.price_per_piece?.effective ?? "";
         }
         const price = productPriceBySlug?.price || {};
         return price?.effective ?? "";
       }
-      if (selectedSize && priceDataDefault) {
-        return priceDataDefault?.effective?.min ?? "";
-      }
-      if (priceDataDefault) {
-        // If min and max are different, return the range as "min - max" (without currency)
+      if (priceDataDefault?.effective) {
         if (
-          priceDataDefault?.effective?.min !== priceDataDefault?.effective?.max
+          priceDataDefault.effective.min !== priceDataDefault.effective.max
         ) {
-          return `${priceDataDefault?.effective?.min ?? ""} - ${priceDataDefault?.effective?.max ?? ""}`;
+          return `${priceDataDefault.effective.min ?? ""} - ${priceDataDefault.effective.max ?? ""}`;
         }
-        return priceDataDefault?.effective?.max ?? "";
+        return priceDataDefault.effective.max ?? "";
       }
       return "";
     };
@@ -466,10 +466,11 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
   // }
 
   const discountLabel = useMemo(() => {
-    const productDiscount = productPriceBySlug?.discount;
-    const sizeDiscount = sizes?.discount;
+    const sizeDiscount = sizes?.discount; // First API (product details)
+    const productDiscount = productPriceBySlug?.discount; // Second API
 
-    return selectedSize ? productDiscount : productDiscount || sizeDiscount;
+    // Prefer first API (sizes.discount) when available for immediate display
+    return selectedSize ? (sizeDiscount ?? productDiscount) : (productDiscount || sizeDiscount);
   }, [productPriceBySlug, sizes]);
 
   const isSizeGuideAvailable = useMemo(() => {
@@ -744,33 +745,31 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
   const getCalculationOfQuantityWithPrice = () => {
     let effectivePrice = 0;
 
-    // Get raw numeric price value
-    if (selectedSize && !isEmptyOrNull(productPriceBySlug.price)) {
+    // Prefer first API (priceDataDefault) when available for immediate display
+    if (selectedSize && priceDataDefault?.effective != null) {
+      effectivePrice = priceDataDefault.effective.min ?? priceDataDefault.effective.max ?? 0;
+    } else if (selectedSize && !isEmptyOrNull(productPriceBySlug.price)) {
       if (productPriceBySlug?.set) {
         effectivePrice = productPriceBySlug?.price_per_piece?.effective ?? 0;
       } else {
         const price = productPriceBySlug?.price || {};
         effectivePrice = price?.effective ?? 0;
       }
-    } else if (selectedSize && priceDataDefault) {
-      effectivePrice = priceDataDefault?.effective?.min ?? 0;
-    } else if (priceDataDefault) {
-      effectivePrice = priceDataDefault?.effective?.max ?? 0;
+    } else if (priceDataDefault?.effective != null) {
+      effectivePrice = priceDataDefault.effective.max ?? 0;
     }
 
-    // Ensure effectivePrice and selectedQuantity are numbers
     const numericPrice = Number(effectivePrice) || 0;
-
     const numericQuantity = Number(selectedQuantity) || 1;
-
     const totalPrice = numericPrice * numericQuantity;
+    const currencySymbol = priceDataDefault?.effective?.currency_symbol;
 
-    return currencyFormat(totalPrice, priceDataDefault?.effective?.currency_symbol, formatLocale(locale, countryCode, true));
+    return currencyFormat(totalPrice, currencySymbol, formatLocale(locale, countryCode, true));
   }
 
-  // const getMaxQuantity = (itemDetails) => {
-  //   return itemDetails?.article?.quantity ?? maxCartQuantity;
-  // }
+  const getMaxQuantity = (itemDetails) => {
+    return itemDetails?.article?.quantity ?? maxCartQuantity;
+  }
 
   if (isProductNotFound) {
     return <EmptyState title={t("resource.common.no_product_found")} />;
@@ -1011,13 +1010,13 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
                                   >
                                     <div className="flex items-center justify-between w-full">
                                       <div className="flex items-center">
-                                        <p className="text-[12px] leading-[18px] tracking-[1.08px] font-medium font-poppins uppercase text-[#424242] md:text-[13px] md:leading-[19.5px] md:tracking-[1.17px]">SIZE</p>
-                                        <div className={`text-[12px] leading-[18px] tracking-[1.08px] font-medium 
-                                      font-poppins uppercase text-[#424242] md:text-[13px] md:leading-[19.5px]
-                                       md:tracking-[1.17px] ml-[6px] pl-[5px] ${styles.selectedSize}`}>{selectedSize}</div>
+                                        <p className={`text-[12px] leading-[18px] tracking-[1.08px] font-poppins uppercase md:text-[13px] md:leading-[19.5px] md:tracking-[1.17px] ${styles.sizeHeadingContent}`}>SIZE</p>
+                                        <div className={`text-[12px] leading-[18px] tracking-[1.08px] 
+                                      font-poppins uppercase md:text-[13px] md:leading-[19.5px]
+                                       md:tracking-[1.17px] ml-[6px] pl-[5px] ${styles.selectedSize} ${styles.sizeHeadingContent}`}>{selectedSize}</div>
                                       </div>
                                       {isSizeGuideAvailable && (
-                                        <span className={`text-[13px] leading-[13px] tracking-[1.17px] text-[#424242] font-normal font-poppins cursor-pointer border border-[#424242]  ${styles.sizeguide}`}
+                                        <span className={`text-[13px] leading-[13px] tracking-[1.17px] font-normal font-poppins cursor-pointer border ${styles.sizeguide}`}
                                           onClick={() => setShowSizeGuide(true)}
                                         > {t("resource.common.size_guide")}</span>
                                       )}
@@ -1244,18 +1243,15 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
                                       </div>
                                     )}
 
-                                    {/* {
-
-                                      singleItemDetails?.article?.quantity < 5 && (
+                                    <div className={styles.cartWrapperAtcGroup}>
+                                      {singleItemDetails?.article?.quantity < 5000 && (
                                         <div className={styles.limitedQtyBox}>
                                           {t("resource.common.hurry_only_left", {
                                             quantity: getMaxQuantity(singleItemDetails),
                                           })}
                                         </div>
-
-                                      )} */}
-                                    
-                                    <button
+                                      )}
+                                      <button
                                       type="button"
                                       ref={addToCartBtnRef}
                                       className={`${styles.button} ${styles.addToCart}`}
@@ -1275,6 +1271,7 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
                                         </span>
                                       </span>
                                     </button>
+                                    </div>
                                   </>
                                 )
                               }

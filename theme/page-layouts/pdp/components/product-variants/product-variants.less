@@ -4,9 +4,8 @@
   margin-top: 10px;
 }
 .variantTitle {
-  color: @FontColor;
+  color: @effectivePriceColor;
   font-family: @FontFamily;
-  font-weight: 500;
   font-style: normal;
   font-size: 12px;
   line-height: 18px;
@@ -93,9 +92,9 @@
     }
 
     .moreColors {
-      color: @TextBody;
+      color: @effectivePriceColor;
       font-size: 12px;
-      font-weight: 400;
+      // font-weight: 400;
       line-height: 14px;
       letter-spacing: -0.24px;
       white-space: nowrap;
@@ -186,7 +185,7 @@
     border-radius: 4px;
     border: 1px solid @DividerStokes;
     padding: 4px 12px;
-    color: @FontColor;
+    color: @effectivePriceColor;
     cursor: pointer;
     position: relative;
     &:not(.unavailable):hover {

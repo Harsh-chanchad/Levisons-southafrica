@@ -494,14 +494,13 @@
     .sizeLabel {
       font-family: @FontFamily;
       font-style: normal;
-      font-weight: 500;
       font-size: 12px;
       line-height: 18px;
       display: flex;
       align-items: center;
       letter-spacing: 1.08px;
       text-transform: uppercase;
-      color: @fontColor;
+      color: @effectivePriceColor;
       @media (min-width: 769px) {
         font-size: 13px;
         line-height: 19.5px;
@@ -535,7 +534,7 @@
         letter-spacing: 0%;
         display: flex;
         align-items: center;
-        color: @color-text-dark-brown;
+        color: @effectivePriceColor;
         padding: 14px 16px 14px 21px;
         @media (min-width: 769px) {
           font-size: 14.5px;
@@ -658,6 +657,13 @@
     }
     width: 100%;
 
+    .cartWrapperAtcGroup {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      width: 100%;
+    }
+
     &--half-width {
       flex: 1 !important;
     }
@@ -686,6 +692,7 @@
 
       @media @desktop {
         &:hover {
+          background-color: rgba(176, 151, 74, 0.1);
           .cartIcon {
             fill: @ButtonSecondary;
           }
@@ -1091,13 +1098,15 @@
   &__label {
     margin: 12px 0;
     margin-top: 24px;
-
-    span {
-      font-weight: bold;
-    }
   }
   .sizeguide {
-    border-bottom: 1px solid @levisonsLightBlack;
+    color: @effectivePriceColor;
+    border-color: @effectivePriceColor;
+    border-bottom: 1px solid @effectivePriceColor;
+  }
+
+  .sizeHeadingContent {
+    color: @effectivePriceColor;
   }
 
   .selectedSize {
@@ -1127,12 +1136,11 @@
     align-items: center;
     justify-content: center;
     font-size: 14.5px;
-    font-weight: 500;
     line-height: 20px;
     letter-spacing: -0.24px;
     font-family: @FontFamily;
     text-transform: uppercase;
-    color: @SizeColor;
+    color: @effectivePriceColor;
     @media (min-width: 769px) and (max-width: 1200px) {
       font-size: 12px;
       line-height: 18px;
@@ -1368,6 +1376,16 @@
   line-height: 20px;
   color: #d02e2e;
   font-weight: 400;
+}
+
+.limitedQtyBox {
+  font-weight: 500;
+  font-size: 11.5px;
+  line-height: 11.5px;
+  letter-spacing: 1.03px;
+  text-transform: uppercase;
+  color: @color-header-announcement-text;
+  margin-bottom: 8px;
 }
 
 @keyframes fadeInSlideDown {

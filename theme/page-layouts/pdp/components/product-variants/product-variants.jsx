@@ -80,12 +80,12 @@ function ProductVariants({
                   return variantLabel?.value && (
                     <div className={`${styles.variantTitle} flex items-center`}>
                       {variantLabel?.header && (
-                        <span className="text-[12px] leading-[18px] tracking-[1.08px] font-medium font-poppins uppercase text-[#424242] md:text-[13px] md:leading-[19.5px] md:tracking-[1.17px]">
+                        <span className="text-[12px] leading-[18px] tracking-[1.08px] font-normal font-poppins uppercase text-[#424242] md:text-[13px] md:leading-[19.5px] md:tracking-[1.17px]">
                           {variantLabel.header}
                         </span>
                       )}
                       {variantLabel?.value && (
-                        <span className={`text-[12px] leading-[18px] tracking-[1.08px] font-medium font-poppins uppercase text-[#424242] md:text-[13px] md:leading-[19.5px] md:tracking-[1.17px] ml-[6px] ${styles.selectedVariant}`}>
+                        <span className={`text-[12px] leading-[18px] tracking-[1.08px] font-normal font-poppins capitalize text-[#424242] md:text-[13px] md:leading-[19.5px] md:tracking-[1.17px] ml-[6px] ${styles.selectedVariant}`}>
                           {variantLabel.value}
                         </span>
                       )}

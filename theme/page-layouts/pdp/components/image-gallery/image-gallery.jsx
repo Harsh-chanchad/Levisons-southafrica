@@ -446,37 +446,39 @@ function PdpImageGallery({
                       } ${currentImageIndex === index ? styles.active : ""}`}
                     style={{ "--icon-color": iconColor }}
                   >
-                    {item.type === "image" && (
-                      <FyImage
-                        customClass={`${styles["thumbnailList--item"]}`}
-                        src={item?.url}
-                        alt={item?.alt}
-                        aspectRatio={getProductImgAspectRatio(globalConfig)}
-                        sources={[{ width: 100 }]}
-                        globalConfig={globalConfig}
-                        isImageFill={globalConfig?.img_fill}
-                      />
-                    )}
-                    {item.type === "video" && (
-                      <>
-                        {item.url.includes("youtube") ? (
-                          <img
-                            className={`${styles["thumbnailList--item"]} ${styles.videoThumbnail}`}
-                            src={getImageURL(item.url)}
-                            alt={item.alt}
-                          />
-                        ) : (
-                          <video
-                            className={`${styles["thumbnailList--item"]} ${styles.videoThumbnail}`}
-                            src={item?.url}
-                          />
-                        )}
-                        <VideoPlayIcon className={styles.videoPlayIcon} />
-                      </>
-                    )}
-                    {item.type === "3d_model" && (
-                      <ThreeDIcon className={styles.modelIcon} />
-                    )}
+                    <div className={styles.thumbnailMedia}>
+                      {item.type === "image" && (
+                        <FyImage
+                          customClass={`${styles["thumbnailList--item"]}`}
+                          src={item?.url}
+                          alt={item?.alt}
+                          aspectRatio={getProductImgAspectRatio(globalConfig)}
+                          sources={[{ width: 100 }]}
+                          globalConfig={globalConfig}
+                          isImageFill={globalConfig?.img_fill}
+                        />
+                      )}
+                      {item.type === "video" && (
+                        <>
+                          {item.url.includes("youtube") ? (
+                            <img
+                              className={`${styles["thumbnailList--item"]} ${styles.videoThumbnail}`}
+                              src={getImageURL(item.url)}
+                              alt={item.alt}
+                            />
+                          ) : (
+                            <video
+                              className={`${styles["thumbnailList--item"]} ${styles.videoThumbnail}`}
+                              src={item?.url}
+                            />
+                          )}
+                          <VideoPlayIcon className={styles.videoPlayIcon} />
+                        </>
+                      )}
+                      {item.type === "3d_model" && (
+                        <ThreeDIcon className={styles.modelIcon} />
+                      )}
+                    </div>
                   </li>
                 )
               )}

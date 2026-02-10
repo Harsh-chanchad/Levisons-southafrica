@@ -120,7 +120,8 @@ function HeaderDesktop({
               alt={t("resource.header.shop_logo_alt_text")}
             />
           </FDKLink>
-          {!hideNavList && (
+          {/* Stores locator is hidden on desktop for now */}
+          {/* {!hideNavList && (
             <FDKLink
               to={globalConfig?.store_locator_path ?? "/locate-us"}
               className={styles.storesNavLink}
@@ -130,7 +131,7 @@ function HeaderDesktop({
                 {globalConfig?.store_locator_label ?? "Stores"}
               </span>
             </FDKLink>
-          )}
+          )} */}
           {isServiceability &&
             globalConfig?.always_on_search &&
             ["layout_1", "layout_2", "layout_3"].includes(
