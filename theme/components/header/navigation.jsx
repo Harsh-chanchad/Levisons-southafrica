@@ -48,6 +48,7 @@ function Navigation({
   const [hoveredL2Index, setHoveredL2Index] = useState(null);
   const [isClient, setIsClient] = useState(false);
   const [showSearchModal, setShowSearchModal] = useState(false);
+  const [lastSearchQuery, setLastSearchQuery] = useState("");
   const [isMobileViewport, setIsMobileViewport] = useState(false);
   const [selectedL1Nav, setSelectedL1Nav] = useState(null);
 
@@ -442,6 +443,7 @@ function Navigation({
                 placeholder="Search"
                 className={styles.searchInput}
                 readOnly
+                value={lastSearchQuery}
               />
               <button
                 type="button"
@@ -774,6 +776,8 @@ function Navigation({
               setShowSearchModal(false);
               setShowSidebar(true);
             }}
+            lastSearchQuery={lastSearchQuery}
+            onSearchNavigate={(query) => setLastSearchQuery(query || "")}
             fpi={fpi}
             globalConfig={globalConfig}
             screen="mobile"

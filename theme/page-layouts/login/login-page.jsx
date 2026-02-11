@@ -60,10 +60,6 @@ function Login({
   const emailId = useId();
   const [showInitialForm, setShowInitialForm] = useState(true);
   const [email, setEmail] = useState("");
-
-  // const [email, setEmail] = useState("");
-
-  const [isEmailFocused, setIsEmailFocused] = useState(false);
   const [emailError, setEmailError] = useState(null);
   const [passwordFormErrors, setPasswordFormErrors] = useState({});
   const [showEmailCodeForm, setShowEmailCodeForm] = useState(false);
@@ -408,14 +404,15 @@ function Login({
             </h1>
             <div className={`${sharedStyles.inputWrapper} ${emailError ? sharedStyles.error : ""}`}>
               <div className={sharedStyles.inputContainer}>
-                {email && email.trim() !== "" && (
-                  <label
-                    htmlFor={emailId}
-                    className={`${sharedStyles.floatingLabel} ${sharedStyles.floatingLabelActive}`}
-                  >
-                    {t("resource.common.email_address") || "Email Address"}
-                  </label>
-                )}
+                <label
+                  htmlFor={emailId}
+                  className={`${sharedStyles.floatingLabel} ${email && email.trim() !== "" ? sharedStyles.floatingLabelActive : ""} ${styles.loginFloatingLabel} ${email && email.trim() !== "" ? styles.active : ""}`}
+                  style={{
+                    opacity: email && email.trim() !== "" ? 1 : 0
+                  }}
+                >
+                  {t("resource.common.email_address") || "Email Address"}
+                </label>
                 <input
                   id={emailId}
                   type="email"
@@ -423,8 +420,6 @@ function Login({
                   placeholder={!(email && email.trim() !== "") ? (t("resource.common.email_address") || "Email Address") : ""}
                   value={email}
                   onChange={handleEmailChange}
-                  onFocus={() => setIsEmailFocused(true)}
-                  onBlur={() => setIsEmailFocused(false)}
                 />
               </div>
               {emailError && (

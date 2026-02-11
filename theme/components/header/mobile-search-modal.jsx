@@ -18,7 +18,9 @@ const MobileSearchModal = ({
   fpi,
   globalConfig,
   screen = "mobile",
-  onBackToSidebar
+  onBackToSidebar,
+  lastSearchQuery = "",
+  onSearchNavigate
 }) => {
   const { t } = useGlobalTranslation("translation");
   const navigate = useNavigate();
@@ -39,6 +41,12 @@ const MobileSearchModal = ({
   useEffect(() => {
     if (isOpen) {
       document.body.classList.add("noscroll");
+      // Restore last search in input when modal opens (survives unmount)
+      if (lastSearchQuery) {
+        setInputValue(lastSearchQuery);
+        setSearchText(lastSearchQuery);
+        if (inputRef?.current) inputRef.current.value = lastSearchQuery;
+      }
       // Focus input when modal opens
       setTimeout(() => {
         if (isRunningOnClient() && inputRef.current) {
@@ -51,7 +59,7 @@ const MobileSearchModal = ({
     return () => {
       document.body.classList.remove("noscroll");
     };
-  }, [isOpen]);
+  }, [isOpen, lastSearchQuery]);
 
   // Load recent searches from localStorage
   useEffect(() => {
@@ -153,6 +161,13 @@ const MobileSearchModal = ({
       .finally(() => { });
   }, [fpi, isAlgoliaEnabled]);
 
+  // When modal opens with lastSearchQuery, fetch and show results (not just loading)
+  useEffect(() => {
+    if (isOpen && lastSearchQuery?.trim()) {
+      getEnterSearchData(lastSearchQuery);
+    }
+  }, [isOpen, lastSearchQuery, getEnterSearchData]);
+
   console.log("collectionsData", collectionsData);
   useEffect(() => {
     console.log("seach data", searchData);
@@ -204,13 +219,15 @@ const MobileSearchModal = ({
       saveRecentSearch(searchText);
       navigate(link);
     }
+    // Persist last search in parent so sidebar + modal show it when reopened
+    if (onSearchNavigate) {
+      onSearchNavigate(searchText || inputValue);
+    }
     // Close the modal without going back to sidebar when navigating
     if (onClose) {
       onClose();
     }
-    // Reset search state
-    setSearchText("");
-    setInputValue("");
+    // Reset results only
     setSearchData([]);
     setCollectionsData([]);
     setTotalCount(0);

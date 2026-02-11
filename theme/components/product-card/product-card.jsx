@@ -119,6 +119,15 @@ const ProductCard = ({
   const pincodeDetails = useGlobalStore(fpi?.getters?.PINCODE_DETAILS);
   const pincode = pincodeDetails?.localityValue ?? locationDetails?.pincode ?? locationDetails?.sector ?? "";
   const defaultSize = product?.sizes?.sizes?.[0]?.value ?? product?.sizes?.[0] ?? "";
+  
+  // Function to check if product has exactly one size
+  const checkHasSingleSize = (productData) => {
+    const sizes = productData?.sizes?.sizes || productData?.sizes || [];
+    return sizes.length === 1;
+  };
+  
+  const hasSingleSize = checkHasSingleSize(product);
+  
   const [isImageHover, setIsImageHover] = useState(false);
   const [isHoverOnProductCard, setIsHoverOnProductCard] = useState(false);
   const mediaSliderRef = useRef(null);
@@ -137,8 +146,14 @@ const ProductCard = ({
   };
 
   const addToCartModalProps = useAddToCartModal({ fpi, pageConfig: addToCartConfigs });
-  const { handleAddToCart: handleAddToCartModal, isOpen: isAddToCartOpen, showSizeGuide, handleCloseSizeGuide, ...restAddToModalProps } = addToCartModalProps;
-
+  const { 
+    handleAddToCart: handleAddToCartModal, 
+    isOpen: isAddToCartOpen, 
+    showSizeGuide, 
+    handleCloseSizeGuide, 
+    addSingleSizeProductToCart,
+    ...restAddToModalProps 
+  } = addToCartModalProps;
   const handleMouseEnterInProductCard = () => {
     setIsHoverOnProductCard(true);
   };
@@ -419,7 +434,7 @@ const ProductCard = ({
     [columnCount?.desktop, columnCount?.tablet, columnCount?.mobile]
   );
 
-  const handleAddToCartClick = (event) => {
+  const handleAddToCartClick = async (event) => {
     event?.preventDefault();
     event?.stopPropagation();
 
@@ -432,8 +447,14 @@ const ProductCard = ({
       return;
     }
 
-    // Use handleAddToCartModal to open the modal (which uses ADD_TO_CART with full product details)
-    // OR use handleAddToCart prop if it's provided (which uses PLP_ADD_TO_CART)
+    // For single size products, use the dedicated function
+    if (hasSingleSize && defaultSize && addSingleSizeProductToCart) {
+      const productSlug = displayedProduct?.slug || product?.slug;
+      await addSingleSizeProductToCart(productSlug, defaultSize);
+      return;
+    }
+
+    // For multiple size products, open modal normally
     if (handleAddToCartModal) {
       handleAddToCartModal(displayedProduct?.slug || product?.slug);
     } else if (handleAddToCart) {
@@ -484,9 +505,6 @@ const ProductCard = ({
     },
     [currentShade?.uid, fetchProductVariantMedias, fetchVariantPrice]
   );
-
-
-
 
 
   return (
@@ -618,7 +636,7 @@ const ProductCard = ({
                       onClick={handleAddToCartClick}
                     >
                       <WhiteCartIcon width={20} height={20} fill="#ffffff" />
-                      <span className="text-[14.5px] leading-[20.71px] tracking-normal font-normal">Select options</span>
+                      <span className="text-[14.5px] leading-[20.71px] tracking-normal font-normal">{hasSingleSize ? "Add to Cart" : "Select options"}</span>
                       <div>
 
                       </div>

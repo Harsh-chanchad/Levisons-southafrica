@@ -318,3 +318,23 @@
   // This happens automatically because default state has right: 0
   // So when hover ends, it transitions back to right: 0, width: 0
 }
+
+// Enhanced label transition for smooth pop-up effect
+.registerFloatingLabel {
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  
+  &.active {
+    animation: labelPopIn 0.4s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  }
+}
+
+@keyframes labelPopIn {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}

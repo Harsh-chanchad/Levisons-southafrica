@@ -22,8 +22,6 @@ function loginPassword({
   const passwordInputId = useId();
   const [isPasswordShow, setIsPasswordShow] = useState(false);
   const [showInputNumber, setShowInputNumber] = useState(false);
-  const [isEmailFocused, setIsEmailFocused] = useState(false);
-  const [isPasswordFocused, setIsPasswordFocused] = useState(false);
 
   const togglePasswordDisplay = (e) => {
     e.stopPropagation();
@@ -70,7 +68,6 @@ function loginPassword({
   useEffect(() => {
     if (initialEmail) {
       setValue("username", initialEmail);
-      setIsEmailFocused(true);
     }
   }, [initialEmail, setValue]);
 
@@ -119,18 +116,10 @@ function loginPassword({
     onLoginFormSubmit(data);
   };
   const handlePasswordChange = () => {
-    // when password is changed, set the password focused state to true, and when password have length == 0, set the password focused state to false
-    if (watch("password").length > 0) {
-      setIsPasswordFocused(true);
-    }
-    return setIsPasswordFocused(false);
+    // No need for focus state - label visibility is based on value only
   };
   const handleEmailChange = () => {
-    // when email is changed, set the email focused state to true, and when email have length == 0, set the email focused state to false
-    if (watch("username").length > 0) {
-      setIsEmailFocused(true);
-    }
-    return setIsEmailFocused(false);
+    // No need for focus state - label visibility is based on value only
   };
 
 
@@ -152,18 +141,19 @@ function loginPassword({
           <div className={`mb-5 ${sharedStyles.inputWrapper} ${errors?.username || errors?.phone || errors?.root ? sharedStyles.error : ""}`}>
             {!showInputNumber ? (
               <div className={sharedStyles.inputContainer}>
-                {(isEmailFocused || (watch("username") && watch("username") !== "")) && (
-                  <label
-                    htmlFor={usernameInputId}
-                    className={`${sharedStyles.floatingLabel} ${sharedStyles.floatingLabelActive}`}
-                  >
-                    Email
-                  </label>
-                )}
+                <label
+                  htmlFor={usernameInputId}
+                  className={`${sharedStyles.floatingLabel} ${watch("username") && watch("username") !== "" ? sharedStyles.floatingLabelActive : ""} ${styles.loginPasswordFloatingLabel} ${watch("username") && watch("username") !== "" ? styles.active : ""}`}
+                  style={{
+                    opacity: watch("username") && watch("username") !== "" ? 1 : 0
+                  }}
+                >
+                  Email
+                </label>
                 <input
                   id={usernameInputId}
                   type="text"
-                  placeholder={!(isEmailFocused || (watch("username") && watch("username") !== "")) ? "Email" : ""}
+                  placeholder={!(watch("username") && watch("username") !== "") ? "Email" : ""}
                   className={`${sharedStyles.inputField} ${errors?.username || errors?.phone || errors?.root ? sharedStyles.inputError : ""}`}
                   onChange={() => handleEmailChange()}
                   {...register("username", {
@@ -210,18 +200,19 @@ function loginPassword({
         {/* Password Input */}
         <div className={`mb-5 ${sharedStyles.inputWrapper} ${errors?.password || errors?.root ? sharedStyles.error : ""}`}>
           <div className={sharedStyles.inputContainer}>
-            {(isPasswordFocused || (watch("password") && watch("password") !== "")) && (
-              <label
-                htmlFor={passwordInputId}
-                className={`${sharedStyles.floatingLabel} ${sharedStyles.floatingLabelActive}`}
-              >
-                {t("resource.auth.login.password")}
-              </label>
-            )}
+            <label
+              htmlFor={passwordInputId}
+              className={`${sharedStyles.floatingLabel} ${watch("password") && watch("password") !== "" ? sharedStyles.floatingLabelActive : ""} ${styles.loginPasswordFloatingLabel} ${watch("password") && watch("password") !== "" ? styles.active : ""}`}
+              style={{
+                opacity: watch("password") && watch("password") !== "" ? 1 : 0
+              }}
+            >
+              {t("resource.auth.login.password")}
+            </label>
             <input
               id={passwordInputId}
               type={isPasswordShow ? "text" : "password"}
-              placeholder={!(isPasswordFocused || (watch("password") && watch("password") !== "")) ? t("resource.auth.login.password") : ""}
+              placeholder={!(watch("password") && watch("password") !== "") ? t("resource.auth.login.password") : ""}
               className={`${sharedStyles.inputField} ${errors?.password || errors?.root ? sharedStyles.inputError : ""}`}
               onChange={() => handlePasswordChange()}
               {...register("password", {

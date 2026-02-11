@@ -1,4 +1,4 @@
-import React, { useId, useEffect, useState } from "react";
+import React, { useId, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { validateEmailField, translateDynamicLabel } from "../../../helper/utils";
 import styles from "./forgot-password-container.less";
@@ -14,7 +14,6 @@ function ForgetPassword({
 }) {
     const { t } = useGlobalTranslation("translation");
     const emailInputId = useId();
-    const [isEmailFocused, setIsEmailFocused] = useState(false);
 
     const {
         register,
@@ -38,18 +37,9 @@ function ForgetPassword({
         }
     }, [error]);
 
-    const handleEmailChange = () => {
-        if (watch("email") && watch("email").length > 0) {
-            setIsEmailFocused(true);
-        } else {
-            setIsEmailFocused(false);
-        }
-    };
-
     const handleFormSubmit = (data) => {
         onForgotPasswordSubmit(data);
         reset();
-        setIsEmailFocused(false);
     };
 
     return (
@@ -96,20 +86,20 @@ function ForgetPassword({
                     <div className="mt-[20px] mb-[20px]">
                         <div className={`${sharedStyles.inputWrapper} ${errors.email ? sharedStyles.error : ""}`}>
                             <div className={sharedStyles.inputContainer}>
-                                {(isEmailFocused || (watch("email") && watch("email") !== "")) && (
-                                    <label
-                                        htmlFor={emailInputId}
-                                        className={`${sharedStyles.floatingLabel} ${sharedStyles.floatingLabelActive}`}
-                                    >
-                                        Email
-                                    </label>
-                                )}
+                                <label
+                                    htmlFor={emailInputId}
+                                    className={`${sharedStyles.floatingLabel} ${watch("email") && watch("email").trim() !== "" ? sharedStyles.floatingLabelActive : ""} ${styles.forgotPasswordFloatingLabel} ${watch("email") && watch("email").trim() !== "" ? styles.active : ""}`}
+                                    style={{
+                                        opacity: watch("email") && watch("email").trim() !== "" ? 1 : 0
+                                    }}
+                                >
+                                    Email
+                                </label>
                                 <input
                                     id={emailInputId}
                                     type="text"
-                                    placeholder={!(isEmailFocused || (watch("email") && watch("email") !== "")) ? "Email" : ""}
+                                    placeholder={!(watch("email") && watch("email").trim() !== "") ? "Email" : ""}
                                     className={`${sharedStyles.inputField} ${errors.email ? sharedStyles.inputError : ""}`}
-                                    onChange={() => handleEmailChange()}
                                     {...register("email", {
                                         validate: (value) =>
                                             validateEmailField(value) ||

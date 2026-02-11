@@ -26,17 +26,15 @@ const Pagination = ({
 
   return (
     <div className={styles.pagination}>
-      <FDKLink
-        className={`${!hasPrevious ? styles.disable : ""}`}
-        to={prevPageLink}
-        onClick={scrollToTop}
-        aria-label={t("resource.facets.prev")}
-      >
-        <SvgWrapper
-          className={`${styles.arrowIcon} ${styles.leftArrow}`}
-          svgSrc="arrow-down"
-        />
-      </FDKLink>
+      {hasPrevious && (
+        <FDKLink
+          to={prevPageLink}
+          onClick={scrollToTop}
+          aria-label={t("resource.facets.prev")}
+        >
+          <SvgWrapper className={`${styles.arrowIcon} ${styles.leftArrow}`} svgSrc="arrow-down" />
+        </FDKLink>
+      )}
       <div className={styles.pageContainer}>
         {pages.map((page) => (
           <FDKLink
@@ -50,17 +48,15 @@ const Pagination = ({
           </FDKLink>
         ))}
       </div>
-      <FDKLink
-        className={`${!hasNext ? styles.disable : ""}`}
-        to={nextPageLink}
-        aria-label={t("resource.facets.next")}
-        onClick={scrollToTop}
-      >
-        <SvgWrapper
-          className={`${styles.arrowIcon} ${styles.rightArrow}`}
-          svgSrc="arrow-down"
-        />
-      </FDKLink>
+      {hasNext && (
+        <FDKLink
+          to={nextPageLink}
+          onClick={scrollToTop}
+          aria-label={t("resource.facets.next")}
+        >
+          <SvgWrapper className={`${styles.arrowIcon} ${styles.rightArrow}`} svgSrc="arrow-down" />
+        </FDKLink>
+      )}
     </div>
   );
 };
