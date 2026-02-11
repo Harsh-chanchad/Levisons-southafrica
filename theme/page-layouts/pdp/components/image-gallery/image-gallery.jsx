@@ -55,6 +55,8 @@ function PdpImageGallery({
   const thumbnailSidebarRef = useRef(null);
   const mainImagesRefs = useRef([]);
   const verticalContainerRef = useRef(null);
+  const onLightboxStateChangeRef = useRef(onLightboxStateChange);
+  onLightboxStateChangeRef.current = onLightboxStateChange;
   const fpi = useFPI();
   const product = useGlobalStore(fpi.getters.PRODUCT);
   const productDetails = product.product_details;
@@ -99,13 +101,21 @@ function PdpImageGallery({
       } else {
         classList.remove("remove-scroll");
       }
+
+      // Hide copilot widget when lightbox is open (widget may use inline styles or live in a different context)
+      const copilotEl = document.getElementById("widget-copilot");
+      if (copilotEl) {
+        if (enableLightBox) {
+          copilotEl.style.setProperty("display", "none", "important");
+        } else {
+          copilotEl.style.removeProperty("display");
+        }
+      }
     }
 
-    // Notify parent component about lightbox state change
-    if (onLightboxStateChange) {
-      onLightboxStateChange(enableLightBox);
-    }
-  }, [enableLightBox, onLightboxStateChange]);
+    // Notify parent component about lightbox state change (use ref to avoid re-running when callback identity changes)
+    onLightboxStateChangeRef.current?.(enableLightBox);
+  }, [enableLightBox]);
 
   useEffect(() => {
     setCurrentImageIndex(0);

@@ -20,7 +20,6 @@ function ProductVariants({
   const getProductLink = (item) => {
     return `/product/${item.slug}`;
   };
-  console.log("variants", variants);
   const getImageURL = (item) => {
     if (Array.isArray(item.medias) && item.medias.length > 0) {
       return item.medias[0].url;

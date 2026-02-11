@@ -403,7 +403,7 @@ function LightboxImage({
               </div> */}
             </div>
 
-            <div className={`flex items-center justify-between w-full py-5 px-20 md:px-24`}>
+            <div className={`flex items-center justify-between w-full py-5 px-16 md:px-20`}>
 
               {images.length > 1 && (
                 <button
