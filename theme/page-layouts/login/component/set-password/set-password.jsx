@@ -28,8 +28,6 @@ function SetPassword({ error = null, onSetPasswordSubmit = () => {} }) {
 
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [isNewPasswordFocused, setIsNewPasswordFocused] = useState(false);
-  const [isConfirmPasswordFocused, setIsConfirmPasswordFocused] = useState(false);
 
   const newPasswordValue = watch("newPassword");
   const confirmPasswordValue = watch("confirmNewPassword");
@@ -102,25 +100,20 @@ function SetPassword({ error = null, onSetPasswordSubmit = () => {} }) {
           {/* New Password Input */}
           <div className={`mb-5 ${sharedStyles.inputWrapper} ${errors?.newPassword || errors?.root ? sharedStyles.error : ""}`}>
             <div className={sharedStyles.inputContainer}>
-              {(isNewPasswordFocused || (newPasswordValue && newPasswordValue !== "")) && (
-                <label
-                  htmlFor={newPasswordId}
-                  className={`${sharedStyles.floatingLabel} ${sharedStyles.floatingLabelActive}`}
-                >
-                  {t("resource.auth.new_password")}
-                </label>
-              )}
+              <label
+                htmlFor={newPasswordId}
+                className={`${sharedStyles.floatingLabel} ${newPasswordValue && newPasswordValue.trim() !== "" ? sharedStyles.floatingLabelActive : ""} ${styles.setPasswordFloatingLabel} ${newPasswordValue && newPasswordValue.trim() !== "" ? styles.active : ""}`}
+                style={{
+                  opacity: newPasswordValue && newPasswordValue.trim() !== "" ? 1 : 0
+                }}
+              >
+                {t("resource.auth.new_password")}
+              </label>
               <input
                 id={newPasswordId}
                 type={showPassword ? "text" : "password"}
-                placeholder={!(isNewPasswordFocused || (newPasswordValue && newPasswordValue !== "")) ? t("resource.auth.new_password") : ""}
+                placeholder={!(newPasswordValue && newPasswordValue.trim() !== "") ? t("resource.auth.new_password") : ""}
                 className={`${sharedStyles.inputField} ${errors?.newPassword || errors?.root ? styles.inputError : ""}`}
-                onFocus={() => setIsNewPasswordFocused(true)}
-                onBlur={() => {
-                  if (!newPasswordValue || newPasswordValue === "") {
-                    setIsNewPasswordFocused(false);
-                  }
-                }}
                 {...register("newPassword", {
                   validate: (value) =>
                     validatePasswordField(value) ||
@@ -175,25 +168,20 @@ function SetPassword({ error = null, onSetPasswordSubmit = () => {} }) {
           {/* Confirm Password Input */}
           <div className={`mb-5 ${sharedStyles.inputWrapper} ${errors?.confirmNewPassword || errors?.root ? sharedStyles.error : ""}`}>
             <div className={sharedStyles.inputContainer}>
-              {(isConfirmPasswordFocused || (confirmPasswordValue && confirmPasswordValue !== "")) && (
-                <label
-                  htmlFor={confirmPasswordId}
-                  className={`${sharedStyles.floatingLabel} ${sharedStyles.floatingLabelActive}`}
-                >
-                  {t("resource.auth.confirm_new_password")}
-                </label>
-              )}
+              <label
+                htmlFor={confirmPasswordId}
+                className={`${sharedStyles.floatingLabel} ${confirmPasswordValue && confirmPasswordValue.trim() !== "" ? sharedStyles.floatingLabelActive : ""} ${styles.setPasswordFloatingLabel} ${confirmPasswordValue && confirmPasswordValue.trim() !== "" ? styles.active : ""}`}
+                style={{
+                  opacity: confirmPasswordValue && confirmPasswordValue.trim() !== "" ? 1 : 0
+                }}
+              >
+                {t("resource.auth.confirm_new_password")}
+              </label>
               <input
                 id={confirmPasswordId}
                 type={showConfirmPassword ? "text" : "password"}
-                placeholder={!(isConfirmPasswordFocused || (confirmPasswordValue && confirmPasswordValue !== "")) ? t("resource.auth.confirm_new_password") : ""}
+                placeholder={!(confirmPasswordValue && confirmPasswordValue.trim() !== "") ? t("resource.auth.confirm_new_password") : ""}
                 className={`${sharedStyles.inputField} ${errors?.confirmNewPassword || errors?.root ? styles.inputError : ""}`}
-                onFocus={() => setIsConfirmPasswordFocused(true)}
-                onBlur={() => {
-                  if (!confirmPasswordValue || confirmPasswordValue === "") {
-                    setIsConfirmPasswordFocused(false);
-                  }
-                }}
                 {...register("confirmNewPassword", {
                   required: {
                     value: true,

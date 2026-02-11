@@ -539,14 +539,7 @@ export const useAccounts = ({ fpi }) => {
         }
       } else {
         if (isRedirection) {
-          const queryParams = isRunningOnClient()
-            ? new URLSearchParams(location.search)
-            : null;
-          const redirectUrl = queryParams?.get("redirectUrl") || "";
-          const finalUrl = getLocalizedRedirectUrl(
-            decodeURIComponent(redirectUrl),
-            locale
-          );
+          const finalUrl = getLocalizedRedirectUrl("/profile/orders", locale);
           window.location.href = window.location.origin + finalUrl;
         }
       }

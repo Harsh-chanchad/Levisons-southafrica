@@ -180,6 +180,9 @@ const useAddToCartModal = ({ fpi, pageConfig }) => {
           product?.sizes?.sizes?.length === 1;
         const isSizeCollapsed = pageConfig?.hide_single_size && isSingleSize;
         const preSelectFirstOfMany = true;
+        
+        let productDataResult = { product: product, productPrice: {} };
+        
         if (
           isSizeCollapsed ||
           (preSelectFirstOfMany &&
@@ -189,21 +192,18 @@ const useAddToCartModal = ({ fpi, pageConfig }) => {
             product?.sizes?.sizes[0]?.value,
             product?.slug
           );
-          setSelectedSize(
-            product?.sizes?.sizes[0]?.value
-          );
-          setProductData({
+          const defaultSize = product?.sizes?.sizes[0]?.value;
+          setSelectedSize(defaultSize);
+          productDataResult = {
             productPrice: productPriceData || {},
             product: product,
-          });
+          };
+          setProductData(productDataResult);
         } else {
-          setProductData({
-            productPrice: {},
-            product: product,
-          });
+          setProductData(productDataResult);
         }
         
-        return product; // Return product for max quantity check
+        return productDataResult; // Return full productData object
       } catch (error) {
         console.error(error);
         return null;
@@ -325,7 +325,7 @@ const useAddToCartModal = ({ fpi, pageConfig }) => {
   }, []);
 
   const addProductForCheckout = useCallback(
-    async (event, size, buyNow = false, quantity = null) => {
+    async (event, size, buyNow = false, quantity = null, productDataOverride = null, selectedSizeOverride = null) => {
       if (isAddingToCart) {
         return; // Prevent multiple requests
       }
@@ -337,6 +337,10 @@ const useAddToCartModal = ({ fpi, pageConfig }) => {
         if (event) {
           event.stopPropagation();
         }
+
+        // Use override if provided, otherwise use state
+        const dataToUse = productDataOverride || productData;
+        const sizeToUse = selectedSizeOverride || selectedSize;
 
         if (
           pageConfig?.mandatory_pincode &&
@@ -367,7 +371,7 @@ const useAddToCartModal = ({ fpi, pageConfig }) => {
         }
 
         // Check max quantity limit before proceeding
-        const productUid = productData?.product?.uid;
+        const productUid = dataToUse?.product?.uid;
         if (productUid) {
           const isMaxQtyReached = isProductQuantityLimitReached({
             cartItems,
@@ -383,13 +387,22 @@ const useAddToCartModal = ({ fpi, pageConfig }) => {
           }
         }
 
-        if (productData?.productPrice !== null) {
+        if (dataToUse?.productPrice !== null) {
         let finalQuantity;
 
         // If quantity is not provided (null/undefined), calculate based on MOQ (backward compatibility)
         if (quantity === null || quantity === undefined) {
-          const moq = productData?.product?.moq || false;
-          const availableQty = selectedSize?.quantity;
+          const moq = dataToUse?.product?.moq || false;
+          // Get availableQty from sizeToUse if it's an object, otherwise find it from productData
+          let availableQty;
+          if (sizeToUse && typeof sizeToUse === 'object' && sizeToUse.quantity !== undefined) {
+            availableQty = sizeToUse.quantity;
+          } else {
+            // Find the size object from productData
+            const sizeObj = dataToUse?.product?.sizes?.sizes?.find(s => s.value === size);
+            availableQty = sizeObj?.quantity;
+          }
+          
           if (moq) {
             finalQuantity =
               availableQty > moq?.increment_unit
@@ -410,15 +423,15 @@ const useAddToCartModal = ({ fpi, pageConfig }) => {
             items: [
               {
                 article_assignment: {
-                  level: `${productData?.productPrice?.article_assignment?.level}`,
-                  strategy: `${productData?.productPrice?.article_assignment?.strategy}`,
+                  level: `${dataToUse?.productPrice?.article_assignment?.level}`,
+                  strategy: `${dataToUse?.productPrice?.article_assignment?.strategy}`,
                 },
-                article_id: productData?.productPrice?.article_id?.toString(),
-                item_id: productData?.product?.uid,
+                article_id: dataToUse?.productPrice?.article_id?.toString(),
+                item_id: dataToUse?.product?.uid,
                 item_size: size?.toString(),
                 quantity: finalQuantity,
-                seller_id: productData?.productPrice?.seller?.uid,
-                store_id: productData?.productPrice?.store?.uid,
+                seller_id: dataToUse?.productPrice?.seller?.uid,
+                store_id: dataToUse?.productPrice?.store?.uid,
                 fulfillment_option_slug: currentFO?.slug || "",
               },
             ],
@@ -468,7 +481,47 @@ const useAddToCartModal = ({ fpi, pageConfig }) => {
       t,
       handleClose,
       isAddingToCart,
+      currentFO,
     ]
+  );
+
+  const addSingleSizeProductToCart = useCallback(
+    async (productSlug, defaultSize) => {
+      if (isAddingToCart) {
+        return; // Prevent multiple requests
+      }
+
+      setIsAddingToCart(true);
+      setIsLoading(true);
+      setSlug(productSlug);
+      
+      try {
+        // Fetch product data - returns productData directly
+        const fetchedProductData = await fetchProductData(productSlug);
+        
+        if (!fetchedProductData?.product || !fetchedProductData?.productPrice) {
+          setIsAddingToCart(false);
+          setIsLoading(false);
+          return;
+        }
+
+        // Find the selectedSize object from fetchedProductData
+        const selectedSizeObj = fetchedProductData?.product?.sizes?.sizes?.find(
+          s => s.value === defaultSize
+        );
+
+        // Pass the fetched data directly - no state waiting needed!
+        await addProductForCheckout(null, defaultSize, false, 1, fetchedProductData, selectedSizeObj);
+        
+        setIsLoading(false);
+      } catch (error) {
+        console.error("Error adding single size product to cart:", error);
+        setIsLoading(false);
+      } finally {
+        setIsAddingToCart(false);
+      }
+    },
+    [fetchProductData, addProductForCheckout, isAddingToCart]
   );
 
   const selectedItemDetails = useMemo(() => {
@@ -687,6 +740,7 @@ const useAddToCartModal = ({ fpi, pageConfig }) => {
     availableFOCount: fulfillment_option?.count || 1,
     getDeliveryPromise: getFormattedPromise,
     isAddingToCart,
+    addSingleSizeProductToCart,
   };
 };
 

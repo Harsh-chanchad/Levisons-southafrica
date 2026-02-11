@@ -522,8 +522,13 @@
     }
 
     &--disable {
-      cursor: default;
+      cursor: not-allowed;
       color: @TextDisabled;
+
+      &:hover {
+        background-color: @White;
+        color: @TextDisabled;
+      }
     }
 
     svg {

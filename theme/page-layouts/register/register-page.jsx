@@ -44,11 +44,6 @@ function Register({
 
   const [isPasswordShow, setIsPasswordShow] = useState(false);
   const [isConfirmPasswordShow, setIsConfirmPasswordShow] = useState(false);
-  const [isFirstNameFocused, setIsFirstNameFocused] = useState(false);
-  const [isLastNameFocused, setIsLastNameFocused] = useState(false);
-  const [isEmailFocused, setIsEmailFocused] = useState(false);
-  const [isPasswordFocused, setIsPasswordFocused] = useState(false);
-  const [isConfirmPasswordFocused, setIsConfirmPasswordFocused] = useState(false);
 
 
   const privacyPolicyUrl = props?.pageConfig?.privacy_policy_url;
@@ -124,43 +119,23 @@ function Register({
   };
 
   const handleFirstNameChange = () => {
-    if (watch("firstName").length > 0) {
-      setIsFirstNameFocused(true);
-    } else {
-      setIsFirstNameFocused(false);
-    }
+    // No need for focus state - label visibility is based on value only
   };
 
   const handleLastNameChange = () => {
-    if (watch("lastName").length > 0) {
-      setIsLastNameFocused(true);
-    } else {
-      setIsLastNameFocused(false);
-    }
+    // No need for focus state - label visibility is based on value only
   };
 
   const handleEmailChange = () => {
-    if (watch("email").length > 0) {
-      setIsEmailFocused(true);
-    } else {
-      setIsEmailFocused(false);
-    }
+    // No need for focus state - label visibility is based on value only
   };
 
   const handlePasswordChange = () => {
-    if (watch("password").length > 0) {
-      setIsPasswordFocused(true);
-    } else {
-      setIsPasswordFocused(false);
-    }
+    // No need for focus state - label visibility is based on value only
   };
 
   const handleConfirmPasswordChange = () => {
-    if (watch("confirmPassword")?.length > 0) {
-      setIsConfirmPasswordFocused(true);
-    } else {
-      setIsConfirmPasswordFocused(false);
-    }
+    // No need for focus state - label visibility is based on value only
   };
 
   useEffect(() => {
@@ -252,19 +227,20 @@ function Register({
             {/* First Name Input */}
             <div className={`mb-5 ${sharedStyles.inputWrapper} ${errors.firstName ? sharedStyles.error : ""}`}>
               <div className={sharedStyles.inputContainer}>
-                {(isFirstNameFocused || (watch("firstName") && watch("firstName") !== "")) && (
-                  <label
-                    htmlFor={firstnameId}
-                    className={`${sharedStyles.floatingLabel} ${sharedStyles.floatingLabelActive}`}
-                  >
-                    First Name
-                  </label>
-                )}
+                <label
+                  htmlFor={firstnameId}
+                  className={`${sharedStyles.floatingLabel} ${watch("firstName") && watch("firstName") !== "" ? sharedStyles.floatingLabelActive : ""} ${styles.registerFloatingLabel} ${watch("firstName") && watch("firstName") !== "" ? styles.active : ""}`}
+                  style={{
+                    opacity: watch("firstName") && watch("firstName") !== "" ? 1 : 0
+                  }}
+                >
+                  First Name
+                </label>
                 <input
                   id={firstnameId}
                   type="text"
                   maxLength="30"
-                  placeholder={!(isFirstNameFocused || (watch("firstName") && watch("firstName") !== "")) ? "First Name" : ""}
+                  placeholder={!(watch("firstName") && watch("firstName") !== "") ? "First Name" : ""}
                   className={`${sharedStyles.inputField} ${errors.firstName ? styles.inputError : ""}`}
                   onChange={() => handleFirstNameChange()}
                   {...register("firstName", {
@@ -295,19 +271,20 @@ function Register({
             {/* Last Name Input */}
             <div className={`mb-5 ${sharedStyles.inputWrapper} ${errors.lastName ? sharedStyles.error : ""}`}>
               <div className={sharedStyles.inputContainer}>
-                {(isLastNameFocused || (watch("lastName") && watch("lastName") !== "")) && (
-                  <label
-                    htmlFor={lastnameId}
-                    className={`${sharedStyles.floatingLabel} ${sharedStyles.floatingLabelActive}`}
-                  >
-                    Last Name
-                  </label>
-                )}
+                <label
+                  htmlFor={lastnameId}
+                  className={`${sharedStyles.floatingLabel} ${watch("lastName") && watch("lastName") !== "" ? sharedStyles.floatingLabelActive : ""} ${styles.registerFloatingLabel} ${watch("lastName") && watch("lastName") !== "" ? styles.active : ""}`}
+                  style={{
+                    opacity: watch("lastName") && watch("lastName") !== "" ? 1 : 0
+                  }}
+                >
+                  Last Name
+                </label>
                 <input
                   id={lastnameId}
                   type="text"
                   maxLength="30"
-                  placeholder={!(isLastNameFocused || (watch("lastName") && watch("lastName") !== "")) ? "Last Name" : ""}
+                  placeholder={!(watch("lastName") && watch("lastName") !== "") ? "Last Name" : ""}
                   className={`${sharedStyles.inputField} ${errors.lastName ? styles.inputError : ""}`}
                   onChange={() => handleLastNameChange()}
                   {...register("lastName", {
@@ -340,18 +317,19 @@ function Register({
             {isEmail && (
               <div className={`mb-5 ${sharedStyles.inputWrapper} ${errors.email ? sharedStyles.error : ""}`}>
                 <div className={sharedStyles.inputContainer}>
-                  {(isEmailFocused || (watch("email") && watch("email") !== "")) && (
-                    <label
-                      htmlFor={emailId}
-                      className={`${sharedStyles.floatingLabel} ${sharedStyles.floatingLabelActive}`}
-                    >
-                      Email
-                    </label>
-                  )}
+                  <label
+                    htmlFor={emailId}
+                    className={`${sharedStyles.floatingLabel} ${watch("email") && watch("email") !== "" ? sharedStyles.floatingLabelActive : ""} ${styles.registerFloatingLabel} ${watch("email") && watch("email") !== "" ? styles.active : ""}`}
+                    style={{
+                      opacity: watch("email") && watch("email") !== "" ? 1 : 0
+                    }}
+                  >
+                    Email
+                  </label>
                   <input
                     id={emailId}
                     type="text"
-                    placeholder={!(isEmailFocused || (watch("email") && watch("email") !== "")) ? "Email" : ""}
+                    placeholder={!(watch("email") && watch("email") !== "") ? "Email" : ""}
                     className={`${sharedStyles.inputField} ${errors.email ? styles.inputError : ""}`}
                     onChange={() => handleEmailChange()}
                     {...register("email", {
@@ -383,18 +361,19 @@ function Register({
             {/* Password Input */}
             <div className={`mb-5 ${sharedStyles.inputWrapper} ${errors.password ? sharedStyles.error : ""}`}>
               <div className={sharedStyles.inputContainer}>
-                {(isPasswordFocused || (watch("password") && watch("password") !== "")) && (
-                  <label
-                    htmlFor={passwordId}
-                    className={`${sharedStyles.floatingLabel} ${sharedStyles.floatingLabelActive}`}
-                  >
-                    Password
-                  </label>
-                )}
+                <label
+                  htmlFor={passwordId}
+                  className={`${sharedStyles.floatingLabel} ${watch("password") && watch("password") !== "" ? sharedStyles.floatingLabelActive : ""} ${styles.registerFloatingLabel} ${watch("password") && watch("password") !== "" ? styles.active : ""}`}
+                  style={{
+                    opacity: watch("password") && watch("password") !== "" ? 1 : 0
+                  }}
+                >
+                  Password
+                </label>
                 <input
                   id={passwordId}
                   type={isPasswordShow ? "text" : "password"}
-                  placeholder={!(isPasswordFocused || (watch("password") && watch("password") !== "")) ? "Password" : ""}
+                  placeholder={!(watch("password") && watch("password") !== "") ? "Password" : ""}
                   className={`${sharedStyles.inputField} ${errors.password ? styles.inputError : ""}`}
                   onChange={() => handlePasswordChange()}
                   {...register("password", {
@@ -437,18 +416,19 @@ function Register({
             {/* Confirm Password Input */}
             <div className={`mb-5 ${sharedStyles.inputWrapper} ${errors.confirmPassword ? sharedStyles.error : ""}`}>
               <div className={sharedStyles.inputContainer}>
-                {(isConfirmPasswordFocused || (watch("confirmPassword") && watch("confirmPassword") !== "")) && (
-                  <label
-                    htmlFor={confirmPasswordId}
-                    className={`${sharedStyles.floatingLabel} ${sharedStyles.floatingLabelActive}`}
-                  >
-                    Confirm Password
-                  </label>
-                )}
+                <label
+                  htmlFor={confirmPasswordId}
+                  className={`${sharedStyles.floatingLabel} ${watch("confirmPassword") && watch("confirmPassword") !== "" ? sharedStyles.floatingLabelActive : ""} ${styles.registerFloatingLabel} ${watch("confirmPassword") && watch("confirmPassword") !== "" ? styles.active : ""}`}
+                  style={{
+                    opacity: watch("confirmPassword") && watch("confirmPassword") !== "" ? 1 : 0
+                  }}
+                >
+                  Confirm Password
+                </label>
                 <input
                   id={confirmPasswordId}
                   type={isConfirmPasswordShow ? "text" : "password"}
-                  placeholder={!(isConfirmPasswordFocused || (watch("confirmPassword") && watch("confirmPassword") !== "")) ? "Confirm Password" : ""}
+                  placeholder={!(watch("confirmPassword") && watch("confirmPassword") !== "") ? "Confirm Password" : ""}
                   className={`${sharedStyles.inputField} ${errors.confirmPassword ? styles.inputError : ""}`}
                   onChange={() => handleConfirmPasswordChange()}
                   {...register("confirmPassword", {
