@@ -58,7 +58,7 @@ function ProfileDetailsPage({ fpi }) {
           : undefined,
       });
       if (windowWidth <= 768) {
-        navigate("/profile");
+        navigate("/profile/details");
       }
       showSnackbar(
         t("resource.common.updated_success"),

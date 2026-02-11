@@ -108,7 +108,7 @@ function MobileNumber({
         style={{
           "--react-international-phone-height": height,
           "--react-international-phone-text-color": textColor,
-          "--react-international-phone-border-radius": "4px",
+          "--react-international-phone-border-radius": "2px",
           "--react-international-phone-border-color": `${error ? "var(--errorText, #b24141)" : "var(--dividerStokes, #d4d1d1)"}`,
           "--react-international-phone-background-color": backgroundColor,
           "--react-international-phone-dropdown-item-background-color":

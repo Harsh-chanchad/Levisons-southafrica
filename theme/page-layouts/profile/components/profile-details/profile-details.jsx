@@ -10,6 +10,15 @@ import MobileNumber from "../../../../page-layouts/auth/mobile-number/mobile-num
 import TermPrivacy from "../../../../page-layouts/login/component/term-privacy/term-privacy";
 import { deepEqual, validateName } from "../../../../helper/utils";
 
+// Prefilled number was already validated at registration; only validate when user changes it
+function isPhoneUnchanged(value, initialMobile, initialCountryCode) {
+  const mobile = (value?.mobile || "").trim();
+  const code = String(value?.countryCode || "").replace(/\D/g, "") || "27";
+  const initMobile = (initialMobile || "").trim();
+  const initCode = String(initialCountryCode || "").replace(/\D/g, "") || "27";
+  return mobile === initMobile && code === initCode;
+}
+
 function ProfileDetails({
   userData,
   handleSave,
@@ -49,7 +58,7 @@ function ProfileDetails({
       phone: {
         mobile: mobile || "",
         countryCode: countryCode,
-        isValidNumber: false,
+        isValidNumber: true,
       },
       consent: false,
     },
@@ -65,7 +74,7 @@ function ProfileDetails({
       phone: {
         mobile: mobile || "",
         countryCode: countryCode,
-        isValidNumber: false,
+        isValidNumber: true,
       },
       consent: false,
     });
@@ -228,7 +237,20 @@ function ProfileDetails({
             <button
               type="button"
               className={styles.editButton}
-              onClick={() => setIsEditModalOpen(true)}
+              onClick={() => {
+                reset({
+                  firstName,
+                  lastName,
+                  gender: gender || "unisex",
+                  phone: {
+                    mobile: mobile || "",
+                    countryCode: countryCode,
+                    isValidNumber: false,
+                  },
+                  consent: false,
+                });
+                setIsEditModalOpen(true);
+              }}
             >
               {tr("resource.common.edit", "Edit")}
             </button>
@@ -317,7 +339,7 @@ function ProfileDetails({
                 {...register("firstName", {
                   required: {
                     value: true,
-                    message: tr("resource.common.required", "Required"),
+                    message: `${tr("resource.common.first_name", "First Name")} ${tr("resource.common.is_required", "is required")}`,
                   },
                   validate: (value) =>
                     validateName(value) ||
@@ -331,7 +353,7 @@ function ProfileDetails({
             </div>
             {errors.firstName && (
               <p className={styles.errorText}>
-                {errors.firstName.message || tr("resource.common.required", "Required")}
+                {errors.firstName.message || `${tr("resource.common.first_name", "First Name")} ${tr("resource.common.is_required", "is required")}`}
               </p>
             )}
           </div>
@@ -353,7 +375,7 @@ function ProfileDetails({
                 {...register("lastName", {
                   required: {
                     value: true,
-                    message: tr("resource.common.required", "Required"),
+                    message: `${tr("resource.common.last_name", "Last Name")} ${tr("resource.common.is_required", "is required")}`,
                   },
                   validate: (value) =>
                     validateName(value) ||
@@ -367,7 +389,7 @@ function ProfileDetails({
             </div>
             {errors.lastName && (
               <p className={styles.errorText}>
-                {errors.lastName.message || tr("resource.common.required", "Required")}
+                {errors.lastName.message || `${tr("resource.common.last_name", "Last Name")} ${tr("resource.common.is_required", "is required")}`}
               </p>
             )}
           </div>
@@ -379,7 +401,7 @@ function ProfileDetails({
               rules={{
                 required: {
                   value: true,
-                  message: tr("resource.common.required", "Required"),
+                  message: `${tr("resource.profile.gender", "Gender")} ${tr("resource.common.is_required", "is required")}`,
                 },
               }}
               render={({ field, fieldState: { error } }) => (
@@ -406,18 +428,22 @@ function ProfileDetails({
               control={control}
               rules={{
                 validate: (value) => {
-                  if (value?.mobile) {
-                    return (
-                      value.isValidNumber ||
-                      tr("resource.common.enter_valid_phone_number", "Please enter a valid phone number")
-                    );
+                  const mobile = value?.mobile?.trim() || "";
+                  if (!mobile) {
+                    return `${tr("resource.common.mobile", "Mobile")} Number ${tr("resource.common.is_required", "is required")}`;
                   }
-                  return true;
+                  if (isPhoneUnchanged(value, mobile, countryCode)) {
+                    return true;
+                  }
+                  return (
+                    value.isValidNumber === true ||
+                    tr("resource.common.enter_valid_phone_number", "Please enter a valid phone number")
+                  );
                 },
               }}
               render={({ field, fieldState: { error } }) => (
                 <div
-                  className={`${styles.registerNameInput} ${error ? styles.errorInput : ""} ${focusedInput === "phone" || phoneValue?.mobile ? styles.focused : ""}`}
+                  className={`${styles.registerNameInput} ${styles.phoneField} ${error ? styles.errorInput : ""} ${phoneValue?.mobile ? styles.focused : ""}`}
                 >
                   <label className={styles.inputTitle} htmlFor={phoneInputId}>
                     {tr("resource.common.mobile", "Mobile")}
@@ -435,8 +461,6 @@ function ProfileDetails({
                       }}
                       inputProps={{
                         id: phoneInputId,
-                        onFocus: () => setFocusedInput("phone"),
-                        onBlur: () => setFocusedInput(null),
                       }}
                     />
                   </div>
