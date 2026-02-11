@@ -443,34 +443,54 @@
 
       .thumbnail {
         position: relative;
-        padding-bottom: 2px;
         cursor: pointer;
         flex: 0 0 60px;
         overflow: hidden;
         aspect-ratio: @ProductImgAspectRatio;
-        border-bottom: 1px solid transparent;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
 
-        &::after {
-          content: "";
-          position: absolute;
-          left: 50%;
-          bottom: 0;
-          height: 2px;
-          width: 0%;
-          background: @animatioColor;
-          transform: translateX(-50%);
-          transition: width 0.3s ease;
-        }
+      .thumbnailMedia {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        padding-bottom: 2px;
+      }
 
-        &.active::after {
-          width: 100%;
-        }
+      /* Animated underline: grows from center to both sides, matches thumbnail media width */
+      .thumbnailMedia::after {
+        content: "";
+        position: absolute;
+        left: 50%;
+        bottom: 0;
+        height: 2px;
+        width: 0%;
+        background: @color-overlay-text;
+        transform: translateX(-50%);
+        transition: width 0.3s ease;
+      }
+
+      .thumbnail.active .thumbnailMedia::after {
+        width: 100%;
       }
 
       &--item {
         width: 100%;
         height: 100%;
         display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .thumbnailMedia img,
+      .thumbnailMedia video {
+        object-fit: cover;
+        object-position: center;
       }
 
       .videoPlayIcon,

@@ -26,6 +26,22 @@
       display: flex;
       justify-content: center;
       align-items: center;
+
+      svg {
+        path,
+        circle {
+          fill: currentColor;
+          stroke: none;
+        }
+        line {
+          stroke: currentColor;
+          fill: none;
+        }
+      }
+    }
+
+    &:hover:not(:disabled) .svgContainer {
+      color: @BrandColor;
     }
   }
   .increaseCount:disabled {

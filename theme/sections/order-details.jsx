@@ -360,7 +360,7 @@ export function Component({ blocks, globalConfig, fpi }) {
       {isLoading ? (
         <Loader />
       ) : (
-        <div className="basePageContainer">
+        <div className={`basePageContainer ${styles.orderDetailsContainer}`}>
           {!firstShipment && !isLoading && (
             <div className={`${styles.error}`}>
               <EmptyState
