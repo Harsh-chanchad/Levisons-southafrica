@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState, useRef, Fragment } from "react";
+import React, { useEffect, useMemo, useState, useRef, Fragment, useCallback } from "react";
 import styles from "../styles/sections/product-description.less";
 import { useGlobalStore, useFPI, useGlobalTranslation } from "fdk-core/utils";
 import { FDKLink, BlockRenderer } from "fdk-core/components";
@@ -683,13 +683,13 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
 
 
 
-  const handleLightboxStateChange = (isOpen) => {
+  const handleLightboxStateChange = useCallback((isOpen) => {
     setIsLightboxOpen(isOpen);
     // Hide zoom when lightbox opens
     if (isOpen) {
       setZoomData((prev) => ({ ...prev, show: false }));
     }
-  };
+  }, []);
 
   const onMouseMove = (event) => {
     // Disable zoom when lightbox is open
