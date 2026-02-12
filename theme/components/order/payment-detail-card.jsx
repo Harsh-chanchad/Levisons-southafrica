@@ -63,8 +63,9 @@ function PaymentDetailCard({ paymentInfo, billingAddress, deliveryAddress }) {
                   <div className={`${styles.wrapperflex}`}>
                     <span className={`${styles.desc}`}>
                       <span className={`${styles.boldsm}`}>
-                        {translateDynamicLabel(payment?.display_name, t)}
-                      </span>
+                        {"Payment Mode :"}
+                      </span>{" "}
+                      {translateDynamicLabel(payment?.display_name, t)}
                     </span>
                   </div>
                 </div>
