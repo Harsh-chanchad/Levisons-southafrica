@@ -764,7 +764,7 @@ export function deepEqual(obj1, obj2) {
   if (obj1 === obj2) {
     return true;
   }
-
+  console.log(obj1, obj2);
   // Check if both are objects and not null
   if (
     typeof obj1 !== "object" ||

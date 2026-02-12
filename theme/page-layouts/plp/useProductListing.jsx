@@ -19,8 +19,11 @@ import useInternational from "../../components/header/useInternational";
 import useScrollRestoration from "./useScrollRestoration";
 
 const INFINITE_PAGE_SIZE = 12;
-const PAGES_TO_SHOW = 5;
-const PAGE_OFFSET = 2;
+// Previous: centered window of 5 pages
+// const PAGES_TO_SHOW = 5;
+// const PAGE_OFFSET = 2;
+// New: 4 pages at a time, current page first
+const PAGES_TO_SHOW = 4;
 
 // Helper functions for managing scroll state
 const saveScrollState = (key, data) => {
@@ -507,18 +510,18 @@ const useProductListing = ({ fpi, props }) => {
     return `${location?.pathname}?${searchParams?.toString()}`;
   };
 
-  const getStartPage = ({ current, totalPageCount }) => {
-    const index = Math.max(current - PAGE_OFFSET, 1);
-    const lastIndex = Math.max(totalPageCount - PAGES_TO_SHOW + 1, 1);
-
-    if (index <= 1) {
-      return 1;
-    } else if (index > lastIndex) {
-      return lastIndex;
-    } else {
-      return index;
-    }
-  };
+  // Previous: centered window (current in middle, 2 before + 2 after)
+  // const getStartPage = ({ current, totalPageCount }) => {
+  //   const index = Math.max(current - PAGE_OFFSET, 1);
+  //   const lastIndex = Math.max(totalPageCount - PAGES_TO_SHOW + 1, 1);
+  //   if (index <= 1) {
+  //     return 1;
+  //   } else if (index > lastIndex) {
+  //     return lastIndex;
+  //   } else {
+  //     return index;
+  //   }
+  // };
 
   const paginationProps = useMemo(() => {
     if (!productsListData?.page) {
@@ -531,9 +534,14 @@ const useProductListing = ({ fpi, props }) => {
       item_total,
     } = productsListData?.page || {};
     const totalPageCount = Math.ceil(item_total / pageSize);
-    const startingPage = getStartPage({ current, totalPageCount });
+    const currentPage = current || 1;
 
-    const displayPageCount = Math.min(totalPageCount, PAGES_TO_SHOW);
+    // New: 4 pages at a time, current page first in window
+    const startingPage = currentPage;
+    const displayPageCount = Math.min(
+      PAGES_TO_SHOW,
+      totalPageCount - currentPage + 1
+    );
 
     const pages = [];
     for (let i = 0; i < displayPageCount; i++) {
@@ -544,11 +552,11 @@ const useProductListing = ({ fpi, props }) => {
     }
 
     return {
-      current: current || 1,
+      current: currentPage,
       hasNext,
       hasPrevious,
-      prevPageLink: hasPrevious ? getPageUrl(current - 1) : "",
-      nextPageLink: hasNext ? getPageUrl(current + 1) : "",
+      prevPageLink: hasPrevious ? getPageUrl(currentPage - 1) : "",
+      nextPageLink: hasNext ? getPageUrl(currentPage + 1) : "",
       pages,
     };
   }, [productsListData?.page]);

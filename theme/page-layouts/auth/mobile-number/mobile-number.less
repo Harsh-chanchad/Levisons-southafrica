@@ -1,19 +1,27 @@
 @import "../../../styles/main.less";
 
+.additionalLableClasses {
+  background-color: @HeaderBackground;
+  color: @TextLabel;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 400;
+}
+
 .mobileInputWrapper {
+  position: relative;
   display: flex;
   flex-direction: column;
   .errorText {
-    color: @ErrorText;
-    font-size: 12px;
+    color: #d93131;
+    font-size: 14px;
     font-style: normal;
     font-weight: 400;
-    line-height: 16.8px;
-    margin-top: 5px;
+    line-height: 1.4;
+    padding-top: 8px;
   }
   &.errorInput {
     label {
-      color: @ErrorText;
       font-size: 12px;
       font-style: normal;
       font-weight: 400;
@@ -21,7 +29,7 @@
     }
 
     .mobileNumberInput {
-      border: 1px solid @ErrorText;
+      border: 1px solid #d93131;
     }
   }
 
@@ -29,6 +37,7 @@
     height: auto;
 
     .dialCodePreview {
+      font-size: 14px;
       border-inline: none;
       padding-inline-end: 4px;
     }
@@ -52,9 +61,9 @@
   }
 }
 
- .required {
-   color: @ErrorText;
- }
+.required {
+  color: @ErrorText;
+}
 
 .countryDropdown {
   background-color: aquamarine;
@@ -62,9 +71,11 @@
 
 .inputTitle {
   position: absolute;
-  background-color: @PageBackground;
+  top: 0;
+  left: 12px;
+  background-color: @HeaderBackground;
   padding: 0 4px;
-  margin: 0 12px;
+  margin: 0;
   z-index: 1;
   transform: translateY(-50%);
   color: var(--textLabel);

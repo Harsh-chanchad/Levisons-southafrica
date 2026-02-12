@@ -633,6 +633,7 @@
       "go_to_register": "GO TO REGISTER",
       "required_lower": "required",
       "required": "Required",
+      "is_required": "is required",
       "terms_and_privacy_required": "You must accept the Terms & conditions",
       "mobile": "Mobile",
       "otp_sent_to": "OTP sent to",
