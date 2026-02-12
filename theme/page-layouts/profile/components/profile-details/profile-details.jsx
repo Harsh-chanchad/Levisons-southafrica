@@ -58,7 +58,7 @@ function ProfileDetails({
       phone: {
         mobile: mobile || "",
         countryCode: countryCode,
-        isValidNumber: true,
+        isValidNumber: !!((mobile || "").trim()),
       },
       consent: false,
     },
@@ -74,7 +74,7 @@ function ProfileDetails({
       phone: {
         mobile: mobile || "",
         countryCode: countryCode,
-        isValidNumber: true,
+        isValidNumber: !!((mobile || "").trim()),
       },
       consent: false,
     });

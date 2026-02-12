@@ -44,19 +44,31 @@ function ProfileDetailsPage({ fpi }) {
   const { updateProfile, sendResetPasswordEmail } = useAccounts({ fpi });
   const { showSnackbar } = useSnackbar();
 
+  const isPhoneChanged = (phone) => {
+    if (!phone?.mobile?.trim()) return false;
+    const formMobile = (phone.mobile || "").trim();
+    console.log("formMobile", phone.mobile );
+    console.log("formcode", phone.countryCode);
+    const formCode = String(phone.countryCode || "").replace(/\D/g, "") || "27";
+    const initMobile = (mobile || "").trim();
+    const initCode = String(countryCode || "").replace(/\D/g, "") || "27";
+    return formMobile !== initMobile || formCode !== initCode;
+  };
+
   const handleSave = async ({ firstName, lastName, gender, phone }) => {
     try {
-      await updateProfile({
+      const payload = {
         firstName,
         lastName,
         gender,
-        phone: phone
+        phone: isPhoneChanged(phone) && phone?.mobile?.trim()
           ? {
               countryCode: phone.countryCode || "27",
               mobile: phone.mobile || "",
             }
           : undefined,
-      });
+      };
+      await updateProfile(payload);
       if (windowWidth <= 768) {
         navigate("/profile/details");
       }

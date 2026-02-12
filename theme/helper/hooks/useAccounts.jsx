@@ -104,9 +104,9 @@ export const useAccounts = ({ fpi }) => {
       gender,
     };
 
-    if (countryCode) {
-      editProfileRequestSchemaInput.country_code = countryCode.toString();
-    }
+    // if (countryCode) {
+    //   editProfileRequestSchemaInput.country_code = countryCode.toString();
+    // }
 
     if (registerToken) {
       editProfileRequestSchemaInput.register_token = registerToken;
@@ -115,6 +115,8 @@ export const useAccounts = ({ fpi }) => {
     if (email) {
       editProfileRequestSchemaInput.email = email;
     }
+    console.log("data", data);
+    console.log("editProfileRequestSchemaInput", editProfileRequestSchemaInput);
     if (countryCode && mobile) {
       editProfileRequestSchemaInput.mobile = {
         country_code: countryCode?.toString(),

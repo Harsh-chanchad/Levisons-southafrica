@@ -169,8 +169,10 @@ const ProfileAddressPage = ({ fpi }) => {
       delete obj.lastName;
     }
 
-    obj.country_phone_code = `+${obj.phone.countryCode}`;
-    obj.phone = obj.phone.mobile;
+    if (obj.phone) {
+      obj.country_phone_code = `+${obj.phone.countryCode}`;
+      obj.phone = obj.phone.mobile;
+    }
     setAddressLoader(true);
     updateAddress(obj, memoizedSelectedAdd?.id).then(async (res) => {
       if (res?.data?.updateAddress?.success) {

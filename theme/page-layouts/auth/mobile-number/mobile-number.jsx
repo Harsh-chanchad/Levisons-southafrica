@@ -1,9 +1,19 @@
-import React, { useRef, useEffect, useId } from "react";
-import { PhoneInput } from "react-international-phone";
+import React, { useRef, useEffect, useId, useMemo } from "react";
+import { PhoneInput, getCountry, defaultCountries } from "react-international-phone";
 import "react-international-phone/style.css";
 import styles from "./mobile-number.less";
 import { PhoneNumberUtil } from "google-libphonenumber";
 import { useGlobalTranslation } from "fdk-core/utils";
+
+function getIso2FromCountryCode(countryCode) {
+  const dialCode = String(countryCode || "").replace(/\D/g, "").trim() || "27";
+  const country = getCountry({
+    field: "dialCode",
+    value: dialCode,
+    countries: defaultCountries,
+  });
+  return country?.iso2?.toLowerCase() || "za";
+}
 
 function MobileNumber({
   name = "",
@@ -25,7 +35,7 @@ function MobileNumber({
   inputProps,
   height = "48px",
   textColor = "var(--textBody, #3c3131)",
-  backgroundColor = "var(--pageBackground, #f8f8f8)",
+  backgroundColor = "var(--headerBackground, #f3f3ed)",
   fontSize = "14px",
   countryIso,
   ...rest
@@ -49,6 +59,16 @@ function MobileNumber({
   const getNumber = (mobileNumber, dialCode) =>
     mobileNumber?.replace(new RegExp(`^\\+${dialCode}`), "");
 
+  const normalizedDialCode = useMemo(
+    () => String(countryCode || "").replace(/\D/g, "").trim() || "27",
+    [countryCode]
+  );
+
+  const effectiveCountryIso = useMemo(
+    () => (countryIso?.toLowerCase() ? countryIso.toLowerCase() : getIso2FromCountryCode(countryCode)),
+    [countryIso, countryCode]
+  );
+
   const handleChange = (phone, { country }) => {
     const extractedMobile = getNumber(phone, country?.dialCode);
     onChange?.({
@@ -65,18 +85,17 @@ function MobileNumber({
   }, [inputId, isFocused]);
 
   useEffect(() => {
-    if (countryIso && phoneInputRef?.current?.setCountry) {
+    if (effectiveCountryIso && phoneInputRef?.current?.setCountry) {
       try {
         const currentCountry = phoneInputRef?.current?.getCountry();
-        // Only update country if it's different from the current one and countryIso actually changed
-        if (currentCountry?.iso2?.toLowerCase() !== countryIso?.toLowerCase()) {
-          phoneInputRef?.current?.setCountry(countryIso.toLowerCase());
+        if (currentCountry?.iso2?.toLowerCase() !== effectiveCountryIso) {
+          phoneInputRef?.current?.setCountry(effectiveCountryIso);
         }
       } catch (error) {
         // Silently handle if getCountry is not available
       }
     }
-  }, [countryIso]);
+  }, [effectiveCountryIso]);
 
   return (
     <div
@@ -98,8 +117,8 @@ function MobileNumber({
 
       <PhoneInput
         name={name}
-        defaultCountry={countryIso?.toLowerCase() || "za"}
-        value={mobile ? `+${countryCode}${mobile}` : "+27"}
+        defaultCountry={effectiveCountryIso}
+        value={mobile ? `+${normalizedDialCode}${mobile}` : `+${normalizedDialCode}`}
         onChange={handleChange}
         forceDialCode={false}
         ref={phoneInputRef}
@@ -107,32 +126,28 @@ function MobileNumber({
         disableCountryGuess={true}
         style={{
           "--react-international-phone-height": height,
+          "--react-international-phone-width": "100%",
           "--react-international-phone-text-color": textColor,
-          "--react-international-phone-border-radius": "2px",
-          "--react-international-phone-border-color": `${error ? "var(--errorText, #b24141)" : "var(--dividerStokes, #d4d1d1)"}`,
-          "--react-international-phone-background-color": backgroundColor,
+          "--react-international-phone-border-radius": "4px",
+          "--react-international-phone-border-width": error ? "2px" : "1px",
+          "--react-international-phone-border-color": error
+            ? "#d93131"
+            : "var(--dividerStokes)",
+          "--react-international-phone-background-color":
+            "var(--headerBackground)",
           "--react-international-phone-dropdown-item-background-color":
-            "var(--pageBackground)",
+            "var(--headerBackground)",
           "--react-international-phone-selected-dropdown-item-background-color":
-            "var(--highlightColor)",
+            "var(--headerBackground)",
           "--react-international-phone-dropdown-top": `calc(${height} + 4px)`,
           "--react-international-phone-font-size": fontSize,
-          "--react-international-phone-country-selector-border-color": `${error ? "var(--errorText, #b24141)" : "var(--dividerStokes, #d4d1d1)"}`,
+          "--react-international-phone-country-selector-border-color": error
+            ? "#d93131"
+            : "var(--dividerStokes)",
+          "--react-international-phone-country-selector-border-width": error
+            ? "2px"
+            : "1px",
           direction: "ltr",
-        }}
-        countrySelectorStyleProps={{
-          buttonContentWrapperStyle: {
-            gap: "4px",
-          },
-          buttonStyle: {
-            padding: "0 8px",
-          },
-          buttonClassName: `${styles.countryButton}`,
-          dropdownStyleProps: {
-            style: {
-              zIndex: 999,
-            },
-          },
         }}
         disabled={disable}
         className={`${styles.mobileInputContainer} ${inputContainerClassName || ""}`}
