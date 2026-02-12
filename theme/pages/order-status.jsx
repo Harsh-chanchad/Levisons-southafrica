@@ -64,7 +64,7 @@ function OrderStatus({ fpi }) {
   }, [success, attempts, fetchOrder, orderData]);
 
   return (
-    <div className="basePageContainer margin0auto">
+    <div className="basePageContainer margin0auto orderStatusPageContainer">
       <OrderStatusPage
         success={success}
         orderData={orderData}

@@ -207,6 +207,8 @@ import OrderMedium from "../assets/images/icons/order-medium.svg";
 import ContactUsMedium from "../assets/images/icons/contact-us-medium.svg";
 import PromotionIcon from "../assets/images/icons/ApplyCouponIcon.svg";
 import EmailExtraLarge from "../assets/images/icons/email-extra-large.svg";
+import OrderSuccessIcon from "../assets/images/icons/success-icon.svg";
+import OrderStatusMobileIcon from "../assets/images/icons/order-status-mobile-icon.svg";
 
 export const svgTitleComponentsMappings = {
   "accordion-arrow": AccordionArrow,
@@ -428,4 +430,6 @@ export const svgTitleComponentsMappings = {
   "contact-us-medium": ContactUsMedium,
   "soft-left-arrow": SoftLeftArrow,
   "email-extra-large": EmailExtraLarge,
+  "order-success": OrderSuccessIcon,
+  "order-status-mobile": OrderStatusMobileIcon,
 };
