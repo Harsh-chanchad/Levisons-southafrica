@@ -3,7 +3,6 @@ import { useSearchParams } from "react-router-dom";
 // import OrderStatusPage from "@gofynd/theme-template/pages/order-status/order-status";
 import OrderStatusPage from "../page-layouts/order-status/order-status";
 import { useLoggedInUser } from "../helper/hooks";
-import empty from "../assets/images/empty_state.png";
 import { ORDER_BY_ID } from "../queries/checkoutQuery";
 // import "@gofynd/theme-template/pages/order-status/order-status.css";
 import "../page-layouts/order-status/order-status.less";
@@ -69,7 +68,7 @@ function OrderStatus({ fpi }) {
         success={success}
         orderData={orderData}
         isLoggedIn={isloggedIn}
-        orderFailImg={empty}
+        orderFailImg={""}
         showPolling={showPolling}
         pollingComp={<OrderPolling isLoggedIn={isloggedIn} />}
         onOrderFailure={() => navigate("/cart/bag")}

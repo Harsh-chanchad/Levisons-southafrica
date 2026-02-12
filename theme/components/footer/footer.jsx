@@ -5,7 +5,6 @@ import styles from "./footer.less";
 import useHeader from "../header/useHeader";
 import SocialLinks from "../socail-media/socail-media";
 import { useGlobalTranslation } from "fdk-core/utils";
-import fallbackFooterLogo from "../../assets/images/logo-footer.png";
 import FyImage from "../core/fy-image/fy-image";
 import SvgWrapper from "../core/svgWrapper/SvgWrapper";
 import RightArrowWhiteIcon from "../../assets/images/right-arrow-white.svg";

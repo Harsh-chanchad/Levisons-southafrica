@@ -3,12 +3,6 @@ import { FDKLink, BlockRenderer } from "fdk-core/components";
 import Slider from "react-slick";
 import FyImage from "@gofynd/theme-template/components/core/fy-image/fy-image";
 import "@gofynd/theme-template/components/core/fy-image/fy-image.css";
-import placeholderDesktop from "../assets/images/placeholder/image-slideshow-desktop.jpg";
-import placeholderMobile from "../assets/images/placeholder/image-slideshow-mobile.jpg";
-import placeholderDesktop1 from "../assets/images/placeholder/slideshow-desktop1.jpg";
-import placeholderDesktop2 from "../assets/images/placeholder/slideshow-desktop2.jpg";
-import placeholderMobile1 from "../assets/images/placeholder/slideshow-mobile1.jpg";
-import placeholderMobile2 from "../assets/images/placeholder/slideshow-mobile2.jpg";
 import styles from "../styles/sections/image-slideshow.less";
 import { useNavigate } from "fdk-core/utils";
 import {
@@ -20,8 +14,8 @@ import { useWindowWidth } from "../helper/hooks";
 import { getDirectionAdaptiveValue } from "../helper/utils";
 import { DIRECTION_ADAPTIVE_CSS_PROPERTIES } from "../helper/constant";
 
-const placeholderImagesDesktop = [placeholderDesktop1, placeholderDesktop2];
-const placeholderImagesMobile = [placeholderMobile1, placeholderMobile2];
+const placeholderImagesDesktop = ["", ""];
+const placeholderImagesMobile = ["", ""];
 
 function getMobileImage(block, index) {
   return (

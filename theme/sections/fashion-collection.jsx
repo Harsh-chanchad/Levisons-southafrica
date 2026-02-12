@@ -7,8 +7,6 @@ import styles from "../styles/sections/fashion-collection.less";
 import FyImage from "../components/core/fy-image/fy-image";
 
 import { FEATURED_COLLECTION } from "../queries/collectionsQuery";
-import placeholderBanner from "../assets/images/placeholder/featured-collection-banner.png";
-import placeholderProduct from "../assets/images/placeholder/featured-collection-product.png";
 // import { getProductImgAspectRatio } from "../helper/utils";
 import useLocaleDirection from "../helper/hooks/useLocaleDirection";
 import SliderDots from "../components/slider-dots/slider-dots";
@@ -286,7 +284,7 @@ export function Component({ props, globalConfig }) {
                             {/* Desktop Banner Image - hidden on mobile */}
                             <FDKLink to={buttonLinkValue} className={styles.bannerImageLink}>
                                 <FyImage
-                                    src={bannerValue || placeholderBanner}
+                                    src={bannerValue || ""}
                                     sources={getBannerImgSrcSet()}
                                     aspectRatio={0.74}
                                     mobileAspectRatio={1}
@@ -297,7 +295,7 @@ export function Component({ props, globalConfig }) {
                             {/* Mobile Banner Image - hidden on desktop */}
                             <FDKLink to={buttonLinkValue} className={styles.bannerImageLink}>
                                 <FyImage
-                                    src={mobileBannerValue || bannerValue || placeholderBanner}
+                                    src={mobileBannerValue || bannerValue || ""}
                                     sources={getBannerImgSrcSet()}
                                     aspectRatio={0.74}
                                     mobileAspectRatio={1}
@@ -363,7 +361,7 @@ export function Component({ props, globalConfig }) {
                                                             isPrice={globalConfig?.show_price}
                                                             aspectRatio={0.8}
                                                             mobileAspectRatio={0.8}
-                                                            imagePlaceholder={placeholderProduct}
+                                                            imagePlaceholder={""}
                                                             showAddToCart={true}
                                                             imgSrcSet={productImgSrcSet}
                                                             isSlider={true}
@@ -428,7 +426,7 @@ export function Component({ props, globalConfig }) {
                                                             isPrice={globalConfig?.show_price}
                                                             aspectRatio={0.8}
                                                             mobileAspectRatio={0.8}
-                                                            imagePlaceholder={placeholderProduct}
+                                                            imagePlaceholder={""}
                                                             showAddToCart={true}
                                                             imgSrcSet={productImgSrcSet}
                                                             isSlider={false}

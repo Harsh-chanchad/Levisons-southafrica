@@ -7,8 +7,7 @@ import Hotspot from "../components/hotspot/product-hotspot";
 import { FEATURE_PRODUCT_DETAILS } from "../queries/featureProductQuery";
 import { useViewport } from "../helper/hooks";
 import { BlockRenderer, FDKLink } from "fdk-core/components";
-import placeholderDesktop from "../assets/images/placeholder/media-with-text-desktop.jpg";
-import placeholderMobile from "../assets/images/placeholder/media-with-text-mobile.jpg";
+
 import { MEDIA_WITH_TEXT_HOTSPOT_PLACEHOLDER_PRODUCT } from "../helper/constant";
 
 export function Component({ props, globalConfig, blocks, fpi }) {
@@ -28,8 +27,8 @@ export function Component({ props, globalConfig, blocks, fpi }) {
     padding_bottom,
   } = props;
   const descriptionRef = useRef(null);
-  const getMobileImage = image_mobile?.value || placeholderMobile;
-  const getDesktopImage = image_desktop?.value || placeholderDesktop;
+  const getMobileImage = image_mobile?.value || "";
+  const getDesktopImage = image_desktop?.value || "";
 
   const getImgSrcSet = () => {
     if (globalConfig?.img_hd) {

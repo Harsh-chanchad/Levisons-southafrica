@@ -6,7 +6,6 @@ import SliderRightIcon from "../assets/images/glide-arrow-right.svg";
 import SliderLeftIcon from "../assets/images/glide-arrow-left.svg";
 import { COLLECTION } from "../queries/collectionsQuery";
 import { useGlobalStore, useFPI } from "fdk-core/utils";
-import placeholderImage from "../assets/images/placeholder/collections-listing.png";
 import CollectionCard from "../components/collection-card/collection-card";
 import useLocaleDirection from "../helper/hooks/useLocaleDirection";
 import {
@@ -305,7 +304,7 @@ const CollectionItem = ({
     <div className={`fx-collection-card ${className}`}>
       <CollectionCard
         collectionName={collection?.name}
-        collectionImage={collection?.banners?.portrait?.url || placeholderImage}
+        collectionImage={collection?.banners?.portrait?.url || ""}
         collectionAction={collection?.action}
         buttonText={button_text?.value}
         isNameOverImage={name_placement?.value === "inside"}

@@ -3,7 +3,6 @@ import { useLocation, useParams } from "react-router-dom";
 import { useGlobalStore } from "fdk-core/utils";
 import { FETCH_BLOGS_LIST, GET_BLOG } from "../../queries/blogQuery";
 import { isRunningOnClient } from "../../helper/utils";
-import placeholderImage from "../../assets/images/blog-placeholder.png";
 
 const PAGE_SIZE = 12;
 const PAGES_TO_SHOW = 5;
@@ -53,7 +52,7 @@ const useBlog = ({ fpi, props }) => {
       show_search: pageConfig?.show_search?.value || "",
       show_tags: pageConfig?.show_tags?.value || "",
       show_top_blog: pageConfig?.show_top_blog?.value || "",
-      fallback_image: pageConfig?.fallback_image?.value || placeholderImage,
+      fallback_image: pageConfig?.fallback_image?.value || "",
       button_text: pageConfig?.button_text?.value || "",
       autoplay: pageConfig?.autoplay?.value || false,
       slide_interval: pageConfig?.slide_interval?.value || 3,

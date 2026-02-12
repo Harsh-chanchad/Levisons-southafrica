@@ -4,8 +4,6 @@ import FyImage from "@gofynd/theme-template/components/core/fy-image/fy-image";
 import "@gofynd/theme-template/components/core/fy-image/fy-image.css";
 import { getDirectionAdaptiveValue, getLocaleDirection } from "../helper/utils";
 import styles from "../styles/sections/hero-image.less";
-import placeholderDesktop from "../assets/images/placeholder/hero-image-desktop.jpg";
-import placeholderMobile from "../assets/images/placeholder/hero-image-mobile.jpg";
 import Hotspot from "../components/hotspot/product-hotspot";
 import { DIRECTION_ADAPTIVE_CSS_PROPERTIES } from "../helper/constant";
 import { useWindowWidth } from "../helper/hooks";
@@ -54,8 +52,8 @@ export function Component({ props, globalConfig, blocks }) {
     updateTooltipDimensions();
   }, [tooltipHeight, tooltipWidth]);
 
-  const getMobileUrl = mobile_banner?.value || placeholderMobile;
-  const getDesktopUrl = desktop_banner?.value || placeholderDesktop;
+  const getMobileUrl = mobile_banner?.value || "";
+  const getDesktopUrl = desktop_banner?.value || "";
 
   const getImgSrcSet = () => {
     if (globalConfig?.img_hd) {

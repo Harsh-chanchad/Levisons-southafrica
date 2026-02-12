@@ -1,12 +1,3 @@
-/* eslint-disable  import/prefer-default-export */
-import featureCollection1 from "../assets/images/placeholder/featured-collection-1.jpg";
-import featureCollection2 from "../assets/images/placeholder/featured-collection-2.jpg";
-import featureCollection3 from "../assets/images/placeholder/featured-collection-3.jpg";
-import featureCollection4 from "../assets/images/placeholder/featured-collection-4.jpg";
-import featureCollection5 from "../assets/images/placeholder/featured-collection-5.jpg";
-import featureCollection6 from "../assets/images/placeholder/featured-collection-6.jpg";
-import mediaWithTextHotspot from "../assets/images/placeholder/media-with-text-hotspot.jpg";
-
 export const SINGLE_FILTER_VALUES = {
   page_no: true,
 };
@@ -136,7 +127,7 @@ export const FEATURED_COLLECTION_PLACEHOLDER_PRODUCTS = [
       {
         alt: "The watering Can",
         type: "image",
-        url: featureCollection1,
+        url: "",
       },
     ],
     teaser_tag: null,
@@ -165,7 +156,7 @@ export const FEATURED_COLLECTION_PLACEHOLDER_PRODUCTS = [
       {
         alt: "The Boots",
         type: "image",
-        url: featureCollection2,
+        url: "",
       },
     ],
     teaser_tag: null,
@@ -194,7 +185,7 @@ export const FEATURED_COLLECTION_PLACEHOLDER_PRODUCTS = [
       {
         alt: "The Cute Planter",
         type: "image",
-        url: featureCollection3,
+        url: "",
       },
     ],
     teaser_tag: null,
@@ -223,7 +214,7 @@ export const FEATURED_COLLECTION_PLACEHOLDER_PRODUCTS = [
       {
         alt: "The Tools",
         type: "image",
-        url: featureCollection4,
+        url: "",
       },
     ],
     teaser_tag: null,
@@ -252,7 +243,7 @@ export const FEATURED_COLLECTION_PLACEHOLDER_PRODUCTS = [
       {
         alt: "The Hanging planter",
         type: "image",
-        url: featureCollection5,
+        url: "",
       },
     ],
     teaser_tag: null,
@@ -281,7 +272,7 @@ export const FEATURED_COLLECTION_PLACEHOLDER_PRODUCTS = [
       {
         alt: "The Watering Can",
         type: "image",
-        url: featureCollection6,
+        url: "",
       },
     ],
     teaser_tag: null,
@@ -311,7 +302,7 @@ export const MEDIA_WITH_TEXT_HOTSPOT_PLACEHOLDER_PRODUCT = {
     {
       alt: "The Wheel Baroww",
       type: "image",
-      url: mediaWithTextHotspot,
+      url: "",
     },
   ],
   sizes: {

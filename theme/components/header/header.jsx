@@ -19,7 +19,6 @@ import HeaderDesktop from "./desktop-header";
 import Navigation from "./navigation";
 import useHeader from "./useHeader";
 import styles from "./styles/header.less";
-import fallbackLogo from "../../assets/images/logo-header.png";
 import { useAccounts } from "../../helper/hooks";
 import useHyperlocal from "./location-modal/useHyperlocal";
 import CartIcon from "../../assets/images/single-row-cart.svg";
@@ -269,7 +268,7 @@ function Header({ fpi }) {
   const getShopLogoMobile = () =>
     appInfo?.mobile_logo?.secure_url?.replace("original", "resize-h:165") ||
     appInfo?.logo?.secure_url?.replace("original", "resize-h:165") ||
-    fallbackLogo;
+    "";
 
   const checkLogin = (type) => {
     if (type === "cart") {
@@ -357,7 +356,7 @@ function Header({ fpi }) {
               >
                 <HeaderDesktop
                   checkLogin={checkLogin}
-                  fallbackLogo={fallbackLogo}
+                  fallbackLogo={""}
                   cartItemCount={cartItemCount}
                   globalConfig={globalConfig}
                   LoggedIn={loggedIn}
@@ -392,7 +391,7 @@ function Header({ fpi }) {
                   {!hideNavList ? (
                     <Navigation
                       customClass={`${styles.left} ${styles.flexAlignCenter} ${styles[header_layout]}`}
-                      fallbackLogo={fallbackLogo}
+                      fallbackLogo={""}
                       maxMenuLenght={12}
                       reset
                       isSidebarNav

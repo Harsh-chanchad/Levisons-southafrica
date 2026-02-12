@@ -3,8 +3,6 @@ import { FDKLink } from "fdk-core/components";
 import Slider from "react-slick";
 import FyImage from "../components/core/fy-image/fy-image";
 // import "@gofynd/theme-template/components/core/fy-image/fy-image.css";
-import placeholderDesktop from "../assets/images/placeholder/hero-image-desktop.jpg";
-import placeholderMobile from "../assets/images/placeholder/hero-image-mobile.jpg";
 import styles from "../styles/sections/hero-image-slider.less";
 import {
     SliderNextArrow,
