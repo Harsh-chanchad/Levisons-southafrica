@@ -3,27 +3,25 @@ import { FDKLink } from "fdk-core/components";
 import FyImage from "@gofynd/theme-template/components/core/fy-image/fy-image";
 import "@gofynd/theme-template/components/core/fy-image/fy-image.css";
 import styles from "./card.less";
-import placeholder1X1 from "../../assets/images/placeholder1X1.png";
-import placeholder3X4 from "../../assets/images/placeholder3x4.png";
 
 function Card({ card, cardType, isImageFill, globalConfig, img_fill = false }) {
   function getCardLogo() {
-    return card?.logo?.url || placeholder1X1;
+    return card?.logo?.url || "";
   }
   function getImageURL() {
     let imageURL =
       card?.media?.url ||
       (Array.isArray(card?.media) && card.media[0]?.url) ||
-      placeholder3X4;
+      "";
 
     if (cardType === "COLLECTIONS") {
-      imageURL = card?.banners?.portrait?.url || placeholder3X4;
+      imageURL = card?.banners?.portrait?.url || "";
     }
     if (cardType === "BRANDS" && card.banners) {
-      imageURL = card?.banners?.portrait?.url || placeholder3X4;
+      imageURL = card?.banners?.portrait?.url || "";
     }
     if (cardType === "CATEGORIES" && card.banners) {
-      imageURL = card?.banners?.portrait?.url || placeholder3X4;
+      imageURL = card?.banners?.portrait?.url || "";
     }
     return imageURL;
   }
@@ -65,7 +63,7 @@ function Card({ card, cardType, isImageFill, globalConfig, img_fill = false }) {
                 { breakpoint: { min: 768 }, width: 800 },
                 { breakpoint: { max: 767 }, width: 700 },
               ]}
-              placeholder={placeholder3X4}
+              placeholder={""}
               globalConfig={globalConfig}
             />
             <div
@@ -82,7 +80,7 @@ function Card({ card, cardType, isImageFill, globalConfig, img_fill = false }) {
                     src={getCardLogo()}
                     aspectRatio="1"
                     mobileAspectRatio="1"
-                    placeholder={placeholder1X1}
+                    placeholder={""}
                     sources={[
                       {
                         breakpoint: { max: 500 },

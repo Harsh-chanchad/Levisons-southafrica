@@ -7,7 +7,6 @@ import styles from "../styles/sections/category-listing.less";
 import SliderRightIcon from "../assets/images/glide-arrow-right.svg";
 import SliderLeftIcon from "../assets/images/glide-arrow-left.svg";
 import useCategories from "../page-layouts/categories/useCategories";
-import placeholderImage from "../assets/images/placeholder/categories-listing.png";
 import CategoriesCard from "../components/categories-card/categories-card";
 import { useParams } from "react-router-dom";
 import { CATEGORIES_LISTING } from "../queries/categoryQuery";
@@ -370,7 +369,7 @@ const CategoriesItem = ({
         url={convertActionToUrl(category?.action)}
         category={category}
         img={{
-          src: category?.banners?.portrait?.url || placeholderImage,
+          src: category?.banners?.portrait?.url || "",
           srcSet: srcset,
         }}
         differ={defer}

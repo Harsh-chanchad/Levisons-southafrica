@@ -10,7 +10,6 @@ import {
   getProductImgAspectRatio,
   isRunningOnClient,
 } from "../../helper/utils";
-import productPlaceholder from "../../assets/images/placeholder3x4.png";
 import useAddToCartModal from "../plp/useAddToCartModal";
 import { useWishlist, useAccounts, useThemeConfig } from "../../helper/hooks";
 import useInternational from "../../components/header/useInternational";
@@ -557,7 +556,7 @@ const useCollectionListing = ({ fpi, slug, props }) => {
     isImageFill: globalConfig?.img_fill,
     imageBackgroundColor: globalConfig?.img_container_bg,
     showImageOnHover: globalConfig?.show_image_on_hover,
-    imagePlaceholder: productPlaceholder,
+    imagePlaceholder: "",
     showAddToCart:
       !isInternational && show_add_to_cart && !globalConfig?.disable_cart,
     actionButtonText: card_cta_text

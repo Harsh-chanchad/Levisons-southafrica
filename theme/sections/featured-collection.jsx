@@ -11,8 +11,6 @@ import SliderRightIcon from "../assets/images/glide-arrow-right.svg";
 import SliderLeftIcon from "../assets/images/glide-arrow-left.svg";
 import ArrowRightIcon from "../assets/images/arrow-right.svg";
 import { FEATURED_COLLECTION } from "../queries/collectionsQuery";
-import placeholderBanner from "../assets/images/placeholder/featured-collection-banner.png";
-import placeholderProduct from "../assets/images/placeholder/featured-collection-product.png";
 import useAddToCartModal from "../page-layouts/plp/useAddToCartModal";
 import {
   useViewport,
@@ -117,7 +115,7 @@ export function Component({ props, globalConfig }) {
       ?.collection?.products?.items ?? [];
   const bannerUrl =
     customValues?.[`featuredCollectionData-${collection?.value}`]?.data
-      ?.collection?.banners?.portrait?.url || placeholderBanner;
+      ?.collection?.banners?.portrait?.url || "";
   const imgAlt =
     customValues?.[`featuredCollectionData-${collection?.value}`]?.data
       ?.collection?.banners?.portrait?.alt || "collection";
@@ -736,7 +734,7 @@ export function Component({ props, globalConfig }) {
             <div className={styles.bannerImage}>
               <FyImage
                 globalConfig={globalConfig}
-                src={bannerUrl || placeholderBanner}
+                src={bannerUrl || ""}
                 sources={getImgSrcSet()}
                 aspectRatio={0.8}
                 mobileAspectRatio={0.8}
@@ -818,7 +816,7 @@ export function Component({ props, globalConfig }) {
             {mobile_layout?.value === "banner_stacked" && (
               <FyImage
                 globalConfig={globalConfig}
-                src={bannerUrl || placeholderBanner}
+                src={bannerUrl || ""}
                 sources={getImgSrcSet()}
                 aspectRatio={0.8}
                 mobileAspectRatio={0.8}
@@ -992,7 +990,7 @@ const ProductCardItem = ({
           isPrice={globalConfig?.show_price}
           aspectRatio={0.8}
           mobileAspectRatio={0.8}
-          imagePlaceholder={placeholderProduct}
+          imagePlaceholder={""}
           showAddToCart={showAddToCart}
           actionButtonText={
             actionButtonText

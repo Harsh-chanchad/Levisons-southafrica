@@ -1,6 +1,5 @@
 import React from "react";
 import styles from "../styles/sections/hero-video.less";
-import placeholderImage from "../assets/images/placeholder/hero-video.png";
 import { useGlobalTranslation } from "fdk-core/utils";
 import PlayIcon from "../assets/images/play.svg";
 import PauseIcon from "../assets/images/pause.svg";
@@ -113,7 +112,7 @@ export function Component({ props, globalConfig }) {
         {
           <img
             className={`${styles.imagePlaceholder} ${!desktopPlaceHolder ? styles.showDesktopPlaceholder : ""} ${!mobilePlaceHolder ? styles.showImagePlaceholder : ""} `}
-            src={coverUrl?.value || placeholderImage}
+            src={coverUrl?.value || ""}
             alt={t("resource.common.placeholder")}
             style={{ width: "100%" }}
             srcSet={getImgSrcSet()}

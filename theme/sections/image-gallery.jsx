@@ -4,7 +4,6 @@ import Slider from "react-slick";
 import styles from "../styles/sections/image-gallery.less";
 import FyImage from "@gofynd/theme-template/components/core/fy-image/fy-image";
 import "@gofynd/theme-template/components/core/fy-image/fy-image.css";
-import placeholderImage from "../assets/images/placeholder/image-gallery.png";
 import useLocaleDirection from "../helper/hooks/useLocaleDirection";
 import {
   SliderNextArrow,
@@ -132,7 +131,7 @@ const StackLayout = ({
           >
             <FyImage
               customClass={styles.imageGallery}
-              src={block?.image?.value || placeholderImage}
+              src={block?.image?.value || ""}
               sources={sources}
               globalConfig={globalConfig}
               isFixedAspectRatio={false}
@@ -233,7 +232,7 @@ const HorizontalLayout = ({
               >
                 <FyImage
                   customClass={styles.imageGallery}
-                  src={block?.props?.image?.value || placeholderImage}
+                  src={block?.props?.image?.value || ""}
                   sources={sources}
                   globalConfig={globalConfig}
                   isFixedAspectRatio={false}
@@ -255,7 +254,7 @@ const HorizontalLayout = ({
               >
                 <FyImage
                   customClass={styles.imageGallery}
-                  src={block?.props?.image?.value || placeholderImage}
+                  src={block?.props?.image?.value || ""}
                   sources={sources}
                   globalConfig={globalConfig}
                   isFixedAspectRatio={false}

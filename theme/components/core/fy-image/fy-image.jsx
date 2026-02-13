@@ -5,12 +5,11 @@ import { motion, useInView } from "framer-motion";
 import styles from "./fy-image.less";
 import { ImageSkeleton } from "../skeletons";
 import { isRunningOnClient, transformImage } from "../../../helper/utils";
-import PLACEHOLDER_URL from "../../../assets/images/placeholder.png";
 
 const FyImage = ({
   backgroundColor = "#ffffff",
   src = "",
-  placeholder = "" || PLACEHOLDER_URL,
+  placeholder = "",
   alt = "",
   aspectRatio = 1,
   mobileAspectRatio = 1,

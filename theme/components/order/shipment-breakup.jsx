@@ -4,7 +4,8 @@
  * @param {Object} props - The properties object.
  * @param {Array} props.breakup - An array of objects representing the breakup details of the shipment.
  * * @param {string} [props.type] - Optional type prop. When set to "shipment summary", hides the title div.
-
+ * @param {number} [props.totalTax] - Optional total tax amount to display below the total (e.g. "Including X in taxes").
+ *
  * @returns {JSX.Element} A JSX element that renders the shipment breakup details.
  */
 
@@ -16,13 +17,18 @@ import {
 } from "../../helper/utils";
 import { useGlobalTranslation } from "fdk-core/utils";
 
-function ShipmentBreakup({ breakup, type }) {
+function ShipmentBreakup({ breakup, type, totalTax = null }) {
   const { t } = useGlobalTranslation("translation");
   const getPriceFormat = (symbol, price) => {
     return priceFormatCurrencySymbol(symbol, price);
   };
 
-  console.log("breakup", breakup);
+  // Format tax value for display
+  const formattedTaxValue = useMemo(() => {
+    if (!totalTax || totalTax <= 0) return null;
+    const currencySymbol = breakup?.[0]?.currency_symbol;
+    return priceFormatCurrencySymbol(currencySymbol, totalTax);
+  }, [totalTax, breakup]);
 
   const result = useMemo(() => {
     if (!Array.isArray(breakup)) {
@@ -91,7 +97,10 @@ function ShipmentBreakup({ breakup, type }) {
       total,
       delivery_charges: map.delivery_charges ?? null,
       cod_charges: map.cod_charges ?? null,
-      totalDiscount: totalDiscount > 0 ? { value: totalDiscount, currency_symbol: currencySymbol }: null,
+      totalDiscount:
+        totalDiscount > 0
+          ? { value: totalDiscount, currency_symbol: currencySymbol }
+          : null,
     };
   }, [breakup]);
 
@@ -150,15 +159,17 @@ function ShipmentBreakup({ breakup, type }) {
           </span>
         </div>
       )}
-      {result.delivery_charge && (
-        <div className={`${styles.delivery_charge} ${styles.lightmd}`}>
+      {result.delivery_charges && (
+        <div className={`${styles.deliveryCharges} ${styles.lightmd}`}>
           <span className={`${styles.label}`}>
-          {translateDynamicLabel(result.delivery_charges.display, t)}
+            {translateDynamicLabel(result.delivery_charges.display, t)}
           </span>
           <span className={`${styles.values}`}>
             {getPriceFormat(
               result.delivery_charges.currency_symbol,
-              Number(result.delivery_charges.value.toString().replace(/,/g, ""))
+              Number(
+                result.delivery_charges.value.toString().replace(/,/g, ""),
+              ),
             )}
           </span>
         </div>
@@ -171,7 +182,7 @@ function ShipmentBreakup({ breakup, type }) {
           <span className={`${styles.values}`}>
             {getPriceFormat(
               result.cod_charges.currency_symbol,
-              Number(result.cod_charges.value.toString().replace(/,/g, ""))
+              Number(result.cod_charges.value.toString().replace(/,/g, "")),
             )}
           </span>
         </div>
@@ -190,25 +201,33 @@ function ShipmentBreakup({ breakup, type }) {
       {result.total && (
         <div
           className={`${styles.total} ${styles.lightmd} ${type === "shipment summary" ? styles.shipmentSummaryTotal : ""}`}
-        >          <span className={styles.label}>
-            {translateDynamicLabel(result.total.display, t)}
-          </span>
+        >
+          <div>
+            <span className={styles.label}>
+              {translateDynamicLabel(result.total.display, t)}
+            </span>
+            {/* VAT/Tax Information - Display below Total label for Order Summary */}
+            {formattedTaxValue && (
+              <div className={styles.vatTextValue}>
+                Including {formattedTaxValue} in taxes
+              </div>
+            )}
+          </div>
           <span className={`${styles.values}`}>
             {getPriceFormat(
               result.total.currency_symbol,
-              Number(result.total.value.toString().replace(/,/g, ""))
+              Number(result.total.value.toString().replace(/,/g, "")),
             )}
           </span>
         </div>
       )}
-
-{result.totalDiscount && type !== "shipment summary" && (
+      {result.totalDiscount && type !== "shipment summary" && (
         <div className={`${styles.savings} ${styles.lightmd}`}>
           You saved
           <span className={styles.savingsValue}>
             {getPriceFormat(
-            result.totalDiscount.currency_symbol,
-              result.totalDiscount.value
+              result.totalDiscount.currency_symbol,
+              result.totalDiscount.value,
             )}
           </span>
         </div>

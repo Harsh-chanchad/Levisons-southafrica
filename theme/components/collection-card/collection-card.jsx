@@ -2,7 +2,6 @@ import React from "react";
 import { FDKLink } from "fdk-core/components";
 import FyImage from "@gofynd/theme-template/components/core/fy-image/fy-image";
 import "@gofynd/theme-template/components/core/fy-image/fy-image.css";
-import placeholderImage from "../../assets/images/placeholder/collections-listing.png";
 import styles from "./collection-card.less";
 
 const CollectionCard = ({
@@ -25,7 +24,7 @@ const CollectionCard = ({
         <FyImage
           customClass={`${styles.collectionImage} ${customClass}`}
           {...restImageProps}
-          src={collectionImage || placeholderImage}
+          src={collectionImage || ""}
           alt={collectionName}
         />
       </FDKLink>

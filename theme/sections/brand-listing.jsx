@@ -3,7 +3,6 @@ import styles from "../styles/sections/brand-listing.less";
 import Slider from "react-slick";
 import { FDKLink, BlockRenderer } from "fdk-core/components";
 import { BRAND_DETAILS } from "../queries/brandsQuery";
-import placeholderImage from "../assets/images/placeholder/brand-listing.png";
 import { useGlobalStore, useFPI } from "fdk-core/utils";
 import FyImage from "@gofynd/theme-template/components/core/fy-image/fy-image";
 import "@gofynd/theme-template/components/core/fy-image/fy-image.css";
@@ -174,7 +173,7 @@ export function Component({ props, globalConfig, blocks, id: sectionId }) {
   const getImgSrc = (card) => {
     return logoOnly?.value
       ? card?.brand?.logo?.url
-      : card?.brand?.banners?.portrait?.url || placeholderImage;
+      : card?.brand?.banners?.portrait?.url || "";
   };
   const { isRTL } = useLocaleDirection();
   const [slickSetting, setSlickSettings] = useState({
@@ -310,7 +309,7 @@ export function Component({ props, globalConfig, blocks, id: sectionId }) {
                             src={
                               card?.brand?.logo?.url
                                 ? card?.brand?.logo?.url
-                                : placeholderImage
+                                : ""
                             }
                             alt={card?.brand?.name || ""}
                             aspectRatio="1"
@@ -383,7 +382,7 @@ export function Component({ props, globalConfig, blocks, id: sectionId }) {
                                       src={
                                         card?.brand?.logo?.url
                                           ? card?.brand?.logo?.url
-                                          : placeholderImage
+                                          : ""
                                       }
                                       aspectRatio={1}
                                       mobileAspectRatio={1}
@@ -452,7 +451,7 @@ export function Component({ props, globalConfig, blocks, id: sectionId }) {
                                       src={
                                         card?.brand?.logo?.url
                                           ? card?.brand?.logo?.url
-                                          : placeholderImage
+                                          : ""
                                       }
                                       aspectRatio={1}
                                       mobileAspectRatio={1}
@@ -488,7 +487,7 @@ export function Component({ props, globalConfig, blocks, id: sectionId }) {
                   backgroundColor={img_container_bg?.value}
                   customClass={logoOnly?.value ? styles["brand-image"] : ""}
                   isImageFill={true}
-                  src={placeholderImage}
+                  src={""}
                   aspectRatio={logoOnly?.value ? 1 : 0.8}
                   mobileAspectRatio={logoOnly?.value ? 1 : 0.8}
                   sources={getImgSrcSet()}
@@ -498,7 +497,7 @@ export function Component({ props, globalConfig, blocks, id: sectionId }) {
                   <div className={styles["brand-info"]}>
                     <div className={styles["brand-logo"]}>
                       <FyImage
-                        src={placeholderImage}
+                        src={""}
                         aspectRatio={1}
                         mobileAspectRatio={1}
                         sources={[{ width: 100 }]}

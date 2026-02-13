@@ -6,8 +6,6 @@ import ProductCard from "../components/product-card/product-card";
 import styles from "../styles/sections/collection-slideshow.less";
 import FyImage from "../components/core/fy-image/fy-image";
 import { FEATURED_COLLECTION } from "../queries/collectionsQuery";
-import placeholderBanner from "../assets/images/placeholder/featured-collection-banner.png";
-import placeholderProduct from "../assets/images/placeholder/featured-collection-product.png";
 // import { getProductImgAspectRatio } from "../helper/utils";
 import useLocaleDirection from "../helper/hooks/useLocaleDirection";
 import Strip from "../components/Strip/strip";
@@ -420,7 +418,7 @@ export function Component({ props, globalConfig }) {
                                                                     isPrice={globalConfig?.show_price}
                                                                     aspectRatio={0.8}
                                                                     mobileAspectRatio={0.8}
-                                                                    imagePlaceholder={placeholderProduct}
+                                                                    imagePlaceholder={""}
                                                                     showAddToCart={true}
                                                                     // mobileAspectRatio={1.0}
                                                                     imgSrcSet={productImgSrcSet}
@@ -490,7 +488,7 @@ export function Component({ props, globalConfig }) {
                                                                 isPrice={globalConfig?.show_price}
                                                                 // aspectRatio={getProductImgAspectRatio(globalConfig)}
                                                                 aspectRatio={0.8}
-                                                                imagePlaceholder={placeholderProduct}
+                                                                imagePlaceholder={""}
                                                                 showAddToCart={true}
                                                                 mobileAspectRatio={0.8}
                                                                 imgSrcSet={productImgSrcSet}
@@ -532,7 +530,7 @@ export function Component({ props, globalConfig }) {
                             {/* Desktop Banner Image - hidden on mobile */}
                             <FDKLink to={collectionLink} className={styles.bannerImageLink}>
                                 <FyImage
-                                    src={bannerValue || placeholderBanner}
+                                    src={bannerValue || ""}
                                     sources={getBannerImgSrcSet()}
                                     aspectRatio={0.97}
                                     mobileAspectRatio={1.06}
@@ -543,7 +541,7 @@ export function Component({ props, globalConfig }) {
                             {/* Mobile Banner Image - hidden on desktop */}
                             <FDKLink to={collectionLink} className={styles.bannerImageLink}>
                                 <FyImage
-                                    src={mobileBannerValue || bannerValue || placeholderBanner}
+                                    src={mobileBannerValue || bannerValue || ""}
                                     sources={getBannerImgSrcSet()}
                                     aspectRatio={0.97}
                                     mobileAspectRatio={1.06}

@@ -19,6 +19,7 @@ import {
 } from "fdk-core/utils";
 import CrossIcon from "../assets/images/cross-black.svg";
 import DefaultImage from "../assets/images/default-image.svg";
+import SvgWrapper from "../components/core/svgWrapper/SvgWrapper";
 import {
   convertUTCDateToLocalDate,
   getGroupedShipmentBags,
@@ -31,7 +32,7 @@ import "@gofynd/theme-template/components/core/modal/modal.css";
 import useHeader from "../components/header/useHeader";
 
 const Modal = React.lazy(
-  () => import("@gofynd/theme-template/components/core/modal/modal")
+  () => import("@gofynd/theme-template/components/core/modal/modal"),
 );
 
 // function ShipmentPolling() {
@@ -53,6 +54,7 @@ export function Component({ blocks, globalConfig, fpi }) {
   const location = useLocation();
   const params = useParams();
   const { fulfillment_option } = useGlobalStore(fpi.getters.APP_FEATURES);
+  const isLoggedIn = useGlobalStore(fpi.getters.LOGGED_IN);
   const { isLoading, shipmentDetails, orderData } = useShipmentDetails(fpi);
   const { appInfo } = useHeader(fpi);
   const { showSnackbar } = useSnackbar();
@@ -64,13 +66,14 @@ export function Component({ blocks, globalConfig, fpi }) {
   const [goToLink, setGoToLink] = useState("");
   const [selectedShipmentForCancel, setSelectedShipmentForCancel] =
     useState(null);
+  const [bagQuantities, setBagQuantities] = useState({});
   const [priceSummaryData, setPriceSummaryData] = useState([]);
   const [shipmentVAT, setShipmentVAT] = useState([]);
 
   const [selectedMedia, setSelectedMedia] = useState(null);
   const [isMediaModalOpen, setIsMediaModalOpen] = useState(false);
   const [mediaLoadError, setMediaLoadError] = useState(false);
-  const [bagQuantities, setBagQuantities] = useState({});
+
   // Get shipments to display - shipmentDetails is now an array
   const shipmentsToDisplay = useMemo(() => {
     const allShipments =
@@ -85,23 +88,36 @@ export function Component({ blocks, globalConfig, fpi }) {
     return shipmentsToDisplay.length > 0 ? shipmentsToDisplay[0] : null;
   }, [shipmentsToDisplay]);
 
+  // Calculate total tax from all shipments' bags
+  const totalOrderTax = useMemo(() => {
+    return shipmentsToDisplay
+      .flatMap((shipment) => shipment?.bags || [])
+      .flatMap((bag) => bag?.financial_breakup || [])
+      .reduce((sum, breakup) => sum + (breakup?.gst_fee || 0), 0);
+  }, [shipmentsToDisplay]);
+
   const getShopLogo = () =>
-    appInfo?.logo?.secure_url?.replace("original", "resize-h:165");
+    appInfo?.logo?.secure_url?.replace("original", "resize-h:55");
 
   useEffect(() => {
     if (orderData) {
       setPriceSummaryData(orderData?.breakup_values || []);
       setShipmentVAT(orderData?.shipments || []);
-    } else if (firstShipment?.order_id) {
-      fpi
-        .executeGQL(ORDER_BY_ID, { orderId: firstShipment?.order_id })
-        .then((res) => {
-          setPriceSummaryData(res?.data?.order?.breakup_values || []);
-          setShipmentVAT(res?.data?.order?.shipments || []);
-        })
-        .catch((err) => console.error("Error fetching order:", err));
+      return;
     }
-  }, [orderData, firstShipment?.order_id, fpi]);
+
+    if (isLoading || !firstShipment?.order_id) {
+      return;
+    }
+
+    fpi
+      .executeGQL(ORDER_BY_ID, { orderId: firstShipment?.order_id })
+      .then((res) => {
+        setPriceSummaryData(res?.data?.order?.breakup_values || []);
+        setShipmentVAT(res?.data?.order?.shipments || []);
+      })
+      .catch((err) => console.error("Error fetching order:", err));
+  }, [orderData, firstShipment?.order_id, fpi, isLoading]);
 
   const toggelInit = (item) => {
     setInitial(!initial);
@@ -318,7 +334,26 @@ export function Component({ blocks, globalConfig, fpi }) {
     return { canCancel: hasCanCancel, canReturn: hasCanReturn };
   };
 
-  // Check if shipment is cancelled based on tracking_details
+  /**
+   * Check if any shipment in the order can be returned or cancelled.
+   * Returns the first eligible shipment and eligibility status.
+   */
+  const checkOrderLevelEligibility = () => {
+    if (!shipmentsToDisplay || shipmentsToDisplay.length === 0) {
+      return { canCancel: false, canReturn: false, eligibleShipment: null };
+    }
+
+    for (const shipment of shipmentsToDisplay) {
+      const { canCancel, canReturn } = checkShipmentBagEligibility(shipment);
+      if (canCancel || canReturn) {
+        return { canCancel, canReturn, eligibleShipment: shipment };
+      }
+    }
+
+    return { canCancel: false, canReturn: false, eligibleShipment: null };
+  };
+
+  // Check if shipment is cancelled or returned based on tracking_details
   const isShipmentCancelled = (trackingDetails) => {
     if (!trackingDetails || !Array.isArray(trackingDetails)) {
       return false;
@@ -360,7 +395,7 @@ export function Component({ blocks, globalConfig, fpi }) {
       {isLoading ? (
         <Loader />
       ) : (
-        <div className={`basePageContainer ${styles.orderDetailsContainer}`}>
+        <div className={styles.orderDetailsContainer}>
           {!firstShipment && !isLoading && (
             <div className={`${styles.error}`}>
               <EmptyState
@@ -434,15 +469,39 @@ export function Component({ blocks, globalConfig, fpi }) {
                                   orderData?.order_created_ts,
                                   {
                                     year: "numeric",
-                                    month: "long",
+                                    month: "short",
                                     day: "numeric",
                                   },
-                                  "en-US"
+                                  "en-GB"
                                 )}
                               </p>
                             </div>
                           </div>
                         </div>
+                        {(() => {
+                          const { canCancel, canReturn, eligibleShipment } =
+                            checkOrderLevelEligibility();
+                          return canReturn ? (
+                            <div className={styles.returnButtonContainer}>
+                              <button
+                                type="button"
+                                className={styles.startReturnButton}
+                                onClick={() => {
+                                  if (eligibleShipment) {
+                                    setSelectedShipmentForCancel(
+                                      eligibleShipment,
+                                    );
+                                    setInitial(false);
+                                    const returnLink = `/profile/orders/shipment/update/${eligibleShipment.shipment_id}/return`;
+                                    setGoToLink(returnLink);
+                                  }
+                                }}
+                              >
+                                {"START A RETURN"}
+                              </button>
+                            </div>
+                          ) : null;
+                        })()}
                       </>
                     )}
                   </>
@@ -450,6 +509,7 @@ export function Component({ blocks, globalConfig, fpi }) {
 
                 {/* Shipment Address - shown once at top */}
                 {initial &&
+                  isLoggedIn &&
                   blocks?.some((block) => block.type === "shipment_address") &&
                   firstShipment?.delivery_address && (
                     <div
@@ -457,8 +517,10 @@ export function Component({ blocks, globalConfig, fpi }) {
                     >
                       <ShipmentAddress
                         address={firstShipment?.delivery_address}
-                        shipmentMethod={firstShipment?.fulfillment_option?.name ?? 'N/A'}
-                      ></ShipmentAddress>
+                        shipmentMethod={
+                          firstShipment?.fulfillment_option?.name ?? "N/A"
+                        }
+                      />
                     </div>
                   )}
 
@@ -499,7 +561,7 @@ export function Component({ blocks, globalConfig, fpi }) {
                           (block) => block.type === "shipment_tracking"
                         ) && (
                           <div
-                            className={`${styles.shipment} ${styles.shipmentTracking}`}
+                            className={`${styles.shipment} ${styles.shipmentTracking} ${!isLoggedIn && styles.loggedOut}`}
                           >
                             <div className={`${styles.shipmentTitleContainer}`}>
                               <span className={`${styles.shipmentTitle}`}>
@@ -533,22 +595,21 @@ export function Component({ blocks, globalConfig, fpi }) {
                                 );
                               })()}                       
                               {(() => {
-                                  const { canCancel, canReturn } =
+                                  const { canCancel } =
                                     checkShipmentBagEligibility(shipment);
-                                  return (canCancel || canReturn) ? (
+                                  return canCancel ? (
                                     <button
                                       type="button"
                                       className={styles.cancelItemButton}
                                       onClick={() => {
                                         setSelectedShipmentForCancel(shipment);
                                         setInitial(false);
-                                        const cancelLink = canCancel
-                                          ? `/profile/orders/shipment/update/${shipment.shipment_id}/cancel`
-                                          : `/profile/orders/shipment/update/${shipment.shipment_id}/return`;
-                                        setGoToLink(cancelLink);
+                                        setGoToLink(
+                                          `/profile/orders/shipment/update/${shipment.shipment_id}/cancel`,
+                                        );
                                       }}
                                     >
-                                      {canCancel ? "CANCEL ITEM" : "START A RETURN"}
+                                      {"CANCEL ITEM"}
                                     </button>
                                   ) : null;
                                 })()}
@@ -668,14 +729,17 @@ export function Component({ blocks, globalConfig, fpi }) {
                               className={styles.downloadInvoiceButton}
                               onClick={() => {
                                 if (shipment?.invoice?.invoice_url) {
-                                  window.open(
-                                    `${shipment?.invoice?.invoice_url}`,
-                                    "_blank"
-                                  );
+                                  const link = document.createElement("a");
+                                  link.href = shipment.invoice.invoice_url;
+                                  link.download = "Invoice";
+                                  document.body.appendChild(link);
+                                  link.click();
+                                  document.body.removeChild(link);
                                 } else {
                                   showSnackbar("No invoice available", "error");
                                 }
                               }}
+                              disabled={!shipment?.invoice?.invoice_url}
                             >
                               {"DOWNLOAD INVOICE"}
                             </button>
@@ -760,25 +824,10 @@ export function Component({ blocks, globalConfig, fpi }) {
                                             />
                                           </video>
                                           <div className={styles.videoPlayIcon}>
-                                            <svg
-                                              width="40"
-                                              height="40"
-                                              viewBox="0 0 48 48"
-                                              fill="none"
+                                            <SvgWrapper
+                                              svgSrc="video-play-large"
                                               className={styles.playIcon}
-                                            >
-                                              <circle
-                                                cx="24"
-                                                cy="24"
-                                                r="24"
-                                                fill="rgba(0,0,0,0.7)"
-                                              />
-                                              <path
-                                                d="M18 12l18 12-18 12V12z"
-                                                fill="white"
-                                                transform="translate(-2, 0)"
-                                              />
-                                            </svg>
+                                            />
                                           </div>
                                         </div>
                                       ) : (
@@ -809,6 +858,7 @@ export function Component({ blocks, globalConfig, fpi }) {
 
                 {/* Payment Details Card - shown once */}
                 {initial &&
+                  isLoggedIn &&
                   blocks?.some(
                     (block) => block.type === "payment_details_card"
                   ) &&
@@ -827,7 +877,9 @@ export function Component({ blocks, globalConfig, fpi }) {
                   blocks?.some(
                     (block) => block.type === "shipment_breakup"
                   ) && (
-                    <div className={`${styles.shipmentBreakup}`}>
+                    <div
+                      className={`${styles.shipmentBreakup} ${!isLoggedIn && styles.loggedOut}`}
+                    >
                       <ShipmentBreakup
                         fpi={fpi}
                         breakup={
@@ -836,7 +888,8 @@ export function Component({ blocks, globalConfig, fpi }) {
                             : firstShipment?.breakup_values
                         }
                         shipmentInfo={firstShipment}
-                      ></ShipmentBreakup>
+                        totalTax={totalOrderTax}
+                      />
                     </div>
                   )}
 
