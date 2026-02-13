@@ -27,8 +27,7 @@ function OrderStatus({
   const fpi = useFPI();
   const { language, countryCode } = useGlobalStore(fpi.getters.i18N_DETAILS);
   const locale = language?.locale;
-  console.log("orderData", orderData);
-  console.log("i18N_DETAILS", useGlobalStore(fpi.getters.i18N_DETAILS));
+
   function getOrderLink() {
     const basePath = `/profile/orders/shipment/${orderData?.shipments?.[0]?.shipment_id}`;
     return locale && locale !== "en" ? `/${locale}${basePath}` : basePath;
