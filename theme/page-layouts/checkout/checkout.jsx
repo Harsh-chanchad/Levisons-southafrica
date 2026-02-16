@@ -11,8 +11,8 @@ import Stepper from "../../components/stepper/stepper";
 import FyButton from "../../components/core/fy-button/fy-button";
 import { priceFormatCurrencySymbol } from "../../helper/utils";
 import ZeroPayButton from "../../page-layouts/single-checkout/payment/zero-pay-btn";
-import Coupon from "../cart/coupon/coupon";
 import SvgWrapper from "../../components/core/svgWrapper/SvgWrapper";
+import Coupon from "../../page-layouts/cart/coupon/coupon";
 
 function Checkout({
   breakupValues,
@@ -30,7 +30,7 @@ function Checkout({
   setShowPayment,
   mapApiKey,
   showGoogleMap,
-  getDeliveryPromise = () => {},
+  getDeliveryPromise = () => { },
   loader,
   stepperProps,
   onPriceDetailsClick,
@@ -45,7 +45,7 @@ function Checkout({
   isCouponValid,
   setIsCouponValid,
   inValidCouponData,
-  fileUpload = () => {},
+  fileUpload = () => { },
 }) {
   const [cancelQrPayment, setCancelQrPayment] = useState(null);
   const [searchParams] = useSearchParams();
@@ -126,7 +126,7 @@ function Checkout({
   const { availableCouponList, successCoupon, ...restCouponProps } =
     cartCouponProps;
   return (
-      <div className={`${styles.mainContainer} ${isCheckoutPage ? "checkoutMainContainer" : ""} fontBody`}>
+    <div className={`${styles.mainContainer} ${isCheckoutPage ? "checkoutMainContainer" : ""} fontBody`}>
       {/* <div className={styles["view-mobile"]}>
         <Stepper {...stepperProps} />
       </div> */}

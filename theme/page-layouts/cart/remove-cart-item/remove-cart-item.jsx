@@ -1,16 +1,15 @@
 import React, { useMemo } from "react";
 import styles from "./remove-cart-item.less";
-// import Modal from "../../../../components/core/modal/modal";
 import { useGlobalTranslation } from "fdk-core/utils";
-import Modal from "../../components/core/modal/modal";
+import Modal from "../../../components/core/modal/modal";
 
 function RemoveCartItem({
   isOpen = false,
   cartItem = null,
   isRemoving = false,
-  onRemoveButtonClick = () => {},
-  onWishlistButtonClick = () => {},
-  onCloseDialogClick = () => {},
+  onRemoveButtonClick = () => { },
+  onWishlistButtonClick = () => { },
+  onCloseDialogClick = () => { },
 }) {
   const { t } = useGlobalTranslation("translation");
 

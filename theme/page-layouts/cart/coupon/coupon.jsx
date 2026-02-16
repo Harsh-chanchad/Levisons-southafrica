@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import {
   currencyFormat,
@@ -13,8 +13,6 @@ import Modal from "../../../components/core/modal/modal";
 import ForcedLtr from "../../../components/forced-ltr/forced-ltr";
 
 function Coupon({
-  title,
-  subtitle,
   couponId = "",
   couponCode = "",
   couponValue = 0,
@@ -26,16 +24,12 @@ function Coupon({
   isCouponListModalOpen = false,
   isCouponSuccessModalOpen = false,
   availableCouponList = [],
-  onCouponBoxClick = () => {},
-  onCouponListCloseModalClick = () => {},
-  onCouponSuccessCloseModalClick = () => {},
-  onApplyCouponClick = () => {},
-  onRemoveCouponClick = () => {},
+  onCouponListCloseModalClick = () => { },
+  onCouponSuccessCloseModalClick = () => { },
+  onApplyCouponClick = () => { },
+  onRemoveCouponClick = () => { },
   handleRemoveQr = null,
-  currentStepIdx,
-  setShowPayment = () => {},
-  getTotalValue = () => {},
-  isCheckout = false, // New prop to identify checkout context
+  isCheckout = false,
 }) {
   const { t } = useGlobalTranslation("translation");
   const fpi = useFPI();
@@ -43,12 +37,6 @@ function Coupon({
 
   const { language, countryCode } = useGlobalStore(fpi.getters.i18N_DETAILS);
   const locale = language?.locale;
-  const couponTitleText = useMemo(() => {
-    if (hasCancel) {
-      return `${couponCode} ${t("resource.common.applied_caps")}`;
-    }
-    return t("resource.cart.apply_coupons");
-  }, [hasCancel, couponCode]);
 
   const handleRemoveCoupon = (e) => {
     e.stopPropagation();
@@ -71,6 +59,8 @@ function Coupon({
       couponInput: "",
     },
   });
+
+  const couponInputValue = watch("couponInput", "");
 
   useEffect(() => {
     handleRemoveQr?.handleQr();
@@ -121,126 +111,73 @@ function Coupon({
 
   return (
     <>
-      <div
-        className={`${styles.couponBoxContainer} ${isCheckout ? "tablet:!p-6 bg-[#fff] rounded-lg !p-3" : "bg-[#f7f7f7] px-3 py-6"}`}
-      >
-        {/* Title with Arrow */}
-        <div className={`flex items-center justify-between mb-4`}>
-          <p
-            className={`${isCheckout ? "product-heading-2" : "text-[16px] font-bold"} text-black flex items-center gap-2`}
-          >
+      <div className={`${styles.couponBoxContainer} ${isCheckout ? styles.checkoutVariant : styles.defaultVariant}`}>
+        <div className={styles.couponHeader}>
+          <p className={`${isCheckout ? styles.checkoutTitle : styles.couponTitle}`}>
             <SvgWrapper svgSrc="promo-icon" />
             {"Apply Coupons"}
           </p>
-          {/* {!isCheckout && (
-            <button
-              className="w-6 h-6 flex items-center justify-center"
-              onClick={onCouponBoxClick}
-              aria-label="View all coupons"
-            >
-              <svg
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <path
-                  d="M9 18L15 12L9 6"
-                  stroke="black"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </button>
-          )} */}
         </div>
 
-        {/* Inline Input Field */}
         <form
-          className={`flex ${isCheckout ? "gap-2" : "gap-[13px]"} items-center`}
+          className={`${styles.couponInlineForm} ${isCheckout ? styles.checkoutGap : styles.defaultGap}`}
           onSubmit={handleSubmit(handleCouponCodeSubmit)}
         >
           <input
             type="text"
-            placeholder="Enter Coupon code"
+            placeholder="Enter Coupon Code"
             {...register("couponInput")}
-            className={`h-[40px] px-4 border-[1px] border-solid w-full ${
-              errors?.root ? "!border-red-500 focus:!border-red-500" : "!border-[#D8D8D8] focus:!border-brand-color"
-            } bg-white text-[15px] font-normal text-[#222222] placeholder:text-[#595959] focus:outline-none focus:ring-1 focus:ring-brand-color rounded-[2px]`}
-            />
+            className={`${styles.couponInput} ${errors?.root ? styles.couponInputError : ""}`}
+          />
           <button
             disabled={
-              (errors?.root && lastSubmittedCoupon === watch("couponInput"))
+              !!errors?.root && lastSubmittedCoupon === couponInputValue
             }
-            className={`px-4 h-[40px] bg-brand-color hover:opacity-90 text-white text-[12px] font-medium uppercase tracking-[1.25px] disabled:cursor-not-allowed transition-colors rounded-[2px]`}
+            className={styles.applyButton}
             type="submit"
           >
             APPLY
           </button>
         </form>
 
-        {/* Error Message */}
         {errors?.root && (
-          <div className="mt-3 text-[13px] text-red-600">
-             {/* {successCoupon?.message
-              ? successCoupon?.message
-              : translateDynamicLabel(errors?.root?.message, t)} */}
+          <div className={styles.inlineErrorText}>
             {translateDynamicLabel(errors?.root?.message, t)}
           </div>
         )}
 
-        {/* Applied Coupon Display */}
         {hasCancel && couponValue > 0 && (
-          <div
-          className={`mt-4 ${isCheckout ? "p-4" : "p-3"} !border-[1px] !border-solid !border-green-200 bg-green-50 rounded-md ${isCheckout ? "rounded" : "rounded-[2px]"} relative`}
-        >
-          <div className="flex flex-col">
-          <div className="flex items-center gap-1">
-            <span className="text-[14px] font-bold text-[#222222] uppercase tracking-wide">
-              {couponCode}
-            </span>
-            <span className="text-[14px] font-bold text-[#222222]">
-              {t("resource.common.applied_caps")}
-            </span>
-            </div>
-            <div className="text-[14px] font-normal text-[#222222]">
+          <div className={`${styles.appliedCouponBox} ${isCheckout ? styles.appliedCouponCheckout : styles.appliedCouponDefault}`}>
+            <div className={styles.appliedCouponContent}>
+              <div className={styles.appliedCouponHeadingRow}>
+                <span className={styles.appliedCouponCode}>{couponCode}</span>
+                <span className={styles.appliedCouponLabel}>
+                  {t("resource.common.applied_caps")}
+                </span>
+              </div>
+              <div className={styles.appliedCouponSavings}>
                 {t("resource.cart.you_have_saved")}{" "}
                 <ForcedLtr
                   text={currencyFormat(
                     numberWithCommas(couponValue),
                     currencySymbol,
-                    formatLocale(locale, countryCode, true)
+                    formatLocale(locale, countryCode, true),
                   )}
                 />
               </div>
             </div>
             <button
               onClick={handleRemoveCoupon}
-              className="w-6 h-6 flex items-center justify-center hover:opacity-70 transition-opacity ml-2 absolute top-2 right-2"
+              className={styles.removeCouponBtn}
               aria-label={t("resource.cart.remove_coupon")}
+              type="button"
             >
-              <svg
-                width="8"
-                height="8"
-                viewBox="0 0 8 8"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <path
-                  d="M1 1L7 7M1 7L7 1"
-                  stroke="black"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                />
-              </svg>
+              <SvgWrapper svgSrc="close-x-tiny" />
             </button>
           </div>
         )}
       </div>
 
-      {/* Coupon List Modal */}
       <Modal
         isOpen={isCouponListModalOpen}
         closeDialog={(e) => {
@@ -327,9 +264,8 @@ function CouponItem({
   const { t } = useGlobalTranslation("translation");
   return (
     <div
-      className={`${styles.couponItem} ${
-        !isApplicable ? styles.opacity02 : ""
-      }`}
+      className={`${styles.couponItem} ${!isApplicable ? styles.opacity02 : ""
+        }`}
     >
       <div>
         <div className={styles.couponCode}>{couponCode}</div>
@@ -356,7 +292,7 @@ function CouponSuccessModal({
   coupon = {},
   currencySymbol = "₹",
   couponSuccessGif = "",
-  closeDialog = () => {},
+  closeDialog = () => { },
 }) {
   const { t } = useGlobalTranslation("translation");
   const fpi = useFPI();

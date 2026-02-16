@@ -5,30 +5,24 @@ import {
   currencyFormat,
   formatLocale,
   numberWithCommas,
-  translateDynamicLabel,
 } from "../../../helper/utils";
-import SvgWrapper from "../../../components/core/svgWrapper/SvgWrapper";
-import QuantityControl from "../quantity-control/quantity-control";
-import Modal from "../../../components/core/modal/modal";
+import SvgWrapper from "../../core/svgWrapper/SvgWrapper";
+import QuantityControl from "../../../page-layouts/cart/quantity-control/quantity-control";
+import Modal from "../../core/modal/modal";
 import { useMobile, useSnackbar, useAccounts } from "../../../helper/hooks";
-import FreeGiftItem from "../../../components/free-gift-item/free-gift-item";
+import FreeGiftItem from "../../free-gift-item/free-gift-item";
 import RadioIcon from "../../../assets/images/radio";
-import Accordion from "../../../page-layouts/accordian/accordian";
-import { useNavigate } from "react-router-dom";
+import Accordion from "../../accordion/accordion";
 import { useGlobalStore, useFPI, useGlobalTranslation } from "fdk-core/utils";
 import ChipImage from "../chip-image/chip-image";
-import {
-  ADD_WISHLIST,
-  FOLLOWED_PRODUCTS_IDS,
-  REMOVE_WISHLIST,
-} from "../../../queries/wishlistQuery";
+import { ADD_WISHLIST, REMOVE_WISHLIST } from "../../../queries/wishlistQuery";
 
 export default function ChipItem({
   isCartUpdating,
   singleItemDetails,
   onUpdateCartItems,
   currentSize,
-  isDeliveryPromise = true,
+  isDeliveryPromise = false,
   imageWidth,
   globalConfig,
   itemIndex,
@@ -43,21 +37,22 @@ export default function ChipItem({
   buybox,
   availableFOCount,
   isPromoModalOpen,
-  isSoldBy = false,
-  onRemoveIconClick = () => {},
-  onOpenPromoModal,
+  onRemoveIconClick = () => { },
   onClosePromoModal,
-  getFulfillmentOptions,
-  pincode,
   getDeliveryPromise,
   isLimitedStock,
   limitedStockLabel,
+  hasQuantityDropdown = false,
+  followedIdList = [],
 }) {
   const { t } = useGlobalTranslation("translation");
   const fpi = useFPI();
-  const navigate = useNavigate();
   const { language, countryCode } = useGlobalStore(fpi.getters.i18N_DETAILS);
   const locale = language?.locale;
+  const formattedLocale = useMemo(
+    () => formatLocale(locale, countryCode, true),
+    [locale, countryCode],
+  );
   const { limited_stock_quantity: limitedStockQuantity = 11 } = globalConfig;
   const isMobile = useMobile();
   const { showSnackbar } = useSnackbar();
@@ -70,7 +65,7 @@ export default function ChipItem({
   const [clickedPromoIndex, setClickedPromoIndex] = useState(null);
   const [fulfillmentOptions, setFulfillmentOptions] = useState([]);
   const [selectedFO, setSelectedFO] = useState(
-    singleItemDetails?.article?.fulfillment_option
+    singleItemDetails?.article?.fulfillment_option,
   );
   const [foSellerStoreName, setFOSellerStoreName] = useState("");
   const [isInWishlist, setIsInWishlist] = useState(false);
@@ -120,7 +115,7 @@ export default function ChipItem({
 
   const maxCartQuantity = Math.min(
     moq?.maximum || Number.POSITIVE_INFINITY,
-    getMaxQuantity(singleItemDetails) || 0
+    getMaxQuantity(singleItemDetails) || 0,
   );
   const minCartQuantity = moq?.minimum || 1;
 
@@ -131,7 +126,7 @@ export default function ChipItem({
     quantity,
     itemIndex,
     operation,
-    isSizeUpdate = false
+    isSizeUpdate = false,
   ) => {
     let totalQuantity = (itemDetails?.quantity || 0) + quantity;
 
@@ -170,7 +165,7 @@ export default function ChipItem({
         itemIndex,
         operation === "edit_item" ? "update_item" : operation,
         false,
-        true
+        true,
       );
 
       if (isSizeUpdate) {
@@ -209,7 +204,7 @@ export default function ChipItem({
       Object.values(cartItems)?.filter(
         (item) =>
           item?.product?.uid === productUid &&
-          item?.article?.size === articleSize
+          item?.article?.size === articleSize,
       ) || [];
 
     if (!filteredItems.length) {
@@ -234,7 +229,7 @@ export default function ChipItem({
     } else {
       totalQuantity = filteredItems.reduce(
         (sum, item) => sum + item.quantity,
-        0
+        0,
       );
       maxQuantity = singleItemDetails?.max_quantity?.item || 0;
     }
@@ -259,24 +254,13 @@ export default function ChipItem({
     else setActivePromoIndex(index);
   };
 
-  // Check if product is in wishlist on mount
   useEffect(() => {
-    if (productUid && LoggedIn) {
-      fpi
-        .executeGQL(FOLLOWED_PRODUCTS_IDS, {
-          collectionType: "products",
-          pageSize: 500,
-        })
-        .then((res) => {
-          const followedIds =
-            res?.data?.followedListing?.items?.map((item) => item?.uid) || [];
-          setIsInWishlist(followedIds.includes(productUid?.toString()));
-        })
-        .catch((err) => {
-          console.error("Error checking wishlist status:", err);
-        });
+    if (!productUid || !LoggedIn) {
+      setIsInWishlist(false);
+      return;
     }
-  }, [productUid, LoggedIn, fpi]);
+    setIsInWishlist(followedIdList.includes(productUid?.toString()));
+  }, [followedIdList, productUid, LoggedIn]);
 
   function addToWishList(event) {
     if (event) {
@@ -301,7 +285,7 @@ export default function ChipItem({
           ).toUpperCase();
           showSnackbar(
             `The ${productName} has been added to <a href="/wishlist" class="snackbar-wishlist-link" style="text-decoration: underline; color: #000000; cursor: pointer;">your Wishlist</a>`,
-            "success"
+            "success",
           );
         }
       })
@@ -328,7 +312,7 @@ export default function ChipItem({
           ).toUpperCase();
           showSnackbar(
             `The ${productName} has been removed from your Wishlist`,
-            "success"
+            "success",
           );
         }
       })
@@ -336,26 +320,13 @@ export default function ChipItem({
         console.error("Error removing from wishlist:", err);
         showSnackbar(
           "Failed to remove from wishlist. Please try again.",
-          "error"
+          "error",
         );
       });
   }
 
   const toggleFOModal = () => {
     setShowFOModal((modal) => !modal);
-  };
-
-  const openFOModal = async () => {
-    setFulfillmentOptions([]);
-    toggleFOModal();
-
-    let foItems = await getFulfillmentOptions(
-      singleItemDetails?.product?.slug,
-      currentSize,
-      pincode
-    );
-
-    setFulfillmentOptions(foItems);
   };
 
   const onFOSelection = async (foItem) => {
@@ -380,7 +351,7 @@ export default function ChipItem({
       "update_item",
       false,
       false,
-      selectedFO?.slug
+      selectedFO?.slug,
     );
 
     toggleFOModal();
@@ -414,41 +385,19 @@ export default function ChipItem({
     });
   };
 
+  const checkSizes =
+    singleItemDetails?.availability?.available_sizes?.length > 1 &&
+    singleItemDetails?.article?.size;
+  const productPath = singleItemDetails?.product?.slug
+    ? `/product/${singleItemDetails.product.slug}`
+    : "/cart/bag";
+
   return (
     <>
-      {/* <div className={styles.cartItemsListContainer} key={itemIndex}>
-        {isOutOfStock && (
-          <div
-            className={`${styles["out-of-stock-chip"]} ${styles["new-cart-red-color"]}`}
-          >
-            <span>
-              {translateDynamicLabel(singleItemDetails?.message, t) ||
-                t("resource.common.out_of_stock")}
-            </span>
-            {isOutOfStock && (
-              <span
-                className={styles.removeAction}
-                onClick={(e) =>
-                  cartUpdateHandler(
-                    e,
-                    singleItemDetails,
-                    currentSize,
-                    0,
-                    itemIndex,
-                    "remove_item"
-                  )
-                }
-              >
-                {" "}
-                {t("resource.facets.remove_caps")}
-              </span>
-            )}
-          </div>
-        )} */}
-        <div
-          className={`${styles.cartItemsListContainer} ${isOutOfStock ? "opacity-50 pointer-events-none" : ""}`}
-          key={itemIndex}
-        >
+      <div
+        className={`${styles.cartItemsListContainer} ${isOutOfStock ? styles.outOfStockDisabled : ""}`}
+        key={itemIndex}
+      >
         {couponText.length > 0 && (
           <div className={styles.appliedCouponRibbon}>
             <SvgWrapper svgSrc="applied-coupon-small" />
@@ -456,12 +405,9 @@ export default function ChipItem({
           </div>
         )}
 
-        <div className="flex gap-4 relative">
-          {/* Image Container with Save Button */}
-          <div
-            className={`${styles.itemImageContainer} w-full max-h-[155px] max-w-[124px] relative`}
-            >
-            <FDKLink to={`/product/${singleItemDetails?.product?.slug}`}>
+        <div className={styles.itemRow}>
+          <div className={styles.itemImageContainer}>
+            <FDKLink to={productPath} className={styles.itemImageLink}>
               <ChipImage
                 product={singleItemDetails?.product}
                 type={singleItemDetails?.item_type}
@@ -469,51 +415,41 @@ export default function ChipItem({
                 globalConfig={globalConfig}
               />
             </FDKLink>
-            {/* Out of Stock Overlay on Image */}
             {isOutOfStock && (
-              <div className="absolute inset-0 flex items-center justify-center bg-[#000000] bg-opacity-75 !w-full">
-                <span
-                  className="text-[14px] font-semibold py-1 text-white flex justify-center"
-                  style={{ width: "100%", backgroundColor: "#000000" }}
-                >
-                  Unavailable
-                </span>
+              <div className={styles.outOfStockImageOverlay}>
+                <span className={styles.outOfStockImageLabel}>Unavailable</span>
               </div>
             )}
           </div>
 
-          <div className="flex flex-col justify-between w-full">
-            {/* Item Details Container */}
-            <div
-              className={`${styles.eachItemDetailsContainer} flex flex-col md:flex-row items-start justify-between`}
-            >
-              <div className="w-full md:w-auto pr-8 md:pr-0">
-                {/* Product Name as Main Heading */}
-                <FDKLink to={`/product/${singleItemDetails?.product?.slug}`}>
-                  <div className={`${styles.productName} ${styles.productNameLink} font-normal leading-[21px] mb-1`}>
+          <div className={styles.itemMainContent}>
+            <div className={styles.eachItemDetailsContainer}>
+              <div className={styles.itemPrimaryInfo}>
+                <div className={styles.productName}>
+                  <FDKLink to={productPath}>
                     {singleItemDetails?.product?.name}
-                  </div>
-                </FDKLink>
-                {/* Color/Brand Info - Gray text */}
-                <FDKLink to={`/product/${singleItemDetails?.product?.slug}`}>
-                  <div className={`${styles.colorBrandInfo} ${styles.colorBrandInfoLink} whitespace-nowrap`}>
-                    <>
-                      Color -{" "}
-                      {singleItemDetails?.product?.attributes?.primary_color}
-                    </>
-                  </div>
-                </FDKLink>
+                  </FDKLink>
+                </div>
+
+                <div className={styles.productColor}>
+                  Color -{" "}
+                  {singleItemDetails?.product?.attributes?.primary_color}
+                </div>
+
+                {checkSizes ? (
+                  <p className={`${styles.productSize}`}>
+                    Size: {singleItemDetails?.article?.size}
+                  </p>
+                ) : null}
               </div>
 
-              {/* Quantity + Price + Remove Button Row */}
-              <div className="flex w-full md:w-[70%] gap-0 md:gap-[30px] justify-between md:!justify-end items-start pt-[14px] md:pt-0">
-                {/* Left: Quantity Control */}
-                <div className="flex items-center">
+              <div className={styles.itemActionsRow}>
+                <div className={styles.quantityControlContainer}>
                   {!isOutOfStock && isServiceable ? (
                     <QuantityControl
                       isCartUpdating={isCartUpdating}
                       count={singleItemDetails?.quantity || 0}
-                      hasQuantityDropdown={true}
+                      hasQuantityDropdown={hasQuantityDropdown}
                       onDecrementClick={(e) =>
                         cartUpdateHandler(
                           e,
@@ -521,7 +457,7 @@ export default function ChipItem({
                           currentSize,
                           -incrementDecrementUnit,
                           itemIndex,
-                          "update_item"
+                          "update_item",
                         )
                       }
                       onIncrementClick={(e) =>
@@ -531,7 +467,7 @@ export default function ChipItem({
                           currentSize,
                           incrementDecrementUnit,
                           itemIndex,
-                          "update_item"
+                          "update_item",
                         )
                       }
                       onQtyChange={(evt, currentNum) =>
@@ -541,62 +477,55 @@ export default function ChipItem({
                           currentSize,
                           currentNum,
                           itemIndex,
-                          "edit_item"
+                          "edit_item",
                         )
                       }
                       maxCartQuantity={maxCartQuantity}
                       minCartQuantity={minCartQuantity}
                       isIncrDisabled={isMaxQuantityAddedInCart}
                     />
-                  ) : isOutOfStock ? (
-                    <> 
-                    {/* <div className="text-[13px] text-red-600 font-medium">
-                        {t("resource.common.out_of_stock")}
-                    </div> */}
-                    </>
-                  ) : !isServiceable ? (
-                    <div className="text-[13px] text-red-600 font-medium">
+                  ) : isOutOfStock ? null : !isServiceable ? (
+                    <div className={styles.notDeliverableText}>
                       {t("resource.cart.item_not_deliverable")}
                     </div>
                   ) : null}
                 </div>
 
-                {/* Right: Price + Remove Button */}
-                <div className="flex items-center gap-[30px]">
-                  {/* Price */}
-                  <div className="flex flex-col items-end">
+                <div className={styles.priceRemoveContainer}>
+                  <div className={styles.priceContainer}>
                     <span
-                      className={`${styles.markedPriceText}  text-[15px] font-normal leading-[21px] ${isOutOfStock ? "opacity-50" : ""} pt-[5px]`}
+                      className={`${styles.effectivePrice} ${isOutOfStock ? styles.outOfStockPrice : ""}`}
                     >
                       {currencyFormat(
                         numberWithCommas(
                           singleItemDetails?.price?.converted?.effective ??
-                            singleItemDetails?.price?.base?.effective
+                          singleItemDetails?.price?.base?.effective,
                         ),
                         singleItemDetails?.price?.converted?.currency_symbol ??
-                          singleItemDetails?.price?.base?.currency_symbol,
-                        formatLocale(locale, countryCode, true)
+                        singleItemDetails?.price?.base?.currency_symbol,
+                        formattedLocale,
                       )}
                     </span>
                     {singleItemDetails?.price?.converted?.effective <
                       singleItemDetails?.price?.converted?.marked && (
-                      <span className={styles.markedPrice}>
-                        {currencyFormat(
-                          numberWithCommas(
-                            singleItemDetails?.price?.converted?.marked ??
-                              singleItemDetails?.price?.base?.marked
-                          ),
-                          singleItemDetails?.price?.converted
-                            ?.currency_symbol ??
+                        <span className={styles.markedPrice}>
+                          {currencyFormat(
+                            numberWithCommas(
+                              singleItemDetails?.price?.converted?.marked ??
+                              singleItemDetails?.price?.base?.marked,
+                            ),
+                            singleItemDetails?.price?.converted
+                              ?.currency_symbol ??
                             singleItemDetails?.price?.base?.currency_symbol,
-                          formatLocale(locale, countryCode, true)
-                        )}
-                      </span>
-                    )}
+                            formattedLocale,
+                          )}
+                        </span>
+                      )}
                   </div>
-                  {/* Remove Button */}
+
                   <button
-                    className={`w-6 h-6 md:flex hidden items-center justify-center hover:opacity-70 transition-opacity ${isOutOfStock ? "pointer-events-auto opacity-100" : ""}`}
+                    className={`${styles.removeButton} ${styles.removeButtonDesktop} ${isOutOfStock ? styles.removeButtonWhenOutOfStock : ""}`}
+                    type="button"
                     onClick={() =>
                       onRemoveIconClick({
                         item: singleItemDetails,
@@ -605,25 +534,13 @@ export default function ChipItem({
                       })
                     }
                   >
-                    <svg
-                      width="14"
-                      height="14"
-                      viewBox="0 0 14 14"
-                      fill="none"
-                      xmlns="http://www.w3.org/2000/svg"
-                    >
-                      <path
-                        d="M1 1L13 13M1 13L13 1"
-                        stroke="black"
-                        strokeWidth="1.5"
-                        strokeLinecap="round"
-                      />
-                    </svg>
+                    <SvgWrapper svgSrc="close-x-small" />
                   </button>
                 </div>
-                {/* Remove Button */}
+
                 <button
-                  className="w-6 h-6 md:hidden flex items-center justify-center hover:opacity-70 transition-opacity absolute right-0 top-0"
+                  className={`${styles.removeButton} ${styles.removeButtonMobile} ${isOutOfStock ? styles.removeButtonWhenOutOfStock : ""}`}
+                  type="button"
                   onClick={() =>
                     onRemoveIconClick({
                       item: singleItemDetails,
@@ -632,20 +549,7 @@ export default function ChipItem({
                     })
                   }
                 >
-                  <svg
-                    width="14"
-                    height="14"
-                    viewBox="0 0 14 14"
-                    fill="none"
-                    xmlns="http://www.w3.org/2000/svg"
-                  >
-                    <path
-                      d="M1 1L13 13M1 13L13 1"
-                      stroke="black"
-                      strokeWidth="1.5"
-                      strokeLinecap="round"
-                    />
-                  </svg>
+                  <SvgWrapper svgSrc="close-x-small" />
                 </button>
               </div>
 
@@ -654,7 +558,7 @@ export default function ChipItem({
                 showQuantityError &&
                 !isOutOfStock &&
                 isServiceable && (
-                  <div className="text-[12px] text-red-600 mt-2">
+                  <div className={styles.maxQuantityError}>
                     {` ${t("resource.common.max_quantity")}: ${maxCartQuantity}`}
                   </div>
                 )}
@@ -666,10 +570,10 @@ export default function ChipItem({
                 isServiceable &&
                 !isCustomOrder &&
                 !buybox?.is_seller_buybox_enabled && (
-                  <div className="text-[12px] text-orange-600 mt-2">
+                  <div className={styles.limitedStockWarning}>
                     {limitedStockLabel.replace(
                       /\{\{qty\}\}/g,
-                      getMaxQuantity(singleItemDetails)
+                      getMaxQuantity(singleItemDetails),
                     )}
                   </div>
                 )}
@@ -679,48 +583,34 @@ export default function ChipItem({
                 !isOutOfStock &&
                 isServiceable &&
                 singleItemDetails?.delivery_promise?.iso?.max && (
-                  <div className="hidden md:flex items-center gap-2 mt-4 text-[13px] text-[#424242]">
-                    <SvgWrapper svgSrc="truck" className="w-4 h-4" />
+                  <div className={styles.deliveryPromiseDesktop}>
+                    <SvgWrapper
+                      svgSrc="truck"
+                      className={styles.deliveryIcon}
+                    />
                     <span>
                       {getDeliveryPromise?.(
-                        singleItemDetails?.delivery_promise
+                        singleItemDetails?.delivery_promise,
                       )}
                     </span>
                     {availableFOCount > 1 && (
-                      <span className="ml-2">
+                      <span className={styles.deliveryPromiseFOName}>
                         {singleItemDetails?.article?.fulfillment_option?.name}
                       </span>
                     )}
                   </div>
                 )}
 
-              {/* Applied Promotions */}
-              {singleItemDetails?.promotions_applied?.length > 0 &&
-                !isOutOfStock &&
-                isServiceable && (
-                  <div
-                    className="flex items-center gap-2 mt-3 text-[13px] text-green-700 cursor-pointer hover:opacity-70"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onOpenPromoModal();
-                      setClickedPromoIndex(itemIndex);
-                    }}
-                  >
-                    <span>{`${promoTitle} ${t("resource.common.applied")}`}</span>
-                    <SvgWrapper svgSrc="applied-promo" className="w-4 h-4" />
-                  </div>
-                )}
-
               {/* Customization Options */}
               {customizationOptions.length > 0 && (
-                <div className="mt-4">
+                <div className={styles.productCustomizationContainer}>
                   <Accordion items={items} onItemClick={handleItemClick} />
                 </div>
               )}
             </div>
-            {/* Save/Wishlist Button */}
             <button
-              className={`${styles.saveWishlistButton} flex gap-1.5 font-normal hover:opacity-70 transition-opacity underline items-start`}
+              className={styles.wishlistButton}
+              type="button"
               onClick={(e) => {
                 e.preventDefault();
                 if (isInWishlist) {
@@ -730,21 +620,10 @@ export default function ChipItem({
                 }
               }}
             >
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
+              <SvgWrapper
+                svgSrc="heart-outline"
                 fill={isInWishlist ? "currentColor" : "none"}
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <path
-                  d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
+              />
               {isInWishlist ? "Saved" : "Save"}
             </button>
           </div>
@@ -764,18 +643,19 @@ export default function ChipItem({
           !isOutOfStock &&
           isServiceable &&
           singleItemDetails?.delivery_promise?.iso?.max && (
-            <div className="flex md:hidden items-center gap-2 mt-3 text-[13px] text-[#424242] px-6">
-              <SvgWrapper svgSrc="truck" className="w-4 h-4" />
-              {/* <span>
+            <div className={styles.deliveryPromiseMobile}>
+              <SvgWrapper svgSrc="truck" className={styles.deliveryIcon} />
+              <span>
                 {getDeliveryPromise?.(singleItemDetails?.delivery_promise)}
-              </span> */}
+              </span>
               {availableFOCount > 1 && (
-                <span className="ml-2">
+                <span className={styles.deliveryPromiseFOName}>
                   {singleItemDetails?.article?.fulfillment_option?.name}
                 </span>
               )}
             </div>
           )}
+
         {isPromoModalOpen && clickedPromoIndex === itemIndex && (
           <Modal
             isOpen={isPromoModalOpen}
@@ -833,7 +713,7 @@ export default function ChipItem({
                         />
                       )}
                   </div>
-                )
+                ),
               )}
             </div>
           </Modal>
@@ -858,12 +738,13 @@ export default function ChipItem({
             <div className={styles.sizeModalDiv}>
               <div className={styles.sizeModalImage}>
                 <img
+                  alt={sizeModalItemValue?.product?.name || "Product"}
                   src={
                     sizeModalItemValue?.product?.images?.length > 0
                       ? sizeModalItemValue?.product?.images[0]?.url?.replace(
-                          "original",
-                          "resize-w:250"
-                        )
+                        "original",
+                        "resize-w:250",
+                      )
                       : undefined
                   }
                 />
@@ -882,12 +763,12 @@ export default function ChipItem({
                     numberWithCommas(
                       sizeModalItemValue?.article?.price?.converted
                         ?.effective ??
-                        sizeModalItemValue?.article?.price?.base?.effective
+                      sizeModalItemValue?.article?.price?.base?.effective,
                     ),
                     sizeModalItemValue?.article?.price?.converted
                       ?.currency_symbol ??
-                      sizeModalItemValue?.article?.price?.base?.effective,
-                    formatLocale(locale, countryCode, true)
+                    sizeModalItemValue?.article?.price?.base?.currency_symbol,
+                    formattedLocale,
                   )}
                 </div>
               </div>
@@ -919,13 +800,11 @@ export default function ChipItem({
                       }}
                     >
                       <div
-                        className={`${styles.singleSizeDetails} ${
-                          (isEarlierSelectedSize || isCurrentSelectedSize) &&
+                        className={`${styles.singleSizeDetails} ${(isEarlierSelectedSize || isCurrentSelectedSize) &&
                           styles.singleSizeSelected
-                        }
-                          ${
-                            !singleSize?.is_available &&
-                            styles.sigleSizeDisabled
+                          }
+                          ${!singleSize?.is_available &&
+                          styles.sigleSizeDisabled
                           }
                           `}
                         onClick={(e) => {
@@ -933,29 +812,27 @@ export default function ChipItem({
                           if (!singleSize?.is_available) return;
                           if (singleSize?.value && !isEarlierSelectedSize) {
                             setSizeModalErr(null);
-                            const newSizeModalValue = `${
-                              sizeModal?.split("_")[0]
-                            }_${singleSize?.value}_${sizeModal?.split("_")[2]}`;
+                            const newSizeModalValue = `${sizeModal?.split("_")[0]
+                              }_${singleSize?.value}_${sizeModal?.split("_")[2]}`;
                             setCurrentSizeModalSize(newSizeModalValue);
                           }
                         }}
                       >
                         {singleSize?.display}
                         {!singleSize?.is_available && (
-                          <svg>
-                            <line x1="0" y1="100%" x2="100%" y2="0" />
-                          </svg>
+                          <SvgWrapper svgSrc="size-unavailable-strike" />
                         )}
                       </div>
                     </div>
                   );
-                }
+                },
               )}
           </div>
         </div>
         <div className={styles.sizeModalErrCls}>{sizeModalErr}</div>
         <button
           className={`${styles.sizeModalFooter} ${(!currentSizeModalSize || currentSizeModalSize === sizeModal || sizeModalErr) && styles.disableBtn}`}
+          type="button"
           disabled={
             !currentSizeModalSize ||
             currentSizeModalSize === sizeModal ||
@@ -981,7 +858,7 @@ export default function ChipItem({
               cartItemsWithActualIndex[itemIndex]?.quantity || 0,
               itemIndex,
               "update_item",
-              true
+              true,
             );
           }}
         >
@@ -1010,13 +887,6 @@ export default function ChipItem({
                 imageWidth={imageWidth}
                 globalConfig={globalConfig}
               />
-              {/* <FyImage
-                src={productImage}
-                aspectRatio={0.8}
-                mobileAspectRatio={0.8}
-                customClass={styles.productImg}
-              /> */}
-              {/* <img src={productImage} /> */}
             </div>
             <div className={styles.foModalContent}>
               <div className={styles.foModalBrand}>
@@ -1059,6 +929,7 @@ export default function ChipItem({
         </div>
         <button
           className={`${styles.foModalFooter} ${singleItemDetails?.article?.fulfillment_option?.slug === selectedFO?.slug ? styles.disableBtn : ""}`}
+          type="button"
           onClick={(e) => {
             onFOUpdate(e);
           }}

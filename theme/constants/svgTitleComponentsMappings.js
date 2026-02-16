@@ -210,6 +210,11 @@ import EmailExtraLarge from "../assets/images/icons/email-extra-large.svg";
 import OrderSuccessIcon from "../assets/images/icons/success-icon.svg";
 import OrderStatusMobileIcon from "../assets/images/icons/order-status-mobile-icon.svg";
 import VideoPlayLarge from "../assets/images/icons/video-play-large.svg";
+import CloseXTiny from "../assets/images/icons/close-x-tiny.svg";
+import CloseXSmall from "../assets/images/icons/close-x-small.svg";
+import HeartIcon from "../assets/images/icons/heart-outline.svg";
+import SizeUnavailableStrike from "../assets/images/icons/size-unavailable-strike.svg";
+import ChevronDown from "../assets/images/icons/chevron-down.svg";
 
 export const svgTitleComponentsMappings = {
   "accordion-arrow": AccordionArrow,
@@ -434,4 +439,9 @@ export const svgTitleComponentsMappings = {
   "order-success": OrderSuccessIcon,
   "order-status-mobile": OrderStatusMobileIcon,
   "video-play-large": VideoPlayLarge,
+  "close-x-tiny": CloseXTiny,
+  "close-x-small": CloseXSmall,
+  "heart-outline": HeartIcon,
+  "chevron-down": ChevronDown,
+  "size-unavailable-strike": SizeUnavailableStrike,
 };

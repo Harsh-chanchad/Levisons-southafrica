@@ -1,22 +1,25 @@
 @import "../../../styles/main.less";
 
 .couponBoxContainer {
-// background: @color-bg-surface-light;
-// padding: 1.5rem .75rem 1rem;
-margin-bottom: .5rem;
-min-width: 342px;
-  @media @desktop {
-    // border-radius: 8px;
-  }
+  margin-bottom: .5rem;
+  min-width: 342px;
+
   @media @tablet-range {
     padding: 16px;
   }
-//   border: 1px solid @DividerStokes;
+
   @media @tablet {
     min-width: 100%;
     padding: 16px;
-    // border-width: 1px 0;
   }
+
+  .couponBoxTitle {
+    font-weight: 500;
+    font-size: 12px;
+    line-height: 140%;
+    color: @TextHeading;
+  }
+
   .couponApplyBox {
     display: flex;
     align-items: center;
@@ -28,6 +31,7 @@ min-width: 342px;
     border-radius: 8px;
     gap: 16px;
     cursor: pointer;
+
     .removeIcon,
     .arrowIcon {
       display: flex;
@@ -38,17 +42,187 @@ min-width: 342px;
       border: none;
       width: 2rem;
       height: 2rem;
+
       [dir="rtl"] & {
         transform: rotate(180deg);
       }
     }
   }
+
+  .couponHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+
+  .couponTitle,
+  .checkoutTitle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: @Black;
+    font-weight: 700;
+  }
+
+  .couponTitle {
+    font-size: 16px;
+  }
+
+  .checkoutTitle {
+    font-size: 20px;
+    line-height: 1.2;
+    letter-spacing: 0.2px;
+
+    @media @tablet {
+      font-size: 16px;
+    }
+  }
+
+  .couponInlineForm {
+    display: flex;
+    align-items: center;
+  }
+
+  .checkoutGap {
+    gap: 8px;
+  }
+
+  .defaultGap {
+    gap: 13px;
+  }
+
+  .couponInput {
+    height: 40px;
+    padding: 0 16px;
+    border: 1px solid @color-bg-disabled-lighter;
+    width: 100%;
+    background: @White;
+    color: @Black;
+    font-size: 15px;
+    font-weight: 400;
+    border-radius: 2px;
+
+    &::placeholder {
+      color: @color-border-dashed;
+    }
+
+    &:focus {
+      outline: none;
+      border-color: @BrandColor;
+      box-shadow: 0 0 0 1px @BrandColor;
+    }
+  }
+
+  .couponInputError {
+    border-color: @color-error-red-input;
+  }
+
+  .applyButton {
+    padding: 11px 16px;
+    background: @BrandColor;
+    color: @White;
+    font-size: 12px;
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: 1.25px;
+    border: none;
+    border-radius: 2px;
+    transition: background-color 0.2s;
+    cursor: pointer;
+
+    &:disabled {
+      cursor: not-allowed;
+    }
+
+    &:hover:not(:disabled) {
+      background: @BrandColor;
+    }
+
+    &:hover {
+      opacity: 0.9;
+    }
+  }
+
+  .inlineErrorText {
+    margin-top: 12px;
+    font-size: 13px;
+    color: @color-state-error-dark;
+  }
+
+  .appliedCouponBox {
+    margin-top: 16px;
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    position: relative;
+  }
+
+  .appliedCouponCheckout {
+    padding: 16px;
+    border-radius: 6px;
+  }
+
+  .appliedCouponDefault {
+    padding: 12px;
+    border-radius: 2px;
+  }
+
+  .appliedCouponContent {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .appliedCouponHeadingRow {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .appliedCouponCode {
+    font-size: 14px;
+    font-weight: 700;
+    color: @Black;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .appliedCouponLabel {
+    font-size: 14px;
+    font-weight: 700;
+    color: @Black;
+  }
+
+  .appliedCouponSavings {
+    font-size: 14px;
+    font-weight: 400;
+    color: @Black;
+  }
+
+  .removeCouponBtn {
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: 8px;
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    transition: opacity 0.2s;
+
+    &:hover {
+      opacity: 0.7;
+    }
+  }
+
   .couponIcon {
     width: 40px;
   }
+
   .couponApplyTitle {
     min-width: 0;
     flex: 1;
+
     .applyTxt {
       line-height: 140%;
       color: @levisonsDark;
@@ -56,12 +230,14 @@ min-width: 342px;
       font-size: 14px;
       word-wrap: break-word;
     }
+
     .couponAppliedSubtitles {
       border-radius: 4px;
       color: @levisonsLightBlack;
       margin-top: 4px;
       font-size: 12px;
     }
+
     .couponMetaDesc {
       color: @levisonsLightBlack;
       line-height: 140%;
@@ -72,12 +248,32 @@ min-width: 342px;
   }
 }
 
+.defaultVariant {
+  background: @color-bg-surface-light;
+  padding: 24px 12px;
+
+  @media @tablet {
+    padding: 16px;
+  }
+}
+
+.checkoutVariant {
+  background: @White;
+  padding: 24px;
+  border-radius: 8px;
+
+  @media @tablet {
+    padding: 12px;
+  }
+}
+
 .modalHeader {
   display: flex;
   justify-content: space-between;
   padding: 20px 24px;
   border-bottom: 1px solid @DividerStokes;
   background: @DialogBackground;
+
   @media @mobile {
     line-height: 140%;
     padding: 16px;
@@ -89,6 +285,7 @@ min-width: 342px;
   font-weight: 600;
   color: @levisonsDark;
   line-height: 140%;
+
   @media @mobile {
     font-size: 16px;
   }
@@ -99,19 +296,12 @@ min-width: 342px;
     display: flex;
     flex-direction: column;
     padding: 24px;
+
     @media @mobile {
       padding: 0;
       margin-top: 16px;
     }
 
-    .errorContainer {
-      .errorText {
-        font-size: 12px !important;
-        font-weight: 600 !important;
-        margin: 0 !important;
-        color: @ErrorText !important;
-      }
-    }
     .couponInputBox {
       position: relative;
       display: flex;
@@ -148,9 +338,10 @@ min-width: 342px;
         }
 
         &.hasError {
-          border-color: @ErrorText;
+          border-color: @color-error-red-input;
         }
       }
+
       .checkBtn {
         border: 1px solid @ButtonPrimary;
         border-radius: @ButtonRadius;
@@ -174,6 +365,7 @@ min-width: 342px;
         }
       }
     }
+
     .couponListTitle {
       color: @levisonsLightBlack;
       line-height: 140%;
@@ -181,12 +373,14 @@ min-width: 342px;
       margin-bottom: 16px;
       font-size: 12px;
       font-weight: 500;
+
       @media @mobile {
         margin-top: 24px;
         margin-bottom: 12px;
         padding-inline-start: 16px;
       }
     }
+
     .couponList {
       display: flex;
       flex-direction: column;
@@ -196,17 +390,21 @@ min-width: 342px;
         gap: 12px;
       }
     }
+
     .couponItem {
       border: 1px solid @DividerStokes;
       border-radius: 12px;
       padding: 24px;
       display: flex;
+
       @media @mobile {
         border-radius: 0;
       }
+
       &.opacity02 {
         opacity: 0.2;
       }
+
       .couponCode {
         background-color: @SuccessBackground;
         border: 1px solid @SuccessText;
@@ -217,6 +415,7 @@ min-width: 342px;
         display: inline-block;
         font-size: 12px;
         font-weight: 600;
+
         &:before,
         &:after {
           content: "";
@@ -224,9 +423,11 @@ min-width: 342px;
           top: 50%;
           inset-inline-start: 0;
           transform: translate(-50%, -50%) rotate(45deg);
+
           [dir="rtl"] & {
             transform: translate(50%, -50%) rotate(-45deg);
           }
+
           width: 16px;
           aspect-ratio: 1;
           background: @DialogBackground;
@@ -234,15 +435,18 @@ min-width: 342px;
           border-radius: 50%;
           border-color: @SuccessText @SuccessText transparent transparent;
         }
+
         &:after {
           inset-inline-end: 0;
           inset-inline-start: auto;
           transform: translate(50%, -50%) rotate(-135deg);
+
           [dir="rtl"] & {
             transform: translate(-50%, -50%) rotate(135deg);
           }
         }
       }
+
       .couponTitle {
         line-height: 140%;
         color: @levisonsDark;
@@ -250,6 +454,7 @@ min-width: 342px;
         font-weight: 600;
         margin-top: 16px;
       }
+
       .couponMessage,
       .couponExpire {
         line-height: 140%;
@@ -258,6 +463,7 @@ min-width: 342px;
         font-weight: 400;
         margin-top: 4px;
       }
+
       .couponApplyBtn {
         border: 1px solid @ButtonPrimary;
         border-radius: @ButtonRadius;
@@ -273,40 +479,50 @@ min-width: 342px;
         margin-inline-start: auto;
       }
     }
+
     .noCouponsAvailable {
       display: flex;
       flex-direction: column;
       justify-content: center;
       align-items: center;
       padding: 0 16px;
+
       .iconContainer {
         padding: 24px 0px;
+
         svg {
-          g > path {
+          g>path {
             stroke: @ButtonPrimary;
           }
-          g > path:nth-of-type(4) {
+
+          g>path:nth-of-type(4) {
             fill: @ButtonPrimary;
           }
-          g > path:nth-of-type(2) {
+
+          g>path:nth-of-type(2) {
             fill: @ButtonPrimary;
           }
-          g > path:nth-of-type(5) {
+
+          g>path:nth-of-type(5) {
             fill: @PageBackground;
           }
-          g > path:nth-of-type(6) {
+
+          g>path:nth-of-type(6) {
             fill: @PageBackground;
           }
-          g > path:nth-of-type(8) {
+
+          g>path:nth-of-type(8) {
             fill: @ButtonPrimary;
           }
         }
       }
+
       .textContainer {
         display: flex;
         flex-direction: column;
         text-align: center;
         gap: 8px;
+
         h3 {
           color: @levisonsDark;
           font-size: 16px;
@@ -314,6 +530,7 @@ min-width: 342px;
           font-weight: 600;
           line-height: 140%;
         }
+
         p {
           color: @levisonsLightBlack;
           font-size: 12px;
@@ -325,43 +542,49 @@ min-width: 342px;
     }
   }
 }
+
 .couponSuccessModalContainer {
   overflow: visible !important;
 }
+
 .couponSuccessModalContent {
   display: flex;
   align-items: center;
   justify-content: center;
+
   @media @desktop {
     min-width: 400px;
   }
+
   background-color: @DialogBackground;
   min-width: 300px;
   border: 1px solid @DividerStokes;
   border-radius: 8px;
   min-height: 275px;
   max-height: 720px;
-  // overflow: hidden;
-  // position: relative;
+
   .couponSuccessGif {
     position: absolute;
     height: 100%;
     width: 100%;
   }
+
   .couponSuccessIcon {
     display: flex;
     justify-content: center;
     align-items: center;
     position: absolute;
     top: 0px;
-    & > span {
+
+    &>span {
       position: absolute;
     }
   }
+
   .modalBody {
     padding-top: 45px;
-    // padding-bottom: 20px;
     text-align: center;
+
     .couponHeading {
       color: @levisonsLightBlack;
       line-height: 140%;
@@ -372,18 +595,21 @@ min-width: 342px;
       font-size: 14px;
       font-weight: 600;
     }
+
     .couponValueSubheading {
       color: @TextBody;
       padding-top: 8px;
       font-weight: 600;
       color: @ButtonPrimary;
     }
+
     .couponValue {
       font-size: 42px;
       color: @ButtonPrimary;
       padding-top: 8px;
       font-weight: 700;
     }
+
     .bodyFooterBtn {
       color: @ButtonLink;
       background: @DialogBackground;
@@ -398,13 +624,4 @@ min-width: 342px;
       border: none;
     }
   }
-}
-
-.couponBoxTitle{
-  line-height: 19.2px;
-  font-size: 16px;
-  font-family: 'Poppins';
-  font-weight: 700;
-  letter-spacing: 0.2px;
-  color: @levisonsDark;
 }

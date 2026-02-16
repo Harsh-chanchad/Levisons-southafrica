@@ -1,9 +1,8 @@
-@import "../../styles/main.less";
+@import "../../../styles/main.less";
 
 .cartItem {
   padding: 24px;
   border: 1px solid @DividerStokes;
-  border-top: 0 solid @DividerStokes;
 
   @media @mobile {
     padding: 16px;
@@ -18,18 +17,22 @@
     grid-template-areas:
       "item_image item_details"
       "item_image free_gift";
+
     @media @tablet {
       grid-template-columns: calc(25% - 12px) calc(75% - 12px);
     }
+
     @media @mobile {
       grid-template-areas:
         "item_image item_details"
         "free_gift free_gift";
     }
+
     .itemImageContainer {
       grid-area: item_image;
       box-sizing: border-box;
       display: flex;
+
       a {
         img {
           width: 100%;
@@ -37,36 +40,43 @@
         }
       }
     }
+
     .eachItemDetailsContainer {
       grid-area: item_details;
       position: relative;
       line-height: 140%;
       box-sizing: border-box;
       width: 100%;
+
       .removeItemSvgContainer {
         position: absolute;
         top: 0;
         inset-inline-end: 0;
       }
+
       .itemBrand {
         color: var(--textHeading);
         font-size: 14px;
         font-weight: 600;
       }
+
       .itemName {
         color: @TextBody;
         margin-top: 4px;
         font-size: 14px;
       }
+
       .itemSellerName {
         color: @TextLabel;
         padding-inline-end: 90px;
         margin-top: 4px;
         font-size: 12px;
+
         @media @mobile {
           padding-inline-end: 30px;
         }
       }
+
       .itemSizeQuantityContainer {
         display: flex;
         align-items: center;
@@ -74,11 +84,13 @@
         position: relative;
         flex-wrap: wrap;
         column-gap: 12px;
+
         .itemSizeQuantitySubContainer {
           display: flex;
           align-items: center;
           gap: 12px;
           min-width: 0;
+
           .sizeContainer {
             display: flex;
             justify-content: space-between;
@@ -91,10 +103,12 @@
             border: 1px solid @DividerStokes;
             border-radius: 4px;
             line-height: 140%;
+
             @media @mobile {
               padding: 0 10px;
               max-width: unset;
             }
+
             .sizeName {
               font-size: 12px;
               font-weight: 600;
@@ -105,6 +119,7 @@
               max-width: 90%;
               margin-inline-end: 3px;
             }
+
             .itemSvg {
               display: flex;
               align-items: center;
@@ -113,6 +128,7 @@
             }
           }
         }
+
         .limitedQtyBox {
           font-size: 10px;
           font-weight: 500;
@@ -121,36 +137,43 @@
           line-height: 140%;
           color: @ErrorText;
           background-color: @ErrorBackground;
+
           @media @mobile {
             margin-top: 12px;
           }
         }
       }
+
       .itemTotalContainer {
         display: flex;
         align-items: center;
         justify-content: space-between;
         margin-top: 16px;
+
         @media @tablet {
           flex-direction: column;
           align-items: flex-start;
         }
+
         .itemPrice {
           display: flex;
           flex-wrap: wrap;
           align-items: center;
+
           .effectivePrice {
             color: @TextHeading;
             font-size: 16px;
             font-weight: 600;
             margin-inline-end: 12px;
           }
+
           .markedPrice {
             font-size: 12px;
             text-decoration: line-through;
             color: @TextLabel;
             margin-inline-end: 12px;
           }
+
           .discount {
             font-size: 12px;
             font-weight: 500;
@@ -158,10 +181,12 @@
             color: @SaleDiscountText;
           }
         }
+
         .deliveryDateWrapper {
           display: flex;
           height: 20px;
           align-self: center;
+
           @media @mobile {
             align-self: flex-start;
             margin-top: 12px;
@@ -193,5 +218,13 @@
     display: flex;
     width: fit-content;
     gap: 12px;
+  }
+
+  :global(.customChipSkeleton) {
+    &::after {
+      background: @color-bg-surface-light !important;
+      background-size: 200% 100%;
+      animation: skeletonWave 1.5s ease-in-out infinite;
+    }
   }
 }
