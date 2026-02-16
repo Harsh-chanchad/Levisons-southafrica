@@ -1,0 +1,82 @@
+@import "../../styles/main.less";
+
+.mainContainer {
+  width: 100%;
+  padding: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.bothHeading {
+  font-size: 12px;
+  font-weight: 400;
+  color: @levisonsDark;
+  line-height: 1.4;
+  margin-bottom: 8px;
+}
+
+.bothLoading {
+  font-size: 12px;
+  color: @color-border-medium-gray;
+}
+
+.bothLine {
+  font-size: 12px;
+  font-weight: 400;
+  color: @levisonsDark;
+  line-height: 1.4;
+}
+
+.payflexLink {
+  font-weight: 700;
+  color: @levisonsDark;
+  text-decoration: underline;
+}
+
+.amountStrong {
+  font-weight: 700;
+}
+
+.orSpacer {
+  margin: 0 6px;
+  font-weight: 400;
+  display: inline-block;
+}
+
+.interestText {
+  margin-left: 4px;
+  font-weight: 400;
+}
+
+.widgetHidden {
+  display: none;
+}
+
+.payflexWidgetContainer {
+  width: 100%;
+  padding: 0;
+  box-sizing: border-box;
+
+  .payflexCalculatorWidget {
+    width: 100%;
+    display: block;
+    box-sizing: border-box;
+  }
+
+  @media @mobile-down {
+    margin: 12px 0;
+  }
+}
+
+#payflexCalculatorWidget {
+  #payflex-logo {
+    display: none !important;
+  }
+
+  .payflex-flex.payflex-self-center {
+    display: none !important;
+  }
+
+  img {
+    display: none !important;
+  }
+}

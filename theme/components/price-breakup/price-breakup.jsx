@@ -16,23 +16,6 @@
  * @param {component} greetingIcon - React component to show Greeting icon like celebration.
  * @param {string} cardBorderRadius - String value in `px` for card border radius.
  * @param {boolean} isInternationalTaxLabel - To display tax label for international orders.
- *
- * Default Props:
- * title = "PRICE SUMMARY",
- * breakUpValues = [],
- * showItemsCount = true,
- * cartItemCount = 0,
- * currencySymbol = "₹",
- * showTotalDiscount = true,
- * includeZeroValues = false,
- * discountGreetingMessage = "Yayy!!! You've saved",
- * greetingIcon = <SvgWrapper svgSrc="celebration" className={styles.svgIcon} />,
- * cardBorderRadius = "8px",
- * isInternationalTaxLabel = false,
- *
- * Example usage:
- * <PriceBreakup breakUpValues={orderData?.breakup_values} cartItemCount={getItemCount()} currencySymbol={orderData?.breakup_values?.[0]?.currency_symbol}/>
- *
  */
 
 import React, { useMemo, useState } from "react";
@@ -47,7 +30,6 @@ import ForcedLtr from "../forced-ltr/forced-ltr";
 import { Skeleton } from "../core/skeletons";
 
 function PriceBreakup({
-  title,
   breakUpValues = [],
   showItemsCount = true,
   cartItemCount = 0,
@@ -57,15 +39,22 @@ function PriceBreakup({
   discountGreetingMessage,
   greetingIcon = <SvgWrapper svgSrc="celebration" className={styles.svgIcon} />,
   cardBorderRadius = "8px",
-  isInternationalTaxLabel = false,
   customClassName,
   isLoading = false,
-  isCheckout = false, // New prop to identify checkout context
-  onEditBag = () => {}, // New prop for edit bag functionality
-  cartItems = [], // New prop for cart items to display in checkout
+  isCheckout = false,
+  onEditBag = () => { },
+  cartItems = [],
+  breakUpRawValues,
+  isShippingApplied = false,
 }) {
   const { t } = useGlobalTranslation("translation");
   const [isExpanded, setIsExpanded] = useState(false);
+  const appliedVatTax =
+    breakUpRawValues?.gst_charges > 0 &&
+    priceFormatCurrencySymbol(
+      breakUpValues?.[0]?.currency_symbol || currencySymbol,
+      breakUpRawValues.gst_charges,
+    );
   const cssVar = {
     "--card-border-radius": `${cardBorderRadius}`,
   };
@@ -87,91 +76,148 @@ function PriceBreakup({
   const breakUpValuesList = useMemo(() => {
     if (!breakUpValues) return [];
 
-    const totalVal = breakUpValues.filter(
-      (f) => f?.key === "total" || f?.name === "total"
+    // Find shipping charges to exclude from total when not on checkout
+    const shippingCharges = breakUpValues.filter((f) =>
+      f?.display?.toLowerCase().includes("shipping"),
     );
+    const totalShippingValue = shippingCharges.reduce(
+      (sum, item) => sum + item.value,
+      0,
+    );
+
+    const totalVal = breakUpValues.filter(
+      (f) => f?.key === "total" || f?.name === "total",
+    );
+
+    // On checkout: only show shipping when the shipping plan was successfully applied
+    const shouldShowShipping = isCheckout && isShippingApplied;
+
+    // Adjust total value by subtracting shipping charges when shipping is not shown
+    const adjustedTotalVal =
+      !shouldShowShipping && totalShippingValue !== 0
+        ? totalVal.map((item) => ({
+          ...item,
+          value: item.value - totalShippingValue,
+        }))
+        : totalVal;
+
     const restVal = breakUpValues.filter(
       (f) =>
         f?.key !== "total" &&
         f?.name !== "total" &&
-        (includeZeroValues || f?.value !== 0)
+        (includeZeroValues || f?.value !== 0) &&
+        (shouldShowShipping || !f?.display?.toLowerCase().includes("shipping")),
     );
 
-    return [...restVal, ...totalVal];
-  }, [includeZeroValues, breakUpValues]);
+    // TODO: Added static do dynamic later after shipping implementation
+    const shippingItem = {
+      key: "shipping_info",
+      name: "shipping_info",
+      display: "Shipping",
+      value: "Calculated at checkout",
+      currency_symbol: breakUpValues?.[0]?.currency_symbol || currencySymbol,
+      isShippingInfo: true,
+    };
+
+    // Find subtotal index and insert shipping before it
+    const subtotalIndex = restVal.findIndex((f) => f?.key === "subtotal");
+    let result = [...restVal];
+    if (subtotalIndex !== -1 && !isCheckout) {
+      // Insert shipping before subtotal
+      result.splice(subtotalIndex, 0, shippingItem);
+    }
+    return [...result, ...adjustedTotalVal];
+  }, [
+    includeZeroValues,
+    breakUpValues,
+    currencySymbol,
+    isCheckout,
+    isShippingApplied,
+  ]);
 
   // Get total value for mobile collapsed view
   const totalValue = useMemo(() => {
     const totalItem = breakUpValues?.find(
-      (f) => f?.key === "total" || f?.name === "total"
+      (f) => f?.key === "total" || f?.name === "total",
     );
-    return totalItem
-      ? priceFormatCurrencySymbol(totalItem?.currency_symbol, totalItem?.value)
-      : "";
-  }, [breakUpValues]);
+
+    if (!totalItem) return "";
+
+    // Subtract shipping charges when shipping is not visible
+    if (!isCheckout || !isShippingApplied) {
+      const shippingCharges = breakUpValues?.filter(
+        (f) =>
+          f?.display?.toLowerCase().includes("shipping") &&
+          typeof f?.value === "number",
+      );
+      const totalShippingValue = shippingCharges?.reduce(
+        (sum, item) => sum + item.value,
+        0,
+      );
+      const adjustedValue = totalItem.value - totalShippingValue;
+      return priceFormatCurrencySymbol(
+        totalItem?.currency_symbol,
+        adjustedValue,
+      );
+    }
+
+    return priceFormatCurrencySymbol(
+      totalItem?.currency_symbol,
+      totalItem?.value,
+    );
+  }, [breakUpValues, isCheckout, isShippingApplied]);
 
   return (
     <div
-      className={`${styles.priceSummaryContainer} ${isCheckout ? "bg-[#fff] p-6 rounded-lg" : "bg-[#f7f7f7] py-6 px-3"}`}
+      className={`${styles.priceSummaryContainer} ${isCheckout ? styles.checkoutVariant : styles.defaultVariant}`}
       style={cssVar}
       id="price-breakup-container-id"
     >
       {/* Header Section */}
       <div
-        className={`fontBody ${styles.priceSummaryHeading} ${customClassName} w-full`}
+        className={`fontBody ${styles.priceSummaryHeading} ${customClassName} ${styles.fullWidth}`}
       >
         {isCheckout ? (
           <>
             {/* Mobile: Collapsible Header with Total and Chevron */}
-            <div className="flex items-center justify-between w-full md:hidden">
-              <span className="product-heading-2">Order Summary</span>
+            <div className={styles.checkoutHeaderMobile}>
+              <span className={styles.checkoutHeading}>Order Summary</span>
               <button
+                type="button"
                 onClick={() => setIsExpanded(!isExpanded)}
-                className="flex items-center gap-2"
+                className={styles.expandToggle}
               >
-                <span className="text-base text-[#666] font-normal leading-[20px]">
+                <span className={styles.mobileBagCount}>
                   Bag({cartItemCount})
                 </span>
-                <span className="text-[16px] font-normal text-black leading-[24px]">
-                  {totalValue}
-                </span>
-                <svg
-                  width="16"
-                  height="16"
-                  viewBox="0 0 16 16"
-                  fill="none"
-                  className={`transition-transform ${isExpanded ? "rotate-180" : ""}`}
-                >
-                  <path
-                    d="M4 6L8 10L12 6"
-                    stroke="black"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
+                <span className={styles.mobileTotalValue}>{totalValue}</span>
+                <SvgWrapper
+                  svgSrc="chevron-down"
+                  className={`${styles.chevronIcon} ${isExpanded ? styles.chevronIconOpen : ""}`}
+                />
               </button>
             </div>
 
             {/* Desktop: Show Title and Bag Info */}
-            <div className="hidden md:block w-full">
-              <span className="product-heading-2 block">Order Summary</span>
+            <div className={styles.checkoutHeaderDesktop}>
+              <span className={styles.checkoutHeading}>Order Summary</span>
               {isLoading ? (
                 <Skeleton width={66} height={15} />
               ) : (
                 showItemsCount && (
-                  <div className="flex items-center justify-between w-full mt-2">
-                    <span className="text-[14px] text-[#666] font-normal">
+                  <div className={styles.desktopBagRow}>
+                    <span className={styles.desktopBagCount}>
                       Bag (
                       {cartItems?.reduce(
                         (total, item) => total + (item?.quantity || 0),
-                        0
+                        0,
                       ) || 0}
                       )
                     </span>
                     <button
+                      type="button"
                       onClick={onEditBag}
-                      className="text-[14px] text-black underline hover:no-underline font-normal"
+                      className={styles.editBagButton}
                     >
                       Edit Bag
                     </button>
@@ -187,17 +233,16 @@ function PriceBreakup({
 
       {/* Mobile: Collapsible Content */}
       <div
-        className={`${isCheckout ? "md:block" : ""} ${isCheckout && !isExpanded ? "hidden md:block" : ""}`}
+        className={`${isCheckout ? styles.checkoutContent : ""} ${isCheckout && !isExpanded ? styles.collapsedOnMobile : ""}`}
       >
         {/* Mobile: Edit Bag button when expanded */}
         {isCheckout && isExpanded && (
-          <div className="flex items-center justify-between w-full mt-4 md:hidden">
-            <span className="text-[14px] text-[#666] font-normal">
-              Bag ({cartItemCount})
-            </span>
+          <div className={styles.mobileEditBagRow}>
+            <span className={styles.mobileBagCount}>Bag ({cartItemCount})</span>
             <button
+              type="button"
               onClick={onEditBag}
-              className="text-[14px] text-black underline hover:no-underline font-normal"
+              className={styles.editBagButton}
             >
               Edit Bag
             </button>
@@ -206,143 +251,151 @@ function PriceBreakup({
 
         {/* Product List for Checkout */}
         {isCheckout && cartItems && cartItems.length > 0 && (
-          <div className="mt-4">
-            {cartItems.map((item, index) => (
-              <div key={index} className="flex gap-3 mb-[28px]">
-                {/* Product Image */}
-                <div className="w-[60px] h-[74px] flex-shrink-0 bg-[#f5f5f5] rounded overflow-hidden">
-                  {item.image && (
-                    <img
-                      src={item.image}
-                      alt={item.name}
-                      className="w-full h-full object-cover"
-                    />
-                  )}
-                </div>
-
-                {/* Product Details */}
-                <div className="flex justify-between w-full">
-                  <div>
-                    <h4 className="text-[14px] font-normal text-[#000] leading-[140%]">
-                      {item.name}
-                    </h4>
-                    <p className="text-[12px] text-[#666] font-normal">
-                      QTY: {item.quantity}
-                    </p>
+          <div className={styles.checkoutProductList}>
+            {cartItems.map((item, index) => {
+              const checkSizes =
+                item?.availability?.available_sizes?.length > 1 &&
+                item?.article?.size;
+              return (
+                <div key={index} className={styles.checkoutProductItem}>
+                  {/* Product Image */}
+                  <div className={styles.checkoutProductImage}>
+                    {item.image && (
+                      <img
+                        src={item.image}
+                        alt={item.name}
+                        className={styles.checkoutProductImageTag}
+                      />
+                    )}
                   </div>
 
-                  {/* Price */}
-                  <div className="flex items-center gap-2 text-nowrap">
-                    {item.markedPrice &&
-                      item.markedPrice !== item.effectivePrice && (
-                        <span className="text-[14px] text-[#999] line-through font-normal">
-                          {priceFormatCurrencySymbol(
-                            currencySymbol,
-                            item.markedPrice
-                          )}
-                        </span>
-                      )}
-                    <span className="text-[16px] text-[#000] font-semibold">
-                      {priceFormatCurrencySymbol(
-                        currencySymbol,
-                        item.effectivePrice
-                      )}
-                    </span>
+                  {/* Product Details */}
+                  <div className={styles.checkoutProductContent}>
+                    <div>
+                      <h4 className={styles.checkoutProductName}>
+                        {item.name}
+                      </h4>
+                      {checkSizes ? (
+                        <p className={styles.checkoutProductMeta}>
+                          SIZE: {item?.article?.size}
+                        </p>
+                      ) : null}
+                      <p className={styles.checkoutProductMeta}>
+                        QTY: {item.quantity}
+                      </p>
+                    </div>
+
+                    {/* Price */}
+                    <div className={styles.checkoutProductPriceRow}>
+                      {item.markedPrice &&
+                        item.markedPrice !== item.effectivePrice && (
+                          <span className={styles.checkoutMarkedPrice}>
+                            {priceFormatCurrencySymbol(
+                              currencySymbol,
+                              item.markedPrice,
+                            )}
+                          </span>
+                        )}
+                      <span className={styles.checkoutEffectivePrice}>
+                        {priceFormatCurrencySymbol(
+                          currencySymbol,
+                          item.effectivePrice,
+                        )}
+                      </span>
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
 
             {/* Info Message */}
-            <div className="flex items-center gap-2 py-[10px] rounded-[2px] mb-[30px] border border-[#D8D8D8] justify-center h-[37px]">
-              <SvgWrapper
-                svgSrc="info-icon"
-                className="w-5 h-5 mt-0.5 flex-shrink-0"
-              />
-              <p className="text-[12px] text-[#666] leading-[140%]">
+            <div className={styles.checkoutInfoMessage}>
+              <SvgWrapper svgSrc="info-icon" />
+              <p className={styles.checkoutInfoText}>
                 Items in the bag are not held and may sell out
               </p>
             </div>
           </div>
         )}
-      {isLoading ? (
-        <>
-          {priceBreakupLoaderWidth.map((width, index) => (
-            <div
-              className={`${
-                index !== priceBreakupLoaderWidth.length - 1
+
+        {isLoading ? (
+          <>
+            {priceBreakupLoaderWidth.map((width, index) => (
+              <div
+                key={`price-breakup-loader-${width}-${index}`}
+                className={`${index !== priceBreakupLoaderWidth.length - 1
                   ? styles.priceSummaryItem
                   : styles.priceSummaryItemTotal
-              }`}
-            >
-              <Skeleton
-                width={width}
-                height={22}
-                className={styles.priceLoading}
-              />
-              <Skeleton
-                width={index !== priceBreakupLoaderWidth.length - 1 ? 40 : 50}
-                height={22}
-                className={styles.priceLoading}
-              />
-            </div>
-          ))}
-        </>
-      ) : (
-        <>
-          {breakUpValuesList?.map((item, index) => (
-            <div
-              className={`fontBody ${
-                index !== breakUpValuesList.length - 1
+                  }`}
+              >
+                <Skeleton
+                  width={width}
+                  height={22}
+                  className={styles.priceLoading}
+                />
+                <Skeleton
+                  width={index !== priceBreakupLoaderWidth.length - 1 ? 40 : 50}
+                  height={22}
+                  className={styles.priceLoading}
+                />
+              </div>
+            ))}
+          </>
+        ) : (
+          <>
+            {breakUpValuesList?.map((item, index) => (
+              <div
+                className={`fontBody ${index !== breakUpValuesList.length - 1
                   ? styles.priceSummaryItem
                   : styles.priceSummaryItemTotal
-              } ${customClassName}`}
-              key={item?.key}
-            >
-              {index !== breakUpValuesList.length - 1 ? (
-                <>
-                  <div className="body-1 text-black">
-                    {item?.display === "Total MRP"
-                      ? "Total Price"
-                      : translateDynamicLabel(item?.display, t)}
-                  </div>
-                  <div
-                    className={`${Number(item.value) < 0 ? styles.discount : ""} body-1`}
-                  >
-                    {priceFormatCurrencySymbol(
-                      item?.currency_symbol,
-                      item?.value
-                    )}
-                  </div>
-                </>
-              ) : (
-                <>
-                  <div className="product-heading-text text-black !font-bold">
-                    {translateDynamicLabel(item?.display, t)}
-                  </div>
-                  <div>
-                    {priceFormatCurrencySymbol(
-                      item?.currency_symbol,
-                      item?.value
-                    )}
-                  </div>
-                </>
-              )}
-            </div>
-          ))}
-        </>
-      )}
-        {/* TODO: make this dynamic and changable */}
-        {/* Affirm Payment Info */}
-        {/* <div className="pt-[18px] pb-[10px] text-center">
-          <p className="small-1 text-black">
-            Starting at $32/mo with{" "}
-            <span className="font-semibold">affirm</span>.{" "}
-            <a href="#" className="underline hover:no-underline">
-              Learn more
-            </a>
-          </p>
-        </div> */}
+                  } ${customClassName}`}
+                key={item?.key}
+              >
+                {index !== breakUpValuesList.length - 1 ? (
+                  <>
+                    <div className={styles.breakupItemLabel}>
+                      {item?.display === "Total MRP"
+                        ? "Total Price"
+                        : translateDynamicLabel(item?.display, t)}
+                    </div>
+                    <div
+                      className={`${Number(item.value) < 0 ? styles.discount : ""} ${styles.breakupItemValue}`}
+                    >
+                      {item?.isShippingInfo ? (
+                        <span>{item?.value}</span>
+                      ) : (
+                        priceFormatCurrencySymbol(
+                          item?.currency_symbol,
+                          item?.value,
+                        )
+                      )}
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div>
+                      <div className={styles.breakupTotalLabel}>
+                        {translateDynamicLabel(item?.display, t)}
+                      </div>
+                      {/* VAT/Tax Information - Display below Total label */}
+                      {!isLoading && appliedVatTax && (
+                        <div className={styles.vatTextValue}>
+                          Including {appliedVatTax} in taxes
+                        </div>
+                      )}
+                    </div>
+                    <div>
+                      {priceFormatCurrencySymbol(
+                        item?.currency_symbol,
+                        item?.value,
+                      )}
+                    </div>
+                  </>
+                )}
+              </div>
+            ))}
+          </>
+        )}
 
         {isLoading ? (
           <Skeleton height={38} className={styles.discountLoading} />
@@ -352,14 +405,13 @@ function PriceBreakup({
               <div className={styles.discountPreviewContiner}>
                 <span className={styles.icon}>{greetingIcon}</span>
                 <span className={styles.discountPreviewMessage}>
-                  {discountGreetingMessage ||
-                    t("resource.common.discount_greeting_message")}
+                  {discountGreetingMessage || "You've saved"}
                 </span>
                 <span className={styles.discountPreviewAmount}>
                   <ForcedLtr
                     text={priceFormatCurrencySymbol(
                       currencySymbol,
-                      totalDiscount
+                      totalDiscount,
                     )}
                   />
                 </span>
@@ -371,8 +423,9 @@ function PriceBreakup({
         {/* Mobile: Hide Details button */}
         {isCheckout && isExpanded && (
           <button
+            type="button"
             onClick={() => setIsExpanded(false)}
-            className="w-full text-right py-3 text-[14px] text-black underline hover:no-underline md:hidden"
+            className={styles.hideDetailsBtn}
           >
             Hide Details
           </button>
