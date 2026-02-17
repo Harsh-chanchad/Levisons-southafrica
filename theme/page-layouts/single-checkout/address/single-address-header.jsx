@@ -40,7 +40,6 @@ function SinglesAddressHeader({
     }
   }, [allAddresses, selectedAddId]);
 
-  // Show the collapsed delivery details summary ONLY after user proceeds to payment/shipment step
   const shouldShowDeliveryDetails = showPayment || showShipment;
 
   const shouldRenderHeader = shouldShowDeliveryDetails && !!selectedAddress;
@@ -49,9 +48,7 @@ function SinglesAddressHeader({
     <>
       {shouldRenderHeader ? (
         <>
-          {/* New Figma Design - Delivery Details */}
           <div className={styles.headerCard}>
-            {/* Header Section with its own padding */}
             <div className={styles.headerSection}>
               <div className={styles.headerRow}>
                 <div className={styles.headerStep}>
@@ -60,7 +57,6 @@ function SinglesAddressHeader({
                 </div>
                 <button
                   onClick={() => {
-                    // If we're on payment/shipment step, go back to address selection
                     if (showPayment || showShipment) {
                       backToEdit();
                     }
@@ -72,9 +68,7 @@ function SinglesAddressHeader({
               </div>
             </div>
 
-            {/* Content Section with its own padding */}
             <div className={styles.contentSection}>
-              {/* Delivery Address - Static box matching billing address format */}
               <div
                 className={`${styles.addressSummaryBox} ${styles.addressBox}`}
               >
@@ -87,7 +81,6 @@ function SinglesAddressHeader({
                 />
               </div>
 
-              {/* Billing Address - Static box without accordion */}
               {billingAddress && (
                 <div
                   className={`${styles.addressSummaryBox} ${styles.addressBox}`}

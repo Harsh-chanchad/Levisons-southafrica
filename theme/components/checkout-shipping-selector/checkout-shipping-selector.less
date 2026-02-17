@@ -1,0 +1,625 @@
+/**
+ * CheckoutShippingSelector Component Styles
+ * Matching address component accordion design
+ */
+@import "../../styles/main.less";
+
+// Custom styles for shipping selector accordion
+:global {
+  .accordion[data-custom-class="shipping-selector-accordion"] {
+    border: 1px solid #E1E1E1;
+    border-radius: 8px;
+    margin-bottom: 16px;
+    background: #fff;
+
+    .accordionHead {
+      padding: 20px !important;
+      border-bottom: none;
+      align-items: flex-start !important;
+
+      &Open {
+        padding-bottom: 20px;
+        border-bottom: 1px solid #E1E1E1;
+      }
+    }
+
+    .accordion__contentInner {
+      padding: 20px !important;
+      padding-top: 16px !important;
+      background: #F8F8F8;
+    }
+
+    @media (max-width: 768px) {
+      .accordionHead {
+        padding: 16px;
+
+        &Open {
+          padding-bottom: 16px;
+        }
+      }
+
+      .accordion__contentInner {
+        padding: 16px;
+        padding-top: 12px;
+      }
+    }
+  }
+}
+
+.checkoutShippingContainer {
+  width: 100%;
+  background: transparent;
+  position: relative;
+
+  &.disabledShippingState {
+    opacity: 0.4;
+    pointer-events: none;
+  }
+}
+
+.headerRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.headerStepNumber {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #000000;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 14px;
+  line-height: normal;
+}
+
+.headerTitle {
+  font-family: "Inter", sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  font-style: normal;
+  color: #000000;
+
+  @media @mobile {
+    font-size: 16px;
+  }
+}
+
+.accordionPlaceholder {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 17px 10px;
+  text-align: center;
+  background-color: #f7f7f7;
+}
+
+.placeholderText {
+  font-size: 14px;
+  color: #575757;
+  margin: 0;
+  text-align: left;
+}
+
+.accordionContentContainer{
+  padding: 0 1rem 1rem 1rem;
+  border-radius: 4px;
+  min-height: 80px;
+  position: relative;
+}
+
+
+
+/* Accordion Container - Matching address component */
+.accordionContainer {
+  border-bottom: none;
+  border-radius: 0.5rem;
+}
+
+.selectAccordionContainer {
+  background-color: #fff !important;
+}
+
+/* Shipping Summary Box - Accordion Header */
+.shippingSummaryBox {
+  padding: 16px !important;
+  cursor: pointer;
+  position: relative;
+  box-shadow: 0px 0px 31px 0px rgba(216, 216, 216, 0.1);
+  background-color: #fff;
+  display: flex !important;
+  align-items: flex-start !important;
+}
+
+/* Shipping Summary Content */
+.shippingSummary {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  width: 100%;
+  gap: 16px;
+}
+
+.summaryContent {
+  flex: 1;
+  text-align: left;
+}
+
+.summaryHeading {
+  font-size: 16px;
+  color: #000000;
+  font-weight: 600;
+}
+
+.selectedPlanSummary {
+  padding-top: 8px;
+}
+
+.selectedPlanName {
+  font-size: 14px;
+  color: #000000;
+  font-weight: 500;
+  margin-bottom: 4px;
+}
+
+.selectedPlanDelivery {
+  font-size: 14px;
+  color: #666666;
+  line-height: 1.6;
+}
+
+// .summaryPrice {
+//   font-size: 16px;
+//   font-weight: 700;
+//   color: #000000;
+//   white-space: nowrap;
+// }
+
+.title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #000000;
+  margin: 0 0 12px 0;
+}
+
+/* Loading State */
+.loadingContainer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  gap: 12px;
+}
+
+.loadingText {
+  font-size: 14px;
+  color: var(--textBody, #666);
+  margin: 0;
+}
+
+/* Error State */
+.errorContainer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  gap: 12px;
+  background: var(--errorBgLight, #fff5f5);
+  border-radius: 8px;
+}
+
+.errorText {
+  font-size: 14px;
+  color: var(--errorColor, #dc3545);
+  margin: 0;
+  text-align: center;
+}
+
+.retryButton {
+  padding: 8px 16px;
+  background: var(--buttonPrimary, #000);
+  color: var(--buttonPrimaryText, #fff);
+  border: none;
+  border-radius: 4px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+
+  &:hover {
+    opacity: 0.9;
+  }
+
+  &:active {
+    opacity: 0.8;
+  }
+}
+
+/* Empty State */
+.emptyContainer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.emptyText {
+  font-size: 14px;
+  color: var(--textBody, #666);
+  margin: 0;
+  text-align: center;
+}
+
+/* Error State Wrapper */
+.errorStateWrapper {
+  border: 1px solid #E1E1E1;
+  border-radius: 8px;
+  background: #fff;
+  padding: 20px;
+  box-shadow: 0px 0px 31px 0px rgba(216, 216, 216, 0.1);
+
+  .summaryHeading {
+    font-size: 16px;
+    color: #000000;
+    font-weight: 600;
+    margin-bottom: 16px;
+  }
+}
+
+/* Error State Content */
+.errorStateContent {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 24px 16px;
+  text-align: center;
+
+  .errorText {
+    font-size: 14px;
+    color: var(--errorColor, #dc3545);
+    margin: 0;
+  }
+
+  .retryButton {
+    padding: 10px 24px;
+    background-color: #000;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+
+    &:hover {
+      background-color: #333;
+    }
+
+    &:active {
+      background-color: #000;
+    }
+  }
+}
+
+/* Empty State Wrapper */
+.emptyStateWrapper {
+  border: 1px solid #E1E1E1;
+  border-radius: 8px;
+  background: #fff;
+  padding: 20px;
+  box-shadow: 0px 0px 31px 0px rgba(216, 216, 216, 0.1);
+
+  .summaryHeading {
+    font-size: 16px;
+    color: #000000;
+    font-weight: 600;
+    margin-bottom: 16px;
+  }
+}
+
+/* Empty State Content */
+.emptyStateContent {
+  padding: 24px 16px;
+  text-align: center;
+
+  p {
+    font-size: 14px;
+    color: #666;
+    margin: 0;
+  }
+}
+
+/* Inline Error */
+.inlineError {
+  padding: 8px 12px;
+  background: var(--errorBgLight, #fff5f5);
+  border-radius: 4px;
+  margin-bottom: 12px;
+}
+
+.inlineErrorText {
+  font-size: 13px;
+  color: var(--errorColor, #dc3545);
+  margin: 0;
+}
+
+/* Plans List */
+.plansList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Plan Item - Matching address accordion item design */
+.planItem {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  background-color: #f7f7f7 !important;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  position: relative;
+
+  &.disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+}
+
+/* Custom checkbox styling - Matching address-item-checkout */
+.customCheckbox {
+  position: relative;
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  width: 20px;
+  height: 20px;
+  border: 1px solid #000;
+  border-radius: 100%;
+  cursor: pointer;
+  flex-shrink: 0;
+  margin-top: 2px;
+  background-color: transparent;
+  transition: all 0.2s ease;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+
+  &:checked {
+    background-color: #000;
+    border-color: #000;
+
+    &::before {
+      opacity: 1;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'%3E%3C/polyline%3E%3C/svg%3E");
+      background-size: 14px 14px;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
+  }
+
+  &:hover {
+    border-color: #333;
+  }
+
+  &:focus {
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.1);
+  }
+}
+
+/* Plan Details */
+.planDetails {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.planName {
+  font-size: 16px;
+  font-weight: 600;
+  color: #000000;
+  margin: 0;
+  line-height: 1.4;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.planDescription {
+  font-size: 14px;
+  color: #666666;
+  margin: 0;
+  line-height: 1.4;
+}
+
+.planDelivery {
+  font-size: 14px;
+  color: #666666;
+  margin: 0;
+  line-height: 1.4;
+
+  span {
+    color: #666666;
+  }
+}
+
+.serviceType {
+  font-size: 13px;
+  color: var(--textBody, #666);
+  margin: 0;
+  line-height: 1.4;
+}
+
+/* Plan Price */
+.planPrice {
+  flex-shrink: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: #000000;
+  white-space: nowrap;
+  align-self: flex-start;
+  margin-top: 0px;
+  margin-left: auto;
+}
+
+/* Updating Indicator */
+.planUpdating {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  margin-left: 8px;
+}
+
+/* Confirm Section */
+.confirmSection {
+  margin-top: 16px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.confirmButton {
+  padding: 12px 24px;
+  background: var(--brandColor, #000);
+  color: var(--buttonPrimaryText, #fff);
+  border: none;
+  border-radius: 4px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+
+  &:hover:not(:disabled) {
+    opacity: 0.9;
+  }
+
+  &:active:not(:disabled) {
+    opacity: 0.8;
+    transform: scale(0.98);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+/* Updating Overlay */
+.updatingOverlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 100%;
+  max-height: 100%;
+  background: rgba(255, 255, 255, 0.95);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  border-radius: 8px;
+  z-index: 10;
+  backdrop-filter: blur(2px);
+  overflow: hidden;
+}
+
+.loaderWrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+
+.largeLoader {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 60px;
+  height: 60px;
+}
+
+.spinner {
+  width: 30px;
+  height: 30px;
+  border: 4px solid rgba(0, 0, 0, 0.1);
+  border-top-color: var(--brandColor, #000);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.updatingText {
+  font-size: 16px;
+  color: var(--textHeading, #1f1f1f);
+  font-weight: 600;
+  text-align: center;
+}
+
+/* Selected Badge */
+.selectedBadge {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 4px 10px;
+  background: #000000;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+/* Responsive Styles */
+@media (max-width: 768px) {
+  .planItem {
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .planName {
+    font-size: 14px;
+  }
+
+  .planPrice {
+    font-size: 14px;
+  }
+
+  .planDelivery {
+    font-size: 13px;
+  }
+
+  .title {
+    font-size: 14px;
+  }
+}

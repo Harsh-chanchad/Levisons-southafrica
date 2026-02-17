@@ -936,33 +936,6 @@ const AddressForm = forwardRef(
             ? t("resource.common.address.enter_address")
             : t("resource.common.address.add_new_address")}
         </h2> */}
-          <>
-            {!isBillingAddressForm && (
-              <>
-                {!isGuestUser && user ? (
-                  <div className="!bg-[#fff] flex items-center justify-center gap-2 rounded-lg h-[48px] w-full">
-                    <SvgWrapper svgSrc="profile-user" />
-                    <p className=".body-2 text-black leading-[100%]">
-                      Welcome {user?.first_name || user?.name || "User"}
-                    </p>
-                  </div>
-                ) : (
-                  <div className="!bg-[#fff] px-6 md:mb-6 flex items-center justify-center gap-2 rounded-lg h-[48px] w-full">
-                    <SvgWrapper svgSrc="profile-user" />
-                    <p className="body-2 text-black leading-[100%]">
-                      Already have an account?{" "}
-                      <FDKLink
-                        to="auth/login"
-                        className="underline font-medium"
-                      >
-                        Sign In
-                      </FDKLink>
-                    </p>
-                  </div>
-                )}
-              </>
-            )}
-          </>
           <button className={styles.closeIcon} onClick={onClose}>
             <CloseIcon />
           </button>

@@ -4,11 +4,8 @@ import SvgWrapper from "../../../components/core/svgWrapper/SvgWrapper";
 import styles from "./single-address-content.less";
 import { useNavigate, useGlobalTranslation } from "fdk-core/utils";
 import { Skeleton } from "../../../components/core/skeletons";
-import { useLocation, useSearchParams } from "react-router-dom";
 import AddressSummary from "./single-address-summary";
 import FyAccordion from "../../orders/Fy-accordian/fy-accordian";
-
-// import Skeleton from "../../../components/core/skeletons/skeleton";
 
 function AddressRight({
   selectedAddressId,
@@ -16,7 +13,6 @@ function AddressRight({
   editAddress,
   removeAddress,
 }) {
-  const { t } = useGlobalTranslation("translation");
   return (
     <>
       {selectedAddressId == addressItem?.id && (
@@ -61,8 +57,7 @@ function DeliverBtn({
       {selectedAddressId === id && (
         <div className={styles.actionContainer}>
           <button
-            // className={styles.deliverToThis}
-            className="cursor-pointer text-[14px] rounded-[2px] !bg-[#8A0303] text-[#FFFFFE] border-0 uppercase leading-[140%] flex justify-center items-center tracking-[1.25px] h-[48px] w-[312px] md:w-[312px] w-full disabled:opacity-50 disabled:cursor-not-allowed"
+            className={styles.deliverBtn}
             onClick={() => {
               if (getTotalValue?.() === 0) {
                 showPaymentOptions();
@@ -88,10 +83,6 @@ function InvalidAddress({ errorMessage }) {
 
         <div className={styles.invalidAddErrorData}>
           <div className={styles.invalidAddErrorMsg}>{errorMessage}</div>
-          {/* NOTE: Removing for now as it is static and often misleading */}
-          {/* <div className={styles.invalidAddErrorSuggestion}>
-            Please add more items to your cart to meet the minimum order value
-          </div> */}
         </div>
       </div>
       <button
@@ -111,25 +102,18 @@ function SingleAddressContent({
   addressLoading = false,
   editAddress,
   removeAddress,
-  setAddressAsDefault,
   addressLoader,
   selectAddress,
   invalidAddressError,
   selectedAddressId,
   setSelectedAddressId,
-  getOtherAddress,
-  getDefaultAddress,
-  loader,
   isApiLoading,
   showPaymentOptions,
   getTotalValue,
   showAddNewAddressModal,
   billingAddress,
+  setShowServicePlans,
 }) {
-  const { t } = useGlobalTranslation("translation");
-  const navigate = useNavigate();
-  const location = useLocation();
-  const [searchParams] = useSearchParams();
   const [isAccordionOpen, setIsAccordionOpen] = useState(false);
 
   const selectedAddressObject =
@@ -141,18 +125,7 @@ function SingleAddressContent({
   );
 
   function selectAdd(id) {
-    // Wrote custom logic to update the selected address id from the url params
     setSelectedAddressId(id);
-
-    // Update URL parameter to reflect selected address
-    const searchParameter = new URLSearchParams(searchParams);
-    if (searchParameter.has("address_id")) {
-      searchParameter.set("address_id", id);
-    } else {
-      searchParameter.append("address_id", id);
-    }
-    const updatedSearch = searchParameter.toString();
-    navigate(`${location.pathname}?${updatedSearch}`);
   }
 
   // Accordion Header - Ship to title with collapsed summary
@@ -220,8 +193,8 @@ function SingleAddressContent({
   return (
     <>
       {allAddresses &&
-      allAddresses.length &&
-      !(addressLoader || addressLoading || isApiLoading) ? (
+        allAddresses.length &&
+        !(addressLoader || addressLoading || isApiLoading) ? (
         <div className={styles.addressContentConitainer}>
           <div className={styles.address}>
             <div className={styles.headerSection}>
@@ -273,7 +246,7 @@ function SingleAddressContent({
                   selectAddress={selectAddress}
                   getTotalValue={getTotalValue}
                   showPaymentOptions={showPaymentOptions}
-                  // setShowServicePlans={setShowServicePlans}
+                  setShowServicePlans={setShowServicePlans}
                 />
               )}
             </div>
@@ -307,17 +280,6 @@ function SingleAddressContent({
                 </div>
               </div>
             ) : null
-            // <div
-            //   className={`${styles.addressContentConitainer} ${styles.fontSize}`}
-            //   style={{
-            //     textAlign: "center",
-            //     color: "var(--textLabel)",
-            //     marginBottom: "12px",
-            //   }}
-            // >
-            //   {" "}
-            //   {t("resource.checkout.no_address_found")}
-            // </div>
           }
         </>
       )}
