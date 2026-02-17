@@ -1,20 +1,20 @@
-import React, { useState, useRef } from "react";
-import { useSearchParams, useNavigate, useLocation } from "react-router-dom";
+import React, { useState, useMemo, useCallback, useEffect } from "react";
+import { useSearchParams, useNavigate } from "react-router-dom";
 import SinglePageShipment from "../../page-layouts/single-checkout/shipment/single-page-shipment";
 import SingleAddress from "../../page-layouts/single-checkout/address/single-address";
 import styles from "./checkout.less";
 import CheckoutPayment from "../../page-layouts/single-checkout/payment/checkout-payment";
 import PriceBreakup from "../../components/price-breakup/price-breakup";
-import Stepper from "../../components/stepper/stepper";
-// import Coupon from "../../page-layouts/cart/Components/coupon/coupon";
-// import Comment from "../../page-layouts/cart/Components/comment/comment";
 import FyButton from "../../components/core/fy-button/fy-button";
 import { priceFormatCurrencySymbol } from "../../helper/utils";
 import ZeroPayButton from "../../page-layouts/single-checkout/payment/zero-pay-btn";
+import Coupon from "../cart/coupon/coupon";
 import SvgWrapper from "../../components/core/svgWrapper/SvgWrapper";
-import Coupon from "../../page-layouts/cart/coupon/coupon";
+import { FDKLink } from "fdk-core/components";
+import PayflexWidget from "../../components/payflex-widget/payflex-widget";
 
 function Checkout({
+  fpi,
   breakupValues,
   cartItemsCount,
   currencySymbol,
@@ -32,10 +32,8 @@ function Checkout({
   showGoogleMap,
   getDeliveryPromise = () => { },
   loader,
-  stepperProps,
   onPriceDetailsClick,
-  cartCouponProps,
-  cartCommentProps,
+  cartCouponProps = {},
   buybox = {},
   availableFOCount,
   isGuestUser = false,
@@ -45,38 +43,62 @@ function Checkout({
   isCouponValid,
   setIsCouponValid,
   inValidCouponData,
+  breakUpRawValues,
   fileUpload = () => { },
+  selectedAddress = null,
+  cartShipmentDetails = null,
+  isAuthenticated = false,
+  buyNow = false,
+  cartId,
+  onServicePlanSelected = () => { },
 }) {
   const [cancelQrPayment, setCancelQrPayment] = useState(null);
+  const [hasShippingError, setHasShippingError] = useState(false);
+  const [isShippingLoading, setIsShippingLoading] = useState(false);
+  const [isShippingApplied, setIsShippingApplied] = useState(false);
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  const location = useLocation();
-  const cart_id = searchParams.get("id");
+  const cart_id = searchParams.get("id") || cartId;
   const address_id = searchParams.get("address_id");
-  const { isLoading, isPaymentLoading = false } = payment;
-  const addressFormRef = useRef(null);
   const isCheckoutPage = location.pathname === "/cart/checkout";
 
-  const gotoCart = () => {
+  const { isLoading, isPaymentLoading = false } = payment || {};
+
+  // Reset isShippingApplied when user goes back to address step
+  useEffect(() => {
+    if (!showShipment && !showPayment) {
+      setIsShippingApplied(false);
+    }
+  }, [showShipment, showPayment]);
+
+  // Wrap onServicePlanSelected to track successful shipping plan application
+  const handleServicePlanApplied = useCallback(
+    (plan) => {
+      setIsShippingApplied(true);
+      onServicePlanSelected(plan);
+    },
+    [onServicePlanSelected],
+  );
+
+  const gotoCart = useCallback(() => {
     navigate("/cart/bag");
-  };
+  }, [navigate]);
 
   // Transform cart data into items for PriceBreakup
-  const getCartItemsForPriceBreakup = () => {
-    // Try bagItems first (more reliable)
+  const getCartItemsForPriceBreakup = useMemo(() => {
     if (bagItems && bagItems.length > 0) {
-      const items = bagItems.map((item) => ({
-        name: item?.product?.name || "",
-        image:
-          item?.product?.images?.[0]?.url?.replace(
-            "original",
-            "resize-w:110"
-          ) || "",
-        quantity: item?.quantity || 1,
-        effectivePrice: item?.price?.converted?.effective || 0,
-        markedPrice: item?.price?.converted?.marked || 0,
-      }));
-      return items;
+      return bagItems.map((item) => {
+        const imageUrl = item?.product?.images?.[0]?.url;
+        return {
+          name: item?.product?.name || "",
+          image: imageUrl?.replace("original", "resize-w:110") || "",
+          quantity: item?.quantity || 1,
+          effectivePrice: item?.price?.converted?.effective || 0,
+          markedPrice: item?.price?.converted?.marked || 0,
+          article: item?.article,
+          availability: item?.availability,
+        };
+      });
     }
 
     // Fallback to shipments
@@ -87,13 +109,10 @@ function Checkout({
     const items = [];
     shipments.forEach((shipment) => {
       shipment?.items?.forEach((item) => {
+        const imageUrl = item?.product?.images?.[0]?.url;
         items.push({
           name: item?.product?.name || "",
-          image:
-            item?.product?.images?.[0]?.url?.replace(
-              "original",
-              "resize-w:110"
-            ) || "",
+          image: imageUrl?.replace("original", "resize-w:110") || "",
           quantity: item?.quantity || 1,
           effectivePrice: item?.price?.converted?.effective || 0,
           markedPrice: item?.price?.converted?.marked || 0,
@@ -102,13 +121,32 @@ function Checkout({
     });
 
     return items;
-  };
+  }, [bagItems, shipments]);
 
-  const handlePlaceOrder = async () => {
-    if (payment?.storeCreditApplied?.isFullyApplied) {
-      const { merchant_code, code, aggregator_name } =
-        payment?.partialPaymentOption?.list[0];
+  const totalAmount =
+    breakupValues?.find(
+      (item) => item?.key === "total" || item?.name === "total",
+    )?.value || 0;
 
+  const handlePlaceOrder = useCallback(async () => {
+    if (!payment?.storeCreditApplied?.isFullyApplied) {
+      return;
+    }
+
+    const firstPaymentOption = payment?.partialPaymentOption?.list?.[0];
+    if (!firstPaymentOption) {
+      console.error("No payment option available for store credit");
+      return;
+    }
+
+    const { merchant_code, code, aggregator_name } = firstPaymentOption;
+
+    if (!code || !aggregator_name || !merchant_code) {
+      console.error("Missing required payment option fields");
+      return;
+    }
+
+    try {
       const paymentModePayload = {
         id: cart_id,
         address_id,
@@ -117,22 +155,27 @@ function Checkout({
         payment_identifier: code,
         merchant_code,
       };
-      await payment?.selectPaymentMode(paymentModePayload);
-      await payment?.proceedToPay("CREDITNOTE");
-    }
-  };
 
-  const { onFailedGetCartShipmentDetails } = address;
+      if (payment.selectPaymentMode) {
+        await payment.selectPaymentMode(paymentModePayload);
+      }
+
+      if (payment.proceedToPay) {
+        await payment.proceedToPay("CREDITNOTE");
+      }
+    } catch (error) {
+      console.error("Error placing order:", error);
+    }
+  }, [payment, cart_id, address_id]);
+
+  const onFailedGetCartShipmentDetails =
+    address?.onFailedGetCartShipmentDetails;
   const { availableCouponList, successCoupon, ...restCouponProps } =
-    cartCouponProps;
+    cartCouponProps || {};
   return (
     <div className={`${styles.mainContainer} ${isCheckoutPage ? "checkoutMainContainer" : ""} fontBody`}>
-      {/* <div className={styles["view-mobile"]}>
-        <Stepper {...stepperProps} />
-      </div> */}
       <div className={styles.leftContainer}>
         <SingleAddress
-          ref={addressFormRef}
           address={address}
           showShipment={showShipment}
           showPayment={showPayment}
@@ -143,8 +186,17 @@ function Checkout({
           isGuestUser={isGuestUser}
           getTotalValue={payment?.getTotalValue}
           showPaymentOptions={showPaymentOptions}
+          resetPaymentState={payment?.resetPaymentState}
+          onServicePlanSelected={handleServicePlanApplied}
+          cartShipmentDetails={cartShipmentDetails}
+          isAuthenticated={isAuthenticated}
+          buyNow={buyNow}
+          hasShippingError={hasShippingError}
+          setHasShippingError={setHasShippingError}
+          onShippingLoading={setIsShippingLoading}
         ></SingleAddress>
         <SinglePageShipment
+          fpi={fpi}
           customClassName={styles.customStylesShipment}
           shipments={shipments}
           isShipmentLoading={isShipmentLoading}
@@ -152,7 +204,6 @@ function Checkout({
           showShipment={true}
           showPayment={showPayment}
           setShowShipment={setShowShipment}
-          addressFormRef={addressFormRef}
           setShowPayment={setShowPayment}
           getDeliveryPromise={getDeliveryPromise}
           buybox={buybox}
@@ -160,7 +211,7 @@ function Checkout({
           availableFOCount={availableFOCount}
           totalValue={priceFormatCurrencySymbol(
             payment?.getCurrencySymbol,
-            payment?.getTotalValue()
+            payment?.getTotalValue?.() || 0,
           )}
           onPriceDetailsClick={onPriceDetailsClick}
           isCartValid={isCartValid}
@@ -168,6 +219,15 @@ function Checkout({
           loader={loader}
           selectAddress={address?.selectAddress}
           selectedAddressId={address?.selectedAddressId}
+          showAddressHeader={address?.showAddressHeader}
+          currencySymbol={currencySymbol}
+          selectedAddress={selectedAddress}
+          cartShipmentDetails={cartShipmentDetails}
+          isAuthenticated={isAuthenticated}
+          buyNow={buyNow}
+          onServicePlanSelected={onServicePlanSelected}
+          hasShippingError={hasShippingError}
+          isShippingLoading={isShippingLoading}
         ></SinglePageShipment>
         <CheckoutPayment
           payment={payment}
@@ -196,16 +256,6 @@ function Checkout({
           handleRemoveQr={cancelQrPayment}
           isCheckout={true}
         />
-        {/* {!!availableCouponList?.length && (
-          <Coupon
-            successCoupon={successCoupon}
-            availableCouponList={availableCouponList}
-            {...restCouponProps}
-            currencySymbol={currencySymbol}
-            handleRemoveQr={cancelQrPayment}
-          />
-        )} */}
-        {/* <Comment {...cartCommentProps} /> */}
         <PriceBreakup
           customClassName={styles.customStyles}
           breakUpValues={breakupValues}
@@ -213,31 +263,50 @@ function Checkout({
           currencySymbol={currencySymbol}
           isCheckout={true}
           onEditBag={gotoCart}
-          cartItems={getCartItemsForPriceBreakup()}
+          cartItems={getCartItemsForPriceBreakup}
+          breakUpRawValues={breakUpRawValues}
+          isShippingApplied={isShippingApplied}
         />
 
+        <div className={styles.payflexSection}>
+          {totalAmount ? (
+            <PayflexWidget
+              amount={totalAmount}
+              enabled={true}
+              merchantName="for-shoppers"
+              payType="both"
+              currencySymbol={currencySymbol}
+            />
+          ) : null}
+        </div>
+
         {/* Free Shipping and Returns Info static for now */}
-        <div className="flex items-start gap-[20px] md:gap-[64px] mt-4 mb-4 px-[10px] md:px-0 justify-center">
-          <div className="flex items-start gap-2">
+        <div className={`${styles.checkoutInfoContainer}`}>
+          <div className={`${styles.checkoutInfoItem}`}>
             <SvgWrapper svgSrc="ship-icon" />
-            <div className="flex flex-col">
-              <span className="small-1 text-[#000001] !font-bold">
+            <div className={`${styles.checkoutInfoTextGroup}`}>
+              <span className={`${styles.checkoutInfoHeading}`}>
                 Free Shipping.
               </span>
-              <span className="small-1 text-[#000001]">on orders $75+.</span>
+              <span className={`${styles.checkoutInfoText}`}>
+                on orders R 6000+.
+              </span>
             </div>
           </div>
-          <div className="flex items-start gap-2">
+          <div className={`${styles.checkoutInfoItem}`}>
             <SvgWrapper svgSrc="return-icon" />
-            <div className="flex flex-col">
-              <span className="small-1 text-[#000001] !font-bold">
+            <div className={`${styles.checkoutInfoTextGroup}`}>
+              <span className={`${styles.checkoutInfoHeading}`}>
                 30-Day Returns.
               </span>
-              <span className="small-1 text-[#000001]">
+              <span className={`${styles.checkoutInfoText}`}>
                 View our full policy{" "}
-                <a href="#" className="underline hover:no-underline">
+                <FDKLink
+                  to={"/sections/returns"}
+                  className={`${styles.linkUnderline}`}
+                >
                   here
-                </a>
+                </FDKLink>
                 .
               </span>
             </div>
@@ -245,12 +314,12 @@ function Checkout({
         </div>
 
         {/* Contact Us */}
-        <div className="hidden tablet:block text-center pb-3 px-2">
-          <p className="small-1 text-[#212529]">
+        <div className={`${styles.contactUsContainer}`}>
+          <p className={`${styles.contactUsText}`}>
             Need help? Contact us{" "}
-            <a href="#" className="underline hover:no-underline">
+            <FDKLink to="/contact-us" className={`${styles.linkUnderline}`}>
               here
-            </a>
+            </FDKLink>
             .
           </p>
         </div>
