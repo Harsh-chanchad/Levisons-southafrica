@@ -1,5 +1,93 @@
 @import "../../../styles/main.less";
 
+.headerCard {
+  background-color: @White;
+  border-radius: 8px;
+}
+
+.headerSection {
+  padding: 20px;
+  border-bottom: 1px solid @BorderLight;
+
+  @media @tablet {
+    padding: 16px;
+  }
+}
+
+.headerRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.headerStep {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.headerStepNumber {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: @Black;
+  color: @White;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 14px;
+  line-height: normal;
+}
+
+.headerTitle {
+  font-family: "Inter", sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  font-style: normal;
+  color: @Black;
+
+  @media @mobile {
+    font-size: 16px;
+  }
+}
+
+.changeAddressButton {
+  height: 36px;
+  padding: 0 24px;
+  background: @Black;
+  color: @White;
+  font-size: 14px;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 1.25px;
+  border: none;
+  border-radius: 2px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.2s ease;
+
+  @media @tablet {
+    font-size: 11px;
+  }
+
+  &:hover {
+    background: @color-text-dark;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+  }
+}
+
+.contentSection {
+  padding: 20px;
+
+  @media @tablet {
+    padding: 16px;
+  }
+}
+
 .addressHeaderContainer {
   padding: 24px;
   @media @tablet-range {
@@ -233,5 +321,63 @@
     grid-template-columns: 1fr;
     max-height: unset;
     height: 100dvh;
+  }
+}
+
+// Address summary box styling - matching single-address-content
+.addressSummaryBox {
+  padding: 16px !important;
+  cursor: default;
+  position: relative;
+}
+
+.addressBox {
+  border: 1px solid @GrayLighter !important;
+  border-radius: 0.5rem !important;
+  background: @White;
+  margin-bottom: 16px;
+}
+
+.addressContent {
+  text-align: left;
+}
+
+.addressHeading {
+  font-size: 1rem;
+  color: @Black;
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+
+// Add summaryContent and summaryHeading for AddressSummary component
+.summaryContent {
+  text-align: left;
+
+  .summaryHeading {
+    font-size: 1rem;
+    color: @Black;
+    font-weight: 600;
+  }
+
+  .addressContent {
+    padding-top: 10px;
+  }
+
+  .addressText {
+    font-size: 14px;
+    color: @Gray666;
+    line-height: 1.6;
+    margin-bottom: 0.5rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  // Remove margin from last addressText in any container
+  > div .addressText:last-of-type {
+    margin-bottom: 0;
   }
 }

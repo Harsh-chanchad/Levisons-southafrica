@@ -1,5 +1,53 @@
 @import "../../styles/main.less";
 
+.addressItemContainer {
+  padding-left: 16px;
+  padding-right: 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  position: relative;
+}
+
+.headerRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.headerRightSlot {
+  display: flex;
+  gap: 8px;
+}
+
+.billingEditButton {
+  width: 70px;
+  padding: 6px 0;
+  background: @BlackAlpha12;
+  color: @Gray333;
+  border: none;
+  border-radius: 4px;
+  font-size: 14px;
+  font-weight: 400;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+
+  &:hover {
+    background: @BlackAlpha12;
+  }
+}
+
+.billingAddressStack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.billingPhone {
+  font-size: 14px;
+  color: @Gray666;
+}
+
 .addressContent {
   display: flex;
   flex-direction: column;
@@ -50,5 +98,97 @@
     color: @TextBody;
     text-overflow: ellipsis;
     overflow: hidden;
+  }
+}
+.otherAddresses{
+  display: flex;
+  justify-content: space-between;
+
+  .otherAddressesContent{
+    display: flex;
+    align-items: center;
+    gap:12px;
+  }
+
+  .addressParagraph{
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .addressText{
+      font-size: 14px;
+      color: @Gray666;
+      line-height: 1.6;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+}
+
+.deliveryAddressSection {
+  position: relative;
+  background-color: @color-bg-surface-light;
+  padding: 10px;
+  border-radius: 4px;
+  
+  &WithBilling {
+    margin-bottom: 24px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid @BorderLight;
+    position: relative;
+  }
+}
+
+// Custom checkbox styling
+.customCheckbox {
+  position: relative;
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  width: 20px;
+  height: 20px;
+  border: 1px solid @Black;
+  border-radius: 100%;
+  cursor: pointer;
+  flex-shrink: 0;
+  margin-top: 2px;
+  background-color: transparent;
+  transition: all 0.2s ease;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+
+  &:checked {
+    background-color: @Black;
+    border-color: @Black;
+
+    &::before {
+      opacity: 1;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'%3E%3C/polyline%3E%3C/svg%3E");
+      background-size: 14px 14px;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
+  }
+
+  &:hover {
+    border-color: @Gray333;
+  }
+
+  &:focus {
+    outline: none;
+    box-shadow: 0 0 0 2px @color-shadow-medium;
   }
 }

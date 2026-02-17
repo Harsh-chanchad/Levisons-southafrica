@@ -110,15 +110,15 @@ export function Component({ globalConfig = {}, blocks }) {
     buybox = {},
     availableFOCount,
     onApplyLoyaltyPoints,
-    onGotoCheckout = () => { },
-    onRemoveIconClick = () => { },
-    onRemoveButtonClick = () => { },
-    onWishlistButtonClick = () => { },
-    onCloseRemoveModalClick = () => { },
-    updateCartCheckoutMode = () => { },
-    onOpenPromoModal = () => { },
-    onClosePromoModal = () => { },
-    getFulfillmentOptions = () => { },
+    onGotoCheckout = () => {},
+    onRemoveIconClick = () => {},
+    onRemoveButtonClick = () => {},
+    onWishlistButtonClick = () => {},
+    onCloseRemoveModalClick = () => {},
+    updateCartCheckoutMode = () => {},
+    onOpenPromoModal = () => {},
+    onClosePromoModal = () => {},
+    getFulfillmentOptions = () => {},
   } = useCart(fpi);
 
   const [followedIdList, setFollowedIdList] = useState([]);
@@ -151,7 +151,7 @@ export function Component({ globalConfig = {}, blocks }) {
           res?.data?.followedListing?.items?.map((item) => item?.uid) || [];
         setFollowedIdList(ids);
       })
-      .catch(() => { });
+      .catch(() => {});
   }, [isLoggedIn, fpi]);
 
   useEffect(() => {
@@ -188,7 +188,6 @@ export function Component({ globalConfig = {}, blocks }) {
     });
   }, [cartData?.id]);
 
-
   const cartItemsArray = Object.keys(cartItems || {});
   const sizeModalItemValue = cartItems && sizeModal && cartItems[sizeModal];
 
@@ -206,7 +205,6 @@ export function Component({ globalConfig = {}, blocks }) {
       updateCartCheckoutMode("self");
     }
   }, [checkoutMode, blocks, updateCartCheckoutMode]);
-
 
   const handleRemoveIconClick = (data) => {
     setRemoveItemData(data);
@@ -238,7 +236,6 @@ export function Component({ globalConfig = {}, blocks }) {
     breakUpValues?.display?.find(
       (item) => item?.key === "total" || item?.name === "total",
     )?.value || 0;
-
 
   if (cartData?.items?.length === 0) {
     return (
@@ -443,55 +440,55 @@ export function Component({ globalConfig = {}, blocks }) {
 
                           {(checkoutButtonSettings.show_free_shipping ||
                             checkoutButtonSettings.show_returns) && (
-                              <div className={styles.checkoutInfoContainer}>
-                                {checkoutButtonSettings.show_free_shipping && (
-                                  <div className={styles.checkoutInfoItem}>
-                                    <SvgWrapper svgSrc="ship-icon" />
-                                    <div className={styles.checkoutInfoTextGroup}>
-                                      <span
-                                        className={styles.checkoutInfoHeading}
+                            <div className={styles.checkoutInfoContainer}>
+                              {checkoutButtonSettings.show_free_shipping && (
+                                <div className={styles.checkoutInfoItem}>
+                                  <SvgWrapper svgSrc="ship-icon" />
+                                  <div className={styles.checkoutInfoTextGroup}>
+                                    <span
+                                      className={styles.checkoutInfoHeading}
+                                    >
+                                      {
+                                        checkoutButtonSettings.free_shipping_heading
+                                      }
+                                    </span>
+                                    <span className={styles.checkoutInfoText}>
+                                      {
+                                        checkoutButtonSettings.free_shipping_text
+                                      }
+                                    </span>
+                                  </div>
+                                </div>
+                              )}
+                              {checkoutButtonSettings.show_returns && (
+                                <div className={styles.checkoutInfoItem}>
+                                  <SvgWrapper svgSrc="return-icon" />
+                                  <div className={styles.checkoutInfoTextGroup}>
+                                    <span
+                                      className={styles.checkoutInfoHeading}
+                                    >
+                                      {checkoutButtonSettings.returns_heading}
+                                    </span>
+                                    <span className={styles.checkoutInfoText}>
+                                      {checkoutButtonSettings.returns_text}{" "}
+                                      <FDKLink
+                                        to={
+                                          checkoutButtonSettings.returns_link_url ||
+                                          "/sections/returns"
+                                        }
+                                        className={styles.linkUnderline}
                                       >
                                         {
-                                          checkoutButtonSettings.free_shipping_heading
+                                          checkoutButtonSettings.returns_link_text
                                         }
-                                      </span>
-                                      <span className={styles.checkoutInfoText}>
-                                        {
-                                          checkoutButtonSettings.free_shipping_text
-                                        }
-                                      </span>
-                                    </div>
+                                      </FDKLink>
+                                      .
+                                    </span>
                                   </div>
-                                )}
-                                {checkoutButtonSettings.show_returns && (
-                                  <div className={styles.checkoutInfoItem}>
-                                    <SvgWrapper svgSrc="return-icon" />
-                                    <div className={styles.checkoutInfoTextGroup}>
-                                      <span
-                                        className={styles.checkoutInfoHeading}
-                                      >
-                                        {checkoutButtonSettings.returns_heading}
-                                      </span>
-                                      <span className={styles.checkoutInfoText}>
-                                        {checkoutButtonSettings.returns_text}{" "}
-                                        <FDKLink
-                                          to={
-                                            checkoutButtonSettings.returns_link_url ||
-                                            "/sections/returns"
-                                          }
-                                          className={styles.linkUnderline}
-                                        >
-                                          {
-                                            checkoutButtonSettings.returns_link_text
-                                          }
-                                        </FDKLink>
-                                        .
-                                      </span>
-                                    </div>
-                                  </div>
-                                )}
-                              </div>
-                            )}
+                                </div>
+                              )}
+                            </div>
+                          )}
 
                           {checkoutButtonSettings.show_contact_us && (
                             <div className={styles.contactUsContainer}>

@@ -24,7 +24,7 @@ const SingleAddress = forwardRef(
       getTotalValue,
       showPaymentOptions,
     },
-    ref
+    ref,
   ) => {
     const fpi = useFPI();
     const userDetails = useGlobalStore(fpi.getters.USER_DATA);
@@ -195,7 +195,7 @@ const SingleAddress = forwardRef(
         </div>
       </>
     );
-  }
+  },
 );
 
 export default SingleAddress;
