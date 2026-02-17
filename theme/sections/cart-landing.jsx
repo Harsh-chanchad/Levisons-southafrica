@@ -27,6 +27,7 @@ import SvgWrapper from "../components/core/svgWrapper/SvgWrapper";
 import { useGlobalStore } from "fdk-core/utils";
 import { FDKLink } from "fdk-core/components";
 import PayflexWidget from "../components/payflex-widget/payflex-widget";
+import { FOLLOWED_PRODUCTS_IDS } from "../queries/wishlistQuery";
 
 const getPropValue = (prop, defaultValue) => {
   if (prop === undefined || prop === null) return defaultValue;
