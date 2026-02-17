@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo } from "react";
+import React, { useEffect, useState, useMemo, useCallback } from "react";
 import { useGlobalStore, useGlobalTranslation } from "fdk-core/utils";
 import { useSearchParams } from "react-router-dom";
 // import CheckoutPage from "@gofynd/theme-template/pages/checkout/checkout";
@@ -19,9 +19,10 @@ function SingleCheckoutPage({ fpi }) {
   const { shipments } = useGlobalStore(fpi.getters.SHIPMENTS) || {};
   const isLoggedIn = useGlobalStore(fpi.getters.LOGGED_IN);
   const { buybox, fulfillment_option } = useGlobalStore(
-    fpi.getters.APP_FEATURES
+    fpi.getters.APP_FEATURES,
   );
   const breakupValues = bagData?.breakup_values?.display || [];
+  const breakUpRawValues = bagData?.breakup_values?.raw;
   const [showShipment, setShowShipment] = useState(false);
   const [showPayment, setShowPayment] = useState(false);
   const [currentStepIdx, setCurrentStepIdx] = useState(0);
@@ -51,7 +52,7 @@ function SingleCheckoutPage({ fpi }) {
 
   const currencySymbol = useMemo(
     () => bagData?.currency?.symbol || "₹",
-    [bagData]
+    [bagData],
   );
 
   useEffect(() => {
@@ -177,11 +178,8 @@ function SingleCheckoutPage({ fpi }) {
     }
   }, [showShipment, showPayment]);
 
-  const { isShipmentLoading, isCartValid, ...address } = useAddress(
-    showShipmentHandler,
-    showPaymentHandler,
-    fpi
-  );
+  const { isShipmentLoading, isCartValid, cartShipmentDetails, ...address } =
+    useAddress(showShipmentHandler, showPaymentHandler, fpi);
 
   useEffect(() => {
     if (address_id?.length && address?.allAddresses?.length) {
@@ -191,7 +189,7 @@ function SingleCheckoutPage({ fpi }) {
 
   const addressId = useMemo(() => {
     return address?.getDefaultAddress?.find(
-      ({ is_default_address }) => is_default_address
+      ({ is_default_address }) => is_default_address,
     )?.id;
   }, [address.getDefaultAddress]);
 
@@ -208,6 +206,25 @@ function SingleCheckoutPage({ fpi }) {
     setShowShipment(false);
     showPaymentHandler(true);
   };
+
+  // Get selected address object
+  const selectedAddressObj = useMemo(() => {
+    if (address?.selectedAddressId && address?.allAddresses) {
+      return address.allAddresses.find(
+        (addr) => addr.id === address.selectedAddressId,
+      );
+    }
+    return null;
+  }, [address?.selectedAddressId, address?.allAddresses]);
+
+  const handleServicePlanSelected = useCallback(
+    (plan) => {
+      if (checkoutAmount) {
+        showPaymentOptions(checkoutAmount);
+      }
+    },
+    [checkoutAmount, showPaymentOptions],
+  );
 
   return (
     <>
@@ -248,6 +265,13 @@ function SingleCheckoutPage({ fpi }) {
         isCouponValid={isCouponValid}
         setIsCouponValid={setIsCouponValid}
         inValidCouponData={inValidCouponData}
+        breakUpRawValues={breakUpRawValues}
+        selectedAddress={selectedAddressObj}
+        cartShipmentDetails={cartShipmentDetails}
+        isAuthenticated={isLoggedIn}
+        buyNow={buy_now === "true"}
+        onServicePlanSelected={handleServicePlanSelected}
+        cartId={cartData?.id}
       />
       {/* <PriceBreakup breakUpValues={breakupValues}></PriceBreakup> */}
     </>

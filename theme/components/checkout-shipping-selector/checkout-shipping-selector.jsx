@@ -8,7 +8,7 @@ import React, {
 import styles from "./checkout-shipping-selector.less";
 import { priceFormatCurrencySymbol } from "../../helper/utils";
 import { useSnackbar } from "../../helper/hooks";
-import FyAccordion from "../core/fy-accordion/fy-accordion";
+import FyAccordion from "../../page-layouts/orders/Fy-accordian/fy-accordian";
 import {
   getServicePlans,
   updateCartPrice,
@@ -28,8 +28,8 @@ function CheckoutShippingSelector({
   isAuthenticated = false,
   buyNow = false,
   onServicePlanSelected,
-  onShippingError = () => { },
-  onShippingLoading = () => { },
+  onShippingError = () => {},
+  onShippingLoading = () => {},
   shouldFetch = false,
   showShipment = false,
   showPayment = false,
@@ -90,26 +90,26 @@ function CheckoutShippingSelector({
   // Create stable key from all relevant address fields so any form correction re-triggers fetch
   const addressKey = deliveryAddress
     ? [
-      deliveryAddress.id || "",
-      deliveryAddress.address || "",
-      deliveryAddress.address1 || "",
-      deliveryAddress.address2 || "",
-      deliveryAddress.area || "",
-      deliveryAddress.local_area || "",
-      deliveryAddress.locality || "",
-      deliveryAddress.city || "",
-      deliveryAddress.state || "",
-      deliveryAddress.zone || "",
-      deliveryAddress.province || "",
-      deliveryAddress.area_code || "",
-      deliveryAddress.pincode || "",
-      deliveryAddress.postal_code || "",
-      deliveryAddress.zip || "",
-      deliveryAddress.code || "",
-      deliveryAddress.country_iso_code || "",
-      deliveryAddress.country_code || "",
-      deliveryAddress.country || "",
-    ].join("|")
+        deliveryAddress.id || "",
+        deliveryAddress.address || "",
+        deliveryAddress.address1 || "",
+        deliveryAddress.address2 || "",
+        deliveryAddress.area || "",
+        deliveryAddress.local_area || "",
+        deliveryAddress.locality || "",
+        deliveryAddress.city || "",
+        deliveryAddress.state || "",
+        deliveryAddress.zone || "",
+        deliveryAddress.province || "",
+        deliveryAddress.area_code || "",
+        deliveryAddress.pincode || "",
+        deliveryAddress.postal_code || "",
+        deliveryAddress.zip || "",
+        deliveryAddress.code || "",
+        deliveryAddress.country_iso_code || "",
+        deliveryAddress.country_code || "",
+        deliveryAddress.country || "",
+      ].join("|")
     : null;
 
   // Reset state when address changes or component unmounts
