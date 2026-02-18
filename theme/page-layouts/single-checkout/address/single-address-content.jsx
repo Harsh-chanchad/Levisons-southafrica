@@ -254,33 +254,28 @@ function SingleAddressContent({
         </div>
       ) : (
         <>
-          {
-            addressLoading || addressLoader || isApiLoading ? (
-              <div className={styles.addressContentConitainer}>
-                <div className={styles.shimmer}>
-                  <Skeleton
-                    className={styles.defaultAddressLabel}
-                    width={93}
-                    height={17}
-                  />
-                  <div className={styles.addressCard}>
-                    <Skeleton width={158} height={25} />
-                    <Skeleton width={265} height={17} />
-                    <Skeleton width={100} height={17} />
+          {addressLoading || addressLoader || isApiLoading ? (
+            <div className={styles.addressContentConitainer}>
+              <div className={styles.shimmer}>
+                <Skeleton
+                  className={styles.defaultAddressLabel}
+                  width={93}
+                  height={17}
+                />
+                <div className={styles.addressCard}>
+                  <Skeleton width={158} height={25} />
+                  <Skeleton width={265} height={17} />
+                  <Skeleton width={100} height={17} />
 
-                    <div className={styles.addressActionBtn}>
-                      <Skeleton width={93} height={17} />
-                    </div>
-
-                    <Skeleton
-                      className={styles.addressDeliverBtn}
-                      height={37}
-                    />
+                  <div className={styles.addressActionBtn}>
+                    <Skeleton width={93} height={17} />
                   </div>
+
+                  <Skeleton className={styles.addressDeliverBtn} height={37} />
                 </div>
               </div>
-            ) : null
-          }
+            </div>
+          ) : null}
         </>
       )}
     </>

@@ -6,11 +6,9 @@ const CardPaymentOption = ({
   selectedTabData,
   setSelectedCard,
   selectedCard,
-  loggedIn,
   orderId,
   merchantId,
   paymentOption,
-  handleOrderCreate,
 }) => {
   const [addNewCard, setAddNewCard] = useState(false);
   const [showJuspayForm, setShowJuspayForm] = useState(false);
@@ -105,8 +103,8 @@ const CardPaymentOption = ({
             <label
               key={card.card_id}
               className={`border rounded-lg p-4 cursor-pointer ${selectedCard?.card_id === card.card_id
-                  ? "border-brand-color"
-                  : "border-gray-300"
+                ? "border-brand-color"
+                : "border-gray-300"
                 }`}
               style={{ backgroundColor: "#fdf6e7" }}
             >

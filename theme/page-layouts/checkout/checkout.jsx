@@ -63,6 +63,7 @@ function Checkout({
   const isCheckoutPage = location.pathname === "/cart/checkout";
 
   const { isLoading, isPaymentLoading = false } = payment || {};
+  console.log(payment, "payment2")
 
   // Reset isShippingApplied when user goes back to address step
   useEffect(() => {

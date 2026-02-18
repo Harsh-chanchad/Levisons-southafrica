@@ -1,5 +1,4 @@
 import React from "react";
-// import Skeleton from "../../../components/core/skeletons/skeleton";
 import styles from "./checkout-payment-skeleton.less";
 import { Skeleton } from "../../../components/core/skeletons";
 

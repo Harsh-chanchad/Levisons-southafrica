@@ -212,6 +212,7 @@ function SingleAddress({
             setShowServicePlans={setShowServicePlans}
           ></SingleAddressContent>
         )}
+
         <div className={styles.servicePlanSection}>
           <CheckoutShippingSelector
             fpi={fpi}

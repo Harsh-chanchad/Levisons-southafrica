@@ -1,8 +1,6 @@
 import React, { useEffect, useState, useMemo, useCallback } from "react";
 import { useGlobalStore, useGlobalTranslation } from "fdk-core/utils";
 import { useSearchParams } from "react-router-dom";
-// import CheckoutPage from "@gofynd/theme-template/pages/checkout/checkout";
-// import "@gofynd/theme-template/pages/checkout/checkout.css";
 import CheckoutPage from "../page-layouts/checkout/checkout";
 import { CHECKOUT_LANDING, PAYMENT_OPTIONS } from "../queries/checkoutQuery";
 import { useGoogleMapConfig, useDeliverPromise } from "../helper/hooks";
@@ -43,12 +41,10 @@ function SingleCheckoutPage({ fpi }) {
   const cart_id = searchParams.get("id");
   const buy_now = searchParams.get("buy_now") || false;
   const address_id = searchParams.get("address_id");
-  const error = searchParams.get("error");
-  const transactionFailed = searchParams.get("failed");
   const cartComment = useCartComment({ fpi, cartData: bagData });
   const { setIsLoading, ...payment } = usePayment(fpi);
-  const { getTotalValue } = payment;
   const { currentStep = null } = useGlobalStore(fpi.getters.CUSTOM_VALUE);
+  const [payUsingCard, setPayUsingCard] = useState(null);
 
   const currencySymbol = useMemo(
     () => bagData?.currency?.symbol || "₹",
@@ -56,7 +52,9 @@ function SingleCheckoutPage({ fpi }) {
   );
 
   useEffect(() => {
-    if (cartData?.id) {
+    // Only update URL if cart ID is missing (not if it's just different)
+    const currentCartId = searchParams.get("id");
+    if (cartData?.id && !currentCartId) {
       const newParams = new URLSearchParams(searchParams);
       newParams.set("id", cartData?.id);
       setSearchParams(newParams);
@@ -78,9 +76,6 @@ function SingleCheckoutPage({ fpi }) {
   async function showPaymentOptions(amount) {
     try {
       setIsLoading(true);
-      // setShowShipment(false);
-      // showPaymentHandler(true);
-
       let finalAmount = 0;
 
       if (amount !== undefined && amount !== null) {
@@ -145,10 +140,7 @@ function SingleCheckoutPage({ fpi }) {
         // If amount is negative, set to 0
         amount = amount < 0 ? 0 : amount;
         setCheckoutAmount(amount);
-        // Load payment options on initial load to show them in disabled state
-        if (amount) {
-          showPaymentOptions(amount);
-        }
+        // Don't load payment options on initial load - only when user navigates to payment step
       } catch (err) {
         console.error("checkout error", err);
       } finally {
@@ -178,8 +170,13 @@ function SingleCheckoutPage({ fpi }) {
     }
   }, [showShipment, showPayment]);
 
-  const { isShipmentLoading, isCartValid, cartShipmentDetails, ...address } =
-    useAddress(showShipmentHandler, showPaymentHandler, fpi);
+  const {
+    isShipmentLoading,
+    isCartValid,
+    showAddressHeader,
+    cartShipmentDetails,
+    ...address
+  } = useAddress(showShipmentHandler, showPaymentHandler, fpi);
 
   useEffect(() => {
     if (address_id?.length && address?.allAddresses?.length) {
@@ -187,25 +184,11 @@ function SingleCheckoutPage({ fpi }) {
     }
   }, []);
 
-  const addressId = useMemo(() => {
-    return address?.getDefaultAddress?.find(
-      ({ is_default_address }) => is_default_address,
-    )?.id;
-  }, [address.getDefaultAddress]);
-
-  useEffect(() => {
-    if (addressId) {
-      const newParams = new URLSearchParams(searchParams);
-      newParams.set("address_id", addressId);
-      setSearchParams(newParams);
-    }
-  }, [addressId]);
-
-  const redirectPaymentOptions = () => {
+  const redirectPaymentOptions = useCallback(() => {
     setIsLoading(true);
     setShowShipment(false);
     showPaymentHandler(true);
-  };
+  }, [setIsLoading]);
 
   // Get selected address object
   const selectedAddressObj = useMemo(() => {
@@ -218,7 +201,7 @@ function SingleCheckoutPage({ fpi }) {
   }, [address?.selectedAddressId, address?.allAddresses]);
 
   const handleServicePlanSelected = useCallback(
-    (plan) => {
+    () => {
       if (checkoutAmount) {
         showPaymentOptions(checkoutAmount);
       }
@@ -227,14 +210,18 @@ function SingleCheckoutPage({ fpi }) {
   );
 
   return (
-    <>
+    <div className="checkoutPageContainer">
       <CheckoutPage
         fpi={fpi}
         breakupValues={breakupValues}
         cartItemsCount={bagData?.items?.length}
         currencySymbol={currencySymbol}
-        address={{ ...address, isAddressLoading: isApiLoading }}
-        payment={payment}
+        address={{
+          ...address,
+          isAddressLoading: isApiLoading,
+          showAddressHeader,
+        }}
+        payment={{ ...payment, setPayUsingCard, payUsingCard }}
         showShipment={showShipment}
         showPayment={showPayment}
         cartCouponProps={{
@@ -252,7 +239,6 @@ function SingleCheckoutPage({ fpi }) {
           showPaymentOptions();
         }}
         stepperProps={{ steps, currentStepIdx }}
-        // mapApiKey={"AIzaSyAVCJQAKy6UfgFqZUNABAuGQp2BkGLhAgI"}
         showGoogleMap={isCheckoutMap}
         mapApiKey={mapApiKey}
         getDeliveryPromise={(promise) => getFormattedPromise(promise?.iso)}
@@ -273,8 +259,7 @@ function SingleCheckoutPage({ fpi }) {
         onServicePlanSelected={handleServicePlanSelected}
         cartId={cartData?.id}
       />
-      {/* <PriceBreakup breakUpValues={breakupValues}></PriceBreakup> */}
-    </>
+    </div>
   );
 }
 

@@ -43,7 +43,6 @@ const useAddress = (setShowShipment, setShowPayment, fpi) => {
   const [hideAddress, setHideAddress] = useState(false);
   const [isShipmentLoading, setIsShipmentLoading] = useState(false);
   const [isCartValid, setIsCartValid] = useState(true);
-  const [cartShipmentDetails, setCartShipmentDetails] = useState(null);
   const [showAddressHeader, setAddressShowHeader] = useState(false);
 
   const getDefaultAddress =
@@ -76,6 +75,7 @@ const useAddress = (setShowShipment, setShowPayment, fpi) => {
   const { updatedSelectedAddress } = useHyperlocal(fpi);
   const [selectedCountry, setSelectedCountry] = useState(currentCountry);
   const [countrySearchText, setCountrySearchText] = useState("");
+  const [cartShipmentDetails, setCartShipmentDetails] = useState(null);
 
   useEffect(() => {
     if (
@@ -114,13 +114,17 @@ const useAddress = (setShowShipment, setShowPayment, fpi) => {
   }
 
   const handleCountryChange = async (e) => {
-    const selectedCountry = countries.find(
-      (country) => country.display_name === e,
-    );
-    setSelectedCountry(selectedCountry);
+    const nextCountry = countries.find((country) => country.display_name === e);
+    if (
+      !nextCountry ||
+      nextCountry?.meta?.country_code === selectedCountry?.meta?.country_code
+    ) {
+      return;
+    }
+    setSelectedCountry(nextCountry);
     try {
       const response = await fetchCountrieDetails({
-        countryIsoCode: selectedCountry?.meta?.country_code,
+        countryIsoCode: nextCountry?.meta?.country_code,
       });
       if (response?.data?.country) {
         const countryInfo = response.data.country;
@@ -131,7 +135,7 @@ const useAddress = (setShowShipment, setShowPayment, fpi) => {
           currency: countryInfo.currency.code,
         });
       }
-    } catch (error) {}
+    } catch (error) { }
   };
 
   const handleCountrySearch = (event) => {
@@ -191,12 +195,6 @@ const useAddress = (setShowShipment, setShowPayment, fpi) => {
   }, [location.state, navigate]);
 
   const resetAddressState = () => {
-    // If there are no addresses, redirect to cart page instead of showing empty state
-    if (!allAddresses || allAddresses.length === 0) {
-      navigate("/cart/bag");
-      return;
-    }
-
     setOpenModal(false);
     setIssNewAddress(true);
     setAddressItem(false);
@@ -308,7 +306,7 @@ const useAddress = (setShowShipment, setShowPayment, fpi) => {
 
           showSnackbar(
             displayMessage ||
-              t("resource.common.address.new_address_creation_failure"),
+            t("resource.common.address.new_address_creation_failure"),
             "error",
           );
           setAddressLoader(false);
@@ -378,7 +376,7 @@ const useAddress = (setShowShipment, setShowPayment, fpi) => {
           fpi.executeGQL(CHECKOUT_LANDING, { includeBreakup: true, buyNow });
           showSnackbar(
             res?.errors?.[0]?.message ||
-              t("resource.common.address.address_update_failure"),
+            t("resource.common.address.address_update_failure"),
             "error",
           );
         }
@@ -446,10 +444,10 @@ const useAddress = (setShowShipment, setShowPayment, fpi) => {
       selectCartAddressRequestInput: {
         cart_id,
         id: id.length ? id : findAddress?.id,
-        billing_address_id: id.length ? id : findAddress?.id,
+        billing_address_id:
+          billingAddress?.id || (id.length ? id : findAddress?.id),
       },
     };
-
     fpi.executeGQL(SELECT_ADDRESS, payload).then((res) => {
       if (res?.data?.selectAddress?.is_valid) {
         setIsShipmentLoading(true);
@@ -465,6 +463,7 @@ const useAddress = (setShowShipment, setShowPayment, fpi) => {
               .then((res) => {
                 // Always store the latest cart shipment details
                 setCartShipmentDetails(res?.data?.cartShipmentDetails);
+
                 if (!res?.data?.cartShipmentDetails?.is_valid) {
                   showSnackbar(res?.data?.cartShipmentDetails?.message);
                   setIsCartValid(false);
@@ -474,7 +473,10 @@ const useAddress = (setShowShipment, setShowPayment, fpi) => {
                 setIsShipmentLoading(false);
               });
           })
-          .catch(() => {});
+          .catch((error) => {
+            console.error("Error in updatedSelectedAddress:", error);
+            setIsShipmentLoading(false);
+          });
         setAddressShowHeader(true);
         setShowShipment(true);
         setAddressLoader(false);
@@ -484,12 +486,14 @@ const useAddress = (setShowShipment, setShowPayment, fpi) => {
           behavior: "smooth",
         });
       } else {
+        const errorMessage =
+          translateDynamicLabel(res?.data?.selectAddress?.message, t) ||
+          res?.errors?.[0]?.message;
         setInvalidAddressError({
           id: id.length ? id : findAddress?.id,
-          message:
-            translateDynamicLabel(res?.data?.selectAddress?.message, t) ||
-            res?.errors?.[0]?.message,
+          message: errorMessage,
         });
+        showSnackbar(errorMessage, "error");
       }
     });
   };
@@ -565,7 +569,7 @@ const useAddress = (setShowShipment, setShowPayment, fpi) => {
         } else {
           showSnackbar(
             res?.errors?.[0]?.message ||
-              t("resource.common.address.pincode_verification_failure"),
+            t("resource.common.address.pincode_verification_failure"),
           );
           data.showError = true;
           data.errorMsg =
@@ -615,7 +619,7 @@ const useAddress = (setShowShipment, setShowPayment, fpi) => {
         } else {
           showSnackbar(
             res?.errors?.[0]?.message ||
-              t("resource.common.address.address_update_failure"),
+            t("resource.common.address.address_update_failure"),
             "error",
           );
         }
@@ -660,8 +664,8 @@ const useAddress = (setShowShipment, setShowPayment, fpi) => {
     onFailedGetCartShipmentDetails,
     isShipmentLoading,
     isCartValid,
-    cartShipmentDetails,
     showAddressHeader,
+    cartShipmentDetails,
   };
 };
 

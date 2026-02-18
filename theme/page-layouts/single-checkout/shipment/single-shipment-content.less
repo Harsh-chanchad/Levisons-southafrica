@@ -5,17 +5,21 @@
     display: flex;
     flex-direction: column;
     margin-bottom: 24px;
+
     @media @mobile {
       margin-bottom: 12px;
     }
+
     .shipmentHeading {
       display: flex;
       justify-content: space-between;
       border: 1px solid var(--dividerStokes);
       padding: 16px 24px;
+
       @media @desktop {
         border-radius: 8px 8px 0 0;
       }
+
       @media @mobile {
         border-width: 1px 0;
         padding: 16px;
@@ -43,6 +47,7 @@
           margin-inline-end: 8px;
           line-height: 140%;
           white-space: nowrap;
+
           @media @mobile {
             font-size: 12px;
           }
@@ -54,6 +59,7 @@
           color: var(--textBody);
           line-height: 140%;
           white-space: nowrap;
+
           @media @mobile {
             font-size: 12px;
           }
@@ -73,21 +79,25 @@
         @media @tablet {
           gap: 6px;
         }
+
         .shippingLogo {
           height: 20px;
           width: 20px;
+
           svg {
             path {
               fill: @SuccessText;
             }
           }
         }
+
         .foName {
           color: @TextLabel;
           font-size: 14px;
           font-weight: 500;
           line-height: 140%;
         }
+
         .deliveryDate {
           font-weight: 600;
           font-size: 12px;
@@ -96,6 +106,7 @@
         }
       }
     }
+
     .item {
       display: flex;
       flex-direction: column;
@@ -124,10 +135,12 @@
         span {
           margin-inline-start: 6px;
         }
+
         .ribbonMsg {
           align-self: center;
         }
       }
+
       .itemWrapper {
         column-gap: 14px;
         display: grid;
@@ -155,31 +168,38 @@
             cursor: pointer;
           }
         }
+
         .rightDetails {
           grid-area: item_details;
 
           .productDetails {
             display: flex;
             flex-direction: column;
+
             .brandName {
               font-weight: 600;
               font-size: 14px;
               color: var(--textHeading);
               line-height: 140%;
+
               @media @mobile {
                 font-size: 12px;
               }
             }
+
             .productName {
               font-weight: 400;
               font-size: 14px;
               color: var(--textBody);
               margin-top: 8px;
               line-height: 140%;
+              text-transform: capitalize;
+
               @media @mobile {
                 font-size: 12px;
               }
             }
+
             .sizeInfo {
               display: flex;
               flex-direction: column;
@@ -188,14 +208,17 @@
               color: var(--textLabel);
               margin-top: 8px;
               line-height: 140%;
+
               @media @mobile {
                 font-size: 10px;
               }
+
               .sizeQuantity {
                 display: flex;
                 margin-bottom: 4px;
                 line-height: 140%;
                 flex-wrap: wrap;
+
                 .size {
                   margin-inline-end: 12px;
                   line-height: 140%;
@@ -203,6 +226,7 @@
               }
             }
           }
+
           .paymentInfo {
             display: flex;
             margin-top: 25px;
@@ -219,18 +243,21 @@
                 font-weight: 600;
                 margin-inline-end: 12px;
               }
+
               .markedPrice {
                 font-size: 12px;
                 text-decoration: line-through;
                 color: @TextLabel;
                 margin-inline-end: 12px;
               }
+
               .discount {
                 font-weight: 500;
                 font-size: 12px;
                 color: @SaleDiscountText;
               }
             }
+
             .offersWarning {
               display: flex;
 
@@ -244,6 +271,7 @@
                 color: @color-state-error-dark;
                 width: fit-content;
               }
+
               .appliedOffer {
                 display: flex;
                 padding: 4px 8px;
@@ -255,6 +283,7 @@
                 color: @SuccessText;
                 margin-inline-end: 12px;
                 width: fit-content;
+
                 .offerInfoIcon {
                   margin-inline-start: 6px;
                   cursor: pointer;
@@ -274,16 +303,35 @@
   }
 }
 
+.servicePlanSection {
+  margin-top: 24px;
+  padding: 0;
+
+  @media @mobile {
+    margin-top: 16px;
+  }
+
+  .servicePlanActions {
+    margin-top: 20px;
+    display: flex;
+    justify-content: flex-end;
+
+    @media @mobile {
+      margin-top: 16px;
+    }
+  }
+}
+
 .parent {
-//   border: 1px solid var(--dividerStokes);
-//   padding: 24px;
+  border-top: none;
+
   @media @desktop {
     border-radius: 0px 0px 8px 8px;
   }
+
   @media @tablet-range {
     padding: 16px;
   }
-  border-top: none;
 
   @media @mobile {
     border-radius: 0px;
@@ -305,16 +353,19 @@
   @media @mobile {
     padding: 0 16px;
   }
+
+  .bodyText {
+    font-family: @FontFamily;
+    font-size: 14px;
+    font-weight: 400;
+  }
+
   .proceedBtn {
     margin-top: 18px;
     cursor: pointer;
-    // font-weight: 600;
     font-size: 14px;
-    // padding: 16px 48px;
     border-radius: 2px;
-    // border: 1px solid var(--buttonPrimary);
-    background-color: @color-state-error-dark-alt;
-    // color: var(--buttonSecondary);
+    background-color: @BrandColor !important;
     border: none;
     width: fit-content;
     text-transform: uppercase;
@@ -327,6 +378,9 @@
     width: 312px;
     align-items: center;
 
+    &:hover {
+      opacity: 0.9;
+    }
 
     span {
       align-self: center;
@@ -334,7 +388,6 @@
     }
 
     @media @mobile {
-      // padding: 20px 24px;
       font-size: 14px;
       width: 100%;
     }
@@ -344,5 +397,4 @@
       cursor: not-allowed;
     }
   }
-
 }

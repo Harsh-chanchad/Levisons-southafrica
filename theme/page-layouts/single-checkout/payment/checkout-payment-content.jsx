@@ -8,25 +8,15 @@ import React, {
 import styles from "./checkout-payment-content.less";
 import SvgWrapper from "../../../components/core/svgWrapper/SvgWrapper";
 import { useSearchParams } from "react-router-dom";
-import cardValidator from "card-validator";
 import Modal from "../../../components/core/modal/modal";
-import { useMobile } from "../../../helper/hooks/useMobile";
 import { useViewport } from "../../../helper/hooks";
-// import UktModal from "./ukt-modal";
-// import StickyPayNow from "./sticky-pay-now/sticky-pay-now";
+import WalletPaymentOption from "./payment-option/wallet";
 import CreditNote from "./credit-note";
-// import NoPaymentOptionSvg from "../. ./../assets/images/no-payment-option.svg";
 import {
   priceFormatCurrencySymbol,
   translateDynamicLabel,
 } from "../../../helper/utils";
-import {
-  useGlobalStore,
-  useGlobalTranslation,
-  useFPI,
-  useNavigate,
-} from "fdk-core/utils";
-import Spinner from "../../../components/spinner/spinner";
+import { useGlobalStore, useGlobalTranslation, useFPI } from "fdk-core/utils";
 import FyButton from "../../../components/core/fy-button/fy-button";
 import { FDKLink } from "fdk-core/components";
 
@@ -91,8 +81,6 @@ const cancelBtnStyle = {
 };
 
 const UPI_INVALID_VPA_ERROR = "resource.checkout.please_enter_correct_upi_id";
-import CardForm from "./card-form";
-import Shimmer from "../../../components/shimmer/shimmer";
 import CheckoutPaymentSkeleton from "./checkout-payment-skeleton";
 import StickyPayNow from "./sticky-pay-now";
 import Card from "./payment-option/card";
@@ -145,24 +133,8 @@ export const CREDIT_CARD_MASK = [
   },
 ];
 
-var cardnumber_mask;
 var expirationdate_mask;
-var name;
 var numberValidation;
-
-const PAYMENT_IMAGES = {
-  CARD: [
-    "https://cdn.fynd.com/v2/falling-surf-7c8bb8/fyprod/wrkr/products/pictures/item/free/original/jSQmZe0MX-Cotton-jersey-T-shirt-with-LA-artwork.png",
-    "https://cdn.fynd.com/v2/falling-surf-7c8bb8/fyprod/wrkr/company/1115/applications/666bc04dbbaf479fb5fe549c/theme/pictures/free/original/theme-image-1727690701646.png",
-  ],
-  // WL: [
-  //   // "https://cdn.pixelbin.io/v2/spring-rain-f83afc/original/Hugo_Boss_Assets/GPay_Acceptance_Mark_800.png",
-  //   "https://cdn.fynd.com/v2/falling-surf-7c8bb8/fyprod/wrkr/products/pictures/item/free/original/vyi8RmDU0-Cotton-jersey-T-shirt-with-photographic-artwork-print.png",
-  // ],
-  // UPI: [
-  //   "https://cdn.shopify.com/shopifycloud/checkout-web/assets/c1.en/assets/upi.CmgCfll8.svg",
-  // ],
-};
 
 function CheckoutPaymentContent({
   payment,
@@ -204,11 +176,9 @@ function CheckoutPaymentContent({
     otherOptions,
     setUPIError,
     isUPIError,
-    Loader,
     validateCoupon,
     selectPaymentMode,
     showUpiRedirectionModal,
-    validateCardDetails,
     setPayUsingCard,
     setShowUpiRedirectionModal,
     enableLinkPaymentOption,
@@ -234,6 +204,7 @@ function CheckoutPaymentContent({
       setActiveMop(selectedTab);
     }
   }, [selectedTab]);
+
   const isChromeOrSafari =
     /Chrome/.test(navigator.userAgent) ||
     /Safari/.test(navigator.userAgent) ||
@@ -259,17 +230,15 @@ function CheckoutPaymentContent({
   const [isCardSecure, setIsCardSecure] = useState(true);
   const [isSavedCardSecure, setIsSavedCardSecure] = useState(null);
   const [searchParams] = useSearchParams();
-  const navigate = useNavigate();
   const cart_id = searchParams.get("id");
   const address_id = searchParams.get("address_id");
   const billing_address_id = searchParams.get("billing_address_id");
-  const nameRef = useRef(null);
-  const cardNumberRef = useRef(null);
-  const expirationDateRef = useRef(null);
   const [filteredUPISuggestions, setFilteredUPISuggestions] = useState([]);
 
   const [selectedCard, setSelectedCard] = useState(null);
   const [selectedWallet, setSelectedWallet] = useState({});
+  const [googlePayData, setGooglePayData] = useState(null);
+  const [applePayData, setApplePayData] = useState(null);
 
   const [vpa, setvpa] = useState("");
   const [selectedUpiIntentApp, setSelectedUpiIntentApp] = useState("");
@@ -280,34 +249,16 @@ function CheckoutPaymentContent({
   const [selectedCardless, setSelectedCardless] = useState({});
   const [selectedOtherPayment, setSelectedOtherPayment] = useState({});
   const [savedUPISelect, setSavedUPISelect] = useState(false);
-  const [showUPILoader, setUPILoader] = useState(false);
-  const [selectedPaymentPayload, setSelectedPaymentPayload] = useState({
-    selectedCard: selectedCard,
-    isCardSecure: isCardSecure,
-    selectedCardless: selectedCardless,
-    selectedPayLater: selectedPayLater,
-    selectedWallet: selectedWallet,
-    selectedNB: selectedNB,
-    vpa: vpa,
-    selectedOtherPayment: selectedOtherPayment,
-    selectedUpiIntentApp: selectedUpiIntentApp,
-  });
   const [paymentResponse, setPaymentResponse] = useState(null);
 
   const [showUPIModal, setshowUPIModal] = useState(false);
   const [showCouponValidityModal, setShowCouponValidityModal] = useState(false);
   const [couponValidity, setCouponValidity] = useState({});
-  const [countdownSeconds, setcountdownSeconds] = useState(600);
-  const [timer, settimer] = useState(null);
-  const [pollInterval, setpollInterval] = useState(null);
   const [timeRemaining, setTimeRemaining] = useState(0); // in seconds
 
-  const [openGuidelinesModal, setOpenGuidelinesModal] = useState(false);
-  const [openMoreWalletModal, setOpenMoreWalletModal] = useState(false);
   const [walletSearchText, setWalletSearchText] = useState("");
   const [openMoreNbModal, setOpenMoreNbModal] = useState(false);
   const [nbSearchText, setNbSearchText] = useState("");
-  const [isNavTabOpenMobile, setIsNavTabOpenMobile] = useState(false);
   const [upiApps, setUpiApps] = useState([]);
 
   const [isQrCodeVisible, setIsQrCodeVisible] = useState(false);
@@ -327,20 +278,15 @@ function CheckoutPaymentContent({
   const [tab, setTab] = useState("");
   const [mop, setMop] = useState("");
   const [subMop, setSubMop] = useState("");
-  const [finalMop, setFinalMop] = useState("");
   const selectedUpiRef = useRef(null);
   const [savedUpi, setSavedUpi] = useState([]);
   const [savedCards, setSavedCards] = useState([]);
   const [isUpiSuffixSelected, setIsUpiSuffixSelected] = useState(false);
-  const [navigationTitleName, setNavigationTitleName] = useState("");
   const [isCvvNotNeededModal, setIsCvvNotNeededModal] = useState(false);
 
-  const [cvvValues, setCvvValues] = useState({});
   const [selectedCardCVV, setSelectedCardCVV] = useState("");
   const [orderId, setOrderId] = useState("");
   const [merchantId, setMerchantId] = useState("");
-  const [isCvvInfo, setIsCvvInfo] = useState(false);
-  const [isCodModalOpen, setIsCodModalOpen] = useState(false);
   const [isCardNumberValid, setIsCardNumberValid] = useState(false);
   const [activeMop, setActiveMop] = useState(null);
   const [userOrderId, setUserOrderId] = useState(null);
@@ -357,35 +303,6 @@ function CheckoutPaymentContent({
   };
   const isTablet = useViewport(0, 768);
 
-  const setCardValidity = async ({ isValid, card_number }) => {
-    setCardNumberError("");
-    setCardNumber(card_number);
-    const value = card_number.replace(/[^0-9]/g, "");
-    setIsCardNumberValid(isValid);
-    if (value.length === 6) {
-      if (value !== lastValidatedBin) {
-        setLastValidatedBin(value);
-        const res = await cardDetails(value);
-        const { data } = res.data.payment.card_details;
-        setCardDetailsData(data);
-      }
-    } else if (value.length < 6) {
-      setCardDetailsData({});
-      setLastValidatedBin("");
-    }
-  };
-
-  const handleCvvInfo = (value) => {
-    setIsCvvInfo(value);
-  };
-
-  const handleCvvChange = (cardId, value) => {
-    setCvvValues((prev) => ({
-      ...prev,
-      [cardId]: value,
-    }));
-  };
-
   const handleOrderCreate = async () => {
     try {
       const res = await proceedToPay?.("newJuspayCard", selectedPaymentPayload);
@@ -398,150 +315,26 @@ function CheckoutPaymentContent({
     }
   };
 
-  const handleCardNumberInput = async (e) => {
-    setCardNumberError("");
-    let value = e.target.value;
-    value = value.replace(/\s+/g, "");
-    setCardNumber(value);
-
-    // Validate card number as user types
-    const numberValidation = cardValidator.number(value);
-    setIsCardNumberValid(numberValidation?.isValid || false);
-
-    if (value.length === 6) {
-      if (value !== lastValidatedBin) {
-        setLastValidatedBin(value);
-        const res = await cardDetails(value);
-        const { data } = res.data.payment.card_details;
-        setCardDetailsData(data);
-      }
-    } else if (value.length < 6) {
-      setCardDetailsData({});
-      setLastValidatedBin("");
-    }
-  };
-
-  const validateCardNumber = async (e) => {
-    try {
-      const value = e.target.value.replace(/[^0-9]/g, "");
-      if (!isCardNumberValid) {
-        setCardNumberError(t("resource.checkout.invalid_card_number"));
-      }
-      if (value.length >= 6) {
-        const currentBin = value.slice(0, 6);
-        if (currentBin !== lastValidatedBin) {
-          setLastValidatedBin(currentBin);
-          const res = await cardDetails(currentBin);
-          const { data } = res.data.payment.card_details;
-          if (data || cardNumber) {
-            setCardDetailsData(data);
-            if (!data?.is_card_valid) {
-              setCardNumberError(t("resource.checkout.invalid_card_number"));
-            } else if (!cardDetailsData.is_enabled) {
-            } else if (!data?.is_enabled) {
-              setCardNumberError(
-                t("resource.checkout.this_card_network_is_not_supported")
-              );
-            } else {
-              setCardNumberError("");
-            }
-          } else {
-            setCardNumberError(t("resource.common.field_required"));
-          }
-        }
-      } else {
-        setCardDetailsData({});
-        setLastValidatedBin("");
-        if (!cardNumber) {
-          setCardNumberError(t("resource.common.field_required"));
-        }
-      }
-    } catch (error) {
-      console.log(error, "cardValidation error");
-    }
-  };
-  const handleCardNumberPaste = async (e) => {
-    setCardNumberError("");
-    let value = e.clipboardData.getData("Text");
-    const currentBin = value.slice(0, 6);
-    setCardNumber(value);
-    value = value.replace(/[^0-9]/g, "");
-    if (value.length >= 6) {
-      if (currentBin !== lastValidatedBin) {
-        setLastValidatedBin(currentBin);
-        const res = await cardDetails(currentBin);
-        const { data } = res.data.payment.card_details;
-        setCardDetailsData(data);
-      }
-    } else {
-      setCardDetailsData({});
-      setLastValidatedBin("");
-    }
-  };
-
   useEffect(() => {
     if (cardDetailsData?.card_brand) selectMop("CARD", "CARD", "newCARD");
   }, [cardDetailsData?.card_brand]);
+
+  // Initialize order when payment options load and CARD is first option
+  useEffect(() => {
+    let option = PaymentOptionsList?.();
+    if (option?.length) {
+      const card_type = option?.find?.((ele) => ele.name === "CARD");
+      if (card_type) {
+        handleOrderCreate();
+      }
+    }
+  }, [paymentOption]);
 
   useEffect(() => {
     if (isCouponApplied) {
       selectMop("CARD", "CARD", "CARD");
     }
   }, [isJuspayCouponApplied, isCouponApplied]);
-
-  const resetCardValidationErrors = () => {
-    setCardNumberError("");
-    setCardNameError("");
-    setCardExpiryError("");
-    setCardCVVError("");
-  };
-
-  const handleNameOnCardInput = (e) => {
-    setCardNameError("");
-    setNameOnCard(e.target.value);
-  };
-
-  const validateNameOnCard = () => {
-    if (!nameOnCard.trim()) {
-      setCardNameError(t("resource.common.field_required"));
-    }
-  };
-
-  const validateCardExpiryDate = () => {
-    if (expirationdate_mask?.masked?.isComplete) {
-      var d = new Date();
-      var currentYear = d.getFullYear();
-      var currentMonth = d.getMonth() + 1;
-
-      //get expiry y, m entered
-      var expYear =
-        parseInt(expirationdate_mask?.value.split("/")[1], 10) + 2000;
-      var expMonth = parseInt(expirationdate_mask?.value.split("/")[0], 10);
-
-      if (
-        expYear < currentYear ||
-        (expYear === currentYear && expMonth < currentMonth)
-      ) {
-        //card has expired
-        setCardExpiryError(t("resource.checkout.expiry_date_passed"));
-      }
-    } else {
-      setCardExpiryError(t("resource.checkout.enter_expiry_date"));
-    }
-  };
-
-  const handleCvvNumberInput = (e) => {
-    setCardCVVError("");
-    setCvvNumber(e.target.value.replace(/[^0-9]/g, ""));
-  };
-
-  const validateCvv = () => {
-    if (!cvvNumber) {
-      setCardCVVError(t("resource.checkout.enter_cvv"));
-    } else if (cvvNumber.toString().length !== cardDetailsData.cvv_length) {
-      setCardCVVError(t("resource.checkout.invalid_cvv"));
-    }
-  };
 
   const upiAppData = {
     gpay: {
@@ -580,7 +373,7 @@ function CheckoutPaymentContent({
     cancelQrPayment();
     setCancelQrPayment({ handleQr: cancelQrPayment });
     const savedList = paymentOption?.payment_option?.find?.(
-      (ele) => ele.name === selectedTab
+      (ele) => ele.name === selectedTab,
     )?.stored_payment_details;
     if (selectedTab === "UPI") {
       setSavedUpi(savedList);
@@ -636,11 +429,6 @@ function CheckoutPaymentContent({
     return `${paddedMinutes}:${paddedSeconds}`;
   };
 
-  // showUPIModal: false,
-  // countdownSeconds: 600,
-  // timer: null,
-  // pollInterval: null,
-
   const initializeOrResetQrPayment = () => {
     setIsQrCodeVisible(false);
     handleIsQrCodeLoading(false);
@@ -688,7 +476,7 @@ function CheckoutPaymentContent({
 
   const paymentModeDetails = (mop, subMop) => {
     const mopData = paymentOption?.payment_option?.find(
-      (opt) => opt?.name === mop
+      (opt) => opt?.name === mop,
     );
     let subMopData;
     if (mop === "CARD") {
@@ -873,11 +661,6 @@ function CheckoutPaymentContent({
       };
     }
 
-    // selectPaymentMode(paymentModePayload).then(() => {
-    //   console.log("Payment mode selected");
-    // });
-
-    // Handle tab-specific UI and logic
     selectPaymentMode(paymentModePayload).then(() => {
       console.log("Payment mode selected");
     });
@@ -919,7 +702,7 @@ function CheckoutPaymentContent({
         selectMop(
           "Other",
           otherPaymentOptions[0]?.name,
-          otherPaymentOptions[0]?.list?.[0]?.code ?? ""
+          otherPaymentOptions[0]?.list?.[0]?.code ?? "",
         );
       }
       if (
@@ -930,7 +713,7 @@ function CheckoutPaymentContent({
         selectMop(
           selectedTabData?.name,
           selectedTabData?.name,
-          selectedTabData?.list[0]?.code ?? ""
+          selectedTabData?.list[0]?.code ?? "",
         );
       }
     }
@@ -1021,8 +804,8 @@ function CheckoutPaymentContent({
     }
   };
 
-  useEffect(() => {
-    setSelectedPaymentPayload({
+  const selectedPaymentPayload = useMemo(
+    () => ({
       selectedCard: selectedCard,
       isCardSecure: isCardSecure,
       selectedCardless: selectedCardless,
@@ -1032,39 +815,20 @@ function CheckoutPaymentContent({
       vpa: savedUPISelect || vpa,
       selectedOtherPayment: selectedOtherPayment,
       selectedUpiIntentApp: selectedUpiIntentApp,
-    });
-  }, [
-    selectedCard,
-    selectedCardless,
-    selectedPayLater,
-    selectedWallet,
-    selectedNB,
-    vpa,
-    isCardSecure,
-    selectedOtherPayment,
-    selectedUpiIntentApp,
-    savedUPISelect,
-    vpa,
-  ]);
-
-  const handleNewCardNumberChange = (value) => {
-    setCardNumber(value);
-    setCardNumberError("");
-    numberValidation = cardValidator.number(value);
-    setIsCardNumberValid(numberValidation?.isValid || false);
-    if (cardNumberRef.current) {
-      const mask =
-        CREDIT_CARD_MASK.find(
-          (i) => i.cardtype === numberValidation?.card?.type ?? "unknown"
-        )?.mask ?? CREDIT_CARD_MASK[CREDIT_CARD_MASK?.length - 1].mask;
-      cardNumberRef?.current?.maskRef?.masked?.updateOptions({ mask });
-    }
-  };
-  const handleNewCardExpiryChange = (value, e) => {
-    setCardExpiryError("");
-    setCardExpiryDate(value);
-    expirationdate_mask = e;
-  };
+    }),
+    [
+      selectedCard,
+      isCardSecure,
+      selectedCardless,
+      selectedPayLater,
+      selectedWallet,
+      selectedNB,
+      vpa,
+      selectedOtherPayment,
+      selectedUpiIntentApp,
+      savedUPISelect,
+    ],
+  );
 
   const getTrimmedCardNumber = (number) => {
     // Implement the logic to trim the card number
@@ -1084,18 +848,7 @@ function CheckoutPaymentContent({
     setUPIError(false);
     setvpa("");
   };
-  const getCardBorder = (card) => {
-    // Implement the logic to determine the card border class
 
-    if (selectedCard?.card_id === card?.card_id) {
-      return `${styles.selectedBorder}`;
-    }
-    return `${styles.nonSelectedBorder}`;
-  };
-
-  const addNewCardShow = () => {
-    setAddNewCard(true);
-  };
   const handleUPIChange = (event) => {
     setUPIError(false);
     setIsUpiSuffixSelected(false);
@@ -1125,7 +878,7 @@ function CheckoutPaymentContent({
         suffix.trim() === ""
           ? upiSuggestions
           : upiSuggestions.filter((suggestion) =>
-            suggestion.toLowerCase().includes("@" + suffix.toLowerCase())
+            suggestion.toLowerCase().includes("@" + suffix.toLowerCase()),
           );
 
       setFilteredUPISuggestions(filtered);
@@ -1186,108 +939,15 @@ function CheckoutPaymentContent({
     setAddNewCard(false);
   };
 
-  const keypressCvv = (event) => {
-    // Implement the logic to handle the CVV keypress event
-    let re = /^[0-9]+$/;
-    let cvv = re.test(event.key);
-    if (!cvv) {
-      event.preventDefault();
-      return false;
-    }
-    return true;
-  };
-
-  const handleNewCardSaveState = (e) => {
-    // Implement the logic to handle the card save state
-    setIsCardSecure(e?.target.checked);
-  };
-
   const handleSavedCardState = (e) => {
     // Implement the logic to handle the saved card state
     setIsSavedCardSecure(e.target.checked);
   };
 
-  const isPayByCardCvv = () => {
-    if (!cvvNumber) {
-      setCardCVVError(t("resource.checkout.enter_cvv"));
-      setShowError(true);
-      return false;
-    } else if (cvvNumber.toString().length > 4) {
-      setCardCVVError(t("resource.checkout.invalid_cvv"));
-      setShowError(true);
-      return false;
-    }
-    return true;
-  };
-
-  const checkEmpty = () => {
-    let bEmpty = false;
-    if (!cardNumber?.length) {
-      setCardNumberError(t("resource.common.field_required"));
-      bEmpty = true;
-    }
-    if (!expirationdate_mask?.value) {
-      setCardExpiryError(t("resource.common.field_required"));
-      bEmpty = true;
-    }
-    if (!nameOnCard) {
-      setCardNameError(t("resource.common.field_required"));
-      bEmpty = true;
-    }
-    return bEmpty;
-  };
-  const checkExpiry = () => {
-    var d = new Date();
-    var currentYear = d.getFullYear();
-    var currentMonth = d.getMonth() + 1;
-
-    //get expiry y, m entered
-    var expYear = parseInt(expirationdate_mask?.value.split("/")[1], 10) + 2000;
-    var expMonth = parseInt(expirationdate_mask?.value.split("/")[0], 10);
-
-    if (
-      expYear < currentYear ||
-      (expYear === currentYear && expMonth < currentMonth)
-    ) {
-      //card has expired
-      setCardExpiryError(t("resource.checkout.expiry_date_passed"));
-      return true;
-    } else {
-      //continue
-      setCardExpiryError("");
-      return false;
-    }
-  };
-  const isValidCardDetails = () => {
-    let bIsEmpty = checkEmpty();
-    if (!bIsEmpty) {
-      if (!cardDetailsData.is_enabled) {
-        setCardNumberError(t("resource.checkout.card_network_not_supported"));
-        return false;
-      }
-      if (!cardDetailsData.is_card_valid) {
-        setCardNumberError(t("resource.checkout.invalid_card_number"));
-        return false;
-      }
-      if (numberValidation?.card === null || !numberValidation?.card) {
-        setCardNumberError(t("resource.checkout.invalid_card_number"));
-        return false;
-      }
-      //Only if card number is proper and expiry date is proper
-      if (expirationdate_mask?.masked?.isComplete) {
-        return !checkExpiry();
-      } else {
-        setCardExpiryError(t("resource.checkout.invalid_expiry_time"));
-      }
-      return false;
-    }
-    return false;
-  };
-
   const isJuspayEnabled = () => {
     return paymentOption?.payment_option?.find(
       (opt) =>
-        opt.aggregator_name?.toLowerCase() === "juspay" && opt.name === "CARD"
+        opt.aggregator_name?.toLowerCase() === "juspay" && opt.name === "CARD",
     );
   };
 
@@ -1325,7 +985,8 @@ function CheckoutPaymentContent({
       !paymentResponse &&
       paymentOption?.payment_option?.find(
         (opt) =>
-          opt.aggregator_name?.toLowerCase() === "juspay" && opt.name === "CARD"
+          opt.aggregator_name?.toLowerCase() === "juspay" &&
+          opt.name === "CARD",
       )
     ) {
       const currentErrorKey = `error_${juspayErrorMessage}_${!!paymentResponse}`;
@@ -1339,17 +1000,6 @@ function CheckoutPaymentContent({
     }
   }, [paymentResponse, juspayErrorMessage, paymentOption]);
 
-  const isCardDetailsValid = () => {
-    //reset error
-    setCardNumberError("");
-    setCardNameError("");
-    setCardExpiryError("");
-    setCardCVVError("");
-
-    const isValidCvv = isPayByCardCvv();
-    const isValidCard = isValidCardDetails();
-    return isValidCvv && isValidCard;
-  };
   const getCardDetails = () => {
     let obj = {
       cvv: cvvNumber,
@@ -1362,25 +1012,11 @@ function CheckoutPaymentContent({
   };
 
   const isCardValid = () => {
-    // const validationResult = {
-    //   isCardNumberValid,
-    //   hasExpiryDate: !!expirationdate_mask?.value,
-    //   hasCvv: !!cvvNumber,
-    //   noCardNumberError: !cardNumberError,
-    //   noCardExpiryError: !cardExpiryError,
-    //   noCvvError: !cardCVVError,
-    //   cardNumber,
-    //   cvvNumber,
-    //   expirationdate_mask: expirationdate_mask?.value,
-    // };
-
     const isValid =
       isCardNumberValid &&
-      // nameOnCard &&
       expirationdate_mask?.value &&
       cvvNumber &&
       !cardNumberError &&
-      // !cardNameError &&
       !cardExpiryError &&
       !cardCVVError;
 
@@ -1435,13 +1071,6 @@ function CheckoutPaymentContent({
     }
   }, [setPayUsingCard, payUsingCard]);
 
-  function getWalletdBorder(wlt) {
-    if (selectedWallet?.code === wlt?.code) {
-      return `${styles.selectedBorder}`;
-    }
-    return `${styles.nonSelectedBorder}`;
-  }
-
   function getSavedUpiBorder(upi) {
     if (savedUPISelect === upi) {
       return `${styles.selectedBorder}`;
@@ -1449,10 +1078,6 @@ function CheckoutPaymentContent({
     return `${styles.nonSelectedBorder}`;
   }
 
-  function validateVPA() {
-    let validPattern = /^.+@.+$/;
-    return validPattern.test(vpa);
-  }
   function getNBBorder(nb) {
     if (nb && selectedNB?.code === nb?.code) {
       return `${styles.selectedBorder}`;
@@ -1463,31 +1088,6 @@ function CheckoutPaymentContent({
   const getNormalisedList = (selectedTabData) => {
     let tabData = selectedTabData?.list;
     return tabData.reduce((acc, tab) => {
-      // if (tab.aggregator_name == "Potlee") {
-      //   let temp = { ...tab };
-      //   temp.isDisabled = true;
-      //   temp.id =
-      //     tab.aggregator_name + tab.code + selectedTabData.payment_mode_id;
-      //   acc.push(temp);
-      //   return acc;
-      // } else if (tab.aggregator_name == "Simpl") {
-      //   let temp = { ...tab };
-      //   temp.isDisabled = { ...tab };
-      //   temp.id =
-      //     tab.aggregator_name + tab.code + selectedTabData.payment_mode_id;
-      //   acc.push(temp);
-      //   return acc;
-      // } else if (tab.aggregator_name == "Rupifi") {
-      //   let temp = { ...tab };
-      //   temp.isDisabled = { ...tab };
-      //   temp.id =
-      //     tab.aggregator_name + tab.code + selectedTabData.payment_mode_id;
-      //   acc.push(temp);
-      //   return acc;
-      // } else {
-      //   acc.push(tab);
-      //   return acc;
-      // }
       let temp = { ...tab };
       if (tab?.code) {
         temp.id = tab.aggregator_name + tab.code;
@@ -1534,7 +1134,7 @@ function CheckoutPaymentContent({
     }
 
     const qrPaymentOption = paymentOption?.payment_option?.find(
-      (opt) => opt.name === "QR"
+      (opt) => opt.name === "QR",
     );
     if (qrPaymentOption) {
       setIsQrMopPresent(true);
@@ -1655,445 +1255,6 @@ function CheckoutPaymentContent({
               paymentOption={paymentOption}
               getTrimmedCardNumber={getTrimmedCardNumber}
             />
-            {/* {(!addNewCard || isTablet) && (
-              <div className={styles.savedCardWrapper}>
-                {savedCards &&
-                savedCards?.length > 0 &&
-                !enableLinkPaymentOption ? (
-                  <>
-                    <div className={styles.savedCardHeaderWrapper}>
-                      <div className={styles.cardHeader}>
-                        {t("resource.checkout.saved_cards")}
-                      </div>
-                      <button onClick={addNewCardShow}>
-                        {" "}
-                        <span>+</span> {t("resource.checkout.new_card")}
-                      </button>
-                    </div>
-                    <div className={styles.modeOption}>
-                      {savedCards?.map((card, index) => (
-                        <div>
-                          <div
-                            key={index}
-                            className={`${styles.modeItemWrapper} ${getCardBorder(card)}`}
-                          >
-                            <div
-                              onClick={() =>
-                                selectMop("CARD", "CARD", card.card_id)
-                              }
-                            >
-                              <div className={styles.modeItem}>
-                                <div
-                                  style={{
-                                    display: "flex",
-                                    alignItems: "center",
-                                    gap: "12px",
-                                  }}
-                                >
-                                  <div className={styles.modeItemLogo}>
-                                    <img
-                                      src={card?.card_brand_image}
-                                      alt={card.card_brand}
-                                    />
-                                  </div>
-                                  <div>
-                                    <div className={styles.modeItemName}>
-                                      {`${card?.card_issuer} ${card?.card_type} ${t("resource.common.card")}`}
-                                    </div>
-                                    <div className={styles.number}>
-                                      <span>****</span>{" "}
-                                      {getTrimmedCardNumber(card.card_number)}
-                                    </div>
-                                    {selectedCard?.card_id ===
-                                      card?.card_id && (
-                                      <div className={styles.whyCvvContainer}>
-                                        <span className={styles.cvvNotNeeded}>
-                                          {t(
-                                            "resource.checkout.cvv_not_needed"
-                                          )}
-                                        </span>
-                                        <span
-                                          className={styles.why}
-                                          onMouseEnter={() =>
-                                            setIsCvvNotNeededModal(true)
-                                          }
-                                          onMouseLeave={() =>
-                                            setIsCvvNotNeededModal(false)
-                                          }
-                                          onClick={() =>
-                                            setIsCvvNotNeededModal(true)
-                                          }
-                                        >
-                                          {t("resource.common.why")}
-                                        </span>
-                                        {isCvvNotNeededModal && !isTablet && (
-                                          <div>
-                                            <p
-                                              className={
-                                                styles.cvvNotNeededModal
-                                              }
-                                            >
-                                              <SvgWrapper
-                                                svgSrc="paymentTooltipArrow"
-                                                className={styles.upArrowMark}
-                                              />
-                                              {t(
-                                                "resource.checkout.card_saved_rbi"
-                                              )}
-                                            </p>
-                                          </div>
-                                        )}
-                                      </div>
-                                    )}
-                                    {selectedCard?.card_id &&
-                                      selectedCard?.card_id === card?.card_id &&
-                                      !card.cvv_less && (
-                                        <div
-                                          className={styles.savedCardCvvWrapper}
-                                        >
-                                          <input
-                                            value={
-                                              cvvValues[card.card_id] || ""
-                                            }
-                                            onChange={(e) => {
-                                              e.stopPropagation();
-                                              handleCvvChange(
-                                                card.card_id,
-                                                e.target.value
-                                              );
-                                            }}
-                                            onClick={(e) => e.stopPropagation()}
-                                            type="text"
-                                            autoComplete="off"
-                                            maxLength="4"
-                                            placeholder={`${t("resource.checkout.cvv")}*`}
-                                            className={styles.cvv}
-                                          />
-                                          <SvgWrapper
-                                            svgSrc="cvv"
-                                            className={styles.cvvIcon}
-                                            onClick={(e) => setIsCvvInfo(true)}
-                                          />
-                                        </div>
-                                      )}
-                                  </div>
-                                </div>
-                                <div
-                                  className={`${styles.walletLeft} ${styles.onMobileView}`}
-                                >
-                                  {(!selectedCard ||
-                                    selectedCard.card_id !== card.card_id) && (
-                                    <SvgWrapper svgSrc={"radio"}></SvgWrapper>
-                                  )}
-                                  {selectedCard &&
-                                    selectedCard.card_id === card.card_id && (
-                                      <SvgWrapper
-                                        svgSrc={"radio-selected"}
-                                      ></SvgWrapper>
-                                    )}
-                                </div>
-                              </div>
-                            </div>
-
-                            <div className={styles.modePay}>
-                              {!addNewCard && isTablet ? (
-                                <StickyPayNow
-                                  customClassName={styles.visibleOnTab}
-                                  value={priceFormatCurrencySymbol(
-                                    getCurrencySymbol,
-                                    getTotalValue()
-                                  )}
-                                  onPriceDetailsClick={onPriceDetailsClick}
-                                  disabled={!selectedCard?.card_id}
-                                  enableLinkPaymentOption={
-                                    enableLinkPaymentOption
-                                  }
-                                  isPaymentLoading={isPaymentLoading}
-                                  loader={loader}
-                                  proceedToPay={() => {
-                                    proceedToPay("CARD", {
-                                      ...selectedPaymentPayload,
-                                      selectedCardCvv:
-                                        cvvValues[selectedCard?.card_id],
-                                    });
-                                    acceptOrder();
-                                  }}
-                                />
-                              ) : (
-                                selectedCard?.card_id &&
-                                selectedCard?.card_id === card?.card_id && (
-                                  <button
-                                    className={styles.payBtn}
-                                    onClick={() => {
-                                      proceedToPay("CARD", {
-                                        ...selectedPaymentPayload,
-                                        selectedCardCvv:
-                                          cvvValues[selectedCard?.card_id],
-                                      });
-                                      acceptOrder();
-                                    }}
-                                    disabled={isPaymentLoading}
-                                  >
-                                    {!isPaymentLoading ? (
-                                      <>
-                                        {t("resource.common.pay_caps")}{" "}
-                                        {priceFormatCurrencySymbol(
-                                          getCurrencySymbol,
-                                          getTotalValue()
-                                        )}
-                                      </>
-                                    ) : (
-                                      loader
-                                    )}
-                                  </button>
-                                )
-                              )}
-                            </div>
-                          </div>
-                          {isCvvInfo && (
-                            <Modal isOpen={isCvvInfo} hideHeader={true}>
-                              <span
-                                className={styles.crossMobile}
-                                onClick={() => setIsCvvInfo(false)}
-                              >
-                                {" "}
-                                <SvgWrapper svgSrc="closeBold" />{" "}
-                              </span>
-                              <div className={styles.cvvInfo}>
-                                {card?.card_brand &&
-                                  card.card_brand !== "American Express" && (
-                                    <div className={styles.type}>
-                                      <div className={styles.closeWrapper}>
-                                        <p className={styles.title}>
-                                          {t(
-                                            "resource.checkout.what_is_cvv_number"
-                                          )}
-                                        </p>
-                                      </div>
-                                      <p className={styles.desc}>
-                                        {t("resource.checkout.cvv_description")}
-                                      </p>
-                                      <div className={styles.img}>
-                                        <SvgWrapper svgSrc="non-amex-card-cvv" />
-                                      </div>
-                                    </div>
-                                  )}
-                                {cardDetailsData &&
-                                  card?.card_brand &&
-                                  card?.card_brand === "American Express" && (
-                                    <div className={styles.type}>
-                                      <p className={styles.title}>
-                                        {t(
-                                          "resource.checkout.have_american_express_card"
-                                        )}
-                                      </p>
-                                      <p className={styles.desc}>
-                                        {t(
-                                          "resource.checkout.amex_cvv_description"
-                                        )}
-                                      </p>
-                                      <div className={styles.img}>
-                                        <SvgWrapper svgSrc="amex-card-cvv" />
-                                      </div>
-                                    </div>
-                                  )}
-                              </div>
-                            </Modal>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  </>
-                ) : (
-                  <div className={styles.newCardWrapper}>
-                    <CardForm
-                      cardNumberRef={cardNumberRef}
-                      handleNewCardNumberChange={handleNewCardNumberChange}
-                      cardNumberError={cardNumberError}
-                      CREDIT_CARD_MASK={CREDIT_CARD_MASK}
-                      nameRef={nameRef}
-                      cardNameError={cardNameError}
-                      cardExpiryDate={cardExpiryDate}
-                      handleNewCardExpiryChange={handleNewCardExpiryChange}
-                      cardExpiryError={cardExpiryError}
-                      cvvNumber={cvvNumber}
-                      keypressCvv={keypressCvv}
-                      setCvvNumber={setCvvNumber}
-                      showError={showError}
-                      cardCVVError={cardCVVError}
-                      loggedIn={loggedIn}
-                      isCardSecure={isCardSecure}
-                      handleNewCardSaveState={handleNewCardSaveState}
-                      openGuidelinesModal={openGuidelinesModal}
-                      setOpenGuidelinesModal={setOpenGuidelinesModal}
-                      payUsingCard={payUsingCard}
-                      getCurrencySymbol={getCurrencySymbol}
-                      getTotalValue={getTotalValue}
-                      cardNumber={cardNumber}
-                      handleCardNumberInput={handleCardNumberInput}
-                      handleCardNumberPaste={handleCardNumberPaste}
-                      nameOnCard={nameOnCard}
-                      handleNameOnCardInput={handleNameOnCardInput}
-                      cardDetailsData={cardDetailsData}
-                      validateCardNumber={validateCardNumber}
-                      validateNameOnCard={validateNameOnCard}
-                      validateCardExpiryDate={validateCardExpiryDate}
-                      validateCvv={validateCvv}
-                      handleCvvNumberInput={handleCvvNumberInput}
-                      isCardValid={isCardValid}
-                      isTablet={isTablet}
-                      onPriceDetailsClick={onPriceDetailsClick}
-                      isCvvInfo={isCvvInfo}
-                      handleCvvInfo={handleCvvInfo}
-                      validateCardDetails={validateCardDetails}
-                      setCardValidity={setCardValidity}
-                      resetCardValidationErrors={resetCardValidationErrors}
-                      enableLinkPaymentOption={enableLinkPaymentOption}
-                      paymentOption={paymentOption}
-                      paymentResponse={paymentResponse}
-                      isJuspayEnabled={isJuspayEnabled}
-                      handleShowFailedMessage={handleShowFailedMessage}
-                      cardDetails={cardDetails}
-                      selectMop={selectMop}
-                      setIsJuspayCouponApplied={setIsJuspayCouponApplied}
-                      loader={loader}
-                      isPaymentLoading={isPaymentLoading}
-                    />
-                  </div>
-                )}
-              </div>
-            )} */}
-            {/* {addNewCard && !isTablet && (
-              <div className={styles.newCardWrapper}>
-                <div className={styles.addCardHeader}>
-                  <button onClick={hideNewCard}>
-                    <SvgWrapper svgSrc={"back"}></SvgWrapper>
-                  </button>
-                  <div className={styles.newCardHeaderText}>
-                    {t("resource.checkout.add_new_card")}
-                  </div>
-                </div>
-                <CardForm
-                  cardNumberRef={cardNumberRef}
-                  handleNewCardNumberChange={handleNewCardNumberChange}
-                  cardNumberError={cardNumberError}
-                  CREDIT_CARD_MASK={CREDIT_CARD_MASK}
-                  nameRef={nameRef}
-                  cardNameError={cardNameError}
-                  cardExpiryDate={cardExpiryDate}
-                  handleNewCardExpiryChange={handleNewCardExpiryChange}
-                  cardExpiryError={cardExpiryError}
-                  cvvNumber={cvvNumber}
-                  keypressCvv={keypressCvv}
-                  setCvvNumber={setCvvNumber}
-                  showError={showError}
-                  cardCVVError={cardCVVError}
-                  loggedIn={loggedIn}
-                  isCardSecure={isCardSecure}
-                  handleNewCardSaveState={handleNewCardSaveState}
-                  openGuidelinesModal={openGuidelinesModal}
-                  setOpenGuidelinesModal={setOpenGuidelinesModal}
-                  payUsingCard={payUsingCard}
-                  getCurrencySymbol={getCurrencySymbol}
-                  getTotalValue={getTotalValue}
-                  cardNumber={cardNumber}
-                  handleCardNumberInput={handleCardNumberInput}
-                  handleCardNumberPaste={handleCardNumberPaste}
-                  nameOnCard={nameOnCard}
-                  handleNameOnCardInput={handleNameOnCardInput}
-                  cardDetailsData={cardDetailsData}
-                  validateCardNumber={validateCardNumber}
-                  validateNameOnCard={validateNameOnCard}
-                  validateCardExpiryDate={validateCardExpiryDate}
-                  validateCvv={validateCvv}
-                  handleCvvNumberInput={handleCvvNumberInput}
-                  isCardValid={isCardValid}
-                  isCvvInfo={isCvvInfo}
-                  handleCvvInfo={handleCvvInfo}
-                  validateCardDetails={validateCardDetails}
-                  setCardValidity={setCardValidity}
-                  resetCardValidationErrors={resetCardValidationErrors}
-                  enableLinkPaymentOption={enableLinkPaymentOption}
-                  paymentOption={paymentOption}
-                  paymentResponse={paymentResponse}
-                  isJuspayEnabled={isJuspayEnabled}
-                  handleShowFailedMessage={handleShowFailedMessage}
-                  cardDetails={cardDetails}
-                  selectMop={selectMop}
-                  setIsJuspayCouponApplied={setIsJuspayCouponApplied}
-                  isPaymentLoading={isPaymentLoading}
-                  loader={loader}
-                />
-              </div>
-            )} */}
-            {/* {addNewCard && isTablet && (
-              <Modal
-                isOpen={addNewCard}
-                closeDialog={hideNewCard}
-                title={t("resource.checkout.add_new_card")}
-                headerClassName={styles.newCardModalHeader}
-                customClassName={styles.newCardBodyModal}
-              >
-                <div
-                  className={`${styles.newCardWrapper} ${styles.addNewCardModal}`}
-                >
-                  <CardForm
-                    addNewCard={addNewCard}
-                    cardNumberRef={cardNumberRef}
-                    handleNewCardNumberChange={handleNewCardNumberChange}
-                    cardNumberError={cardNumberError}
-                    CREDIT_CARD_MASK={CREDIT_CARD_MASK}
-                    nameRef={nameRef}
-                    cardNameError={cardNameError}
-                    cardExpiryDate={cardExpiryDate}
-                    handleNewCardExpiryChange={handleNewCardExpiryChange}
-                    cardExpiryError={cardExpiryError}
-                    cvvNumber={cvvNumber}
-                    keypressCvv={keypressCvv}
-                    setCvvNumber={setCvvNumber}
-                    showError={showError}
-                    cardCVVError={cardCVVError}
-                    loggedIn={loggedIn}
-                    isCardSecure={isCardSecure}
-                    handleNewCardSaveState={handleNewCardSaveState}
-                    openGuidelinesModal={openGuidelinesModal}
-                    setOpenGuidelinesModal={setOpenGuidelinesModal}
-                    payUsingCard={payUsingCard}
-                    getCurrencySymbol={getCurrencySymbol}
-                    getTotalValue={getTotalValue}
-                    cardNumber={cardNumber}
-                    handleCardNumberInput={handleCardNumberInput}
-                    handleCardNumberPaste={handleCardNumberPaste}
-                    nameOnCard={nameOnCard}
-                    handleNameOnCardInput={handleNameOnCardInput}
-                    cardDetailsData={cardDetailsData}
-                    validateCardNumber={validateCardNumber}
-                    validateNameOnCard={validateNameOnCard}
-                    validateCardExpiryDate={validateCardExpiryDate}
-                    validateCvv={validateCvv}
-                    handleCvvNumberInput={handleCvvNumberInput}
-                    isCardValid={isCardValid}
-                    isTablet={isTablet}
-                    onPriceDetailsClick={onPriceDetailsClick}
-                    isCvvInfo={isCvvInfo}
-                    handleCvvInfo={handleCvvInfo}
-                    validateCardDetails={validateCardDetails}
-                    setCardValidity={setCardValidity}
-                    resetCardValidationErrors={resetCardValidationErrors}
-                    enableLinkPaymentOption={enableLinkPaymentOption}
-                    paymentOption={paymentOption}
-                    paymentResponse={paymentResponse}
-                    isJuspayEnabled={isJuspayEnabled}
-                    handleShowFailedMessage={handleShowFailedMessage}
-                    cardDetails={cardDetails}
-                    selectMop={selectMop}
-                    setIsJuspayCouponApplied={setIsJuspayCouponApplied}
-                    loader={loader}
-                    isPaymentLoading={isPaymentLoading}
-                  />
-                </div>
-              </Modal>
-            )} */}
           </div>
         );
       case "WL":
@@ -2105,260 +1266,24 @@ function CheckoutPaymentContent({
         const filteredWallets = restWallets?.filter((wlt) =>
           wlt?.display_name
             ?.toLowerCase()
-            .includes(walletSearchText?.toLowerCase())
+            .includes(walletSearchText?.toLowerCase()),
         );
 
-        const WalletItem = ({ wlt, key, openMoreWalletModal = false }) => {
-          const isSelected = selectedWallet && selectedWallet.code === wlt.code;
-          return (
-            <div
-              key={key}
-              className={`${styles.walletOptionCard} ${isSelected ? styles.selectedWalletCard : ""}`}
-              onClick={(e) => {
-                removeDialogueError();
-                selectMop("WL", "WL", wlt?.code);
-              }}
-            >
-              <div className={styles.walletCardContent}>
-                <div className={styles.modeItemLogo}>
-                  <img src={wlt?.logo_url?.small} alt={wlt?.display_name} />
-                </div>
-                <div className={styles.modeItemName}>
-                  {translateDynamicLabel(wlt?.display_name ?? "", t)}
-                </div>
-              </div>
-
-
-              {/* Pay button inside selected wallet card - Desktop only */}
-              {isSelected && (
-                <div
-                  className={`${styles.modePay} ${styles["view-mobile-up"]}`}
-                >
-                  <button
-                    className={`${styles.commonBtn} ${styles.paymentBtn}`}
-                    onClick={() => {
-                      proceedToPay("WL", selectedPaymentPayload);
-                      if (disbaleCheckout?.message) {
-                        setOpenMoreWalletModal(false);
-                        acceptOrder();
-                      }
-                    }}
-                    disabled={isPaymentLoading}
-                  >
-                    {!isPaymentLoading ? (
-                      <>
-                        {t("resource.common.pay_caps")}{" "}
-                        {priceFormatCurrencySymbol(
-                          getCurrencySymbol,
-                          getTotalValue(),
-                        )}
-                      </>
-                    ) : (
-                      <span>{loader}</span>
-                    )}
-                  </button>
-                </div>
-              )}
-
-            </div>
-          );
-
-          /* OLD CODE - Individual pay buttons for each wallet option
-          return (
-            <div
-              key={key}
-              className={`${styles.modeItemWrapper} ${getWalletdBorder(wlt)}`}
-              onClick={(e) => {
-                removeDialogueError();
-                selectMop("WL", "WL", wlt?.code);
-              }}
-            >
-              <label>
-                <div className={styles.modeItem}>
-                  <div className={styles.logoNameContainer}>
-                    <div className={styles.modeItemLogo}>
-                      <img src={wlt?.logo_url?.small} alt={wlt?.display_name} />
-                    </div>
-                    <div className={styles.modeItemName}>
-                      {translateDynamicLabel(wlt?.display_name ?? "", t)}
-                    </div>
-                  </div>
-                  <div
-                    className={`${styles.walletLeft} ${styles.onMobileView}`}
-                  >
-                    {(!selectedWallet || selectedWallet.code !== wlt.code) && (
-                      <SvgWrapper svgSrc={"radio"}></SvgWrapper>
-                    )}
-                    {selectedWallet && selectedWallet.code === wlt.code && (
-                      <SvgWrapper svgSrc={"radio-selected"}></SvgWrapper>
-                    )}
-                  </div>
-                </div>
-              </label>
-
-              <div className={styles.modePay}>
-                {!openMoreWalletModal && isTablet ? (
-                  <StickyPayNow
-                    customClassName={styles.visibleOnTab}
-                    value={priceFormatCurrencySymbol(
-                      getCurrencySymbol,
-                      getTotalValue()
-                    )}
-                    onPriceDetailsClick={onPriceDetailsClick}
-                    disabled={!selectedWallet.code}
-                    enableLinkPaymentOption={enableLinkPaymentOption}
-                    isPaymentLoading={isPaymentLoading}
-                    loader={loader}
-                    proceedToPay={() => {
-                      proceedToPay("WL", selectedPaymentPayload);
-                      acceptOrder();
-                    }}
-                  />
-                ) : (
-                  selectedWallet.code &&
-                  selectedWallet.code === wlt.code && (
-                    <button
-                      className={styles.paymentBtn}
-                      onClick={() => {
-                        proceedToPay("WL", selectedPaymentPayload);
-                        if (disbaleCheckout?.message) {
-                          setOpenMoreWalletModal(false);
-                          acceptOrder();
-                        }
-                      }}
-                      disabled={isPaymentLoading}
-                    >
-                      {!isPaymentLoading ? (
-                        <>
-                          {t("resource.common.pay_caps")}{" "}
-                          {priceFormatCurrencySymbol(
-                            getCurrencySymbol,
-                            getTotalValue()
-                          )}
-                        </>
-                      ) : (
-                        loader
-                      )}
-                    </button>
-                  )
-                )}
-              </div>
-            </div>
-          );
-          */
-        };
         return (
-          <div>
-            <div
-              className={`${styles.walletHeader} ${styles["view-mobile-up"]}`}
-            >
-              {t("resource.checkout.select_wallet")}
-            </div>
-            <div className={styles.walletOptionsContainer}>
-              {topWallets?.map((wlt, index) => (
-                <WalletItem wlt={wlt} key={index} />
-              ))}
-              {restWallets.length > 0 && (
-                <div
-                  className={`${styles.modeItemWrapper} ${styles.otherBorder}`}
-                  onClick={() => {
-                    removeDialogueError();
-                    setOpenMoreWalletModal(true);
-                  }}
-                >
-                  <div className={styles.modeItem}>
-                    <div
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        gap: "8px",
-                      }}
-                    >
-                      <div className={styles.modeItemLogo}>
-                        <span className={styles.moreWlIcon}>
-                          <SvgWrapper
-                            className={styles.svgColor}
-                            svgSrc="more-wallets"
-                          />
-                        </span>
-                      </div>
-                      <div className={styles.moreModeName}>
-                        {t("resource.checkout.other_wallets")}
-                      </div>
-                    </div>
-                    <span className={styles.moreModeIcon}>
-                      <SvgWrapper svgSrc="accordion-arrow" />
-                    </span>
-                  </div>
-                </div>
-              )}
-              <Modal
-                containerClassName={styles.moreOptionContainer}
-                isOpen={openMoreWalletModal}
-                headerClassName={styles.modalHeader}
-                bodyClassName={`${styles.modalBody} ${styles.bodyContainer}`}
-                closeDialog={() => {
-                  setOpenMoreWalletModal(false);
-                  setWalletSearchText("");
-                }}
-                title={t("resource.checkout.select_wallet")}
-              >
-                <div className={styles.searchBox}>
-                  <SvgWrapper svgSrc="search" className={styles.searchIcon} />
-                  <input
-                    type="text"
-                    defaultValue={walletSearchText}
-                    onChange={(e) => setWalletSearchText(e?.target?.value)}
-                    placeholder={t("resource.checkout.search_for_wallets")}
-                  />
-                </div>
-                {filteredWallets?.length === 0 ? (
-                  <p className={styles.noResultFound}>
-                    {t("resource.common.empty_state")}
-                  </p>
-                ) : (
-                  filteredWallets.map((wlt, index) => (
-                    <WalletItem
-                      openMoreWalletModal={openMoreWalletModal}
-                      wlt={wlt}
-                      key={`mi-${index}`}
-                    />
-                  ))
-                )}
-              </Modal>
-            </div>
-
-            {/* Centralized Payment Button - Mobile only */}
-            {selectedWallet?.code && (
-              <div
-                className={`${styles.walletPaymentButtonContainer} ${styles["view-mobile"]}`}
-              >
-                <button
-                  className={styles.paymentBtn}
-                  onClick={() => {
-                    proceedToPay("WL", selectedPaymentPayload);
-                    if (disbaleCheckout?.message) {
-                      setOpenMoreWalletModal(false);
-                      acceptOrder();
-                    }
-                  }}
-                  disabled={isPaymentLoading}
-                >
-                  {!isPaymentLoading ? (
-                    <>
-                      {t("resource.common.pay_caps")}{" "}
-                      {priceFormatCurrencySymbol(
-                        getCurrencySymbol,
-                        getTotalValue()
-                      )}
-                    </>
-                  ) : (
-                    loader
-                  )}
-                </button>
-              </div>
-            )}
-          </div>
+          <WalletPaymentOption
+            selectedTabData={selectedTabData}
+            selectedWallet={selectedWallet}
+            setSelectedWallet={setSelectedWallet}
+            proceedToPay={proceedToPay}
+            selectedPaymentPayload={selectedPaymentPayload}
+            getCurrencySymbol={getCurrencySymbol}
+            paymentOption={paymentOption}
+            getTotalValue={getTotalValue}
+            googlePayData={googlePayData}
+            setGooglePayData={setGooglePayData}
+            applePayData={applePayData}
+            setApplePayData={setApplePayData}
+          />
         );
       case "UPI":
         return (
@@ -2609,7 +1534,7 @@ function CheckoutPaymentContent({
                                       {t("resource.common.pay_caps")}{" "}
                                       {priceFormatCurrencySymbol(
                                         getCurrencySymbol,
-                                        getTotalValue()
+                                        getTotalValue(),
                                       )}
                                     </>
                                   ) : (
@@ -2674,7 +1599,7 @@ function CheckoutPaymentContent({
                           className={styles.upiAutoCompleteItem}
                           onClick={() =>
                             onClickAutoComplete(
-                              `${vpa.replace(/@.*/, "")}${suffix}`
+                              `${vpa.replace(/@.*/, "")}${suffix}`,
                             )
                           }
                         >
@@ -2695,7 +1620,7 @@ function CheckoutPaymentContent({
                           className={styles.upiChip}
                           onClick={() =>
                             onClickAutoComplete(
-                              `${vpa.replace(/@.*/, "")}${suffix}`
+                              `${vpa.replace(/@.*/, "")}${suffix}`,
                             )
                           }
                         >
@@ -2750,7 +1675,7 @@ function CheckoutPaymentContent({
                     }
                     value={priceFormatCurrencySymbol(
                       getCurrencySymbol,
-                      getTotalValue()
+                      getTotalValue(),
                     )}
                     onPriceDetailsClick={onPriceDetailsClick}
                     enableLinkPaymentOption={enableLinkPaymentOption}
@@ -2786,7 +1711,7 @@ function CheckoutPaymentContent({
                           {t("resource.common.pay_caps")}{" "}
                           {priceFormatCurrencySymbol(
                             getCurrencySymbol,
-                            getTotalValue()
+                            getTotalValue(),
                           )}
                         </>
                       ) : (
@@ -2806,7 +1731,7 @@ function CheckoutPaymentContent({
         const restBanks =
           selectedTabData?.list?.slice(initialVisibleBankCount) ?? [];
         const filteredBanks = restBanks?.filter((nb) =>
-          nb.display_name?.toLowerCase().includes(nbSearchText?.toLowerCase())
+          nb.display_name?.toLowerCase().includes(nbSearchText?.toLowerCase()),
         );
 
         const NbItem = ({ nb, key, openMoreNbModal = false }) => {
@@ -2846,7 +1771,7 @@ function CheckoutPaymentContent({
                     customClassName={styles.visibleOnTab}
                     value={priceFormatCurrencySymbol(
                       getCurrencySymbol,
-                      getTotalValue()
+                      getTotalValue(),
                     )}
                     onPriceDetailsClick={onPriceDetailsClick}
                     disabled={!selectedNB.code}
@@ -2858,34 +1783,7 @@ function CheckoutPaymentContent({
                       acceptOrder();
                     }}
                   />
-                ) : (
-                  selectedNB.code &&
-                  selectedNB.code === nb.code && (
-                    <button
-                      className={`${styles.commonBtn} ${styles.paymentBtn}`}
-                      onClick={() => {
-                        proceedToPay("NB", selectedPaymentPayload);
-                        if (disbaleCheckout?.message) {
-                          setOpenMoreNbModal(false);
-                          acceptOrder();
-                        }
-                      }}
-                      disabled={isPaymentLoading}
-                    >
-                      {!isPaymentLoading ? (
-                        <>
-                          {t("resource.common.pay_caps")}{" "}
-                          {priceFormatCurrencySymbol(
-                            getCurrencySymbol,
-                            getTotalValue()
-                          )}
-                        </>
-                      ) : (
-                        <span>{loader}</span>
-                      )}
-                    </button>
-                  )
-                )} */}
+                ) : ( */}
                 {selectedNB.code && selectedNB.code === nb.code && (
                   <button
                     className={`${styles.commonBtn} ${styles.paymentBtn}`}
@@ -3001,16 +1899,7 @@ function CheckoutPaymentContent({
       case "COD":
         return (
           <div>
-            {/* {!isTablet ? ( */}
             <div>
-              {/* <div
-                className={`${styles.codHeader} ${styles["view-mobile-up"]}`}
-              >
-                {t("resource.checkout.cash_on_delivery")}
-              </div>
-              <p className={styles.codTitle}>
-                {t("resource.checkout.pay_on_delivery")}
-              </p> */}
               {codCharges > 0 && (
                 <div className={styles.codInfo}>
                   +{priceFormatCurrencySymbol(getCurrencySymbol, codCharges)}{" "}
@@ -3026,9 +1915,6 @@ function CheckoutPaymentContent({
                 </button>
               </div>
             </div>
-            {/* ) : (
-              <Spinner />
-            )} */}
           </div>
         );
       case "PL":
@@ -3065,7 +1951,7 @@ function CheckoutPaymentContent({
                             <div className={styles.modeItemName}>
                               {translateDynamicLabel(
                                 payLater?.display_name ?? "",
-                                t
+                                t,
                               )}
                             </div>
                           </div>
@@ -3090,7 +1976,7 @@ function CheckoutPaymentContent({
                             customClassName={styles.visibleOnTab}
                             value={priceFormatCurrencySymbol(
                               getCurrencySymbol,
-                              getTotalValue()
+                              getTotalValue(),
                             )}
                             onPriceDetailsClick={onPriceDetailsClick}
                             disabled={!selectedPayLater.code}
@@ -3118,7 +2004,7 @@ function CheckoutPaymentContent({
                                   {t("resource.common.pay_caps")}{" "}
                                   {priceFormatCurrencySymbol(
                                     getCurrencySymbol,
-                                    getTotalValue()
+                                    getTotalValue(),
                                   )}
                                 </>
                               ) : (
@@ -3129,7 +2015,7 @@ function CheckoutPaymentContent({
                         )}
                       </div>
                     </div>
-                  )
+                  ),
               )}
             </div>
           </div>
@@ -3183,7 +2069,7 @@ function CheckoutPaymentContent({
                             customClassName={styles.visibleOnTab}
                             value={priceFormatCurrencySymbol(
                               getCurrencySymbol,
-                              getTotalValue()
+                              getTotalValue(),
                             )}
                             onPriceDetailsClick={onPriceDetailsClick}
                             enableLinkPaymentOption={enableLinkPaymentOption}
@@ -3192,7 +2078,7 @@ function CheckoutPaymentContent({
                             proceedToPay={() => {
                               proceedToPay(
                                 "CARDLESS_EMI",
-                                selectedPaymentPayload
+                                selectedPaymentPayload,
                               );
                               acceptOrder();
                             }}
@@ -3203,7 +2089,7 @@ function CheckoutPaymentContent({
                             onClick={() => {
                               proceedToPay(
                                 "CARDLESS_EMI",
-                                selectedPaymentPayload
+                                selectedPaymentPayload,
                               );
                               acceptOrder();
                             }}
@@ -3214,7 +2100,7 @@ function CheckoutPaymentContent({
                                 {t("resource.common.pay_caps")}{" "}
                                 {priceFormatCurrencySymbol(
                                   getCurrencySymbol,
-                                  getTotalValue()
+                                  getTotalValue(),
                                 )}
                               </>
                             ) : (
@@ -3266,13 +2152,6 @@ function CheckoutPaymentContent({
                         <SvgWrapper svgSrc="radio-selected" />
                       )}
                   </div>
-                  {/* <div className={styles.otherMiddle}>
-                        <img
-                          src={op?.list[0].logo_url?.small}
-                          alt={op.display_name}
-                        />
-                      </div>
-                      <div className={styles.otherRight}>{op.display_name}</div> */}
                 </div>
               </label>
               <div className={styles.otherPay}>
@@ -3281,7 +2160,7 @@ function CheckoutPaymentContent({
                     customClassName={styles.visibleOnTab}
                     value={priceFormatCurrencySymbol(
                       getCurrencySymbol,
-                      getTotalValue()
+                      getTotalValue(),
                     )}
                     onPriceDetailsClick={onPriceDetailsClick}
                     disabled={!selectedOtherPayment?.code}
@@ -3309,7 +2188,7 @@ function CheckoutPaymentContent({
                           {t("resource.common.pay_caps")}{" "}
                           {priceFormatCurrencySymbol(
                             getCurrencySymbol,
-                            getTotalValue()
+                            getTotalValue(),
                           )}
                         </>
                       ) : (
@@ -3389,7 +2268,7 @@ function CheckoutPaymentContent({
                             customClassName={styles.visibleOnTab}
                             value={priceFormatCurrencySymbol(
                               getCurrencySymbol,
-                              getTotalValue()
+                              getTotalValue(),
                             )}
                             onPriceDetailsClick={onPriceDetailsClick}
                             enableLinkPaymentOption={enableLinkPaymentOption}
@@ -3414,7 +2293,7 @@ function CheckoutPaymentContent({
                                 {t("resource.common.pay_caps")}{" "}
                                 {priceFormatCurrencySymbol(
                                   getCurrencySymbol,
-                                  getTotalValue()
+                                  getTotalValue(),
                                 )}
                               </>
                             ) : (
@@ -3477,48 +2356,20 @@ function CheckoutPaymentContent({
               <div
                 className={`${styles.radioButton} ${selectedTab === opt.name ? styles.selected : ""}`}
               />
-
               <div className={styles.link}>
-                {/* <div className={`${styles.icon} ${styles.mopIcon}`}>
-                  <SvgWrapper svgSrc={opt.svg}></SvgWrapper>
-                </div> */}
                 <div
                   className={`${styles.modeName} ${selectedTab === opt.name ? styles.selectedModeName : ""}`}
                 >
                   {translateDynamicLabel(opt?.display_name ?? "", t)}
                 </div>
-                {/* <div className="flex items-center gap-2">
-                  {PAYMENT_IMAGES[opt.name]?.map((image) => (
-                    <img
-                      key={image}
-                      src={image}
-                      alt={opt.display_name}
-                      className={`w-10 ${image?.includes("goooooglepay") ? "h-4" : "h-6"} object-fit`}
-                    />
-                  ))}
-                </div> */}
               </div>
             </div>
 
-             {/* Only show card icons when Card or Wallet payment option is selected */}
-             {opt.subMopIcons &&
+            {/* Only show card icons when Card payment option is selected */}
+            {opt.subMopIcons &&
               selectedTab === opt.name &&
-              (opt.name === "CARD" || opt.name === "WL") && (
+              opt.name === "CARD" && (
                 <div className={styles.subMopIcons}>
-                  {/* {opt.name === "UPI" && (
-                <>
-                  <span className={`${styles.subMopIcon} ${styles.upiIcon}`}>
-                    <SvgWrapper svgSrc="gpay" />
-                  </span>
-                  <span className={`${styles.subMopIcon} ${styles.upiIcon}`}>
-                    <SvgWrapper svgSrc="phonepe" />
-                  </span>
-                  <span className={`${styles.subMopIcon} ${styles.upiIcon}`}>
-                    <SvgWrapper svgSrc="bhim" />
-                  </span>
-                </>
-              )} */}
-                  {/* {opt.subMopIcons !== "UPI" && */}
                   {opt.subMopIcons?.map((subMopIcon) =>
                     subMopIcon ? (
                       <img
@@ -3529,7 +2380,6 @@ function CheckoutPaymentContent({
                       />
                     ) : null,
                   )}
-                  {/* } */}
                 </div>
               )}
           </div>
@@ -3547,14 +2397,6 @@ function CheckoutPaymentContent({
   return (
     <>
       {showUPIModal && (
-        // <UktModal
-        //   isOpen={showUPIModal}
-        //   modalClass={styles.upiPoll}
-        //   isCancelable={true}
-        //   showHeader={false}
-        //   title="" // hideHeader is simulated by leaving title empty and customizing CSS if needed
-        // >
-
         <Modal
           isOpen={showUPIModal}
           headerClassName={styles.modalHeader}
@@ -3656,62 +2498,6 @@ function CheckoutPaymentContent({
           </div>
         </Modal>
       )}
-      {/* COD Confirmation Modal - Commented out as per user request */}
-      {/* {isCodModalOpen && isTablet && (
-        <Modal
-          isOpen={isCodModalOpen}
-          hideHeader={true}
-          closeDialog={() => {
-            setIsCodModalOpen(false);
-            setTab("");
-            setSelectedTab("");
-          }}
-        >
-          <div className={styles.codModal}>
-            <div className={styles.codIconsContainer}>
-              <SvgWrapper svgSrc="cod-icon"></SvgWrapper>
-              <span
-                className={styles.closeCodModal}
-                onClick={() => {
-                  setIsCodModalOpen(false);
-                  setTab("");
-                  setSelectedTab("");
-                }}
-              >
-                <SvgWrapper svgSrc="closeBold"></SvgWrapper>
-              </span>
-            </div>
-            <div>
-              <p className={styles.message}>
-                {t("resource.checkout.confirm_cod")}
-              </p>
-              {codCharges > 0 && (
-                <p className={styles.codCharges}>
-                  +{priceFormatCurrencySymbol(getCurrencySymbol, codCharges)}{" "}
-                  {t("resource.checkout.extra_charges")}
-                </p>
-              )}
-            </div>
-            <button
-              className={`${styles.commonBtn} ${styles.payBtn}`}
-              onClick={() => proceedToPay("COD", selectedPaymentPayload)}
-              disabled={isPaymentLoading}
-            >
-              {!isPaymentLoading ? (
-                <>
-                  {t("resource.checkout.continue_with_cod")}{" "}
-                  {priceFormatCurrencySymbol(
-                    getCurrencySymbol,
-                    getTotalValue()
-                  )}
-                </>
-              ) : (
-                loader
-              )}
-            </button>
-          </div>
-        </Modal>
-      )} */}
       {isCvvNotNeededModal && isTablet && (
         <Modal
           isOpen={isCvvNotNeededModal}
@@ -3751,7 +2537,7 @@ function CheckoutPaymentContent({
                 >
                   <div className={styles.navigationLink}>
                     {paymentOptions?.map((opt, index) =>
-                      navigationTitle(opt, index)
+                      navigationTitle(opt, index),
                     )}
                     {otherPaymentOptions?.length > 0 && (
                       <div
@@ -3806,29 +2592,24 @@ function CheckoutPaymentContent({
                             selectMop(
                               codOption.name,
                               codOption.name,
-                              codOption.name
+                              codOption.name,
                             );
                           }}
                         >
                           <div className={styles["linkWrapper-row1"]}>
                             {/* Radio Button */}
-                            <div className="flex gap-3 pt-3 w-full">
+                            <div className="flex gap-3">
                               <div
                                 className={`${styles.radioButton} ${selectedTab === codOption.name ? styles.selected : ""}`}
                               />
                               <div className={styles.link}>
-                                {/* <div className={styles.icon}>
-                                  <SvgWrapper
-                                    svgSrc={codOption.svg}
-                                  ></SvgWrapper>
-                                </div> */}
                                 <div>
                                   <div
                                     className={`${styles.modeName} ${selectedTab === codOption.name ? styles.selectedModeName : ""}`}
                                   >
                                     {translateDynamicLabel(
                                       codOption?.display_name ?? "",
-                                      t
+                                      t,
                                     )}
                                   </div>
                                   {isTablet && codCharges > 0 && (
@@ -3836,7 +2617,7 @@ function CheckoutPaymentContent({
                                       +
                                       {priceFormatCurrencySymbol(
                                         getCurrencySymbol,
-                                        codCharges
+                                        codCharges,
                                       )}{" "}
                                       {t("resource.checkout.extra_charges")}
                                     </div>
