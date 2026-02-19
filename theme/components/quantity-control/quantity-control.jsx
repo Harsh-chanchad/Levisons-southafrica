@@ -28,7 +28,6 @@ function QuantityControl({
   minCartQuantity = 0,
   containerClassName = "",
   inputClassName = "",
-  hasQuantityDropdown = false,
 }) {
   const [quantity, setQuantity] = useState(count);
 
@@ -88,51 +87,39 @@ function QuantityControl({
     }
   };
 
-  // Handle dropdown change
-  const handleQuantityChange = (e) => {
-    e.stopPropagation();
-    const newQuantity = Number(e.target.value);
-    const currentQty = count;
-
-    if (!hasQuantityDropdown) {
-      if (newQuantity > currentQty) {
-        // Increment
-        onIncrementClick(e);
-      } else if (newQuantity < currentQty) {
-        // Decrement
-        onDecrementClick(e);
-      }
-    } else {
-      // Call onQtyChange with the new quantity
-      onQtyChange(e, newQuantity);
-    }
-  };
-
-  // Generate options array (1 to 5 or maxCartQuantity)
-  const maxQty = maxCartQuantity > 0 ? Math.min(maxCartQuantity, 5) : 5;
-  const options = Array.from({ length: maxQty }, (_, i) => i + 1);
-
   return (
-    <div className={`relative ${containerClassName}`}>
-      <select
+    <div className={`${styles.quantityCtrlContainer}  ${containerClassName}`}>
+      <button
         disabled={isCartUpdating}
-        value={quantity}
-        onChange={handleQuantityChange}
-        className="appearance-none w-[60px] h-[45px] border border-[#D8D8D8] bg-white text-[15px] font-normal leading-[21px] text-black cursor-pointer focus:outline-none focus:ring-1 focus:ring-black rounded-[2px]"
-        style={{
-          backgroundImage: `url("data:image/svg+xml,%3Csvg width='8' height='5' viewBox='0 0 8 5' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M4 5L0 0H8L4 5Z' fill='black'/%3E%3C/svg%3E")`,
-          backgroundRepeat: "no-repeat",
-          backgroundPosition: "right 18px center",
-          backgroundSize: "8px 5px",
-          padding: "12px 16px",
-        }}
+        className={styles.decreaseCount}
+        onClick={handleDecrement}
       >
-        {options.map((num) => (
-          <option key={num} value={num} className="body-2">
-            {num}
-          </option>
-        ))}
-      </select>
+        <div className={styles.svgContainer}>
+          <SvgWrapper svgSrc="decrease" />
+        </div>
+      </button>
+      <div className={`${styles.count} ${inputClassName}`}>
+        <input
+          className={styles.qtyInput}
+          type="tel"
+          inputMode="numeric"
+          pattern="[0-9]*"
+          value={quantity}
+          onChange={onCurrentQtyChange}
+          onBlur={onQtyLostFocus}
+          onKeyDown={handleKeyDown}
+          dir="ltr"
+        />
+      </div>
+      <button
+        disabled={isCartUpdating || quantity === maxCartQuantity}
+        className={styles.increaseCount}
+        onClick={handleIncrement}
+        >
+        <span className={styles.svgContainer}>
+        <SvgWrapper svgSrc="increase" />
+      </span>
+    </button>
     </div>
   );
 }
