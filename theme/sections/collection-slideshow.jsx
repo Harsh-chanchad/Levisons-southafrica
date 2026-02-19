@@ -14,6 +14,8 @@ import SliderRightIcon from "../assets/images/glide-arrow-right.svg";
 import SliderLeftIcon from "../assets/images/glide-arrow-left.svg";
 import SliderDots from "../components/slider-dots/slider-dots";
 import useAddToCartModal from "../page-layouts/plp/useAddToCartModal";
+import { isRunningOnClient } from "../helper/utils";
+
 import { useViewport } from "../helper/hooks";
 const Modal = React.lazy(
     () => import("../components/core/modal/modal")
@@ -112,11 +114,6 @@ export function Component({ props, globalConfig }) {
     const [currentSlide, setCurrentSlide] = useState(0);
     const [currentSlideMobile, setCurrentSlideMobile] = useState(0);
     const [isDragging, setIsDragging] = useState(false);
-    const [mounted, setMounted] = useState(false);
-
-    useEffect(() => {
-        setMounted(true);
-    }, []);
 
     const slug =
         customValues?.[`collectionSlideshowData-${collectionValue}`]?.data
@@ -372,7 +369,7 @@ export function Component({ props, globalConfig }) {
                                     </div>
                                 ) : productsToShow?.length > 0 ? (
                                     <>
-                                        {!mounted ? (
+                                        {!isRunningOnClient() ? (
                                             <>
                                                 {/* SSR: same UI as client – one slide, same wrappers and classes */}
                                                 <div className={styles.desktopSliderContainer}>
