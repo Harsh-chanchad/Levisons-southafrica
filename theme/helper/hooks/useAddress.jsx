@@ -16,17 +16,17 @@ export const useAddress = ({ fpi }) => {
   const { loading: isLoading, address: allAddress } = addressData || {};
   const defaultAddress = useMemo(
     () => allAddress?.find((item) => item?.is_default_address),
-    [allAddress]
+    [allAddress],
   );
 
   const otherAddresses = useMemo(
     () => allAddress?.filter((item) => item.is_default_address !== true),
-    [allAddress]
+    [allAddress],
   );
 
   const billingAddress = useMemo(
     () => allAddress?.find((item) => item?.address_type === "Billing"),
-    [allAddress]
+    [allAddress],
   );
 
   const getLocality = (posttype, postcode) => {
@@ -59,7 +59,7 @@ export const useAddress = ({ fpi }) => {
         } else {
           showSnackbar(
             res?.errors?.[0]?.message ||
-              t("resource.common.address.pincode_verification_failure")
+            t("resource.common.address.pincode_verification_failure"),
           );
           data.showError = true;
           data.errorMsg =

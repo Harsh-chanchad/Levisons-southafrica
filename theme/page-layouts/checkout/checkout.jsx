@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useCallback, useEffect } from "react";
-import { useSearchParams, useNavigate } from "react-router-dom";
+import { useSearchParams, useNavigate, useLocation } from "react-router-dom";
 import SinglePageShipment from "../../page-layouts/single-checkout/shipment/single-page-shipment";
 import SingleAddress from "../../page-layouts/single-checkout/address/single-address";
 import styles from "./checkout.less";
@@ -60,10 +60,10 @@ function Checkout({
   const navigate = useNavigate();
   const cart_id = searchParams.get("id") || cartId;
   const address_id = searchParams.get("address_id");
+  const location = useLocation();
   const isCheckoutPage = location.pathname === "/cart/checkout";
 
   const { isLoading, isPaymentLoading = false } = payment || {};
-  console.log(payment, "payment2")
 
   // Reset isShippingApplied when user goes back to address step
   useEffect(() => {
@@ -339,7 +339,7 @@ function Checkout({
               className={styles.placeOrderBtn}
               fullWidth
             >
-              {!isPaymentLoading ? "PLACE ORDER" : loader}
+              {isPaymentLoading ? loader : "PLACE ORDER"}
             </FyButton>
           )}
       </div>

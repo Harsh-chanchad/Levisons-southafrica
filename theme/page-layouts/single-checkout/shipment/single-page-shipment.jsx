@@ -22,7 +22,6 @@ function SinglePageShipment({
   isShippingLoading = false,
 }) {
   const { proceedToPay, getTotalValue, isLoading, isPaymentLoading } = payment;
-  console.log("proceedToPay", proceedToPay)
   return (
     <>
       <SingleShipmentContent
