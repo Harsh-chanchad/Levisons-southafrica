@@ -345,6 +345,21 @@
             }
           }
 
+          /* SSR list: same wrappers as client, one visible slide, no Slider */
+          .productSliderSsr {
+            display: flex !important;
+            flex-wrap: nowrap;
+            overflow: hidden;
+            width: 100%;
+
+            .sliderItem,
+            .sliderItemMobile {
+              flex: 0 0 100%;
+              min-width: 100%;
+              box-sizing: border-box;
+            }
+          }
+
           .sliderDotsWrapper {
             width: 100%;
             display: none;

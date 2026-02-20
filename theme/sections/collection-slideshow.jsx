@@ -14,6 +14,8 @@ import SliderRightIcon from "../assets/images/glide-arrow-right.svg";
 import SliderLeftIcon from "../assets/images/glide-arrow-left.svg";
 import SliderDots from "../components/slider-dots/slider-dots";
 import useAddToCartModal from "../page-layouts/plp/useAddToCartModal";
+import { isRunningOnClient } from "../helper/utils";
+
 import { useViewport } from "../helper/hooks";
 const Modal = React.lazy(
     () => import("../components/core/modal/modal")
@@ -367,156 +369,257 @@ export function Component({ props, globalConfig }) {
                                     </div>
                                 ) : productsToShow?.length > 0 ? (
                                     <>
-                                        {/* Desktop Slider - hidden on mobile */}
-                                        <div className={styles.desktopSliderContainer}>
-                                            <div className={styles.productSliderContainer}>
-                                                {productsToShow.length > 1 && (
-                                                    <button
-                                                        className={styles.customPrevBtn}
-                                                        onClick={() => {
-                                                            if (!sliderRef.current) return;
-                                                            const prevIndex = Math.max(currentSlide - 1, 0);
-                                                            setCurrentSlide(prevIndex);
-                                                            sliderRef.current.slickGoTo(prevIndex);
-                                                        }}
-                                                        aria-label="Previous"
-                                                        disabled={currentSlide === 0}
-                                                    >
-                                                        <SliderLeftIcon />
-                                                    </button>
-                                                )}
-
-                                                <Slider {...sliderConfig} ref={sliderRef} className={styles.productSlider}>
-                                                    {productsToShow.map((product, index) => (
-                                                        <div key={product?.uid || index} className={styles.sliderItem}>
-                                                            <FDKLink
-                                                                action={{
-                                                                    ...(product?.action || {}),
-                                                                    page: {
-                                                                        ...(product?.action?.page || {}),
-                                                                        query: {
-                                                                            ...(product?.action?.page?.query || {}),
-                                                                            ...(product?.sizes && { size: product?.sizes[0] }),
-                                                                        },
-                                                                    },
-                                                                }}
-                                                                state={{
-                                                                    product: {
-                                                                        ...product,
-                                                                        sizes: { sellable: product?.sellable, sizes: product?.sizes },
-                                                                    },
-                                                                }}
-                                                                className={styles.productCardLink}
-                                                            >
-                                                                <ProductCard
-                                                                    product={product}
-                                                                    listingPrice={listingPrice}
-                                                                    isSaleBadge={true}
-                                                                    showBadge={true}
-                                                                    columnCount={columnCount}
-                                                                    isWishlistIcon={false}
-                                                                    isPrice={globalConfig?.show_price}
-                                                                    aspectRatio={0.8}
-                                                                    mobileAspectRatio={0.8}
-                                                                    imagePlaceholder={""}
-                                                                    showAddToCart={true}
-                                                                    // mobileAspectRatio={1.0}
-                                                                    imgSrcSet={productImgSrcSet}
-                                                                    isSlider={true}
-                                                                    customClass={[]}
-                                                                    isAutoplay={true}
-                                                                    isAutoplaySlider={true}
-                                                                    showImageArrows={false}
-                                                                    handleDesktopModal={handleAddToCart}
-                                                                    showColorVariants={globalConfig?.show_color_variants}
-                                                                />
-                                                            </FDKLink>
+                                        {!isRunningOnClient() ? (
+                                            <>
+                                                {/* SSR: same UI as client – one slide, same wrappers and classes */}
+                                                <div className={styles.desktopSliderContainer}>
+                                                    <div className={styles.productSliderContainer}>
+                                                        <div className={`${styles.productSlider} ${styles.productSliderSsr}`}>
+                                                            {productsToShow.map((product, index) => (
+                                                                <div key={product?.uid || index} className={styles.sliderItem}>
+                                                                    <FDKLink
+                                                                        action={{
+                                                                            ...(product?.action || {}),
+                                                                            page: {
+                                                                                ...(product?.action?.page || {}),
+                                                                                query: {
+                                                                                    ...(product?.action?.page?.query || {}),
+                                                                                    ...(product?.sizes && { size: product?.sizes[0] }),
+                                                                                },
+                                                                            },
+                                                                        }}
+                                                                        state={{
+                                                                            product: {
+                                                                                ...product,
+                                                                                sizes: { sellable: product?.sellable, sizes: product?.sizes },
+                                                                            },
+                                                                        }}
+                                                                        className={styles.productCardLink}
+                                                                    >
+                                                                        <ProductCard
+                                                                            product={product}
+                                                                            listingPrice={listingPrice}
+                                                                            isSaleBadge={true}
+                                                                            showBadge={true}
+                                                                            columnCount={columnCount}
+                                                                            isWishlistIcon={false}
+                                                                            isPrice={globalConfig?.show_price}
+                                                                            aspectRatio={0.8}
+                                                                            mobileAspectRatio={0.8}
+                                                                            imagePlaceholder={""}
+                                                                            showAddToCart={true}
+                                                                            imgSrcSet={productImgSrcSet}
+                                                                            isSlider={true}
+                                                                            customClass={[]}
+                                                                            isAutoplay={true}
+                                                                            isAutoplaySlider={true}
+                                                                            showImageArrows={false}
+                                                                            handleDesktopModal={handleAddToCart}
+                                                                            showColorVariants={globalConfig?.show_color_variants}
+                                                                        />
+                                                                    </FDKLink>
+                                                                </div>
+                                                            ))}
                                                         </div>
-                                                    ))}
-                                                </Slider>
-                                                {/* Conditional arrows based on currentSlide position */}
-                                                {productsToShow.length > 1 && (
-                                                    <button
-                                                        className={styles.customNextBtn}
-                                                        onClick={() => {
-                                                            if (!sliderRef.current) return;
-                                                            const lastIndex = Math.max(productsToShow.length - 1, 0);
-                                                            const nextIndex = Math.min(currentSlide + 1, lastIndex);
-                                                            setCurrentSlide(nextIndex);
-                                                            sliderRef.current.slickGoTo(nextIndex);
-                                                        }}
-                                                        aria-label="Next"
-                                                        disabled={currentSlide === productsToShow.length - 1}
-                                                    >
-                                                        <SliderRightIcon />
-                                                    </button>
-                                                )}
-                                            </div>
-                                        </div>
-
-                                        {/* Mobile Slider - carousel type, hidden on desktop */}
-                                        <div className={styles.mobileSliderContainer}>
-                                            <Slider {...sliderConfigMobile} ref={sliderRefMobile} className={styles.productSliderMobile}>
-                                                {productsToShow.map((product, index) => (
-                                                    <div key={product?.uid || index} className={styles.sliderItemMobile}>
-                                                        <FDKLink
-                                                            action={{
-                                                                ...(product?.action || {}),
-                                                                page: {
-                                                                    ...(product?.action?.page || {}),
-                                                                    query: {
-                                                                        ...(product?.action?.page?.query || {}),
-                                                                        ...(product?.sizes && { size: product?.sizes[0] }),
-                                                                    },
-                                                                },
-                                                            }}
-                                                            state={{
-                                                                product: {
-                                                                    ...product,
-                                                                    sizes: { sellable: product?.sellable, sizes: product?.sizes },
-                                                                },
-                                                            }}
-                                                            className={styles.productCardLink}
-                                                        >
-                                                            <ProductCard
-                                                                product={product}
-                                                                listingPrice={listingPrice}
-                                                                isSaleBadge={true}
-                                                                showBadge={true}
-                                                                columnCount={columnCount}
-                                                                isWishlistIcon={false}
-                                                                isPrice={globalConfig?.show_price}
-                                                                // aspectRatio={getProductImgAspectRatio(globalConfig)}
-                                                                aspectRatio={0.8}
-                                                                imagePlaceholder={""}
-                                                                showAddToCart={true}
-                                                                mobileAspectRatio={0.8}
-                                                                imgSrcSet={productImgSrcSet}
-                                                                isSlider={true}
-                                                                customClass={[]}
-                                                                isAutoplay={true}
-                                                                isAutoplaySlider={true}
-                                                                showImageArrows={false}
-                                                                handleDesktopModal={handleAddToCart}
-
-                                                            />
-                                                        </FDKLink>
                                                     </div>
-                                                ))}
-                                            </Slider>
+                                                </div>
+                                                <div className={styles.mobileSliderContainer}>
+                                                    <div className={`${styles.productSliderMobile} ${styles.productSliderSsr}`}>
+                                                        {productsToShow.map((product, index) => (
+                                                            <div key={product?.uid || index} className={styles.sliderItemMobile}>
+                                                                <FDKLink
+                                                                    action={{
+                                                                        ...(product?.action || {}),
+                                                                        page: {
+                                                                            ...(product?.action?.page || {}),
+                                                                            query: {
+                                                                                ...(product?.action?.page?.query || {}),
+                                                                                ...(product?.sizes && { size: product?.sizes[0] }),
+                                                                            },
+                                                                        },
+                                                                    }}
+                                                                    state={{
+                                                                        product: {
+                                                                            ...product,
+                                                                            sizes: { sellable: product?.sellable, sizes: product?.sizes },
+                                                                        },
+                                                                    }}
+                                                                    className={styles.productCardLink}
+                                                                >
+                                                                    <ProductCard
+                                                                        product={product}
+                                                                        listingPrice={listingPrice}
+                                                                        isSaleBadge={true}
+                                                                        showBadge={true}
+                                                                        columnCount={columnCount}
+                                                                        isWishlistIcon={false}
+                                                                        isPrice={globalConfig?.show_price}
+                                                                        aspectRatio={0.8}
+                                                                        imagePlaceholder={""}
+                                                                        showAddToCart={true}
+                                                                        mobileAspectRatio={0.8}
+                                                                        imgSrcSet={productImgSrcSet}
+                                                                        isSlider={true}
+                                                                        customClass={[]}
+                                                                        isAutoplay={true}
+                                                                        isAutoplaySlider={true}
+                                                                        showImageArrows={false}
+                                                                        handleDesktopModal={handleAddToCart}
+                                                                        showColorVariants={globalConfig?.show_color_variants}
+                                                                    />
+                                                                </FDKLink>
+                                                            </div>
+                                                        ))}
+                                                    </div>
+                                                </div>
+                                            </>
+                                        ) : (
+                                            <>
+                                                <div className={styles.desktopSliderContainer}>
+                                                    <div className={styles.productSliderContainer}>
+                                                        {productsToShow.length > 1 && (
+                                                            <button
+                                                                className={styles.customPrevBtn}
+                                                                onClick={() => {
+                                                                    if (!sliderRef.current) return;
+                                                                    const prevIndex = Math.max(currentSlide - 1, 0);
+                                                                    setCurrentSlide(prevIndex);
+                                                                    sliderRef.current.slickGoTo(prevIndex);
+                                                                }}
+                                                                aria-label="Previous"
+                                                                disabled={currentSlide === 0}
+                                                            >
+                                                                <SliderLeftIcon />
+                                                            </button>
+                                                        )}
 
-                                        </div>
-                                        {/* Slider Dots - only show when there are more products than can be shown at once */}
-                                        {productsToShow?.length > 1 && (
-                                            <div className={styles.sliderDotsWrapper}>
-                                                <SliderDots
-                                                    currentSlide={currentSlideMobile}
-                                                    totalSlides={productsToShow.length}
-                                                    onDotClick={(index) => {
-                                                        sliderRefMobile.current?.slickGoTo(index);
-                                                    }}
-                                                />
-                                            </div>
+                                                        <Slider {...sliderConfig} ref={sliderRef} className={styles.productSlider}>
+                                                            {productsToShow.map((product, index) => (
+                                                                <div key={product?.uid || index} className={styles.sliderItem}>
+                                                                    <FDKLink
+                                                                        action={{
+                                                                            ...(product?.action || {}),
+                                                                            page: {
+                                                                                ...(product?.action?.page || {}),
+                                                                                query: {
+                                                                                    ...(product?.action?.page?.query || {}),
+                                                                                    ...(product?.sizes && { size: product?.sizes[0] }),
+                                                                                },
+                                                                            },
+                                                                        }}
+                                                                        state={{
+                                                                            product: {
+                                                                                ...product,
+                                                                                sizes: { sellable: product?.sellable, sizes: product?.sizes },
+                                                                            },
+                                                                        }}
+                                                                        className={styles.productCardLink}
+                                                                    >
+                                                                        <ProductCard
+                                                                            product={product}
+                                                                            listingPrice={listingPrice}
+                                                                            isSaleBadge={true}
+                                                                            showBadge={true}
+                                                                            columnCount={columnCount}
+                                                                            isWishlistIcon={false}
+                                                                            isPrice={globalConfig?.show_price}
+                                                                            aspectRatio={0.8}
+                                                                            mobileAspectRatio={0.8}
+                                                                            imagePlaceholder={""}
+                                                                            showAddToCart={true}
+                                                                            imgSrcSet={productImgSrcSet}
+                                                                            isSlider={true}
+                                                                            customClass={[]}
+                                                                            isAutoplay={true}
+                                                                            isAutoplaySlider={true}
+                                                                            showImageArrows={false}
+                                                                            handleDesktopModal={handleAddToCart}
+                                                                            showColorVariants={globalConfig?.show_color_variants}
+                                                                        />
+                                                                    </FDKLink>
+                                                                </div>
+                                                            ))}
+                                                        </Slider>
+                                                        {productsToShow.length > 1 && (
+                                                            <button
+                                                                className={styles.customNextBtn}
+                                                                onClick={() => {
+                                                                    if (!sliderRef.current) return;
+                                                                    const lastIndex = Math.max(productsToShow.length - 1, 0);
+                                                                    const nextIndex = Math.min(currentSlide + 1, lastIndex);
+                                                                    setCurrentSlide(nextIndex);
+                                                                    sliderRef.current.slickGoTo(nextIndex);
+                                                                }}
+                                                                aria-label="Next"
+                                                                disabled={currentSlide === productsToShow.length - 1}
+                                                            >
+                                                                <SliderRightIcon />
+                                                            </button>
+                                                        )}
+                                                    </div>
+                                                </div>
+
+                                                <div className={styles.mobileSliderContainer}>
+                                                    <Slider {...sliderConfigMobile} ref={sliderRefMobile} className={styles.productSliderMobile}>
+                                                        {productsToShow.map((product, index) => (
+                                                            <div key={product?.uid || index} className={styles.sliderItemMobile}>
+                                                                <FDKLink
+                                                                    action={{
+                                                                        ...(product?.action || {}),
+                                                                        page: {
+                                                                            ...(product?.action?.page || {}),
+                                                                            query: {
+                                                                                ...(product?.action?.page?.query || {}),
+                                                                                ...(product?.sizes && { size: product?.sizes[0] }),
+                                                                            },
+                                                                        },
+                                                                    }}
+                                                                    state={{
+                                                                        product: {
+                                                                            ...product,
+                                                                            sizes: { sellable: product?.sellable, sizes: product?.sizes },
+                                                                        },
+                                                                    }}
+                                                                    className={styles.productCardLink}
+                                                                >
+                                                                    <ProductCard
+                                                                        product={product}
+                                                                        listingPrice={listingPrice}
+                                                                        isSaleBadge={true}
+                                                                        showBadge={true}
+                                                                        columnCount={columnCount}
+                                                                        isWishlistIcon={false}
+                                                                        isPrice={globalConfig?.show_price}
+                                                                        aspectRatio={0.8}
+                                                                        imagePlaceholder={""}
+                                                                        showAddToCart={true}
+                                                                        mobileAspectRatio={0.8}
+                                                                        imgSrcSet={productImgSrcSet}
+                                                                        isSlider={true}
+                                                                        customClass={[]}
+                                                                        isAutoplay={true}
+                                                                        isAutoplaySlider={true}
+                                                                        showImageArrows={false}
+                                                                        handleDesktopModal={handleAddToCart}
+                                                                        showColorVariants={globalConfig?.show_color_variants}
+                                                                    />
+                                                                </FDKLink>
+                                                            </div>
+                                                        ))}
+                                                    </Slider>
+                                                </div>
+                                                {productsToShow?.length > 1 && (
+                                                    <div className={styles.sliderDotsWrapper}>
+                                                        <SliderDots
+                                                            currentSlide={currentSlideMobile}
+                                                            totalSlides={productsToShow.length}
+                                                            onDotClick={(index) => {
+                                                                sliderRefMobile.current?.slickGoTo(index);
+                                                            }}
+                                                        />
+                                                    </div>
+                                                )}
+                                            </>
                                         )}
                                     </>
                                 ) : (
