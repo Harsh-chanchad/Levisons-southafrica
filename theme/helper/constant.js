@@ -332,12 +332,10 @@ export const MEDIA_WITH_TEXT_HOTSPOT_PLACEHOLDER_PRODUCT = {
   variants: [],
   action: null,
 };
-
 /**
- * Centralized mapping for shipment status based on shipment_status.title
- * All status mappings use title (not value) for consistency
- * 
+ * Mapping for shipment status based on shipment_status.title
  * Each entry maps a status title to:
+ * - title: The shipment_status.title to look up
  * - milestoneKey: Key used to identify the milestone/state for styling and logic
  * - displayLabel: Label to display in the status chip
  * - returnStatus: Optional return flow status label (used in getReturnStatusFromShipmentStatus)
@@ -353,6 +351,11 @@ export const SHIPMENT_STATUS_MAPPING = [
     title: "RTO Delivered",
     milestoneKey: "rtoDelivered",
     displayLabel: "RTO Delivered",
+  },
+  {
+    title: "RTO Accepted",
+    milestoneKey: "rtoAccepted",
+    displayLabel: "Refund Initiated",
   },
   // Return Flow Statuses
   {
@@ -370,32 +373,38 @@ export const SHIPMENT_STATUS_MAPPING = [
   {
     title: "Return Processing",
     milestoneKey: "processingReturn",
-    displayLabel: "Processing Return",
-    returnStatus: "Returned",
+    displayLabel: "Return Initiated",
+    returnStatus: "Return Initiated",
+  },
+  {
+    title: "Return Accepted",
+    milestoneKey: "processingReturn",
+    displayLabel: "Refund Initiated",
+    returnStatus: "Refund Initiated",
   },
   {
     title: "Return Bag Picked",
     milestoneKey: "processingReturn",
-    displayLabel: "Return on Way",
-    returnStatus: "Return on Way",
+    displayLabel: "Returned",
+    returnStatus: "Returned",
   },
   {
     title: "Return Product Picked",
     milestoneKey: "processingReturn",
-    displayLabel: "Processing Return",
+    displayLabel: "Returned",
   },
   {
     title: "Return Completed",
     milestoneKey: "processingReturn",
-    displayLabel: "Warehouse Processing",
-    returnStatus: "Warehouse Processing",
+    displayLabel: "Returned",
+    returnStatus: "Returned",
   },
   // Refund Statuses
   {
     title: "Refund Processing",
     milestoneKey: "processingReturn",
-    displayLabel: "Refund Processing",
-    returnStatus: "Refund Processing",
+    displayLabel: "Refund Initiated",
+    returnStatus: "Refund Initiated",
   },
   {
     title: "Refunded",
@@ -470,6 +479,124 @@ export const SHIPMENT_STATUS_MAPPING = [
     milestoneKey: "cancelled",
     displayLabel: "Cancelled",
   },
+  {
+    title: "Cancelled by Fynd",
+    milestoneKey: "cancelled",
+    displayLabel: "Cancelled",
+  },
+  {
+    title: "Cancelled at Fynd",
+    milestoneKey: "cancelled",
+    displayLabel: "Cancelled",
+  },
+];
+
+/**
+ * Mapping for return milestones based on shipment_status.title
+ * Each entry maps a status title to:
+ * - key: Key used to identify the milestone/state for styling and logic
+ * - label: Label to display in the shipment tracking UI
+ * - statuses: Array of FYND shipment status titles that belong to the milestone
+ */
+export const RETURN_MILESTONE_MAPPING = [
+  {
+    key: "returnProcessing",
+    label: "Return Processing",
+    statuses: ["return initiated", "return dp assigned", "return processing"],
+  },
+  {
+    key: "returnProductDelivered",
+    label: "Returned",
+    statuses: [
+      "rto bag delivered",
+      "returned",
+      "return bag picked",
+      "return on way",
+    ],
+  },
+  {
+    key: "refundProcessing",
+    label: "Refund Initiated",
+    statuses: [
+      "refund processing",
+      "return completed",
+      "warehouse processing",
+      "refund initiated",
+      "return accepted",
+    ],
+  },
+  {
+    key: "refundDone",
+    label: "Refunded",
+    statuses: ["refunded", "refund completed"],
+  },
+];
+
+/**
+ * Mapping for RTO milestones based on shipment_status.title / shipment_status.value
+ * Each entry maps status title to:
+ * - key: Key used to identify the milestone/state for styling and logic
+ * - label: Label to display in the shipment tracking UI
+ * - statuses: Array of FYND shipment status titles that belong to the milestone
+ */
+export const RTO_MILESTONE_MAPPING = [
+  {
+    key: "rto",
+    label: "Returned",
+    statuses: [
+      "rto initiated",
+      "rto delivered",
+      "rto bag delivered",
+      "rto_bag_delivered",
+    ],
+  },
+  {
+    key: "refundInitiated",
+    label: "Refund initiated",
+    statuses: [
+      "refund initiated",
+      "refund processing",
+      "rto accepted",
+      "rto bag accepted",
+      "rto_bag_accepted",
+    ],
+  },
+  {
+    key: "refunded",
+    label: "Refunded",
+    statuses: ["refunded", "refund completed", "refund_completed"],
+  },
+];
+
+/**
+ * Mapping for forward milestones based on shipment_status.title
+ * Each entry maps a status title to:
+ * - key: Key used to identify the milestone/state for styling and logic
+ * - label: Label to display in the shipment tracking UI
+ * - statuses: Array of FYND shipment status titles that belong to the milestone
+ */
+export const FORWARD_MILESTONE_MAPPING = [
+  {
+    key: "orderPlaced",
+    label: "Order placed",
+    statuses: ["processing"],
+  },
+  {
+    key: "inProgress",
+    label: "In progress",
+    statuses: ["confirmed", "dp assigned", "dp_assigned", "dp-assigned"],
+  },
+  {
+    key: "inTransit",
+    label: "Shipped",
+    statuses: ["in transit", "in_transit", "in-transit"],
+  },
+  {
+    key: "outForDelivery",
+    label: "Out for Delivery",
+    statuses: ["out for delivery", "out_for_delivery", "out-for-delivery"],
+  },
+  { key: "delivered", label: "Delivered", statuses: ["delivered"] },
 ];
 
 /**
