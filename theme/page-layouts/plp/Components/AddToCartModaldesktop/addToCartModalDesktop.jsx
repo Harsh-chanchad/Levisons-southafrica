@@ -511,7 +511,7 @@ const AddToCart = ({
 
                                         <button
                                             type="button"
-                                            className={`${styles.addToCartButton} "text-[14.5px] leading-[21.75px] !font-normal font-poppins tracking-[0%] text-[#222222]"`}
+                                            className={`${styles.addToCartButton} text-[14.5px] leading-[21.75px] !font-normal font-poppins tracking-[0%] text-[#222222]`}
                                             onClick={handleAddToCart}
                                             disabled={isAddingToCart || isCartUpdating}
                                         >

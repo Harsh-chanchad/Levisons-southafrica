@@ -44,6 +44,7 @@ const AddToCart = ({
   setCurrentFO = () => { },
   availableFOCount,
   getDeliveryPromise,
+  isAddingToCart = false,
 }) => {
   const fpi = useFPI();
   const { language, countryCode } =
@@ -287,11 +288,11 @@ const AddToCart = ({
                   <button
                     onClick={handleAddProductForCheckout}
                     className={`${styles.addToCartButton} flex items-center justify-center gap-2 bg-[#222222] text-white`}
+                    disabled={isAddingToCart}
+                    data-loading={isAddingToCart}
                   >
                     <CartIcon width={20} height={20} fill="#ffffff" />
-
-                    {t("resource.cart.add_to_cart_caps")}
-
+                    {isAddingToCart ? "Adding..." : t("resource.cart.add_to_cart_caps")}
                   </button>
                 )}
 

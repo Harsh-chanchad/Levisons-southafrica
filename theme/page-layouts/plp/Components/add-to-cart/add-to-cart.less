@@ -315,12 +315,15 @@
           line-height: 20px;
           letter-spacing: -0.24px;
           font-family: var(--fontFamily, "Poppins");
-          text-transform: uppercase;
           background-color: @levisonsDark;
           color: white;
           border: none;
           cursor: pointer;
           width: 100%;
+
+          &:not([data-loading="true"]) {
+            text-transform: uppercase;
+          }
         }
 
         .notAvailableButton {
