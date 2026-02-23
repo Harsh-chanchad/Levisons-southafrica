@@ -121,8 +121,9 @@ function AnnouncementBar({ announcements = [], autoplaySeconds = 5 }) {
 
   return (
     <div
-      className="bg-[#f7f5f4] text-center overflow-hidden relative w-full py-1 md:py-[4px]"
+      className="bg-[#f7f5f4] text-center overflow-hidden relative w-full"
       style={{
+        paddingBlock: 'clamp(2.4px, 0.5vw, 3.2px)',
         WebkitFontSmoothing: 'antialiased',
         MozOsxFontSmoothing: 'grayscale',
       }}
@@ -148,7 +149,7 @@ function AnnouncementBar({ announcements = [], autoplaySeconds = 5 }) {
           {announcements.map((announcement, index) => (
             <span
               key={index}
-              className="font-[Poppins] font-normal not-italic text-[13px] leading-[19.75px] tracking-[1.08px] flex-[0_0_100%] w-full block overflow-hidden text-ellipsis whitespace-nowrap text-center align-middle uppercase text-[#424242] md:text-[12px]"
+              className="font-[Poppins] font-normal not-italic text-[12.5px] leading-[18px] tracking-[1.08px] flex-[0_0_100%] w-full block overflow-hidden text-ellipsis whitespace-nowrap text-center align-middle uppercase text-[#424242]"
               style={{
                 WebkitFontSmoothing: 'antialiased',
                 MozOsxFontSmoothing: 'grayscale',
@@ -163,7 +164,7 @@ function AnnouncementBar({ announcements = [], autoplaySeconds = 5 }) {
       </div>
 
       <div
-        className="w-full overflow-hidden block md:hidden"
+        className="w-full overflow-hidden block md:hidden p-0 m-0 leading-[0]"
         style={{
           WebkitFontSmoothing: 'antialiased',
           MozOsxFontSmoothing: 'grayscale',
@@ -173,13 +174,13 @@ function AnnouncementBar({ announcements = [], autoplaySeconds = 5 }) {
           {[...announcements, ...announcements].map((announcement, index) => (
             <span
               key={index}
-              className="font-poppins font-normal not-italic text-[13px] leading-[18px] tracking-[1.08px] inline-block mr-8 text-center uppercase text-[#424242] whitespace-nowrap"
+              className="font-poppins font-normal not-italic text-[12px] leading-[18px] tracking-[1.08px] inline-block mr-8 text-center uppercase text-[#424242] whitespace-nowrap"
               style={{
                 WebkitFontSmoothing: 'antialiased',
                 MozOsxFontSmoothing: 'grayscale',
                 textRendering: 'geometricPrecision',
                 WebkitTextSizeAdjust: '100%',
-                fontSize: '13px',
+                fontSize: '12px',
                 lineHeight: '18px',
                 display: 'inline-block',
                 verticalAlign: 'middle',
