@@ -176,21 +176,20 @@ export const useSnackbar = () => {
             const closeIconRoot = createRoot(closeIconElement);
             closeIconRoot.render(
               <CrossIcon
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  if (timeoutRef.current) {
+                    clearTimeout(timeoutRef.current);
+                    timeoutRef.current = null;
+                  }
+                  if (snackbarRef?.current) {
+                    snackbarRef.current.hide();
+                  }
+                }}
                 style={{ width: "16px", height: "16px", display: "block" }}
               />,
             );
-            const handleClose = (e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              if (timeoutRef.current) {
-                clearTimeout(timeoutRef.current);
-                timeoutRef.current = null;
-              }
-              if (snackbarRef?.current) {
-                snackbarRef.current.hide();
-              }
-            };
-            closeIconElement.addEventListener("click", handleClose, true);
           }
 
           const wishlistLink = snackbarRef.current.view.querySelector(
