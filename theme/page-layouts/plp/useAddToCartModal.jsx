@@ -193,7 +193,10 @@ const useAddToCartModal = ({ fpi, pageConfig }) => {
             product?.slug
           );
           const defaultSize = product?.sizes?.sizes[0]?.value;
-          setSelectedSize(defaultSize);
+          const firstAvailableSize = product?.sizes?.sizes.find(
+            (sizeOption) => sizeOption.quantity > 0
+          );
+          setSelectedSize(firstAvailableSize?.value || defaultSize);
           productDataResult = {
             productPrice: productPriceData || {},
             product: product,
