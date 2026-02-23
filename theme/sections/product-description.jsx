@@ -93,9 +93,11 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
   const [showSizeGuide, setShowSizeGuide] = useState(false);
   const [showStoreModal, setShowStoreModal] = useState(false);
   const [isLoadingCart, setIsLaodingCart] = useState(false);
+  const [isBuyNowInProgress, setIsBuyNowInProgress] = useState(false);
   const [showDescription, setShowDescription] = useState(false);
   const [showFullDescription, setShowFullDescription] = useState(false);
   const descriptionTextRef = useRef(null);
+  const prevErrorStateRef = useRef(false);
   const [hasMoreContent, setHasMoreContent] = useState(false);
 
   // Check if content exceeds 5 lines (CSS handles truncation, JS only detects overflow)
@@ -549,18 +551,18 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
     setSelectedQuantity(minCartQuantity || 1);
     setShowMaxQtyExceededError(false);
     setIsErrorExiting(false);
+    prevErrorStateRef.current = false;
   }, [currentSize?.value, minCartQuantity]);
 
-  // Handle exit animation for error message
+  // Handle exit animation for error message (only when error was previously showing)
   useEffect(() => {
     if (showMaxQtyExceededError) {
       setIsErrorExiting(false);
-    } else if (!showMaxQtyExceededError && !isErrorExiting) {
-      // Start exit animation
+      prevErrorStateRef.current = true;
+    } else if (prevErrorStateRef.current && !showMaxQtyExceededError) {
+      prevErrorStateRef.current = false;
       setIsErrorExiting(true);
-      const timer = setTimeout(() => {
-        setIsErrorExiting(false);
-      }, 300); // Match animation duration
+      const timer = setTimeout(() => setIsErrorExiting(false), 300);
       return () => clearTimeout(timer);
     }
   }, [showMaxQtyExceededError]);
@@ -1297,16 +1299,21 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
                                     <button
                                       type="button"
                                       className={`${styles.button} ${styles.buyNow}`}
-                                      onClick={(e) => {
-                                        addProductForCheckout(
-                                          e,
-                                          selectedSize,
-                                          true,
-                                          productPriceBySlug,
-                                          1
-                                        );
+                                      onClick={async (e) => {
+                                        setIsBuyNowInProgress(true);
+                                        try {
+                                          await addProductForCheckout(
+                                            e,
+                                            selectedSize,
+                                            true,
+                                            productPriceBySlug,
+                                            1
+                                          );
+                                        } finally {
+                                          setIsBuyNowInProgress(false);
+                                        }
                                       }}
-                                      disabled={isLoadingCart || isAddingToCart || isCartUpdating}
+                                      disabled={isBuyNowInProgress}
                                     >
                                       BUY IT NOW
                                     </button>
@@ -1323,16 +1330,21 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
                                   <FyButton
                                     type="button"
                                     className={`${styles.button} btnPrimary ${styles.buyNow} ${styles.fontBody}`}
-                                    onClick={(e) => {
-                                      addProductForCheckout(
-                                        e,
-                                        selectedSize,
-                                        true,
-                                        productPriceBySlug,
-                                        1
-                                      );
+                                    onClick={async (e) => {
+                                      setIsBuyNowInProgress(true);
+                                      try {
+                                        await addProductForCheckout(
+                                          e,
+                                          selectedSize,
+                                          true,
+                                          productPriceBySlug,
+                                          1
+                                        );
+                                      } finally {
+                                        setIsBuyNowInProgress(false);
+                                      }
                                     }}
-                                    disabled={isLoadingCart || isAddingToCart || isCartUpdating}
+                                    disabled={isBuyNowInProgress}
                                   >
                                     {t("resource.common.buy_now_caps")}
                                   </FyButton>
