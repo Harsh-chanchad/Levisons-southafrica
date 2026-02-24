@@ -569,6 +569,37 @@ export const RTO_MILESTONE_MAPPING = [
 ];
 
 /**
+ * Mapping for cancelled milestones based on shipment_status.title / shipment_status.value
+ * Each entry maps status title to:
+ * - key: Key used to identify the milestone/state for styling and logic
+ * - label: Label to display in the shipment tracking UI
+ * - statuses: Array of FYND shipment status titles that belong to the milestone
+ */
+export const CANCELLED_MILESTONE_MAPPING = [
+  {
+    key: "cancelled",
+    label: "Cancelled",
+    statuses: [
+      "cancelled",
+      "canceled",
+      "cancelled by customer",
+      "cancelled by fynd",
+      "cancelled at fynd",
+    ],
+  },
+  {
+    key: "refundInitiated",
+    label: "Refund initiated",
+    statuses: ["refund initiated", "refund processing"],
+  },
+  {
+    key: "refunded",
+    label: "Refunded",
+    statuses: ["refunded", "refund completed", "refund_completed"],
+  },
+];
+
+/**
  * Mapping for forward milestones based on shipment_status.title
  * Each entry maps a status title to:
  * - key: Key used to identify the milestone/state for styling and logic

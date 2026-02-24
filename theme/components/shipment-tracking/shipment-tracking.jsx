@@ -23,6 +23,7 @@ import {
 } from "fdk-core/utils";
 import { useMobile } from "../../helper/hooks/useMobile";
 import {
+  CANCELLED_MILESTONE_MAPPING,
   FORWARD_MILESTONE_MAPPING,
   RTO_MILESTONE_MAPPING,
   RETURN_MILESTONE_MAPPING,
@@ -54,7 +55,8 @@ function ShipmentTracking({
 
   const getTrackingDetailsForFlow = () =>
     Array.isArray(tracking) ? tracking : shipmentInfo?.tracking_details;
-
+    console.log('tracking 889', tracking)
+    console.log('shipmentInfo?.tracking_details 889', shipmentInfo?.tracking_details)
   const findMatchingMilestoneIndex = (milestones, statuses = []) => {
     for (let i = 0; i < milestones.length; i++) {
       const milestone = milestones[i];
@@ -80,6 +82,23 @@ function ShipmentTracking({
     const statusTitle = normalizeStatus(shipmentInfo?.shipment_status?.title);
     const statusValue = normalizeStatus(shipmentInfo?.shipment_status?.value);
     return [statusTitle, statusValue].filter(Boolean);
+  };
+
+  const getTrackingStatusSignals = (details = []) => {
+    if (!Array.isArray(details)) {
+      return [];
+    }
+    return details.flatMap((detail) => [
+      normalizeStatus(detail?.status),
+      normalizeStatus(detail?.value),
+      ...getTrackingStatusSignals(detail?.tracking_details),
+    ]);
+  };
+
+  const getAllStatusSignals = () => {
+    const statusSignals = getShipmentStatusSignals();
+    const trackingSignals = getTrackingStatusSignals(getTrackingDetailsForFlow());
+    return [...statusSignals, ...trackingSignals].filter(Boolean);
   };
 
   const hasUndeliveredDeliveredNode = (details = []) => {
@@ -150,6 +169,20 @@ function ShipmentTracking({
     return hasUndeliveredDeliveredNode(getTrackingDetailsForFlow());
   };
 
+  const isInCancelledPhase = () => {
+    const allSignals = getAllStatusSignals();
+    const cancelledMilestoneStatuses =
+      CANCELLED_MILESTONE_MAPPING[0]?.statuses || [];
+
+    return allSignals.some(
+      (status) =>
+        status.includes("cancel") ||
+        cancelledMilestoneStatuses.some((candidateStatus) =>
+          statusMatches(status, candidateStatus),
+        ),
+    );
+  };
+
   /**
    * Get return milestones state based on shipment_status
    * Returns 4 milestones: Return Processing, Return Product Picked, Refund Processing, Refund Done
@@ -192,6 +225,27 @@ function ShipmentTracking({
     return buildMilestoneState(rtoMilestones, currentMilestoneIndex);
   };
 
+  const getCancelledMilestoneState = () => {
+    const cancelledMilestones = CANCELLED_MILESTONE_MAPPING;
+    const statusSignals = getAllStatusSignals();
+
+    if (statusSignals.length === 0) {
+      return cancelledMilestones.map((milestone) => ({
+        ...milestone,
+        isCompleted: false,
+        isCurrent: false,
+        isPending: true,
+      }));
+    }
+
+    const currentMilestoneIndex = findMatchingMilestoneIndex(
+      cancelledMilestones,
+      statusSignals
+    );
+
+    return buildMilestoneState(cancelledMilestones, currentMilestoneIndex);
+  };
+
   // Get forward milestone state based on tracking data
   const getForwardMilestoneState = () => {
     const milestones = FORWARD_MILESTONE_MAPPING;
@@ -218,13 +272,16 @@ function ShipmentTracking({
     return buildMilestoneState(milestones, currentMilestoneIndex);
   };
 
+  const isCancelledPhase = isInCancelledPhase();
   const isRtoPhase = isInRtoPhase();
   const isReturnPhase = isInReturnPhase();
-  const milestones = isRtoPhase
-    ? getRtoMilestoneState()
-    : isReturnPhase
-      ? getReturnMilestoneState()
-      : getForwardMilestoneState();
+  const milestones = isCancelledPhase
+    ? getCancelledMilestoneState()
+    : isRtoPhase
+      ? getRtoMilestoneState()
+      : isReturnPhase
+        ? getReturnMilestoneState()
+        : getForwardMilestoneState();
 
   const getLinks = () => {
     const arrLinks = [];
@@ -378,7 +435,7 @@ function ShipmentTracking({
         </div>
       </div>
 
-      {(!isShipmentCancelled() || isReturnPhase) && (
+      {(!isShipmentCancelled() || isReturnPhase || isCancelledPhase) && (
         <>
           {isMobile ? (
             <div className={styles.trackingItemContainerMobile}>
