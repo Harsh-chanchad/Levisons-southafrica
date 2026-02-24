@@ -47,7 +47,7 @@ function StoreCard({ store, isActive, onClick, onMoreDetailsClick }) {
 
   return (
     <div
-      className={`${styles.storeCard} ${isActive ? styles.active : ""}`}
+      className={`${styles.storeCard}`}
       onClick={onClick}
       onKeyDown={(e) => {
         if (e.key === "Enter" || e.key === " ") {
@@ -197,7 +197,6 @@ function LocateUsCustom({
     <div className={styles.locateUsContainer}>
       <div
         className={styles.headerSection}
-        style={{ backgroundColor: bgColor || "#ffffff" }}
       >
         <div className={styles.headerContent}>
           <h1 className={styles.headerTitle}>{title}</h1>
