@@ -384,8 +384,7 @@ const MobileSearchModal = ({
                             aspectRatio={getProductImgAspectRatio(globalConfig)}
                           />
                         </div>
-                        <div className="line-clamp-2 font-poppins font-normal text-[13px] leading-[18.57px] tracking-[0%] text-[#222222]
-                      ">
+                        <div className={`line-clamp-2 font-poppins font-normal text-[13px] leading-[18.57px] tracking-[0%] text-[#222222] ${styles.productName}`}>
                           {getDisplayData(product)}
                         </div>
                         {product.brand?.name && (
