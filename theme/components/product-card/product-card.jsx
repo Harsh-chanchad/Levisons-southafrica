@@ -634,12 +634,12 @@ const ProductCard = ({
                   {product.sellable && !isMaxQtyReached ? (
                     <button
                       // className={styles.addToCart}
-                      className="flex items-center gap-2 bg-[#222222] text-white px-4 py-2 cursor-pointer w-full h-[40px] justify-center"
+                      className="flex items-center gap-2 bg-[#222222] text-white px-4 py-2 cursor-pointer w-full h-[40px] justify-center font-normal"
                       onClick={handleAddToCartClick}
                       disabled={isAddingToCart}
                     >
                       <WhiteCartIcon width={20} height={20} fill="#ffffff" />
-                      <span className="text-[14.5px] leading-[20.71px] tracking-normal font-normal">{isAddingToCart ? "Adding..." : hasSingleSize ? "Add to Cart" : "Select options"}</span>
+                      <span className="text-[13.5px] leading-[20.71px] tracking-normal font-normal">{isAddingToCart ? "Adding..." : hasSingleSize ? "Add to Cart" : "Select options"}</span>
                       <div>
 
                       </div>

@@ -289,10 +289,8 @@ const AddToCart = ({
                     onClick={handleAddProductForCheckout}
                     className={`${styles.addToCartButton} flex items-center justify-center gap-2 bg-[#222222] text-white`}
                     disabled={isAddingToCart}
-                    data-loading={isAddingToCart}
                   >
-                    <CartIcon width={20} height={20} fill="#ffffff" />
-                    {isAddingToCart ? "Adding..." : t("resource.cart.add_to_cart_caps")}
+                    {isAddingToCart ? "Adding..." : "Add to Cart"}
                   </button>
                 )}
 
