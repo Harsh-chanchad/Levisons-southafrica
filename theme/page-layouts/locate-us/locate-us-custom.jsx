@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useGlobalStore, useNavigate } from "fdk-core/utils";
-import { useGoogleMapConfig, useThemeConfig } from "../../helper/hooks";
+import { useGoogleMapConfig } from "../../helper/hooks";
 import { generateStoreSlug } from "../../helper/utils";
 import { isRunningOnClient } from "../../helper/utils";
 import SvgWrapper from "../../components/core/svgWrapper/SvgWrapper";
@@ -59,27 +59,25 @@ function StoreCard({ store, isActive, onClick, onMoreDetailsClick }) {
       tabIndex={0}
     >
       <div className={styles.storeCardHeader}>
-        <SvgWrapper svgSrc="location" />
+        <div className={styles.locationIcon}>
+          <SvgWrapper svgSrc="location-fill" />
+        </div>
         <div className={styles.storeCardContent}>
           <h3 className={styles.storeName}>{store.name}</h3>
-          <p className={styles.storeAddress}>{store.address}</p>
-          <div className={styles.storeContact}>
-            {store.phone && (
+          {store.address && <p className={styles.storeAddress}>{store.address}</p>}
+          {store.phone && store.email && (
+            <div className={styles.storeContact}>
               <div className={styles.contactItem}>
                 <SvgWrapper svgSrc="phone-small" />
                 <span>{store.phone}</span>
               </div>
-            )}
-            {store.phone && store.email && (
               <span className={styles.contactSeparator}>|</span>
-            )}
-            {store.email && (
               <div className={styles.contactItem}>
-                <SvgWrapper svgSrc="email" />
+                <SvgWrapper svgSrc="email-small" />
                 <span>{store.email}</span>
               </div>
-            )}
-          </div>
+            </div>
+          )}
           <button
             type="button"
             className={styles.moreDetailsBtn}
@@ -101,7 +99,7 @@ function LocateUsCustom({
 }) {
   const navigate = useNavigate();
   const customValue = useGlobalStore(fpi.getters.CUSTOM_VALUE);
-  const { mapApiKey } = useGoogleMapConfig({ fpi });
+  const { mapApiKey, mapId } = useGoogleMapConfig({ fpi });
 
   const storeList = customValue?.storeData ?? [];
   const storeListRef = useRef(null);
@@ -137,7 +135,6 @@ function LocateUsCustom({
 
   useEffect(() => {
     fetchStoreData();
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- run once on mount
   }, []);
 
   const {
@@ -160,6 +157,10 @@ function LocateUsCustom({
     const filtered = storeList.filter(
       (s) =>
         s.store_name && s.store_name.toLowerCase().includes(q)
+        || s.store_address_line_1 && s.store_address_line_1.toLowerCase().includes(q)
+        || s.store_address_line_2 && s.store_address_line_2.toLowerCase().includes(q)
+        || s.store_city && s.store_city.toLowerCase().includes(q)
+        || s.store_state && s.store_state.toLowerCase().includes(q)
     );
 
     setFilteredStoreData(filtered);
@@ -211,11 +212,7 @@ function LocateUsCustom({
               {...register("searchInput")}
               className={styles.searchInput}
             />
-            <button
-              type="submit"
-              className={styles.searchButton}
-              aria-label="Search"
-            >
+            <button type="submit" className={styles.searchButton}>
               Search
             </button>
           </form>
@@ -268,6 +265,7 @@ function LocateUsCustom({
             selectedStore={selectedRaw}
             onStoreSelect={handleStoreSelect}
             mapApiKey={mapApiKey}
+            mapId={mapId}
           />
         </div>
       </div>
