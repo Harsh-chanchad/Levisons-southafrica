@@ -463,7 +463,8 @@ export const getShipmentStatusByTitle = (title) => {
   const normalizedTitle = title.trim();
   return (
     SHIPMENT_STATUS_MAPPING.find(
-      (mapping) => mapping.title.toLowerCase() === normalizedTitle.toLowerCase()
+      (mapping) =>
+        mapping.title.toLowerCase() === normalizedTitle.toLowerCase(),
     ) || null
   );
 };
@@ -730,3 +731,5 @@ export const defaultFormSchema = [
     ],
   },
 ];
+
+export const JUSPAY_TXNS_API_URL = "https://api.juspay.in/txns";

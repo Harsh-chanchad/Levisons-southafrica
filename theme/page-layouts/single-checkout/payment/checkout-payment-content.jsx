@@ -140,7 +140,7 @@ function CheckoutPaymentContent({
   payment,
   loader,
   handleShowFailedMessage,
-  onPriceDetailsClick = () => { },
+  onPriceDetailsClick = () => {},
   breakUpValues,
   removeDialogueError,
   setCancelQrPayment,
@@ -215,7 +215,7 @@ function CheckoutPaymentContent({
   paymentOptions = paymentOptions?.filter((opt) => opt.name !== "COD");
   const otherPaymentOptions = useMemo(() => otherOptions(), [paymentOption]);
   let upiSuggestions = paymentOption?.payment_option?.find?.(
-    (ele) => ele.name === "UPI"
+    (ele) => ele.name === "UPI",
   )?.suggested_list || ["okhdfcbank", "okicici", "oksbi"];
 
   //card
@@ -685,7 +685,7 @@ function CheckoutPaymentContent({
       setSelectedWallet(subMopData);
     } else if (tab === "NB") {
       setSelectedNB(subMopData);
-    } else if (tab === "PL") {
+    } else if (tab === "PL" || tab === "CONSUMER_FINANCE") {
       setSelectedPayLater(subMopData);
     } else if (tab === "Other") {
       setSelectedOtherPayment(subMopData);
@@ -878,8 +878,8 @@ function CheckoutPaymentContent({
         suffix.trim() === ""
           ? upiSuggestions
           : upiSuggestions.filter((suggestion) =>
-            suggestion.toLowerCase().includes("@" + suffix.toLowerCase()),
-          );
+              suggestion.toLowerCase().includes("@" + suffix.toLowerCase()),
+            );
 
       setFilteredUPISuggestions(filtered);
       setUPIAutoComplete(true);
@@ -1086,7 +1086,7 @@ function CheckoutPaymentContent({
   }
 
   const getNormalisedList = (selectedTabData) => {
-    let tabData = selectedTabData?.list;
+    const tabData = selectedTabData?.list;
     return tabData.reduce((acc, tab) => {
       let temp = { ...tab };
       if (tab?.code) {
@@ -1283,6 +1283,8 @@ function CheckoutPaymentContent({
             setGooglePayData={setGooglePayData}
             applePayData={applePayData}
             setApplePayData={setApplePayData}
+            acceptOrder={acceptOrder}
+            disbaleCheckout={disbaleCheckout}
           />
         );
       case "UPI":
@@ -1314,11 +1316,11 @@ function CheckoutPaymentContent({
                         </p>
                         {(!selectedUpiIntentApp ||
                           selectedUpiIntentApp !== app) && (
-                            <SvgWrapper
-                              svgSrc={"radio"}
-                              className={styles.onMobileView}
-                            />
-                          )}
+                          <SvgWrapper
+                            svgSrc={"radio"}
+                            className={styles.onMobileView}
+                          />
+                        )}
                         {selectedUpiIntentApp &&
                           selectedUpiIntentApp === app && (
                             <SvgWrapper
@@ -1445,12 +1447,12 @@ function CheckoutPaymentContent({
               isChromeOrSafari &&
               (upiApps?.length > 0 || upiApps?.includes("any"))) ||
               (!isTablet && isQrMopPresent)) && (
-                <div className={styles.upiOrLine}>
-                  <span className={styles.upiOrText}>
-                    {t("resource.common.or")}
-                  </span>
-                </div>
-              )}
+              <div className={styles.upiOrLine}>
+                <span className={styles.upiOrText}>
+                  {t("resource.common.or")}
+                </span>
+              </div>
+            )}
             {loggedIn && savedUpi?.length > 0 && !enableLinkPaymentOption && (
               <div>
                 <div>
@@ -1751,7 +1753,9 @@ function CheckoutPaymentContent({
                       <img src={nb.logo_url.small} alt={nb?.display_name} />
                     </div>
                     <div className={styles.modeItemName}>
-                      {translateDynamicLabel(nb?.display_name ?? "", t)}
+                      {nb?.code === "PEACHEFT"
+                        ? "EFT Payments"
+                        : translateDynamicLabel(nb?.display_name ?? "", t)}
                     </div>
                   </div>
 
@@ -1918,6 +1922,7 @@ function CheckoutPaymentContent({
           </div>
         );
       case "PL":
+      case "CONSUMER_FINANCE":
         return (
           <div>
             <div
@@ -1934,17 +1939,21 @@ function CheckoutPaymentContent({
                       className={`${styles.modeItemWrapper} ${getPayLaterBorder(payLater)}`}
                       onClick={() => {
                         removeDialogueError();
-                        selectMop("PL", "PL", payLater.code);
+                        selectMop(selectedTab, "PL", payLater?.code);
                       }}
                     >
-                      <label id={payLater.id}>
+                      <label id={payLater?.id}>
                         <div className={styles.modeItem}>
                           <div
                             style={{ display: "flex", alignItems: "center" }}
                           >
                             <div className={styles.modeItemLogo}>
                               <img
-                                src={payLater?.logo_url?.small}
+                                src={
+                                  payLater?.code === "PAYFLEX"
+                                    ? "https://cdn.pixelbin.io/v2/spring-rain-f83afc/original/Surtee/idR1v3smhS_logos.jpeg"
+                                    : payLater?.logo_url?.small
+                                }
                                 alt={payLater?.display_name}
                               />
                             </div>
@@ -1957,11 +1966,11 @@ function CheckoutPaymentContent({
                           </div>
                           <div className={styles.onMobileView}>
                             {(!selectedPayLater ||
-                              selectedPayLater.code !== payLater.code) && (
-                                <SvgWrapper svgSrc={"radio"}></SvgWrapper>
-                              )}
+                              selectedPayLater?.code !== payLater?.code) && (
+                              <SvgWrapper svgSrc={"radio"}></SvgWrapper>
+                            )}
                             {selectedPayLater &&
-                              selectedPayLater.code === payLater.code && (
+                              selectedPayLater?.code === payLater?.code && (
                                 <SvgWrapper
                                   svgSrc={"radio-selected"}
                                 ></SvgWrapper>
@@ -1971,30 +1980,15 @@ function CheckoutPaymentContent({
                       </label>
 
                       <div className={styles.modePay}>
-                        {isTablet ? (
-                          <StickyPayNow
-                            customClassName={styles.visibleOnTab}
-                            value={priceFormatCurrencySymbol(
-                              getCurrencySymbol,
-                              getTotalValue(),
-                            )}
-                            onPriceDetailsClick={onPriceDetailsClick}
-                            disabled={!selectedPayLater.code}
-                            enableLinkPaymentOption={enableLinkPaymentOption}
-                            isPaymentLoading={isPaymentLoading}
-                            loader={loader}
-                            proceedToPay={() => {
-                              proceedToPay("PL", selectedPaymentPayload);
-                              acceptOrder();
-                            }}
-                          />
-                        ) : (
-                          selectedPayLater.code &&
-                          selectedPayLater.code === payLater.code && (
+                        {selectedPayLater?.code &&
+                          selectedPayLater?.code === payLater?.code && (
                             <button
-                              className={`${styles.commonBtn} ${styles.payBtn}`}
+                              className={`${styles.commonBtn} ${styles.paymentBtn}`}
                               onClick={() => {
-                                proceedToPay("PL", selectedPaymentPayload);
+                                proceedToPay(
+                                  "CONSUMER_FINANCE",
+                                  selectedPaymentPayload,
+                                );
                                 acceptOrder();
                               }}
                               disabled={isPaymentLoading}
@@ -2011,8 +2005,7 @@ function CheckoutPaymentContent({
                                 loader
                               )}
                             </button>
-                          )
-                        )}
+                          )}
                       </div>
                     </div>
                   ),
@@ -2053,7 +2046,7 @@ function CheckoutPaymentContent({
                       </div>
                       <div className={styles.onMobileView}>
                         {!selectedCardless ||
-                          selectedCardless.code !== emi.code ? (
+                        selectedCardless.code !== emi.code ? (
                           <SvgWrapper svgSrc={"radio"}></SvgWrapper>
                         ) : (
                           <SvgWrapper svgSrc={"radio-selected"}></SvgWrapper>
@@ -2144,9 +2137,9 @@ function CheckoutPaymentContent({
                   <div className={`${styles.otherLeft} ${styles.onMobileView}`}>
                     {(!selectedOtherPayment ||
                       selectedOtherPayment?.code !==
-                      other?.list?.[0]?.code) && (
-                        <SvgWrapper svgSrc={"radio"}></SvgWrapper>
-                      )}
+                        other?.list?.[0]?.code) && (
+                      <SvgWrapper svgSrc={"radio"}></SvgWrapper>
+                    )}
                     {selectedOtherPayment &&
                       selectedOtherPayment?.code === other?.list?.[0]?.code && (
                         <SvgWrapper svgSrc="radio-selected" />
@@ -2250,8 +2243,8 @@ function CheckoutPaymentContent({
                       <div className={styles.onMobileView}>
                         {(!selectedOtherPayment ||
                           selectedOtherPayment.code !== op.code) && (
-                            <SvgWrapper svgSrc={"radio"}></SvgWrapper>
-                          )}
+                          <SvgWrapper svgSrc={"radio"}></SvgWrapper>
+                        )}
                         {selectedOtherPayment &&
                           selectedOtherPayment.code === op.code && (
                             <SvgWrapper svgSrc="radio-selected" />
@@ -2521,13 +2514,13 @@ function CheckoutPaymentContent({
             <>
               {partialPaymentOption?.list[0]?.balance?.account?.status !==
                 "INACTIVE" && (
-                  <div className={styles.creditNote}>
-                    <CreditNote
-                      data={partialPaymentOption}
-                      updateStoreCredits={updateStoreCredits}
-                    />
-                  </div>
-                )}
+                <div className={styles.creditNote}>
+                  <CreditNote
+                    data={partialPaymentOption}
+                    updateStoreCredits={updateStoreCredits}
+                  />
+                </div>
+              )}
 
               {creditUpdating ? (
                 <CheckoutPaymentSkeleton />
@@ -2563,7 +2556,7 @@ function CheckoutPaymentContent({
                               className={`${styles.modeName} ${selectedTab === "Other" ? styles.selectedModeName : ""}`}
                             >
                               {paymentOptions?.length > 0 &&
-                                otherPaymentOptions?.length > 0
+                              otherPaymentOptions?.length > 0
                                 ? t("resource.checkout.more_payment_options")
                                 : t("resource.checkout.pay_online")}
                             </div>

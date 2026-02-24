@@ -246,6 +246,7 @@ function PayflexWidget({
     theme,
     merchantName,
     enabled,
+    cleanupPayflexArtifacts,
   ]);
 
   if (!enabled || amount <= 0) {

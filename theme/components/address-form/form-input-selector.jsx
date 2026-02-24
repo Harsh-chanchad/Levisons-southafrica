@@ -6,7 +6,10 @@ import FyDropdown from "../core/fy-dropdown/fy-dropdown-lib";
 import MobileNumber from "../../page-layouts/auth/mobile-number/mobile-number";
 import styles from "./form-input-selector.less";
 import sharedStyles from "../../page-layouts/auth/shared-form-styles.less";
-import { translateDynamicLabel, translateValidationMessages } from "../../helper/utils";
+import {
+  translateDynamicLabel,
+  translateValidationMessages,
+} from "../../helper/utils";
 import { useGlobalTranslation } from "fdk-core/utils";
 
 const TextInputWithFloatingLabel = ({
@@ -22,11 +25,14 @@ const TextInputWithFloatingLabel = ({
   className = "",
   fieldKey = "",
 }) => {
-  const hasValue = field.value !== undefined && field.value !== null && field.value !== "";
+  const hasValue =
+    field.value !== undefined && field.value !== null && field.value !== "";
   const showFloatingLabel = hasValue;
 
   return (
-    <div className={`mb-5 ${sharedStyles.inputWrapper} ${error ? sharedStyles.error : ""} ${className}`}>
+    <div
+      className={`${sharedStyles.inputWrapper} ${error ? sharedStyles.error : ""} ${className}`}
+    >
       <div className={sharedStyles.inputContainer}>
         {showFloatingLabel && (
           <label
@@ -114,7 +120,7 @@ const FormInputSelector = ({
     countryCode,
     disabled = false,
     readOnly = false,
-    onChange = () => { },
+    onChange = () => {},
     countryIso = "",
   } = formData;
 
@@ -139,9 +145,10 @@ const FormInputSelector = ({
         );
       }
       case "list": {
-        const selectedValue = field?.value === undefined && options?.length > 0
-          ? options[0]
-          : field?.value;
+        const selectedValue =
+          field?.value === undefined && options?.length > 0
+            ? options[0]
+            : field?.value;
 
         return (
           <FyDropdown
@@ -163,11 +170,15 @@ const FormInputSelector = ({
       }
       case "mobile": {
         return (
-          <div className={`mb-5 ${sharedStyles.inputWrapper} ${error ? sharedStyles.error : ""} ${styles.customClass} ${isSingleField ? styles.singleField : ""}`}>
+          <div
+            className={`${sharedStyles.inputWrapper} ${error ? sharedStyles.error : ""} ${styles.customClass} ${isSingleField ? styles.singleField : ""}`}
+          >
             <MobileNumber
               name={key}
               mobile={field?.value?.mobile || ""}
-              countryCode={fieldCountryCode || field?.value?.countryCode || "27"}
+              countryCode={
+                fieldCountryCode || field?.value?.countryCode || "27"
+              }
               label={translateDynamicLabel(display, t)}
               error={error}
               isRequired={required}

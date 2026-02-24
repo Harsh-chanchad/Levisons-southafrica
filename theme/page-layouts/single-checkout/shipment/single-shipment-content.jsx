@@ -2,16 +2,15 @@ import React from "react";
 import styles from "./single-shipment-content.less";
 
 function SingleShipmentContent({
-  showPaymentOptions,
   getTotalValue,
   proceedToPay,
-  redirectPaymentOptions,
+  goToPaymentStepAndLoadOptions,
   isPaymentLoading = false,
   showPayment = false,
   selectedAddressId,
-  hasShippingError = false,
-  isShippingLoading = false,
   showAddressHeader,
+  hasShippingError,
+  isShippingLoading,
 }) {
   return (
     <div className={styles.parent}>
@@ -24,8 +23,7 @@ function SingleShipmentContent({
                 if (getTotalValue?.() === 0) {
                   proceedToPay("PP", {});
                 } else {
-                  redirectPaymentOptions();
-                  showPaymentOptions();
+                  goToPaymentStepAndLoadOptions();
                 }
               }
             }}

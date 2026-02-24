@@ -11,8 +11,8 @@ function StoreInfoSection({ globalConfig = {}, currentStore = null }) {
 
   const address = currentStore
     ? [currentStore.store_address_line_1, currentStore.store_address_line_2, currentStore.store_city, currentStore.store_state]
-        .filter(Boolean)
-        .join(", ")
+      .filter(Boolean)
+      .join(", ")
     : "";
 
   const email = currentStore?.email_address || "";
@@ -73,15 +73,15 @@ function StoreInfoSection({ globalConfig = {}, currentStore = null }) {
                     </>
                   )}
                   {phone && (
-                  <>
-                    <div className={styles.infoCardHeader}>
+                    <>
+                      <div className={styles.infoCardHeader}>
                         <SvgWrapper svgSrc="phone-small" />
                         <span className={styles.infoCardTitle}>Call</span>
-                    </div>
-                    <a href={`tel:+27${phone}`} className={styles.infoCardLink}>
+                      </div>
+                      <a href={`tel:+27${phone}`} className={styles.infoCardLink}>
                         +27 {phone}
-                    </a>
-                  </>
+                      </a>
+                    </>
                   )}
                 </div>
               )}
@@ -90,7 +90,7 @@ function StoreInfoSection({ globalConfig = {}, currentStore = null }) {
             {businessHours && businessHours.length > 0 && (
               <div className={`${styles.infoCard} ${styles.hoursCard}`}>
                 <div className={styles.infoCardHeader}>
-                  <SvgWrapper svgSrc="opening-hours" />
+                  <SvgWrapper svgSrc="email-small" />
                   <span className={styles.infoCardTitle}>Opening Hours</span>
                 </div>
                 <div className={styles.hoursList}>
@@ -98,13 +98,10 @@ function StoreInfoSection({ globalConfig = {}, currentStore = null }) {
                   <ul className={styles.hoursTable}>
                     {businessHours.map((item, index) => {
                       const day = item.weekday || "";
-                      const slots = item.slots || [];
-                      const hours = item.open
-                        ? slots.map((slot) => `${slot.opening?.hour ?? ""}:${String(slot.opening?.minute ?? 0).padStart(2, "0")} - ${slot.closing?.hour ?? ""}:${String(slot.closing?.minute ?? 0).padStart(2, "0")}`).join(", ")
-                        : "Closed";
+                      const hours = item.slots.map((slot) => `${slot.opening.hour}:${String(slot.opening.minute).padStart(2, "0")} - ${slot.closing.hour}:${String(slot.closing.minute).padStart(2, "0")}`).join(", ");
                       return (
                         <li key={index} className={styles.hoursRow}>
-                          <span className={styles.hoursDay}>{day.slice(0, 3)}:</span>
+                          <span className={styles.hoursDay}>{day}:</span>
                           <span className={styles.hoursTime}>{hours}</span>
                         </li>
                       );

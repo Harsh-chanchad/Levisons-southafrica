@@ -585,6 +585,14 @@
       "info": "t:resource.settings_schema.google_maps.google_maps_api_key_info"
     },
     {
+      "type": "text",
+      "id": "map_id",
+      "category": "t:resource.settings_schema.common.google_maps",
+      "default": "",
+      "label": "Map ID",
+      "info": "Map ID for the Google Maps instance"
+    },
+    {
       "type": "header",
       "category": "Store Detail Page",
       "value": "Store Detail Intro Video Section"
@@ -819,6 +827,5 @@
       "label": "Storefront Copilot Actions",
       "info": "Enable Storefront Copilot Actions. When disabled, Copilot will give system based results instead."
     }
-
   ]
 }

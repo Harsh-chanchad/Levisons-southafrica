@@ -50,6 +50,7 @@ function DeliverBtn({
   selectAddress,
   getTotalValue,
   showPaymentOptions,
+  onShippingLoading,
 }) {
   const { t } = useGlobalTranslation("translation");
   return (
@@ -59,6 +60,9 @@ function DeliverBtn({
           <button
             className={styles.deliverBtn}
             onClick={() => {
+              if (onShippingLoading) {
+                onShippingLoading(true);
+              }
               if (getTotalValue?.() === 0) {
                 showPaymentOptions();
               }
@@ -113,6 +117,7 @@ function SingleAddressContent({
   showAddNewAddressModal,
   billingAddress,
   setShowServicePlans,
+  onShippingLoading,
 }) {
   const [isAccordionOpen, setIsAccordionOpen] = useState(false);
 
@@ -193,8 +198,8 @@ function SingleAddressContent({
   return (
     <>
       {allAddresses &&
-        allAddresses.length &&
-        !(addressLoader || addressLoading || isApiLoading) ? (
+      allAddresses.length &&
+      !(addressLoader || addressLoading || isApiLoading) ? (
         <div className={styles.addressContentConitainer}>
           <div className={styles.address}>
             <div className={styles.headerSection}>
@@ -247,6 +252,7 @@ function SingleAddressContent({
                   getTotalValue={getTotalValue}
                   showPaymentOptions={showPaymentOptions}
                   setShowServicePlans={setShowServicePlans}
+                  onShippingLoading={onShippingLoading}
                 />
               )}
             </div>

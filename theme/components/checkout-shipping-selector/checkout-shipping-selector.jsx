@@ -57,24 +57,13 @@ function CheckoutShippingSelector({
 
   useEffect(() => {
     onShippingLoading(loading || updating);
-  }, [loading, updating]);
+  }, [loading, updating, onShippingLoading]);
 
   // Extract data from cartShipmentDetails (single source of truth)
-  const cartItems = useMemo(() => {
-    return cartShipmentDetails?.shipments?.[0]?.items || [];
-  }, [cartShipmentDetails]);
-
-  const shipments = useMemo(() => {
-    return cartShipmentDetails?.shipments || [];
-  }, [cartShipmentDetails]);
-
-  const cartId = useMemo(() => {
-    return cartShipmentDetails?.id;
-  }, [cartShipmentDetails]);
-
-  const currencySymbol = useMemo(() => {
-    return cartShipmentDetails?.currency?.symbol || "R";
-  }, [cartShipmentDetails]);
+  const cartItems = cartShipmentDetails?.shipments?.[0]?.items || [];
+  const shipments = cartShipmentDetails?.shipments || [];
+  const cartId = cartShipmentDetails?.id;
+  const currencySymbol = cartShipmentDetails?.currency?.symbol || "R";
 
   // Compute effective storeId from cartShipmentDetails
   const effectiveStoreId = useMemo(() => {
@@ -114,7 +103,6 @@ function CheckoutShippingSelector({
 
   // Reset state when address changes or component unmounts
   useEffect(() => {
-    // Reset state when address changes (runs on every addressKey change)
     setHasFetched(false);
     setPlans([]);
     setSelectedPlanId(null);
@@ -122,7 +110,6 @@ function CheckoutShippingSelector({
     setPendingAutoApply(null);
     autoAppliedRef.current = false;
 
-    // Cleanup function runs when component unmounts
     return () => {
       setHasFetched(false);
       setPlans([]);
@@ -130,13 +117,14 @@ function CheckoutShippingSelector({
       setError(null);
       setPendingAutoApply(null);
       autoAppliedRef.current = false;
+      setLoading(false);
     };
   }, [addressKey, shouldFetch]);
 
   // Auto-apply function for default plan selection
   const applyPlanAutomatically = useCallback(
     async (plan) => {
-      if (!plan || !cartId || !applicationId || !companyId || updating) return;
+      if (!plan || !cartId || !applicationId || !companyId) return;
 
       setUpdating(true);
       setError(null);
@@ -184,7 +172,6 @@ function CheckoutShippingSelector({
       onServicePlanSelected,
       onShippingError,
       showSnackbar,
-      updating,
     ],
   );
 
@@ -199,17 +186,19 @@ function CheckoutShippingSelector({
       !companyId ||
       hasFetched
     ) {
+      setLoading(false);
       return;
     }
 
     // If storeId is still not available, wait for next render
     if (!effectiveStoreId) {
+      setLoading(false);
       return;
     }
+    setLoading(true);
+    setError(null);
 
     const fetchPlans = async () => {
-      setLoading(true);
-      setError(null);
       try {
         const transformedAddress = transformDeliveryAddress(deliveryAddress);
         const transformedItems = transformCartItems(cartItems);
@@ -257,7 +246,6 @@ function CheckoutShippingSelector({
               service_type: rate.type || "door",
             };
           });
-          setPlans(formattedPlans);
 
           // Auto-select "Standard shipping" if available, otherwise select first plan
           let selectedPlan = null;
@@ -293,7 +281,7 @@ function CheckoutShippingSelector({
         setError(errorMessage);
         showSnackbar(errorMessage, "error");
         setHasFetched(true);
-        onShippingError(true); // Notify parent that shipping API failed
+        onShippingError(true);
       } finally {
         setLoading(false);
       }
@@ -356,8 +344,6 @@ function CheckoutShippingSelector({
       setError(null);
 
       try {
-        // Only call price adjustment API - no need to re-fetch service plans
-        // Ensure isAuthenticated is a boolean
         await updateCartPrice({
           cartId,
           applicationId,
@@ -403,15 +389,12 @@ function CheckoutShippingSelector({
     ],
   );
 
-  // Determine current state — when shouldFetch is false, always show placeholder
-  const hasPlans = shouldFetch && plans.length > 0;
-  const showPlaceholder =
-    !shouldFetch ||
-    !deliveryAddress ||
-    (!hasFetched && !hasPlans) ||
-    ((loading || updating) && !hasPlans);
-  const showError = shouldFetch && error && !plans.length && hasFetched;
-  const showEmpty = shouldFetch && !plans.length && hasFetched && !error;
+  const hasPlans = plans.length > 0;
+  const isLoading = loading || updating;
+  const shouldShowContent = shouldFetch && deliveryAddress;
+  const isWaitingToFetch =
+    shouldShowContent && !hasFetched && !loading && !error;
+  const showLoader = isLoading || isWaitingToFetch;
 
   // Find selected plan for accordion header
   const selectedPlan = hasPlans
@@ -450,54 +433,44 @@ function CheckoutShippingSelector({
     </div>
   );
 
-  // Accordion Content - changes based on state
   const accordionContent = (
     <div className={styles.accordionContentContainer}>
-      {showShipment && (loading || updating) && (
+      {showShipment && showLoader && (
         <div className={styles.updatingOverlay}>
           <div className={styles.loaderWrapper}>
             <div className={styles.spinner}></div>
           </div>
         </div>
       )}
-      {/* Placeholder: no address selected yet */}
-      {showPlaceholder && (
+
+      {!shouldShowContent ? (
         <div className={styles.accordionPlaceholder}>
           <p className={styles.placeholderText}>
             Enter your shipping address to view available shipping methods.
           </p>
         </div>
-      )}
-
-      {/* Error state */}
-      {showError && (
+      ) : error && !hasPlans ? (
         <div className={styles.accordionPlaceholder}>
           <p className={styles.errorText}>
             {error || "Unable to load shipping options. Please try again."}
           </p>
         </div>
-      )}
-
-      {/* Empty state */}
-      {showEmpty && (
+      ) : !hasPlans ? (
         <div className={styles.accordionPlaceholder}>
           <p className={styles.placeholderText}>
             No shipping options available for this address.
           </p>
         </div>
-      )}
-
-      {/* Plans loaded */}
-      {hasPlans && (
+      ) : (
         <div className={styles.plansList}>
           {plans.map((plan) => {
             const isSelected = selectedPlanId === plan.id;
-            const isUpdating = updating && isSelected;
+            const isPlanUpdating = updating && isSelected;
 
             return (
               <div
                 key={plan.id}
-                className={`${styles.planItem} ${isSelected ? styles.selected : ""} ${isUpdating ? styles.disabled : ""}`}
+                className={`${styles.planItem} ${isSelected ? styles.selected : ""} ${isPlanUpdating ? styles.disabled : ""}`}
                 onClick={() =>
                   !updating && !isSelected && handleSelectPlan(plan)
                 }

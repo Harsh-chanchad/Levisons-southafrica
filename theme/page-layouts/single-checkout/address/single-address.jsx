@@ -95,8 +95,9 @@ function SingleAddress({
   useEffect(() => {
     if (showShipment || showPayment) {
       setShowServicePlans(true);
+      onShippingLoading(true);
     }
-  }, [showShipment, showPayment]);
+  }, [showShipment, showPayment, onShippingLoading]);
 
   // Reset showServicePlans when component unmounts (user navigates away)
   useEffect(() => {
@@ -112,6 +113,7 @@ function SingleAddress({
     setShowServicePlans(true);
     setHasShippingError(false);
     setShowShipment(true);
+    onShippingLoading(false);
     onServicePlanSelected(plan);
   };
 
@@ -140,7 +142,10 @@ function SingleAddress({
         <div className={styles.userSignInBanner}>
           <SvgWrapper svgSrc="profile-user" />
           <p>
-            Already have an account? <FDKLink className={styles.signInButton} to="auth/login">Sign In</FDKLink>
+            Already have an account?{" "}
+            <FDKLink className={styles.signInButton} to="auth/login">
+              Sign In
+            </FDKLink>
           </p>
         </div>
       )}
@@ -210,6 +215,7 @@ function SingleAddress({
             getTotalValue={getTotalValue}
             showAddNewAddressModal={showAddNewAddressModal}
             setShowServicePlans={setShowServicePlans}
+            onShippingLoading={onShippingLoading}
           ></SingleAddressContent>
         )}
 
@@ -231,6 +237,6 @@ function SingleAddress({
       </div>
     </>
   );
-};
+}
 
 export default SingleAddress;

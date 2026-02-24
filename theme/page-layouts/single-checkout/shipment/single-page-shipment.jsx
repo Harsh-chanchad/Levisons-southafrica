@@ -13,7 +13,7 @@ function SinglePageShipment({
   isCartValid,
   payment,
   getDeliveryPromise,
-  redirectPaymentOptions,
+  goToPaymentStepAndLoadOptions,
   addressFormRef,
   selectAddress,
   selectedAddressId,
@@ -35,7 +35,7 @@ function SinglePageShipment({
         proceedToPay={proceedToPay}
         isLoading={isLoading}
         getDeliveryPromise={getDeliveryPromise}
-        redirectPaymentOptions={redirectPaymentOptions}
+        goToPaymentStepAndLoadOptions={goToPaymentStepAndLoadOptions}
         loader={loader}
         isPaymentLoading={isPaymentLoading}
         addressFormRef={addressFormRef}

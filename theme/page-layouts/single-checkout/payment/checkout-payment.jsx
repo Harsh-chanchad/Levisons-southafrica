@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import CheckoutPaymentContent from "./checkout-payment-content";
 import styles from "./checkout-payment.less";
 import CheckoutPaymentFailure from "./checkout-payment-failure";
@@ -12,23 +12,23 @@ function CheckoutPayment({
   showPayment,
   breakUpValues,
   onPriceDetailsClick,
-  setCancelQrPayment = () => { },
-  onFailedGetCartShipmentDetails = () => { },
+  setCancelQrPayment = () => {},
+  onFailedGetCartShipmentDetails = () => {},
   isCouponApplied,
-  redirectPaymentOptions,
+  goToPaymentStep,
   setMopPayload,
   isCouponValid,
   setIsCouponValid,
   inValidCouponData,
-  neftFileUpload = () => { },
-  rtgsFileUpload = () => { },
+  neftFileUpload = () => {},
+  rtgsFileUpload = () => {},
 }) {
   const { t } = useGlobalTranslation("translation");
   const [showFailedMessage, setShowFailedMessage] = useState(false);
   const [paymentErrHeading, setPaymentErrHeading] = useState("");
   const [paymentErrMsg, setPaymentErrMsg] = useState("");
   const [juspayErrorMessage, setJuspayErrorMessage] = useState(false);
-  const [timerId, setTimerId] = useState(null);
+  const [failureScrollRequestId, setFailureScrollRequestId] = useState(0);
   const {
     errorMessage,
     setErrorMessage,
@@ -36,6 +36,20 @@ function CheckoutPayment({
     getTotalValue,
   } = payment;
   const isMobile = useMobile();
+  const paymentSectionRef = useRef(null);
+  const lastHandledScrollRequestRef = useRef(0);
+  const removeFailedQueryParams = () => {
+    const newUrlParams = new URLSearchParams(window.location.search);
+    newUrlParams.delete("failed");
+    newUrlParams.delete("error");
+    const queryString = newUrlParams.toString();
+
+    window.history.replaceState(
+      {},
+      "",
+      `${window.location.pathname}${queryString ? `?${queryString}` : ""}`,
+    );
+  };
 
   useEffect(() => {
     const urlParams = new URLSearchParams(window.location.search);
@@ -47,7 +61,7 @@ function CheckoutPayment({
       });
       onFailedGetCartShipmentDetails();
     } else if (urlParams.get("failed") === "true") {
-      redirectPaymentOptions();
+      goToPaymentStep();
       handleShowFailedMessage({
         failed: true,
         paymentErrMsg: urlParams?.get("error"),
@@ -56,6 +70,27 @@ function CheckoutPayment({
       setJuspayErrorMessage(true);
     }
   }, [errorMessage]);
+
+  useEffect(() => {
+    if (!showPayment || !showFailedMessage || failureScrollRequestId === 0) {
+      return;
+    }
+
+    if (lastHandledScrollRequestRef.current === failureScrollRequestId) {
+      return;
+    }
+
+    lastHandledScrollRequestRef.current = failureScrollRequestId;
+
+    const timeoutId = setTimeout(() => {
+      paymentSectionRef.current?.scrollIntoView({
+        behavior: "auto",
+        block: "start",
+      });
+    }, 120);
+
+    return () => clearTimeout(timeoutId);
+  }, [showPayment, showFailedMessage, failureScrollRequestId]);
 
   const scrollToTop = () => {
     if (isMobile) {
@@ -68,26 +103,10 @@ function CheckoutPayment({
 
   const handleShowFailedMessage = (errObj) => {
     if (errObj?.failed) {
-      scrollToTop();
+      setFailureScrollRequestId((prev) => prev + 1);
       setShowFailedMessage(true);
       setPaymentErrHeading(errObj?.paymentErrHeading || "");
       setPaymentErrMsg(errObj?.paymentErrMsg || "");
-
-      const id = setTimeout(() => {
-        setShowFailedMessage(false);
-        setPaymentErrHeading("");
-        setPaymentErrMsg("");
-        const newUrlParams = new URLSearchParams(window.location.search);
-        newUrlParams.delete("failed");
-        newUrlParams.delete("error");
-
-        window.history.replaceState(
-          {},
-          "",
-          `${window.location.pathname}?${newUrlParams}`
-        );
-      }, 30000);
-      setTimerId(id);
     }
   };
 
@@ -96,25 +115,15 @@ function CheckoutPayment({
     setPaymentErrHeading("");
     setPaymentErrMsg("");
     setErrorMessage("");
-
-    const newUrlParams = new URLSearchParams(window.location.search);
-    newUrlParams.delete("failed");
-    newUrlParams.delete("error");
-    window.history.replaceState(
-      {},
-      "",
-      `${window.location.pathname}?${newUrlParams}`
-    );
-
-    if (timerId) {
-      clearTimeout(timerId);
-      setTimerId(null);
-    }
+    removeFailedQueryParams();
   };
 
   return (
     <>
-      <div className={`${styles.paymentContainer} ${!showPayment ? styles.disabledPaymentState : ""} ${enableLinkPaymentOption ? styles.unsetMarginTop : ""} ${getTotalValue?.() === 0 ? styles.disabledPayment : ""}`}>
+      <div
+        ref={paymentSectionRef}
+        className={`${styles.paymentContainer} ${!showPayment ? styles.disabledPaymentState : ""} ${enableLinkPaymentOption ? styles.unsetMarginTop : ""} ${getTotalValue?.() === 0 ? styles.disabledPayment : ""}`}
+      >
         <div className={styles.creditNote}>
           <CreditNote
             data={payment?.partialPaymentOption}
@@ -123,7 +132,9 @@ function CheckoutPayment({
         </div>
         {!showPayment ? (
           // Disabled state header
-          <div className={`${styles.paymentHeaderCard} ${styles.paymentHeaderCardDisabled}`} >
+          <div
+            className={`${styles.paymentHeaderCard} ${styles.paymentHeaderCardDisabled}`}
+          >
             <div className={styles.paymentHeaderRow}>
               <div className={styles.stepOuter}>
                 <span className={styles.stepNumber}>3</span>
@@ -136,7 +147,9 @@ function CheckoutPayment({
           </div>
         ) : (
           // Enabled state header
-          <div className={`${styles.paymentHeaderCard} ${styles.paymentHeaderCardTop}`} >
+          <div
+            className={`${styles.paymentHeaderCard} ${styles.paymentHeaderCardTop}`}
+          >
             <div className={styles.paymentHeaderRow}>
               <span className={styles.stepNumber}>3</span>
               <p className={styles.paymentTitle}>Payment</p>

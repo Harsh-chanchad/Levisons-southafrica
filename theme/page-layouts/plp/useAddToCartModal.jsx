@@ -188,19 +188,23 @@ const useAddToCartModal = ({ fpi, pageConfig }) => {
           (preSelectFirstOfMany &&
             product?.sizes !== undefined)
         ) {
-          const productPriceData = await fetchProductPrice(
-            product?.sizes?.sizes[0]?.value,
-            product?.slug
+          const firstAvailableSize = product?.sizes?.sizes?.find(
+            (sizeOption) => sizeOption.is_available
           );
-          const defaultSize = product?.sizes?.sizes[0]?.value;
-          const firstAvailableSize = product?.sizes?.sizes.find(
-            (sizeOption) => sizeOption.quantity > 0
-          );
-          setSelectedSize(firstAvailableSize?.value || defaultSize);
-          productDataResult = {
-            productPrice: productPriceData || {},
-            product: product,
-          };
+          if (firstAvailableSize) {
+            const productPriceData = await fetchProductPrice(
+              firstAvailableSize.value,
+              product?.slug
+            );
+            setSelectedSize(firstAvailableSize.value);
+            productDataResult = {
+              productPrice: productPriceData || {},
+              product: product,
+            };
+          } else {
+            setSelectedSize("");
+            productDataResult = { product: product, productPrice: {} };
+          }
           setProductData(productDataResult);
         } else {
           setProductData(productDataResult);
@@ -655,15 +659,24 @@ const useAddToCartModal = ({ fpi, pageConfig }) => {
         isSizeCollapsed ||
         (preSelectFirstOfMany && productData?.product?.sizes !== undefined)
       ) {
-        const productPriceData = await fetchProductPrice(
-          productData?.product?.sizes?.sizes[0]?.value,
-          slug
+        const sizes = productData?.product?.sizes?.sizes;
+        const firstAvailableSize = sizes?.find(
+          (sizeOption) => sizeOption.is_available
         );
-        setSelectedSize(productData?.product?.sizes?.sizes[0]?.value);
-        setProductData((prevData) => ({
-          ...prevData,
-          productPrice: productPriceData || {},
-        }));
+        if (firstAvailableSize) {
+          const productPriceData = await fetchProductPrice(firstAvailableSize.value, slug);
+          setSelectedSize(firstAvailableSize.value);
+          setProductData((prevData) => ({
+            ...prevData,
+            productPrice: productPriceData || {},
+          }));
+        } else {
+          setSelectedSize("");
+          setProductData((prevData) => ({
+            ...prevData,
+            productPrice: {},
+          }));
+        }
       }
       isOpenPending.current = false;
     };

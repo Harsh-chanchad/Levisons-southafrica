@@ -45,9 +45,8 @@
  *
  */
 
-import React, { useMemo } from "react";
+import React from "react";
 import styles from "./address-item-checkout.less";
-import { useGlobalTranslation } from "fdk-core/utils";
 import ForcedLtr from "../forced-ltr/forced-ltr";
 
 const AddressType = {
@@ -65,13 +64,13 @@ const AddressType = {
 function AddressItem({
   selectedAddressId = "",
   addressItem = AddressType,
-  onAddressSelect = () => { },
+  onAddressSelect = () => {},
   headerRightSlot = <></>,
   belowNameSlot = <></>,
   belowAddressSlot = <></>,
   containerClassName = "",
   billingAddress = null,
-  editBillingAddress = () => { },
+  editBillingAddress = () => {},
   ...restProps
 }) {
   const isDefault = addressItem?.is_default_address;

@@ -9,6 +9,10 @@
   max-width: 1360px;
   margin: 0 auto;
   padding: 20px 0px;
+
+  @media @tablet {
+    padding: 12px;
+  }
 }
 
 .headerSection {
@@ -17,13 +21,12 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  background-color: #ffffff;
+  background-color: @White;
   color: @TextHeading;
   border-radius: 4px;
 
   @media @tablet {
     padding: 40px 16px;
-    border-radius: 0px;
   }
 }
 
@@ -65,14 +68,14 @@
   flex: 1;
   height: 44px;
   padding: 0 16px;
-  background-color: #ffffff;
+  background-color: @White;
   font-size: 14px;
   font-weight: normal;
-  color: #000000;
+  color: @Black;
   outline: none;
 
   &::placeholder {
-    color: #999999;
+    color: @color-button-disabled-gray;
   }
 }
 
@@ -81,15 +84,15 @@
   right: 4px;
   top: 4px;
   padding: 10px 28px 6px;
-  background-color: #000000;
-  color: #ffffff;
+  background-color: @Black;
+  color: @White;
   font-size: 14px;
   font-weight: normal;
   cursor: pointer;
   white-space: nowrap;
 
   &:hover {
-    background-color: #333333;
+    background-color: @Gray333;
   }
 }
 
@@ -146,7 +149,7 @@
   border-radius: 8px;
   padding: 16px;
   cursor: pointer;
-  border: 1px solid #f0f0f0;
+  border: 1px solid @GrayLighter;
 
   @media @tablet {
     padding: 16px;
@@ -179,7 +182,7 @@
 
 .storeAddress {
   font-size: 14px;
-  color: #575757;
+  color: @Gray575;
   margin: 0 0 10px 0;
   line-height: 1.5;
 }
@@ -243,7 +246,7 @@
 .loader {
   width: 40px;
   height: 40px;
-  border: 4px solid #f3f3f3;
+  border: 4px solid @color-bg-surface-lighter;
   border-top: 4px solid @Black;
   border-radius: 50%;
   animation: spin 1s linear infinite;
@@ -271,7 +274,7 @@
   max-height: 600px;
 
   @media (max-width: 1024px) {
-    order: -1;
+    order: 1;
   }
 }
 
@@ -352,4 +355,8 @@
   100% {
     background-position: 200% 0;
   }
+}
+
+.locationIcon {
+  padding: 5px;
 }

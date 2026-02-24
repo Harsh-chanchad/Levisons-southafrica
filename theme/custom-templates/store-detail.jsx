@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { useParams } from "react-router-dom";
 import { useFPI, useGlobalStore } from "fdk-core/utils";
 import { FDKLink } from "fdk-core/components";
@@ -11,33 +11,43 @@ import CoachHandbag from "../components/store-detail/CoachHandbag";
 import ProductShowcase from "../components/store-detail/ProductShowcase";
 import StoreMapSection from "../components/store-detail/StoreMapSection";
 
-const STORE_LOCATOR_API_URL = "/ext/store-locator/v1.0/getStores/?perPage=100";
-
 function StoreDetail() {
   const fpi = useFPI();
   const { storeSlug } = useParams();
   const { globalConfig } = useThemeConfig({ fpi });
-  const { mapApiKey } = useGoogleMapConfig({ fpi });
+  const { mapApiKey, mapId } = useGoogleMapConfig({ fpi });
   const customValue = useGlobalStore(fpi.getters.CUSTOM_VALUE);
 
-  const storeList = customValue?.storeData ?? [];
+  const storeData = customValue?.storeData;
+  const storeList = Array.isArray(storeData) ? storeData : [];
   const [currentStore, setCurrentStore] = useState(null);
+  const isFetchingStoresRef = useRef(false);
 
-  // Single fetch point: only when store list is empty (e.g. direct link to store detail)
   useEffect(() => {
-    if (!storeList || storeList.length === 0) {
-      fetch(STORE_LOCATOR_API_URL)
-        .then((res) => res.json())
-        .then((data) => {
-          fpi.custom.setValue("storeData", data.data ?? []);
-        })
-        .catch((err) => {
-          console.error("Error fetching store data:", err);
-        });
+    if (Array.isArray(storeData) && storeData.length > 0) {
+      return;
     }
-  }, [storeList, fpi.custom]);
 
-  // Resolve current store from slug once list is available
+    if (isFetchingStoresRef.current) {
+      return;
+    }
+
+    isFetchingStoresRef.current = true;
+    const apiUrl = "/ext/store-locator/v1.0/getStores/?perPage=100";
+
+    fetch(apiUrl)
+      .then((res) => res.json())
+      .then((data) => {
+        fpi.custom.setValue("storeData", data.data ?? []);
+      })
+      .catch((err) => {
+        console.error("Error fetching store data:", err);
+      })
+      .finally(() => {
+        isFetchingStoresRef.current = false;
+      });
+  }, [storeData, fpi]);
+
   useEffect(() => {
     if (storeSlug && storeList.length > 0) {
       const store = findStoreBySlug(storeList, storeSlug);
@@ -71,7 +81,8 @@ function StoreDetail() {
       <StoreMapSection
         storeList={storeList}
         currentStore={currentStore}
-        mapApiKey={mapApiKey || globalConfig?.map_api_key || ""}
+        mapApiKey={mapApiKey}
+        mapId={mapId}
       />
     </div>
   );

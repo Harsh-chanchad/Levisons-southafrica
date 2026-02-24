@@ -30,7 +30,7 @@ function Checkout({
   setShowPayment,
   mapApiKey,
   showGoogleMap,
-  getDeliveryPromise = () => { },
+  getDeliveryPromise = () => {},
   loader,
   onPriceDetailsClick,
   cartCouponProps = {},
@@ -38,19 +38,19 @@ function Checkout({
   availableFOCount,
   isGuestUser = false,
   isCartValid = true,
-  redirectPaymentOptions,
+  goToPaymentStepAndLoadOptions,
+  goToPaymentStep,
   setMopPayload,
   isCouponValid,
   setIsCouponValid,
   inValidCouponData,
   breakUpRawValues,
-  fileUpload = () => { },
+  fileUpload = () => {},
   selectedAddress = null,
   cartShipmentDetails = null,
   isAuthenticated = false,
   buyNow = false,
   cartId,
-  onServicePlanSelected = () => { },
 }) {
   const [cancelQrPayment, setCancelQrPayment] = useState(null);
   const [hasShippingError, setHasShippingError] = useState(false);
@@ -73,13 +73,9 @@ function Checkout({
   }, [showShipment, showPayment]);
 
   // Wrap onServicePlanSelected to track successful shipping plan application
-  const handleServicePlanApplied = useCallback(
-    (plan) => {
-      setIsShippingApplied(true);
-      onServicePlanSelected(plan);
-    },
-    [onServicePlanSelected],
-  );
+  const handleServicePlanApplied = useCallback((plan) => {
+    setIsShippingApplied(true);
+  }, []);
 
   const gotoCart = useCallback(() => {
     navigate("/cart/bag");
@@ -174,7 +170,9 @@ function Checkout({
   const { availableCouponList, successCoupon, ...restCouponProps } =
     cartCouponProps || {};
   return (
-    <div className={`${styles.mainContainer} ${isCheckoutPage ? "checkoutMainContainer" : ""} fontBody`}>
+    <div
+      className={`${styles.mainContainer} ${isCheckoutPage ? "checkoutMainContainer" : ""} fontBody`}
+    >
       <div className={styles.leftContainer}>
         <SingleAddress
           address={address}
@@ -216,7 +214,7 @@ function Checkout({
           )}
           onPriceDetailsClick={onPriceDetailsClick}
           isCartValid={isCartValid}
-          redirectPaymentOptions={redirectPaymentOptions}
+          goToPaymentStepAndLoadOptions={goToPaymentStepAndLoadOptions}
           loader={loader}
           selectAddress={address?.selectAddress}
           selectedAddressId={address?.selectedAddressId}
@@ -226,7 +224,6 @@ function Checkout({
           cartShipmentDetails={cartShipmentDetails}
           isAuthenticated={isAuthenticated}
           buyNow={buyNow}
-          onServicePlanSelected={onServicePlanSelected}
           hasShippingError={hasShippingError}
           isShippingLoading={isShippingLoading}
         ></SinglePageShipment>
@@ -240,12 +237,13 @@ function Checkout({
           setCancelQrPayment={setCancelQrPayment}
           onFailedGetCartShipmentDetails={onFailedGetCartShipmentDetails}
           isCouponApplied={successCoupon?.is_applied}
-          redirectPaymentOptions={redirectPaymentOptions}
+          goToPaymentStepAndLoadOptions={goToPaymentStepAndLoadOptions}
           setMopPayload={setMopPayload}
           isCouponValid={isCouponValid}
           setIsCouponValid={setIsCouponValid}
           inValidCouponData={inValidCouponData}
           fileUpload={fileUpload}
+          goToPaymentStep={goToPaymentStep}
         ></CheckoutPayment>
       </div>
       <div className={styles.rightContainer}>
