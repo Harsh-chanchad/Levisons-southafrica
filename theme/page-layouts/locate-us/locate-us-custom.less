@@ -21,9 +21,8 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  background-color: @White;
+  background-color: @BrandColor;
   color: @TextHeading;
-  border-radius: 4px;
 
   @media @tablet {
     padding: 40px 16px;
@@ -44,7 +43,7 @@
   font-size: 22px;
   font-weight: 700;
   line-height: 100%;
-  color: @TextHeading;
+  color: @White;
   text-transform: uppercase;
   letter-spacing: 1px;
 }
@@ -52,7 +51,7 @@
 .headerDescription {
   font-size: 14px;
   font-weight: 300;
-  color: @TextBody;
+  color: @White;
 }
 
 .searchForm {
@@ -71,9 +70,12 @@
   background-color: @White;
   font-size: 14px;
   font-weight: normal;
-  color: @Black;
+  border: 0.1px solid @BrandColor;
   outline: none;
 
+  :focus{
+    border: 0.1px solid @BrandColor;
+  }
   &::placeholder {
     color: @color-button-disabled-gray;
   }
@@ -84,16 +86,14 @@
   right: 4px;
   top: 4px;
   padding: 10px 28px 6px;
-  background-color: @Black;
+  background-color: @BrandColor;
   color: @White;
   font-size: 14px;
   font-weight: normal;
   cursor: pointer;
   white-space: nowrap;
+  transition: background-color 0.3s ease;
 
-  &:hover {
-    background-color: @Gray333;
-  }
 }
 
 .mainContent {
@@ -108,7 +108,7 @@
 
 .storesListContainer {
   flex: 0 0 40%;
-  border-radius: 4px;
+  border: 1px solid @GrayLighter;
   max-width: 480px;
   padding: 20px;
   background-color: @White;
@@ -148,17 +148,12 @@
 .storeCard {
   border-radius: 8px;
   padding: 16px;
-  cursor: pointer;
   border: 1px solid @GrayLighter;
 
   @media @tablet {
     padding: 16px;
   }
 
-  &.active {
-    border-color: @ButtonPrimary;
-    background-color: @ThemeAccentL4;
-  }
 }
 
 .storeCardHeader {
@@ -359,4 +354,9 @@
 
 .locationIcon {
   padding: 5px;
+  color: black;
+
+  svg {
+    fill: currentColor;
+  }
 }
