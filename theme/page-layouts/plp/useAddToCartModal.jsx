@@ -188,13 +188,14 @@ const useAddToCartModal = ({ fpi, pageConfig }) => {
           (preSelectFirstOfMany &&
             product?.sizes !== undefined)
         ) {
-          const productPriceData = await fetchProductPrice(
-            product?.sizes?.sizes[0]?.value,
-            product?.slug
-          );
           const defaultSize = product?.sizes?.sizes[0]?.value;
           const firstAvailableSize = product?.sizes?.sizes.find(
             (sizeOption) => sizeOption.quantity > 0
+          );
+          const sizeForPrice = firstAvailableSize?.value || defaultSize;
+          const productPriceData = await fetchProductPrice(
+            sizeForPrice,
+            product?.slug
           );
           setSelectedSize(firstAvailableSize?.value || defaultSize);
           productDataResult = {
@@ -655,11 +656,14 @@ const useAddToCartModal = ({ fpi, pageConfig }) => {
         isSizeCollapsed ||
         (preSelectFirstOfMany && productData?.product?.sizes !== undefined)
       ) {
-        const productPriceData = await fetchProductPrice(
-          productData?.product?.sizes?.sizes[0]?.value,
-          slug
+        const sizes = productData?.product?.sizes?.sizes;
+        const defaultSize = sizes?.[0]?.value;
+        const firstAvailableSize = sizes?.find(
+          (sizeOption) => sizeOption.quantity > 0
         );
-        setSelectedSize(productData?.product?.sizes?.sizes[0]?.value);
+        const sizeForPrice = firstAvailableSize?.value || defaultSize;
+        const productPriceData = await fetchProductPrice(sizeForPrice, slug);
+        setSelectedSize(firstAvailableSize?.value || defaultSize);
         setProductData((prevData) => ({
           ...prevData,
           productPrice: productPriceData || {},
