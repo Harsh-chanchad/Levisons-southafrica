@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import StoreLocatorMap from "./StoreLocatorMap";
 import styles from "./styles/storeMapSection.less";
 
-function StoreMapSection({ storeList = [], currentStore = null, mapApiKey = "" }) {
+function StoreMapSection({ storeList = [], currentStore = null, mapApiKey = "", mapId = "" }) {
   const [selectedStore, setSelectedStore] = useState(currentStore);
 
   useEffect(() => {
@@ -27,6 +27,7 @@ function StoreMapSection({ storeList = [], currentStore = null, mapApiKey = "" }
           selectedStore={selectedStore}
           onStoreSelect={handleStoreSelect}
           mapApiKey={mapApiKey}
+          mapId={mapId}
         />
       </div>
     </section>

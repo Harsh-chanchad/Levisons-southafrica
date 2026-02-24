@@ -5,6 +5,7 @@ import {
     InfoWindow,
     AdvancedMarker,
     useAdvancedMarkerRef,
+    Pin
 } from "@vis.gl/react-google-maps";
 import styles from "./styles/storeLocatorMap.less";
 
@@ -43,50 +44,68 @@ const MarkerWithInfoWindow = ({
                 position={position}
                 clickable
                 onClick={handleMarkerClick}
-            />
+            >
+                {/* <img
+                    src="https://picsum.photos/40/40" // random image url
+                    alt="Store Marker"
+                    style={{
+                        width: "40px",
+                        height: "40px",
+                        borderRadius: "50%",
+                        objectFit: "cover",
+                        cursor: "pointer",
+                        border: "2px solid white",
+                        boxShadow: "0 2px 6px rgba(0,0,0,0.3)"
+                    }}
+                /> */}
+                <Pin
+                    background="#b0974a"
+                    borderColor="#b0974a"
+                    glyphColor="#ffffff"
+                />
+            </AdvancedMarker>
             {infoWindowShown && (
                 <InfoWindow anchor={marker} onClose={handleClose}>
                     <div className={styles.infoWindow}>
-                        <div className={styles.infoWindowHeader}>
-                            <h4 className={styles.infoWindowTitle}>{item.store_name}</h4>
-                            <button
-                                type="button"
-                                className={styles.infoWindowClose}
-                                onClick={handleClose}
-                                aria-label="Close"
-                            >
-                                ×
-                            </button>
-                        </div>
                         <div className={styles.infoWindowContent}>
-                            <p className={styles.storeAddress}>{item.store_address_line_1}</p>
-                            <p className={styles.storeAddress}>
-                                <span>Email: </span>
-                                <span>{item.email_address}</span>
-                            </p>
-                            <a
-                                href={`https://maps.google.com/maps?daddr=${item.store_name},${item.store_state},${item.store_city}`}
-                                target="_blank"
-                                rel="noreferrer"
-                                className={styles.infoWindowLink}
-                            >
-                                Get Directions
-                            </a>
+                            <div className={styles.infoWindowHeader}>
+                                <h3 className={styles.infoWindowTitle}>
+                                    {/* {[item.store_name, item.store_address_line_1] */}
+                                    {["Levison's", item.store_name]
+                                        .filter(Boolean)
+                                        .join(" - ")}
+                                </h3>
+                            </div>
+                            <div className={styles.infoWindowDivider} />
+                            {item.store_name && item.store_state && item.store_city && (
+                                <a
+                                    href={`https://maps.google.com/maps?daddr=${item.store_name},${item.store_state},${item.store_city}`}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className={styles.infoWindowLink}
+                                >
+                                    Get Directions
+                                </a>
+                            )}
                             {item?.store_timings && (
                                 <div className={styles.businessHours}>
-                                    <h5>BUSINESS HOURS</h5>
+                                    <h5 className={styles.businessHoursTitle}>BUSINESS HOURS</h5>
                                     <div className={styles.hoursList}>
                                         {item.store_timings.map((day) => (
-                                            <div key={day.weekday}>
-                                                {day.weekday.slice(0, 3)}:{" "}
-                                                {day.open
-                                                    ? day.slots
-                                                        .map(
-                                                            (slot) =>
-                                                                `${slot.opening.hour}:${String(slot.opening.minute).padStart(2, "0")} - ${slot.closing.hour}:${String(slot.closing.minute).padStart(2, "0")}`
-                                                        )
-                                                        .join(", ")
-                                                    : "Closed"}
+                                            <div key={day.weekday} className={styles.hoursRow}>
+                                                <span className={styles.hoursDay}>
+                                                    {day.weekday.slice(0, 3)}:
+                                                </span>
+                                                <span className={styles.hoursTime}>
+                                                    {day.open
+                                                        ? day.slots
+                                                            .map(
+                                                                (slot) =>
+                                                                    `${slot.opening.hour}:${String(slot.opening.minute).padStart(2, "0")} - ${slot.closing.hour}:${String(slot.closing.minute).padStart(2, "0")}`
+                                                            )
+                                                            .join(", ")
+                                                        : "Closed"}
+                                                </span>
                                             </div>
                                         ))}
                                     </div>
@@ -101,23 +120,11 @@ const MarkerWithInfoWindow = ({
 };
 
 // Map-only component – original UI wrapper, map implementation uses @vis.gl
-function StoreLocatorMap({ stores, selectedStore, onStoreSelect, mapApiKey }) {
-    const [zoomValue, setZoomValue] = useState(selectedStore ? 15 : 12);
-    const [center, setCenter] = useState(() => {
-        if (selectedStore) {
-            return {
-                lat: parseFloat(selectedStore.store_latitude),
-                lng: parseFloat(selectedStore.store_longitutde),
-            };
-        }
-        if (stores.length > 0) {
-            return {
-                lat: parseFloat(stores[0].store_latitude),
-                lng: parseFloat(stores[0].store_longitutde),
-            };
-        }
-        return { lat: 39.2904, lng: -76.6122 };
-    });
+function StoreLocatorMap({ stores, selectedStore, onStoreSelect, mapApiKey, mapId }) {
+    const [zoomValue, setZoomValue] = useState(6);
+    const LATITUDE_CENTRE_OF_INDIA = 20.5937;
+    const LONGITUDE_CENTRE_OF_INDIA = 78.9629;
+    const [center, setCenter] = useState({ lat: LATITUDE_CENTRE_OF_INDIA, lng: LONGITUDE_CENTRE_OF_INDIA });
 
     useEffect(() => {
         if (selectedStore) {
@@ -153,27 +160,28 @@ function StoreLocatorMap({ stores, selectedStore, onStoreSelect, mapApiKey }) {
         );
     }
 
+    if (!mapId) {
+        return (
+            <div className={styles.mapContainer}>
+                <div className={styles.mapError}>
+                    Map ID is not configured. Please configure it in theme settings to use Advanced Markers.
+                </div>
+            </div>
+        );
+    }
+
     return (
         <div className={styles.mapContainer}>
-            <div className={styles.mapToggle}>
-                <button type="button" className={`${styles.mapToggleBtn} ${styles.active}`}>
-                    Map
-                </button>
-                <button type="button" className={styles.mapToggleBtn}>
-                    Satellite
-                </button>
-            </div>
             <APIProvider apiKey={mapApiKey}>
                 <Map
                     style={{ width: "100%", height: "100%" }}
                     center={center}
                     zoom={zoomValue}
-                    onCenterChanged={() => { }}
-                    disableDefaultUI={false}
-                    gestureHandling="greedy"
-                    mapTypeControl={false}
+                    onZoomChanged={(zoom) => setZoomValue(zoom)}
+                    disableDefaultUI={true}
                     fullscreenControl
                     streetViewControl
+                    mapId={mapId}
                 >
                     {stores.map((item) => (
                         <MarkerWithInfoWindow
