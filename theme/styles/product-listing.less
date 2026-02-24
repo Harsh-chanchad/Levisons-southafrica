@@ -191,10 +191,30 @@
 
   .contentWrapper {
     isolation: isolate;
-    margin-inline: var(--plp-content-margin-inline);
+    // margin-inline: var(--plp-content-margin-inline);
+    margin: auto;
     padding: 8px 0 0 0;
     display: flex;
     flex-direction: column;
+    max-width: 445px;
+    padding-inline: 8px !important;
+    // @media @mobile{
+    //   max-width: 445px;
+    // }
+    @media @tablet-strict{
+      max-width: 732px;
+      padding-inline: 25px !important;
+    }
+
+    @media @tablet-range{
+      max-width: 987px;
+      padding-inline: 16px !important;
+    }
+
+    @media @tablet-extend-up{
+      max-width: 1248px;
+      padding-inline: 16px !important;
+    }
 
     @media @desktop {
       display: flex;
