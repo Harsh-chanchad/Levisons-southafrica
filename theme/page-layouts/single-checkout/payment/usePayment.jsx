@@ -649,8 +649,6 @@ const usePayment = (fpi) => {
           ],
       });
 
-      setIsLoading(false);
-
       if (order?.data?.checkoutCart?.data) {
         const orderData = order.data.checkoutCart.data;
 

@@ -22,6 +22,7 @@ function CheckoutPayment({
   inValidCouponData,
   neftFileUpload = () => {},
   rtgsFileUpload = () => {},
+  setIsLoading,
 }) {
   const { t } = useGlobalTranslation("translation");
   const [showFailedMessage, setShowFailedMessage] = useState(false);
@@ -185,6 +186,7 @@ function CheckoutPayment({
           neftFileUpload={neftFileUpload}
           rtgsFileUpload={rtgsFileUpload}
           showPayment={showPayment}
+          setIsLoading={setIsLoading}
         ></CheckoutPaymentContent>
       </div>
     </>

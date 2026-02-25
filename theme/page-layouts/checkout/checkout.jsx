@@ -51,6 +51,7 @@ function Checkout({
   isAuthenticated = false,
   buyNow = false,
   cartId,
+  setIsLoading,
 }) {
   const [cancelQrPayment, setCancelQrPayment] = useState(null);
   const [hasShippingError, setHasShippingError] = useState(false);
@@ -244,6 +245,7 @@ function Checkout({
           inValidCouponData={inValidCouponData}
           fileUpload={fileUpload}
           goToPaymentStep={goToPaymentStep}
+          setIsLoading={setIsLoading}
         ></CheckoutPayment>
       </div>
       <div className={styles.rightContainer}>

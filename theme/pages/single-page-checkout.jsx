@@ -48,7 +48,8 @@ function SingleCheckoutPage({ fpi }) {
   const buy_now = searchParams.get("buy_now") || false;
   const address_id = searchParams.get("address_id");
   const cartComment = useCartComment({ fpi, cartData: bagData });
-  const { setIsLoading, ...payment } = usePayment(fpi);
+  const payment = usePayment(fpi);
+  const { setIsLoading } = payment;
   const { currentStep = null } = useGlobalStore(fpi.getters.CUSTOM_VALUE);
   const [payUsingCard, setPayUsingCard] = useState(null);
   const enterPaymentFlowInFlightRef = useRef(false);
@@ -303,6 +304,7 @@ function SingleCheckoutPage({ fpi }) {
         isAuthenticated={isLoggedIn}
         buyNow={buy_now === "true"}
         cartId={cartData?.id}
+        setIsLoading={setIsLoading}
       />
     </div>
   );

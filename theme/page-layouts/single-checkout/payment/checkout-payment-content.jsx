@@ -151,6 +151,7 @@ function CheckoutPaymentContent({
   setIsCouponValid,
   inValidCouponData,
   showPayment = false,
+  setIsLoading,
 }) {
   const fpi = useFPI();
   const { language } = useGlobalStore(fpi.getters.i18N_DETAILS);
@@ -187,17 +188,6 @@ function CheckoutPaymentContent({
     creditUpdating,
     isPaymentLoading,
   } = payment;
-
-  // Create order when payment step becomes active with CARD selected
-  useEffect(() => {
-    if (
-      selectedTab === "CARD" &&
-      paymentOption?.payment_flows?.juspay &&
-      !orderId
-    ) {
-      handleOrderCreate();
-    }
-  }, [selectedTab, paymentOption]);
 
   useEffect(() => {
     if (enableLinkPaymentOption && selectedTab) {
@@ -1254,6 +1244,7 @@ function CheckoutPaymentContent({
               merchantId={merchantId}
               paymentOption={paymentOption}
               getTrimmedCardNumber={getTrimmedCardNumber}
+              setIsLoading={setIsLoading}
             />
           </div>
         );
@@ -2577,7 +2568,7 @@ function CheckoutPaymentContent({
                       </div>
                     )}
                     {codOption && (
-                      <div style={{ display: "flex", flex: "1" }}>
+                      <div className={styles.codTab}>
                         <div
                           className={`${styles.linkWrapper} ${selectedTab === codOption.name && !isTablet ? styles.selectedNavigationTab : styles.linkWrapper} ${selectedTab === codOption.name && isTablet ? styles.headerHightlight : ""}`}
                           key={codOption?.display_name ?? ""}
