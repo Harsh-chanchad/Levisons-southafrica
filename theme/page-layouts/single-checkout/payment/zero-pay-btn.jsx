@@ -1,8 +1,5 @@
 import React from "react";
-// import StickyPayNow from "../sticky-pay-now/sticky-pay-now";
-import styles from "./zero-pay-btn.less";
 import { priceFormatCurrencySymbol } from "../../../helper/utils";
-// import { useMobile } from "../../../helper/hooks";
 import StickyPayNow from "./sticky-pay-now";
 import { useMobile } from "../../../helper/hooks";
 
@@ -22,15 +19,6 @@ function ZeroPayButton({ payment, showPayment, onPriceDetailsClick, loader }) {
           {" "}
           {
             isMobile && (
-              // (
-              //   <button
-              //     className={`${styles.commonBtn} ${styles.payBtn}`}
-              //     onClick={() => proceedToPay("PP", {})}
-              //     disabled={isLoading}
-              //   >
-              //     PLACE ORDER
-              //   </button>
-              // ) : (
               <StickyPayNow
                 value={priceFormatCurrencySymbol(
                   getCurrencySymbol,
@@ -46,7 +34,6 @@ function ZeroPayButton({ payment, showPayment, onPriceDetailsClick, loader }) {
                 btnTitle="PLACE ORDER"
               />
             )
-            // )
           }
         </div>
       )}

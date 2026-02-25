@@ -1,22 +1,21 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import styles from "../checkout-payment-content.less";
 
 const JuspaySavedCard = ({
   merchantId,
   orderId,
-  paymentOption,
   cardToken,
   cardIsin,
   juspayInstance,
+  setIsLoading,
 }) => {
   const [cvvError, setCvvError] = useState({
     error: false,
     message: "",
   });
+  const cvvValidity = useRef({ isEmpty: true, isValid: false });
 
-  const handleSuccess = (status) => {
-    console.log("Payment successful:", status);
-  };
+  const handleSuccess = (status) => {};
 
   const handleError = (
     error_code,
@@ -35,15 +34,12 @@ const JuspaySavedCard = ({
   };
 
   const handleIframeCallback = (event) => {
-    console.log("Iframe event:", {
-      target_element: event.target_element,
-      valid: event.valid,
-      empty: event.empty,
-      card_brand: event.card_brand,
-    });
-
     // Handle CVV validation
     if (event.target_element === "security_code") {
+      cvvValidity.current = {
+        isEmpty: event.empty !== false,
+        isValid: !!event.valid,
+      };
       if (event.type === "onready") {
         setCvvError({ error: false, message: "" });
       } else if (event.valid) {
@@ -105,7 +101,6 @@ const JuspaySavedCard = ({
 
         juspayForm.tokenize({
           success_handler: (response) => {
-            console.log("Tokenization successful:", response);
             if (response.start_payment) {
               response.start_payment();
             }
@@ -123,36 +118,52 @@ const JuspaySavedCard = ({
       initializeJuspay();
     }
   }, [juspayInstance]);
-  
 
   return (
-    <div className="mt-3">
-      <form className="juspay_inline_form" id="payment_form_saved">
+    <div className={styles.savedCardFormSection}>
+      <form
+        className="juspay_inline_form"
+        id="payment_form_saved"
+        onSubmit={(e) => {
+          const isCvvInvalid =
+            cvvValidity.current.isEmpty || !cvvValidity.current.isValid;
+
+          if (isCvvInvalid) {
+            e.preventDefault();
+            setCvvError({
+              error: true,
+              message: cvvValidity.current.isEmpty
+                ? "CVV can not be empty"
+                : "Please enter correct CVV",
+            });
+            return;
+          }
+
+          setTimeout(() => setIsLoading(true), 80);
+        }}
+      >
         <input type="hidden" className="merchant_id" value={merchantId} />
         <input type="hidden" className="order_id" value={orderId} />
         <input type="hidden" className="card_token" value={cardToken} />
         <input type="hidden" className="card_isin" value={cardIsin} />
 
-        <div className="">
+        <div className={styles.savedCardSecurityCodeWrap}>
           <div
-            className="security_code_div_saved"
-            style={{ width: "150px", height: "44px" }}
+            className={`security_code_div_saved ${styles.savedCardSecurityCodeBox}`}
           ></div>
           {cvvError.error && (
-            <div className="text-red-500 text-sm mt-1">{cvvError.message}</div>
+            <div className={styles.savedCardCvvError}>{cvvError.message}</div>
           )}
         </div>
 
         <input type="hidden" className="redirect" value="true" />
         <input type="hidden" className="payment_channel" value="WEB" />
 
-        <div className="w-full">
+        <div className={styles.savedCardPayButtonContainer}>
           <button
             type="submit"
             id="saved_card_pay_btn"
-            className={`${styles.paymentBtn} font-medium !bg-brand-color hover:opacity-90`}
-            // className="bg-black font-bold text-white rounded text-sm w-full"
-            style={{ padding: "14px 16px" }}
+            className={`${styles.paymentBtn} ${styles.savedCardPayButton}`}
           >
             Pay now
           </button>

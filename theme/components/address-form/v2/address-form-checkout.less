@@ -4,11 +4,47 @@
   padding-bottom: 16px;
 }
 
+.actionContainer {
+  display: flex;
+  gap: 12px;
+  padding-top: 12px;
+}
+
+.cancelBtn {
+  padding: 14px;
+  background-color: @White;
+  color: @BrandColor;
+  width: fit-content;
+  font-weight: 400;
+  font-size: 12px;
+  text-transform: uppercase;
+  cursor: pointer;
+  line-height: 140%;
+  transition: opacity 0.2s ease;
+  border-radius: 2px;
+  min-width: 100px;
+  letter-spacing: 1.25px;
+  border: 1px solid @BrandColor;
+  height: 48px;
+
+  @media @desktop {
+    font-size: 14px;
+  }
+
+  &:hover {
+    background-color: @BrandColor;
+    color: @White;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+  }
+}
+
 .formHeader {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  // margin-bottom: 24px;
 
   .stepIndicator {
     display: flex;
@@ -19,7 +55,7 @@
       width: 24px;
       height: 24px;
       border-radius: 50%;
-      background: @Black;
+      background: @BrandColor;
       color: @White;
       display: flex;
       align-items: center;
@@ -34,8 +70,8 @@
       font-size: 20px;
       font-weight: 600;
       color: @color-text-near-black;
-      // line-height: 1.2;
-      font-family: poppins;
+      font-style: normal;
+      font-family: @FontFamily;
 
       @media @mobile {
         font-size: 16px;
@@ -45,29 +81,33 @@
 
   .requiredText {
     font-size: 14px;
-    // color: @color-state-error-dark;
     font-weight: 400;
   }
 }
 
 .formGroup {
   &:not(:first-child) {
-    margin-top: 16px;
+    margin-top: 24px;
   }
+
   .groupLabel {
     font-size: 12px;
     margin-bottom: 8px;
     color: var(--textBody);
   }
 }
+
 .formItemDiv {
   position: relative;
   margin-bottom: 24px;
+
   &.fullInput {
     width: 100%;
   }
+
   &.halfInput {
     width: 47%;
+
     @media @tablet {
       width: 100%;
     }
@@ -77,6 +117,7 @@
     &.otherInput {
       width: 45%;
     }
+
     font-size: 0.8rem;
     outline: none;
     border: 1px solid var(--dividerStokes);
@@ -139,145 +180,222 @@
     }
   }
 
-  .formInputBox:focus + .formLabel {
+  .formInputBox:focus+.formLabel {
     color: @BrandColor;
   }
 }
+
+.emailConsentRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 24px;
+  padding-top: 16px;
+}
+
+.emailConsentLabel {
+  font-size: 14px;
+  color: @Black;
+  line-height: inherit;
+  cursor: pointer;
+
+  @media @tablet {
+    font-size: 12px;
+  }
+}
+
+.emailConsentLink {
+  text-decoration: underline;
+
+  &:hover {
+    text-decoration: none;
+  }
+}
+
+.manualEntryButton {
+  font-family: @FontFamily;
+  font-size: 14px;
+  font-weight: 400;
+  text-decoration: underline;
+  margin-bottom: 16px;
+  text-align: left;
+  padding-top: 12px;
+
+  &:hover {
+    text-decoration: none;
+  }
+}
+
+.checkboxAddressRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 0;
+}
+
+.checkboxAddressRowLabel {
+  font-size: 14px;
+  color: @Black;
+  line-height: 140%;
+  cursor: pointer;
+  font-weight: 400;
+}
+
+.billingInfoSection {
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: 1px solid @color-border-medium;
+}
+
+.billingInfoTitle {
+  font-size: 18px;
+  font-weight: 700;
+  color: @Black;
+  margin-bottom: 16px;
+}
+
 .formItemDiv:has(input[type="hidden"]) {
   margin-bottom: 0;
 }
 
-  .formContainer {
-    display: flex;
-    // flex-wrap: wrap;
-    box-sizing: border-box;
-    width: 100%;
-    gap: 16px;
+.formContainer {
+  display: flex;
+  box-sizing: border-box;
+  width: 100%;
+  gap: 16px;
 
-    @media @mobile {
-      flex-direction: column;
-    }
-    // justify-content: space-between;
-    .labelClassName {
-      span {
-        color: @ErrorText;
-      }
-    }
-
-    .formItemDiv:nth-child(odd) {
-      margin-inline-end: 8px;
-      @media @tablet {
-        margin-inline-end: 0;
-      }
-    }
-  }
-
-  .formError {
-    color: @ErrorText;
-    width: max-content;
-    font-size: 12px;
-    font-weight: 400;
-    line-height: 16.8px;
-    margin-top: 5px;
-  }
-
-  .customClass {
-    display: flex;
-    flex: 1;
+  @media @mobile {
     flex-direction: column;
-    position: relative;
   }
 
-  .addressTypeContainer {
-    width: 100%;
-    .typeWrap {
-      display: flex;
-      margin-bottom: 16px;
-      flex-wrap: wrap;
-      row-gap: 16px;
+  .labelClassName {
+    span {
+      color: @ErrorText;
     }
-    .typeIcon {
-      margin-inline-end: 4px;
+  }
+
+  .formItemDiv:nth-child(odd) {
+    margin-inline-end: 8px;
+
+    @media @tablet {
+      margin-inline-end: 0;
     }
-    .typeBtn {
-      display: flex;
-      background: transparent;
-      align-items: center;
-      padding: 8px;
-      white-space: nowrap;
-      border-radius: 6px;
-      margin-right: 16px;
-      border: 1px solid var(--dividerStokes);
-      color: @TextHeading;
+  }
+}
+
+.formError {
+  color: @ErrorText;
+  width: max-content;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 16.8px;
+  margin-top: 5px;
+}
+
+.customClass {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  position: relative;
+}
+
+.addressTypeContainer {
+  width: 100%;
+
+  .typeWrap {
+    display: flex;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+    row-gap: 16px;
+  }
+
+  .typeIcon {
+    margin-inline-end: 4px;
+  }
+
+  .typeBtn {
+    display: flex;
+    background: transparent;
+    align-items: center;
+    padding: 8px;
+    white-space: nowrap;
+    border-radius: 6px;
+    margin-right: 16px;
+    border: 1px solid var(--dividerStokes);
+    color: @TextHeading;
+    font-size: 14px;
+
+    svg {
+      path {
+        fill: @TextHeading;
+      }
+    }
+
+    &.selected {
+      color: @BrandColor;
+      border-width: 1px;
+      border-color: @BrandColor;
 
       svg {
         path {
-          fill: @TextHeading;
-        }
-      }
-
-      &.selected {
-        color: @BrandColor;
-        border-width: 1px;
-        border-color: @BrandColor;
-        svg {
-          path {
-            fill: @BrandColor;
-          }
-        }
-      }
-    }
-    .addressTypeHeader {
-      font-size: 13px;
-      font-weight: 600;
-      margin-bottom: 16px;
-      margin-top: 16px;
-      display: block;
-      .required {
-        color: @ErrorText;
-      }
-    }
-
-    .addressType {
-      margin-top: 20px;
-      position: relative;
-      display: flex;
-      gap: 16px;
-      flex-wrap: wrap;
-      align-items: flex-end;
-
-      .addressTypes {
-        display: flex;
-        flex-direction: row;
-        align-items: center;
-        padding: 4px 12px;
-        gap: 10px;
-        height: 40px;
-        border: 1px solid @color-border-medium;
-        border-radius: 4px;
-      }
-
-      .selectedDiv {
-        border: 1px solid @BrandColor;
-      }
-
-      input[type="radio"] {
-        margin-inline-start: 0;
-        margin-inline-end: 10px;
-      }
-
-      label {
-        display: flex;
-        align-items: center;
-        cursor: pointer;
-        gap: 5px;
-
-        &:hover {
-          font-weight: 400;
+          fill: @BrandColor;
         }
       }
     }
   }
+
+  .addressTypeHeader {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 16px;
+    margin-top: 16px;
+    display: block;
+
+    .required {
+      color: @ErrorText;
+    }
+  }
+
+  .addressType {
+    margin-top: 20px;
+    position: relative;
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    align-items: flex-end;
+
+    .addressTypes {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      padding: 4px 12px;
+      gap: 10px;
+      height: 40px;
+      border: 1px solid @color-border-medium;
+      border-radius: 4px;
+    }
+
+    .selectedDiv {
+      border: 1px solid @BrandColor;
+    }
+
+    input[type="radio"] {
+      margin-inline-start: 0;
+      margin-inline-end: 10px;
+    }
+
+    label {
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      gap: 5px;
+
+      &:hover {
+        font-weight: 400;
+      }
+    }
+  }
+}
 
 
 .formContainer2 {
@@ -294,6 +412,7 @@
   align-items: center;
   gap: 8px;
   margin: 20px 0 10px;
+
   .checkbox {
     accent-color: @BrandColor;
     height: 13px;
@@ -311,6 +430,47 @@
 
 .deliverBtnDivEdit {
   width: 100%;
+}
+
+.saveBtn {
+  min-width: 100px;
+  padding: 14px;
+  border-radius: @ButtonRadius;
+  background-color: @BrandColor;
+  border: none;
+  color: @White;
+  width: fit-content;
+  font-weight: 400;
+  font-size: 12px;
+  text-transform: uppercase;
+  cursor: pointer;
+  line-height: 140%;
+  transition: opacity 0.2s ease;
+  border-radius: 2px;
+  letter-spacing: 1.25px;
+  height: 48px;
+
+  &:hover:not(:disabled) {
+    opacity: 0.85;
+    background-color: @BrandColor;
+  }
+
+  &:disabled {
+    background-color: @Gray;
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  .loading-content {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  @media @desktop {
+    font-size: 14px;
+  }
 }
 
 .deliverBtn {
@@ -366,9 +526,11 @@
     margin-top: 15px;
     width: 100%;
   }
+
   .dropdownInput {
     position: relative;
   }
+
   .customDropdown {
     position: relative;
   }
@@ -377,6 +539,7 @@
     width: 100%;
     border-bottom: 1px solid @color-border-lighter;
   }
+
   .dropdownIcon {
     margin-top: 10px;
     position: absolute;
@@ -424,34 +587,32 @@
 }
 
 .formWrapper {
-  // padding: 8px 24px 24px;
   display: flex;
   flex-direction: column;
   overflow: hidden;
+
   .formHeader {
     display: flex;
     align-items: center;
-    // gap: 12px;
-    // padding: 16px 0;
+
     .backIcon,
-    .closeIcon  {
+    .closeIcon {
       color: @TextBody;
       display: flex;
     }
+
     .closeIcon {
       margin-left: auto;
     }
-
-    @media @mobile {
-      margin: 12px 0;
-    }
   }
+
   .formHeaderTitle {
     font-size: 16px;
     font-weight: 700;
     line-height: 140%;
     color: @TextHeading;
   }
+
   .addressContainer {
     display: flex;
     align-items: flex-start;
@@ -460,15 +621,18 @@
     margin-bottom: 24px;
     background: @HighlightColor;
     border-radius: @ButtonRadius;
+
     .locationPinIcon {
       color: @BrandColor;
       min-width: 24px;
     }
+
     .address {
       display: flex;
       flex-direction: column;
       gap: 4px;
       min-width: 0;
+
       .title {
         color: @TextHeading;
         font-size: 14px;
@@ -476,6 +640,7 @@
         line-height: 140%;
         .text-line-clamp(1);
       }
+
       .subTitle {
         color: @TextBody;
         text-overflow: ellipsis;
@@ -485,11 +650,13 @@
         .text-line-clamp(1);
       }
     }
+
     .changeButton {
       margin-left: auto;
       color: @BrandColor;
       display: flex;
-      padding: 4px;;
+      padding: 4px;
+      ;
       font-size: 12px;
       font-weight: 600;
       line-height: 140%;
@@ -499,28 +666,77 @@
 }
 
 .addressForm {
-  margin-top: 16px; // changed margin-top from 8px to 16px
+  margin-top: 16px;
 }
+
 .formBody {
   overflow: auto;
-  padding: 20px; // changed padding from 12px to 20px
+  padding: 12px;
   background-color: @White;
   border-radius: 8px;
-  margin-top: 16px;
 
   @media @mobile {
-   margin-top: 0;
-   padding:12px; // changed padding from 12px to 20px
-   margin: 0 12px;
+    margin-top: 0;
+    margin: 0 12px;
   }
 }
+
 .formFooter {
   display: flex;
   gap: 8px;
   margin-top: 24px;
+
   button {
     flex: 1;
     min-width: 0;
     text-transform: uppercase;
+  }
+}
+
+.customCheckbox {
+  position: relative;
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  width: 20px;
+  height: 20px;
+  border: 1px solid @Black;
+  border-radius: 6px;
+  cursor: pointer;
+  flex-shrink: 0;
+  margin-top: 2px;
+  background-color: transparent;
+  transition: all 0.2s ease;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+
+  &:checked {
+    background-color: @BrandColor !important;
+
+    &::before {
+      opacity: 1;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'%3E%3C/polyline%3E%3C/svg%3E");
+      background-size: 14px 14px;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
+  }
+
+  &:hover {
+    border-color: @Gray333;
+  }
+
+  &:focus {
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.1);
   }
 }

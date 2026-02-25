@@ -1,16 +1,16 @@
 import React, { memo, useState, useRef, useEffect } from "react";
 import JuspayIframe from "./juspayiframe";
 import JuspaySavedCard from "./juspaySavedCard";
+import style from "../checkout-payment-content.less";
 
 const CardPaymentOption = ({
   selectedTabData,
   setSelectedCard,
   selectedCard,
-  loggedIn,
   orderId,
   merchantId,
   paymentOption,
-  handleOrderCreate,
+  setIsLoading,
 }) => {
   const [addNewCard, setAddNewCard] = useState(false);
   const [showJuspayForm, setShowJuspayForm] = useState(false);
@@ -31,7 +31,6 @@ const CardPaymentOption = ({
         // Check if script already exists
         const existingScript = document.getElementById("juspay-script");
         if (existingScript) {
-          console.log("Juspay script already loaded");
           scriptLoaded.current = true;
           setJuspayInstance(window.Juspay);
           return;
@@ -45,7 +44,6 @@ const CardPaymentOption = ({
         const loadPromise = new Promise((resolve, reject) => {
           script.onload = () => {
             scriptLoaded.current = true;
-            console.log("Juspay script loaded successfully");
             resolve();
           };
           script.onerror = reject;
@@ -96,43 +94,43 @@ const CardPaymentOption = ({
   return (
     <div>
       {/* Saved Cards Section */}
-      <div style={{ display: addNewCard ? "none" : "block" }}>
-        <div className="font-semibold text-sm mb-2">
-          Saved Credit/Debit Cards
-        </div>
-        <div className="flex flex-col gap-4">
+      <div
+        className={`${style.savedCardsSection} ${addNewCard ? style.hiddenSection : ""}`}
+      >
+        <div className={style.savedCardsTitle}>Saved Credit/Debit Cards</div>
+        <div className={style.savedCardsList}>
           {selectedTabData?.stored_payment_details?.map((card) => (
             <label
               key={card.card_id}
-              className={`border rounded-lg p-4 cursor-pointer ${selectedCard?.card_id === card.card_id
-                  ? "border-brand-color"
-                  : "border-gray-300"
-                }`}
-              style={{ backgroundColor: "#fdf6e7" }}
+              className={`${style.savedCardItem} ${
+                selectedCard?.card_id === card.card_id
+                  ? style.savedCardItemSelected
+                  : style.savedCardItemDefault
+              }`}
             >
-              <div className="flex items-start">
+              <div className={style.savedCardRow}>
                 <input
                   type="radio"
                   name="savedCard"
-                  className="mt-1 mr-3"
+                  className={style.savedCardRadio}
                   checked={selectedCard?.card_id === card.card_id}
                   onChange={() => setSelectedCard(card)}
                 />
-                <div className="flex-1">
-                  <div className="flex justify-between items-center">
-                    <div className="text-sm font-medium">
+                <div className={style.savedCardInfo}>
+                  <div className={style.savedCardInfoHeader}>
+                    <div className={style.savedCardNumber}>
                       {card.card_number}
                     </div>
                     {card.card_brand_image && (
                       <img
-                        className="h-6 w-auto"
+                        className={style.savedCardBrandImage}
                         src={card.card_brand_image}
                         alt={card.nickname || card.card_brand}
                       />
                     )}
                   </div>
                   {card.nickname && (
-                    <div className="text-xs text-gray-500 mt-1">
+                    <div className={style.savedCardNickname}>
                       {card.nickname}
                     </div>
                   )}
@@ -149,6 +147,7 @@ const CardPaymentOption = ({
                     cardToken={card.card_token}
                     cardIsin={card.card_isin}
                     juspayInstance={juspayInstance}
+                    setIsLoading={setIsLoading}
                   />
                 )}
             </label>
@@ -156,31 +155,28 @@ const CardPaymentOption = ({
         </div>
 
         {selectedTabData?.stored_payment_details?.length > 0 && (
-          <button
-            className="w-full mt-4 px-6 py-3 !font-medium rounded border-2 border-black text-black font-semibold bg-brand-color hover:opacity-90 text-white transition tablet:text-base text-sm"
-            onClick={addNewCardShow}
-          >
+          <button onClick={addNewCardShow} className={style.addNewCard}>
             + Add New Card
           </button>
         )}
       </div>
 
       {/* New Card Section */}
-      <div style={{ display: addNewCard ? "block" : "none" }}>
+      <div className={!addNewCard ? style.hiddenSection : ""}>
         {selectedTabData?.stored_payment_details?.length > 0 && (
           <button
             onClick={() => {
               setAddNewCard(false);
               setSelectedCard(null);
             }}
-            className="flex items-center gap-2 mb-4 text-sm font-medium hover:opacity-90"
+            className={style.backToSavedCardsButton}
           >
             <span>←</span>
             <span>Back to Saved Cards</span>
           </button>
         )}
 
-        <div className="font-semibold text-sm mb-2">
+        <div className={style.payUsingCardTitle}>
           Pay Using Credit/Debit Card
         </div>
 
@@ -191,6 +187,7 @@ const CardPaymentOption = ({
             showJuspayForm={showJuspayForm}
             paymentOption={paymentOption.payment_flows["juspay"]}
             juspayInstance={juspayInstance}
+            setIsLoading={setIsLoading}
           />
         )}
       </div>

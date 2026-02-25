@@ -200,7 +200,7 @@
             "is_serviceability_mandatory": false,
             "is_delivery_promise": false,
             "serviceability_max_hour": 3,
-            "delivery_promise_type": "range",
+            "delivery_promise_type": "range", 
             "storefront_copilot_actions": false,
             "store_detail_intro_video": "",
             "store_detail_intro_poster_mobile": "https://cdn.fynd.com/v2/falling-surf-7c8bb8/fyprod/wrkr/company/11874/applications/691b112eb516f4aa86584b5d/theme/pictures/free/original/theme-image-1770098863800.png",
@@ -218,11 +218,7 @@
             "store_detail_product_showcase_2_image": "https://cdn.fynd.com/v2/falling-surf-7c8bb8/fyprod/wrkr/company/11874/applications/691b112eb516f4aa86584b5d/theme/pictures/free/original/theme-image-1770017765240.png",
             "store_detail_product_showcase_2_title": "Product Showcase Item 2 Title ",
             "store_detail_product_showcase_3_image": "https://cdn.fynd.com/v2/falling-surf-7c8bb8/fyprod/wrkr/company/11874/applications/691b112eb516f4aa86584b5d/theme/pictures/free/original/theme-image-1770017556948.png",
-            "store_detail_product_showcase_3_title": "Product Showcase Item 3 Title ",
-            "map_api_key": "AIzaSyCgfmmb6wrAgfwF5u1gCaQO96SQFobXIus",
-            "map_id": "AIzaSyCgfmmb6wrAgfwF5u1gCaQO96SQFobXIus",
-            "is_checkout_map": true,
-            "is_header_map": true
+            "store_detail_product_showcase_3_title": "Product Showcase Item 3 Title "
           }
         }
       },

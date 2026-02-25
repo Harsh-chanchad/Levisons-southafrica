@@ -7,11 +7,16 @@ function FyAccordion({
   children,
   className,
   customClass,
+  buttonClassName,
+  setIsAccordionOpen,
 }) {
   const [isOpenState, setIsOpenState] = useState(initialIsOpen);
 
   const toggleAccordion = () => {
     setIsOpenState(!isOpenState);
+    if (setIsAccordionOpen) {
+      setIsAccordionOpen((prev) => !prev);
+    }
   };
 
   return (
@@ -22,7 +27,7 @@ function FyAccordion({
     >
       <button
         type="button"
-        className={`${styles.flexAlignCenter} ${styles.justifyBetween} ${styles.accordionHead} ${isOpenState ? styles.accordionHeadOpen : ""}`}
+        className={`${styles.flexAlignCenter} ${styles.justifyBetween} ${styles.accordionHead} ${isOpenState ? styles.accordionHeadOpen : ""} ${buttonClassName || ""}`}
         onClick={toggleAccordion}
       >
         <div>{children[0]}</div>

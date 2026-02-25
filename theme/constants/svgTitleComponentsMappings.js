@@ -216,6 +216,8 @@ import CloseXSmall from "../assets/images/icons/close-x-small.svg";
 import HeartIcon from "../assets/images/icons/heart-outline.svg";
 import SizeUnavailableStrike from "../assets/images/icons/size-unavailable-strike.svg";
 import ChevronDown from "../assets/images/icons/chevron-down.svg";
+import PencilIcon from "../assets/images/icons/pencil.svg";
+import BinIcon from "../assets/images/icons/bin.svg";
 
 export const svgTitleComponentsMappings = {
   "accordion-arrow": AccordionArrow,
@@ -225,6 +227,8 @@ export const svgTitleComponentsMappings = {
   "one-number": oneNumber,
   "slide-arrow-right": SlideArrowRight,
   "two-number": twoNumber,
+  "pencil-icon": PencilIcon,
+  "bin-icon": BinIcon,
   "three-number": threeNumber,
   "arrow-left": ArrowLeft,
   "socail-facebook": SocailFacebook,
@@ -376,7 +380,7 @@ export const svgTitleComponentsMappings = {
   "ship-icon": ShipIcon,
   "warranty-icon": warrantyIcon,
   "return-icon": ReturnIcon,
-  "close": Close,
+  close: Close,
   "pointer-right": PointerRight,
   account: Account,
   bag: Bag,

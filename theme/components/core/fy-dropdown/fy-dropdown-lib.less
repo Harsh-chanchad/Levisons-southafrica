@@ -35,13 +35,25 @@
     display: flex;
     flex-direction: column;
 
+    &.focused {
+      .floatingLabel {
+        top: 0;
+        left: 12px;
+        transform: translateY(-50%);
+        font-size: 12px;
+        line-height: 16.8px;
+        color: @TextHeading;
+        opacity: 1;
+      }
+    }
+
     &.dropDownError {
       border-color: @ErrorText;
     }
 
     .dropdownButton {
       min-height: 22px;
-      padding: 10px 14px;
+      // padding: 10px 14px;
       position: relative;
       display: flex;
       align-items: center;
@@ -64,6 +76,32 @@
         font-size: 14px;
         line-height: 22px;
         color: @TextHeading;
+      }
+    }
+
+    .floatingLabel {
+      position: absolute;
+      background-color: @HeaderBackground;
+      padding: 0 4px;
+      z-index: 1;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: @TextLabel;
+      font-size: 14px;
+      font-style: normal;
+      font-weight: 400;
+      line-height: 19.6px;
+      pointer-events: none;
+      transition: all 0.2s ease;
+
+      @media @tablet {
+        font-size: 16px;
+        line-height: 22.72px;
+      }
+
+      span {
+        color: @ErrorText;
       }
     }
   }
@@ -146,8 +184,15 @@
   border: none;
   width: 100%;
   color: @TextBody;
+  background-color: transparent;
+  font-size: 14.5px !important;
+  line-height: 140%;
   &::placeholder {
     color: @TextLabel;
+  }
+  &.withFloatingLabel::placeholder {
+    color: transparent;
+    opacity: 0;
   }
   &:disabled::placeholder {
     color: @TextSecondary;

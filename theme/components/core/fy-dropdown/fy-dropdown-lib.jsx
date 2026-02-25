@@ -24,6 +24,7 @@ import React, {
   useEffect,
   useMemo,
   useRef,
+  useId,
 } from "react";
 import styles from "./fy-dropdown-lib.less";
 import ArrowDownIcon from "../../../assets/images/arrow-down.svg";
@@ -54,6 +55,8 @@ const FyDropdown = ({
   const dropdownButton = useRef(null);
   const dropdownList = useRef(null);
   const [dropdownStyles, setDropdownStyles] = useState({});
+  const [isFocused, setIsFocused] = useState(false);
+  const inputId = useId();
 
   const [query, setQuery] = useState(() => {
     const label = getOptionLabel(value || {}) || "";
@@ -76,12 +79,12 @@ const FyDropdown = ({
   }, [options]);
 
   const customLabelClassName = useMemo(
-    () => `${styles.label} ${labelClassName ?? ""}`,
-    [labelClassName]
+    () => `${styles.floatingLabel} ${labelClassName ?? ""}`,
+    [labelClassName],
   );
   const customContainerClassName = useMemo(
     () => `${styles.dropdownContainer}  ${containerClassName ?? ""}`,
-    [containerClassName]
+    [containerClassName],
   );
 
   const toggleDropdown = (event) => {
@@ -129,7 +132,7 @@ const FyDropdown = ({
       toggleDropdown();
       // setFilteredOptions(options);
     },
-    [toggleDropdown]
+    [toggleDropdown],
   );
 
   const handleInputChange = (e) => {
@@ -141,8 +144,8 @@ const FyDropdown = ({
         options.filter((option) =>
           (getOptionLabel(option) || "")
             .toLowerCase()
-            .includes(value.toLowerCase())
-        )
+            .includes(value.toLowerCase()),
+        ),
       );
       setIsOpen(true);
     } else {
@@ -191,17 +194,15 @@ const FyDropdown = ({
     }
   };
 
+  const hasValue = Boolean(query && String(query).trim());
+  const shouldFloatLabel = isFocused || isOpen || hasValue;
+
   return (
     <div className={customContainerClassName}>
-      {label && (
-        // eslint-disable-next-line jsx-a11y/label-has-associated-control
-        <label className={customLabelClassName}>
-          {label}
-          {required && showAsterik && <span> *</span>}
-        </label>
-      )}
       <div
-        className={`${styles.dropdown} ${error ? styles.dropDownError : ""}`}
+        className={`${styles.dropdown} ${error ? styles.dropDownError : ""} ${
+          shouldFloatLabel ? styles.focused : ""
+        }`}
         ref={dropdown}
       >
         {/* <div
@@ -223,16 +224,28 @@ const FyDropdown = ({
           onClick={toggleDropdown}
           ref={dropdownButton}
         >
+          {label && (
+            <label htmlFor={inputId} className={customLabelClassName}>
+              {label}
+              {required && showAsterik && <span> *</span>}
+            </label>
+          )}
           <input
-            id="input-query"
-            className={styles.text_field}
+            id={inputId}
+            className={`${styles.text_field} ${
+              label ? styles.withFloatingLabel : ""
+            }`}
             type="text"
             value={query}
             onChange={handleInputChange}
-            placeholder={placeholder}
+            placeholder={label ? "" : placeholder}
             disabled={disabled}
             autoComplete="off"
-            onBlur={handleBlur}
+            onFocus={() => setIsFocused(true)}
+            onBlur={() => {
+              setIsFocused(false);
+              handleBlur();
+            }}
           />
           {/* <label className={styles.label} for="input-query" id="label-fname">
             <div className={styles.text}>First Name</div>
@@ -291,7 +304,7 @@ const FyDropdown = ({
                 )}
               </div>
             </ul>,
-            document.body
+            document.body,
           )}
       </div>
       {isOpen && (
