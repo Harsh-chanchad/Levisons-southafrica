@@ -1159,6 +1159,7 @@ const usePayment = (fpi) => {
               setErrorMessage(
                 "Sorry, your order was not placed as there was an error processing payment. Please try again.",
               );
+              setIsLoading(false);
             }
           })
           .catch((err) => {
