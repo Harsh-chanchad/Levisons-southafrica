@@ -55,8 +55,6 @@ function ShipmentTracking({
 
   const getTrackingDetailsForFlow = () =>
     Array.isArray(tracking) ? tracking : shipmentInfo?.tracking_details;
-    console.log('tracking 889', tracking)
-    console.log('shipmentInfo?.tracking_details 889', shipmentInfo?.tracking_details)
   const findMatchingMilestoneIndex = (milestones, statuses = []) => {
     for (let i = 0; i < milestones.length; i++) {
       const milestone = milestones[i];
