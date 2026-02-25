@@ -119,15 +119,7 @@ const ProductCard = ({
   const pincodeDetails = useGlobalStore(fpi?.getters?.PINCODE_DETAILS);
   const pincode = pincodeDetails?.localityValue ?? locationDetails?.pincode ?? locationDetails?.sector ?? "";
   const defaultSize = product?.sizes?.sizes?.[0]?.value ?? product?.sizes?.[0] ?? "";
-  
-  // Function to check if product has exactly one size
-  const checkHasSingleSize = (productData) => {
-    const sizes = productData?.sizes?.sizes || productData?.sizes || [];
-    return sizes.length === 1;
-  };
-  
-  const hasSingleSize = checkHasSingleSize(product);
-  
+
   const [isImageHover, setIsImageHover] = useState(false);
   const [isHoverOnProductCard, setIsHoverOnProductCard] = useState(false);
   const mediaSliderRef = useRef(null);
@@ -308,16 +300,47 @@ const ProductCard = ({
     };
   }, [product, currentShade, variantPriceMap]);
 
-  // Check limit based on currently selected variant
-  // This must be after displayedProduct is defined so we can use the variant UID
+  const visibleSizes = useMemo(() => {
+    const variantSizes = displayedProduct?.sizes?.sizes;
+    if (Array.isArray(variantSizes)) return variantSizes;
+
+    if (Array.isArray(displayedProduct?.sizes)) {
+      return displayedProduct?.sizes;
+    }
+
+    const productSizes = product?.sizes?.sizes;
+    if (Array.isArray(productSizes)) return productSizes;
+
+    if (Array.isArray(product?.sizes)) return product?.sizes;
+
+    return [];
+  }, [displayedProduct?.sizes, product?.sizes]);
+
+  // Single source of truth: derive single-size and size value from visibleSizes
+  const hasSingleSize = visibleSizes.length === 1;
+  const singleSizeValue = visibleSizes?.[0]?.value ?? "";
+
+  // For product-card level state, only pre-block when there is exactly one size.
   const isMaxQtyReached = useMemo(() => {
     const currentProductUid = displayedProduct?.uid || product?.uid;
+    const isSingleSize = visibleSizes.length === 1;
+    const singleSizeValue = visibleSizes?.[0]?.value;
+
+    if (!isSingleSize || !singleSizeValue) {
+      return false;
+    }
 
     return isProductQuantityLimitReachedHelper({
       cartData,
       productUid: currentProductUid,
+      itemSize: singleSizeValue,
     });
-  }, [cartData, displayedProduct?.uid, product?.uid, currentShade?.uid]);
+  }, [
+    cartData,
+    product?.uid,
+    displayedProduct?.uid,
+    visibleSizes,
+  ]);
 
   // Optimized image processing with memoization
   const getProductImages = useCallback(
@@ -441,17 +464,17 @@ const ProductCard = ({
 
     if (isMaxQtyReached) {
       showSnackbar(
-        "You have reached maximum purchase limit for this item",
+        "You have reached maximum order quantity for this size",
         "error",
         "bottom-center",
       );
       return;
     }
 
-    // For single size products, use the dedicated function
-    if (hasSingleSize && defaultSize && addSingleSizeProductToCart) {
+    // For single size products, use the dedicated function (size from visibleSizes)
+    if (hasSingleSize && singleSizeValue && addSingleSizeProductToCart) {
       const productSlug = displayedProduct?.slug || product?.slug;
-      await addSingleSizeProductToCart(productSlug, defaultSize);
+      await addSingleSizeProductToCart(productSlug, singleSizeValue);
       return;
     }
 

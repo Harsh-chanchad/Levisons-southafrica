@@ -234,23 +234,20 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
   const { onUpdateCartItems, isCartUpdating, cartItems } = useCart(fpi, false);
   const cartData = useGlobalStore(fpi?.getters?.CART);
 
-  // Calculate remaining quantity and effective max cart quantity
+  // Calculate remaining quantity and effective max cart quantity (per selected size)
   const currentCartQuantity = useMemo(() => {
     if (!productDetails?.uid) return 0;
-    return getProductQuantityFromCartData(cartData, productDetails?.uid);
-  }, [cartData, productDetails?.uid]);
+    const selectedSizeValue = currentSize?.value ?? "";
+    return getProductQuantityFromCartData(
+      cartData,
+      productDetails?.uid,
+      selectedSizeValue
+    );
+  }, [cartData, productDetails?.uid, currentSize?.value]);
 
   const remainingMaxQty = useMemo(() => {
     return Math.max(0, HARD_CODED_MAX_QTY - currentCartQuantity);
   }, [currentCartQuantity]);
-
-  const effectiveMaxCartQuantity = useMemo(() => {
-    // Take the minimum of MOQ/stock limit and remaining quantity
-    return Math.min(
-      maxCartQuantity,
-      remainingMaxQty > 0 ? remainingMaxQty : 0
-    );
-  }, [maxCartQuantity, remainingMaxQty]);
 
   const singleItemDetails = useMemo(() => {
     let selectedItemDetails = {};
@@ -615,11 +612,16 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
     }
 
     if (!isMto) {
-      // Calculate max for this specific cart item considering remaining quantity
-      const quantityInOtherItems = currentCartQuantity - (itemDetails?.quantity || 0);
+      // Calculate max for this specific cart item (per size) considering remaining quantity
+      const currentQtyForThisSize = getProductQuantityFromCartData(
+        cartData,
+        productDetails?.uid,
+        itemSize
+      );
+      const quantityInOtherItems = currentQtyForThisSize - (itemDetails?.quantity || 0);
       const maxForThisItem = HARD_CODED_MAX_QTY - quantityInOtherItems;
       const articleMax = itemDetails?.article?.quantity || Number.POSITIVE_INFINITY;
-      const effectiveMaxForItem = Math.min(articleMax, maxForThisItem, effectiveMaxCartQuantity);
+      const effectiveMaxForItem = Math.min(articleMax, maxForThisItem);
 
       if (totalQuantity > effectiveMaxForItem) {
         totalQuantity = effectiveMaxForItem;
