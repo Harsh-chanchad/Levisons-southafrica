@@ -7,9 +7,9 @@ function Component({ props = {} }) {
   const fpi = useFPI();
   const pageConfig = getConfigFromProps(props);
 
-  const title = pageConfig?.title?.value || "FIND A STORE";
-  const description = pageConfig?.description?.value || "Here's how to locate your nearest coach.";
-  const bgColor = pageConfig?.bgColor?.value || "var(--PageBackground)";
+  const title = pageConfig?.title || "FIND A STORE";
+  const description = pageConfig?.description || "Here's how to locate your nearest coach.";
+  const bgColor = pageConfig?.bgColor || "var(--PageBackground)";
 
   return (
     <LocateUsCustom

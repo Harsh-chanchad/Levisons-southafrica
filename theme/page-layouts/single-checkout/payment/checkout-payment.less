@@ -1,35 +1,41 @@
 @import "../../../styles/main.less";
 
 .paymentContainer {
+  scroll-margin-top: 96px;
   padding: 20px;
   background-color: @White;
-    margin-top: 16px;
+  padding-bottom: 24px;
+  margin-top: 16px;
+
   @media @tablet {
     margin-top: 20px;
   }
+
   &.disabledPayment {
-    pointer-events: none; /* Prevents clicks */
+    pointer-events: none;
     opacity: 0.5;
     display: none;
   }
+
   &.disabledPaymentState {
     opacity: 0.4;
     pointer-events: none;
   }
+
   @media @desktop {
     border-radius: 8px;
   }
+
+   @media @mobile {
+    scroll-margin-top: 72px;
+    padding-bottom: calc(140px + env(safe-area-inset-bottom)) !important;
+  }
+
   &.unsetMarginTop {
     margin-top: unset !important;
   }
 
-  @media @mobile-up {
-    // margin-top: 20px;
-  }
-
   @media @mobile {
-    // margin-top: 12px;
-
     &.hidePayment {
       display: none;
     }
@@ -42,33 +48,100 @@
       display: none;
     }
   }
-  
+
   .encryptedMessage {
     font-size: 14px;
     color: @color-border-medium-gray;
     padding: 0 24px 24px 24px;
     font-family: Helvetica, sans-serif;
     background-color: @PageBackground;
-    // border-left: 1px solid var(--dividerStokes);
-    // border-right: 1px solid var(--dividerStokes);
-    
+
     @media @tablet-range {
       padding: 0 16px 16px 16px;
     }
   }
-  
+
+  .paymentHeaderCard {
+    background-color: @White;
+    border-radius: 8px;
+  }
+
+  .paymentHeaderCardTop {
+    border-radius: 8px 8px 0 0;
+
+    @media @tablet {
+      border-radius: 0;
+    }
+  }
+
+  .paymentHeaderCardDisabled {
+    border-radius: 8px;
+  }
+
+  .paymentHeaderRow {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .stepOuter {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .stepNumber {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: @BrandColor;
+    color: @White;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 14px;
+    line-height: normal;
+  }
+
+  .paymentTitle {
+    font-family: @FontFamily;
+    font-size: 20px;
+    font-weight: 700;
+    font-style: normal;
+    color: @Black;
+
+    @media @tablet {
+      font-size: 1rem;
+    }
+  }
+
+  .encryptedMessageInline {
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 16px;
+    font-weight: 400;
+    margin-top: 12px;
+    margin-bottom: 16px;
+    color: @Gray666;
+  }
+
   .reviewHeaderUnselect {
     padding: 24px;
+    display: flex;
+    opacity: 0.5;
+
     @media @desktop {
       border-radius: 8px;
     }
+
     @media @tablet-range {
       padding: 16px;
     }
-    display: flex;
-    // border: 1px solid var(--dividerStokes);
 
-    opacity: 0.5;
     @media @mobile {
       display: none;
     }
@@ -83,64 +156,67 @@
       line-height: 140%;
       color: var(--textHeading);
     }
+
     .unsetPaddingLeft {
       padding-inline-start: 0 !important;
     }
   }
+
   .paymentHeaderSelect {
     display: flex;
     align-items: center;
     padding: 24px;
     border-radius: 8px 8px 0 0;
+    background-color: @White;
+
     @media @tablet-range {
       padding: 16px;
     }
-    // border: 1px solid var(--dividerStokes);
-    background-color: @White;
+
     &.unsetBorder {
       border: unset !important;
+
       @media @desktop {
         padding-bottom: 16px !important;
       }
-    //   @media @mobile {
-    //     border-bottom: 1px solid var(--dividerStokes) !important;
-    //   }
     }
+
     @media @tablet {
       padding: 16px;
       border-radius: 0;
     }
+
     @media @mobile {
       padding: 16px;
-    //   border: 1px solid var(--dividerStokes);
       border-width: 1px 0;
       border-radius: 0;
     }
+
     .title {
       font-size: 14px;
       font-weight: 600;
       line-height: 140%;
       color: var(--textHeading);
+
       @media @mobile-up {
         padding-inline-start: 15px;
       }
     }
+
     .unsetPaddingLeft {
       padding-inline-start: 0 !important;
     }
   }
+
   .paymentFailedHeader {
-    padding: 24px;
-    border-width: 0 1px 1px 1px;
-    border-color: var(--dividerStokes);
-    border-style: solid;
+    padding: 24px 0;
     display: flex;
     flex-wrap: nowrap;
     justify-content: flex-start;
-    padding: 24px;
     flex-direction: row;
+
     @media @mobile {
-      padding: 20px;
+      padding: 20px 0;
     }
 
     .redSplit {

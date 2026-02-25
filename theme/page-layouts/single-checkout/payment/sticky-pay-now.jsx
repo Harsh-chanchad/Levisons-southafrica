@@ -6,8 +6,7 @@ import styles from "./sticky-pay-now.less";
 const StickyPayNow = ({
   disabled = false,
   value = "",
-  onPriceDetailsClick = () => {},
-  proceedToPay = () => {},
+  proceedToPay = () => { },
   btnTitle,
   customClassName,
   enableLinkPaymentOption = false,
@@ -21,21 +20,11 @@ const StickyPayNow = ({
       <motion.div
         className={`${styles.stickyBtnContainer} ${customClassName}`}
         key="pay-now-container"
-        // initial={{ opacity: 0, y: "100%" }}
-        // animate={{ opacity: 1, y: "0%" }}
-        // exit={{ opacity: 0, y: "100%" }}
-        // transition={{ duration: 0.5 }}
       >
         <div className={`${styles.stickyBtnContainer1}`}>
           {!enableLinkPaymentOption && (
             <div className={styles.priceContainerMobile}>
               <div className={styles.totalPrice}>{value}</div>
-              <div
-                className={`${styles.viewPriceBtn} ${styles.viewPBtn}`}
-                onClick={onPriceDetailsClick}
-              >
-                {t("resource.cart.view_price_details")}
-              </div>
             </div>
           )}
           {!isJuspay ? (

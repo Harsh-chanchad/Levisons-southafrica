@@ -2,87 +2,70 @@
 
 .mainContainer {
   display: flex;
-  padding: 0 60px 40px;
+  padding: 0 60px 60px;
   max-width: 1440px;
   margin: auto;
-//   min-height: 700px;
-//   background-color: @color-bg-surface-light;
-  @media @tablet-range {
-    justify-content: center;
-  }
-  @media @tablet {
+  margin-top: 24px;
+
+  @media @tablet-extend-down {
     display: flex;
     flex-direction: column;
     padding: 0px;
     padding-bottom: 104px;
   }
+
+  @media @tablet {
+    padding-bottom: 0;
+    margin-bottom: 0;
+  }
 }
+
+.payflexSection {
+  background-color: @White;
+  text-align: center;
+  padding: 14px;
+  border-radius: 0.5rem;
+
+  @media @mobile {
+    margin: 0.5rem 0;
+  }
+}
+
 .leftContainer {
   width: 64%;
   margin-inline-end: 2%;
-  @media @tablet-range {
-    width: 64.3%;
-    margin-inline-end: 1.7%;
-  }
-  @media @tablet {
+
+  @media @tablet-extend-down {
     width: 100%;
     margin-inline-end: 0;
-    order: 2; // Show after right container on mobile
+    order: 2;
   }
 }
+
 .rightContainer {
   width: 34%;
   display: flex;
   flex-direction: column;
-  // margin-top: 24px;
   gap: 1rem;
-  
-  // Make sticky on desktop only
-  @media @desktop {
+
+  @media (min-width: 1025px) {
     position: sticky;
     top: 164px;
     align-self: flex-start;
-    max-height: calc(100vh - 120px);
     overflow-y: auto;
-    
-    // Hide scrollbar but keep functionality
-    scrollbar-width: none; /* Firefox */
-    -ms-overflow-style: none; /* IE and Edge */
-    &::-webkit-scrollbar {
-      display: none; /* Chrome, Safari, Opera */
-    }
-  }
-  
-  @media @tablet-range {
-    width: 33.3%;
-    position: sticky;
-    top: 100px;
-    align-self: flex-start;
-    max-height: calc(100vh - 120px);
-    overflow-y: auto;
-    
-    // Hide scrollbar but keep functionality
     scrollbar-width: none;
     -ms-overflow-style: none;
+
     &::-webkit-scrollbar {
       display: none;
     }
   }
-  @media @tablet {
+
+  @media @tablet-extend-down {
     width: 100%;
-    // position: static;
-    // max-height: none;
-    // overflow-y: visible;
-    // order: 1; // Show before left container on mobile
-    // margin-top: 15px;
   }
 }
-.customStyles {
-  // @media @tablet {
-  //   padding-inline-start: 16px !important;
-  //   padding-inline-end: 16px !important;
-  // }
-}
+
 .customStylesShipment {
   @media @tablet {
     border-radius: 0;
@@ -101,15 +84,67 @@
   }
 }
 
-// Mobile ordering: Move shipping/returns info to the very end (after delivery form)
-// .shippingReturnsInfo {
-//   @media @tablet {
-//     order: 100; // Show at the very end on mobile, after all content
-//   }
-// }
+.checkoutInfoContainer {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  justify-content: center;
+  margin: 16px 0;
+  gap: 30px;
+  padding: 0;
 
-// .contactInfo {
-//   @media @tablet {
-//     order: 101; // Show after shipping info on mobile
-//   }
-// }
+  @media @tablet {
+    gap: 20px;
+    padding: 0 10px;
+  }
+}
+
+.checkoutInfoItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.checkoutInfoTextGroup {
+  display: flex;
+  flex-direction: column;
+}
+
+.checkoutInfoHeading {
+  font-size: 12px;
+  font-weight: 700;
+  color: @color-text-near-black;
+  line-height: 1.4;
+}
+
+.checkoutInfoText {
+  font-size: 12px;
+  font-weight: 400;
+  color: @color-text-near-black;
+  line-height: 1.4;
+}
+
+.contactUsContainer {
+  text-align: center;
+  margin: 13px 0;
+  padding: 0 8px;
+
+  @media @tablet {
+    display: none;
+  }
+}
+
+.contactUsText {
+  font-size: 12px;
+  font-weight: 400;
+  color: @Color212529;
+  line-height: 1.4;
+}
+
+.linkUnderline {
+  text-decoration: underline;
+
+  &:hover {
+    text-decoration: none;
+  }
+}

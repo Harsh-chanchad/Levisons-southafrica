@@ -10,21 +10,6 @@ export const ALL_PROFILE_MENU = [
     link: "/profile/orders",
     disabled_cart: false,
   },
-  // {
-  //   key: "phone",
-  //   icon: "call",
-  //   display: "Phone Number",
-  //   link: "/profile/phone",
-  //   disabled_cart: true,
-  // },
-  // {
-  //   key: "email",
-  //   icon: "email",
-  //   display: "Email Address",
-  //   link: "/profile/email",
-  //   staff: false,
-  //   disabled_cart: true,
-  // },
   {
     key: "address",
     icon: "address",
@@ -39,13 +24,6 @@ export const ALL_PROFILE_MENU = [
     link: "/profile/my-cards",
     disabled_cart: false,
   },
-  // {
-  //   key: "reward_points",
-  //   icon: "refernearn",
-  //   display: "Refer and Earn",
-  //   link: "/profile/refer-earn",
-  //   disabled_cart: false,
-  // },
 ];
 
 export const GENDER_OPTIONS = [
@@ -332,12 +310,10 @@ export const MEDIA_WITH_TEXT_HOTSPOT_PLACEHOLDER_PRODUCT = {
   variants: [],
   action: null,
 };
-
 /**
- * Centralized mapping for shipment status based on shipment_status.title
- * All status mappings use title (not value) for consistency
- * 
+ * Mapping for shipment status based on shipment_status.title
  * Each entry maps a status title to:
+ * - title: The shipment_status.title to look up
  * - milestoneKey: Key used to identify the milestone/state for styling and logic
  * - displayLabel: Label to display in the status chip
  * - returnStatus: Optional return flow status label (used in getReturnStatusFromShipmentStatus)
@@ -353,6 +329,11 @@ export const SHIPMENT_STATUS_MAPPING = [
     title: "RTO Delivered",
     milestoneKey: "rtoDelivered",
     displayLabel: "RTO Delivered",
+  },
+  {
+    title: "RTO Accepted",
+    milestoneKey: "rtoAccepted",
+    displayLabel: "Refund Initiated",
   },
   // Return Flow Statuses
   {
@@ -370,32 +351,38 @@ export const SHIPMENT_STATUS_MAPPING = [
   {
     title: "Return Processing",
     milestoneKey: "processingReturn",
-    displayLabel: "Processing Return",
-    returnStatus: "Returned",
+    displayLabel: "Return Initiated",
+    returnStatus: "Return Initiated",
+  },
+  {
+    title: "Return Accepted",
+    milestoneKey: "processingReturn",
+    displayLabel: "Refund Initiated",
+    returnStatus: "Refund Initiated",
   },
   {
     title: "Return Bag Picked",
     milestoneKey: "processingReturn",
-    displayLabel: "Return on Way",
-    returnStatus: "Return on Way",
+    displayLabel: "Returned",
+    returnStatus: "Returned",
   },
   {
     title: "Return Product Picked",
     milestoneKey: "processingReturn",
-    displayLabel: "Processing Return",
+    displayLabel: "Returned",
   },
   {
     title: "Return Completed",
     milestoneKey: "processingReturn",
-    displayLabel: "Warehouse Processing",
-    returnStatus: "Warehouse Processing",
+    displayLabel: "Returned",
+    returnStatus: "Returned",
   },
   // Refund Statuses
   {
     title: "Refund Processing",
     milestoneKey: "processingReturn",
-    displayLabel: "Refund Processing",
-    returnStatus: "Refund Processing",
+    displayLabel: "Refund Initiated",
+    returnStatus: "Refund Initiated",
   },
   {
     title: "Refunded",
@@ -470,6 +457,155 @@ export const SHIPMENT_STATUS_MAPPING = [
     milestoneKey: "cancelled",
     displayLabel: "Cancelled",
   },
+  {
+    title: "Cancelled by Fynd",
+    milestoneKey: "cancelled",
+    displayLabel: "Cancelled",
+  },
+  {
+    title: "Cancelled at Fynd",
+    milestoneKey: "cancelled",
+    displayLabel: "Cancelled",
+  },
+];
+
+/**
+ * Mapping for return milestones based on shipment_status.title
+ * Each entry maps a status title to:
+ * - key: Key used to identify the milestone/state for styling and logic
+ * - label: Label to display in the shipment tracking UI
+ * - statuses: Array of FYND shipment status titles that belong to the milestone
+ */
+export const RETURN_MILESTONE_MAPPING = [
+  {
+    key: "returnProcessing",
+    label: "Return Processing",
+    statuses: ["return initiated", "return dp assigned", "return processing"],
+  },
+  {
+    key: "returnProductDelivered",
+    label: "Returned",
+    statuses: [
+      "rto bag delivered",
+      "returned",
+      "return bag picked",
+      "return on way",
+    ],
+  },
+  {
+    key: "refundProcessing",
+    label: "Refund Initiated",
+    statuses: [
+      "refund processing",
+      "return completed",
+      "warehouse processing",
+      "refund initiated",
+      "return accepted",
+    ],
+  },
+  {
+    key: "refundDone",
+    label: "Refunded",
+    statuses: ["refunded", "refund completed"],
+  },
+];
+
+/**
+ * Mapping for RTO milestones based on shipment_status.title / shipment_status.value
+ * Each entry maps status title to:
+ * - key: Key used to identify the milestone/state for styling and logic
+ * - label: Label to display in the shipment tracking UI
+ * - statuses: Array of FYND shipment status titles that belong to the milestone
+ */
+export const RTO_MILESTONE_MAPPING = [
+  {
+    key: "rto",
+    label: "Returned",
+    statuses: [
+      "rto initiated",
+      "rto delivered",
+      "rto bag delivered",
+      "rto_bag_delivered",
+    ],
+  },
+  {
+    key: "refundInitiated",
+    label: "Refund initiated",
+    statuses: [
+      "refund initiated",
+      "refund processing",
+      "rto accepted",
+      "rto bag accepted",
+      "rto_bag_accepted",
+    ],
+  },
+  {
+    key: "refunded",
+    label: "Refunded",
+    statuses: ["refunded", "refund completed", "refund_completed"],
+  },
+];
+
+/**
+ * Mapping for cancelled milestones based on shipment_status.title / shipment_status.value
+ * Each entry maps status title to:
+ * - key: Key used to identify the milestone/state for styling and logic
+ * - label: Label to display in the shipment tracking UI
+ * - statuses: Array of FYND shipment status titles that belong to the milestone
+ */
+export const CANCELLED_MILESTONE_MAPPING = [
+  {
+    key: "cancelled",
+    label: "Cancelled",
+    statuses: [
+      "cancelled",
+      "canceled",
+      "cancelled by customer",
+      "cancelled by fynd",
+      "cancelled at fynd",
+    ],
+  },
+  {
+    key: "refundInitiated",
+    label: "Refund initiated",
+    statuses: ["refund initiated", "refund processing"],
+  },
+  {
+    key: "refunded",
+    label: "Refunded",
+    statuses: ["refunded", "refund completed", "refund_completed"],
+  },
+];
+
+/**
+ * Mapping for forward milestones based on shipment_status.title
+ * Each entry maps a status title to:
+ * - key: Key used to identify the milestone/state for styling and logic
+ * - label: Label to display in the shipment tracking UI
+ * - statuses: Array of FYND shipment status titles that belong to the milestone
+ */
+export const FORWARD_MILESTONE_MAPPING = [
+  {
+    key: "orderPlaced",
+    label: "Order placed",
+    statuses: ["processing"],
+  },
+  {
+    key: "inProgress",
+    label: "In progress",
+    statuses: ["confirmed", "dp assigned", "dp_assigned", "dp-assigned"],
+  },
+  {
+    key: "inTransit",
+    label: "Shipped",
+    statuses: ["in transit", "in_transit", "in-transit"],
+  },
+  {
+    key: "outForDelivery",
+    label: "Out for Delivery",
+    statuses: ["out for delivery", "out_for_delivery", "out-for-delivery"],
+  },
+  { key: "delivered", label: "Delivered", statuses: ["delivered"] },
 ];
 
 /**
@@ -481,11 +617,12 @@ export const getShipmentStatusByTitle = (title) => {
   if (!title || typeof title !== "string") {
     return null;
   }
-  
+
   const normalizedTitle = title.trim();
   return (
     SHIPMENT_STATUS_MAPPING.find(
-      (mapping) => mapping.title.toLowerCase() === normalizedTitle.toLowerCase()
+      (mapping) =>
+        mapping.title.toLowerCase() === normalizedTitle.toLowerCase(),
     ) || null
   );
 };
@@ -529,3 +666,228 @@ export const newsletter_email = () => {
   }
   return newsletter_base;
 };
+
+export const defaultFormSchema = [
+  {
+    group: "addressInfo", // Group identifier
+    groupLabel: "Address Information", // Label for the group
+    fields: [
+      {
+        key: "email",
+        display: "resource.common.email",
+        type: "email",
+        fullWidth: false,
+        required: true,
+        validation: {
+          pattern: {
+            value: /^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$/,
+            message: "resource.common.invalid_email_address",
+          },
+          maxLength: {
+            value: 50,
+            message: "resource.common.email_cannot_exceed_50_characters",
+          },
+        },
+      },
+      {
+        key: "address",
+        display: "resource.common.house_flat_number",
+        type: "text",
+        required: true,
+        maxLength: 80,
+        fullWidth: false,
+        validation: {
+          required: "resource.common.house_number_required",
+          pattern: {
+            value: /^[A-Za-z0-9,./\s-]+$/,
+            message: "resource.common.house_no_validation_msg",
+          },
+          maxLength: {
+            value: 80,
+            message: "resource.common.cannot_exceed_80_characters",
+          },
+        },
+      },
+      {
+        key: "area",
+        display: "resource.common.building_name_street",
+        type: "text",
+        required: true,
+        maxLength: 80,
+        fullWidth: false,
+        validation: {
+          required: "resource.common.building_name_street_required",
+          pattern: {
+            value: /^[A-Za-z0-9,./\s-]+$/,
+            message: "resource.common.address_validation_msg",
+          },
+          maxLength: {
+            value: 80,
+            message: "resource.common.cannot_exceed_80_characters",
+          },
+        },
+      },
+      {
+        key: "landmark",
+        display: "resource.common.locality_landmark",
+        type: "text",
+        required: false,
+        fullWidth: false,
+        maxLength: 80,
+        validation: {
+          pattern: {
+            value: /^[A-Za-z0-9,./\s-]+$/,
+            message: "resource.common.address_validation_msg",
+          },
+          maxLength: {
+            value: 80,
+            message: "resource.common.cannot_exceed_80_characters",
+          },
+        },
+      },
+      {
+        key: "area_code",
+        display: "resource.common.pincode",
+        type: "text",
+        required: true,
+        maxLength: 6,
+        fullWidth: false,
+        validation: {
+          required: "resource.common.pincode_is_required",
+          pattern: {
+            value: /^[1-9][0-9]{5}$/,
+            message: "resource.common.invalid_pincode",
+          },
+          maxLength: {
+            value: 6,
+            message: "resource.common.cannot_exceed_6_digits",
+          },
+        },
+      },
+      {
+        key: "city",
+        display: "resource.common.city",
+        type: "text",
+        required: true,
+        fullWidth: false,
+        validation: {
+          required: "resource.common.city_is_required",
+          pattern: {
+            value: /^[A-Za-z\s_]+$/,
+            message: "resource.common.city_can_only_contain_letters",
+          },
+          maxLength: {
+            value: 50,
+            message: "resource.common.city_cannot_exceed_50_characters",
+          },
+        },
+      },
+      {
+        key: "state",
+        display: "resource.common.state",
+        type: "text",
+        required: true,
+        fullWidth: false,
+        validation: {
+          required: "resource.common.state_is_required",
+          pattern: {
+            value: /^[A-Za-z\s_]+$/,
+            message: "resource.common.state_can_only_contain_letters",
+          },
+          maxLength: {
+            value: 50,
+            message: "resource.common.state_cannot_exceed_50_characters",
+          },
+        },
+      },
+      { key: "country", display: "", type: "hidden", required: false },
+    ],
+  },
+
+  {
+    group: "contactInfo",
+    groupLabel: "Contact Information", // Label for the group
+    fields: [
+      {
+        key: "firstName",
+        display: "First Name",
+        type: "text",
+        required: true,
+        fullWidth: false,
+        validation: {
+          required: "First name is required",
+          pattern: {
+            value: /^[A-Za-z\s]+$/,
+            message: "First name can only contain letters",
+          },
+          maxLength: {
+            value: 25,
+            message: "First name cannot exceed 25 characters",
+          },
+        },
+      },
+      {
+        key: "lastName",
+        display: "Last Name",
+        type: "text",
+        required: true,
+        fullWidth: false,
+        validation: {
+          required: "Last name is required",
+          pattern: {
+            value: /^[A-Za-z\s]+$/,
+            message: "Last name can only contain letters",
+          },
+          maxLength: {
+            value: 25,
+            message: "Last name cannot exceed 25 characters",
+          },
+        },
+      },
+      {
+        key: "phone",
+        display: "resource.common.mobile_number",
+        type: "mobile",
+        required: true,
+        fullWidth: false,
+        validation: {
+          required: "Mobile number is required",
+          validate: (value) => {
+            if (!value) return "Mobile number is required";
+
+            // Always expect an object from MobileNumber component
+            if (typeof value === "object") {
+              // Trust the component's validation if available
+              if (value.isValidNumber === true) return true;
+
+              // If no validation flag, validate the mobile number
+              if (value.mobile) {
+                const mobileNumber = value.mobile
+                  .toString()
+                  .replace(/[\s\-+]/g, "");
+                if (mobileNumber.length !== 10)
+                  return "Mobile number must be 10 digits";
+                return (
+                  /^[6-9]\d{9}$/.test(mobileNumber) ||
+                  "Invalid mobile number format"
+                );
+              }
+              return "Invalid mobile number";
+            }
+
+            // Convert any string input to proper format
+            const mobileNumber = value.toString().replace(/[\s\-+]/g, "");
+            if (mobileNumber.length !== 10)
+              return "Mobile number must be 10 digits";
+            return (
+              /^[6-9]\d{9}$/.test(mobileNumber) ||
+              "Invalid mobile number format"
+            );
+          },
+        },
+      },
+    ],
+  },
+];
+
+export const JUSPAY_TXNS_API_URL = "https://api.juspay.in/txns";

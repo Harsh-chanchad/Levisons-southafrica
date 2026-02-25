@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { useGlobalStore } from "fdk-core/utils";
 import {
   ADDRESS_LIST,
   ADD_ADDRESS,
@@ -30,10 +29,14 @@ const useAddress = (fpi, pageName) => {
   }, [currentCountry]);
 
   useEffect(() => {
+    const countryIso = selectedCountry?.iso2 ?? countries?.[0]?.iso2;
+    if (!countryIso || countryDetails?.iso2 === countryIso) {
+      return;
+    }
     fetchCountrieDetails({
-      countryIsoCode: selectedCountry?.iso2 ?? countries?.[0]?.iso2,
+      countryIsoCode: countryIso,
     });
-  }, [selectedCountry]);
+  }, [selectedCountry, countries, countryDetails?.iso2]);
 
   const { formSchema } = useAddressFormSchema({
     fpi,
@@ -51,11 +54,14 @@ const useAddress = (fpi, pageName) => {
   }
 
   const setI18nDetails = (e) => {
-    const selectedCountry = countries.find(
-      (country) => country.display_name === e
+    const nextCountry = countries.find(
+      (country) => country.display_name === e,
     );
-    setSelectedCountry(selectedCountry);
-    fetchCountrieDetails({ countryIsoCode: selectedCountry?.iso2 });
+    if (!nextCountry || nextCountry?.iso2 === selectedCountry?.iso2) {
+      return;
+    }
+    setSelectedCountry(nextCountry);
+    fetchCountrieDetails({ countryIsoCode: nextCountry?.iso2 });
   };
 
   const handleCountrySearch = (event) => {
@@ -71,7 +77,7 @@ const useAddress = (fpi, pageName) => {
         country?.display_name
           ?.toLowerCase()
           ?.indexOf(countrySearchText?.toLowerCase()) !== -1 &&
-        country?.id !== selectedCountry?.id
+        country?.id !== selectedCountry?.id,
     );
   };
 
@@ -84,16 +90,9 @@ const useAddress = (fpi, pageName) => {
   };
 
   const addAddress = (obj) => {
-    // Remove invalid fields that are not part of Address2Input
-    const cleanedObj = { ...obj };
-    delete cleanedObj?.email_consent;
-    delete cleanedObj?.custom_json;
-    delete cleanedObj?.otherAddressType;
-    delete cleanedObj?.__typename;
-    
     const payload = {
       address2Input: {
-        ...cleanedObj,
+        ...obj,
       },
     };
     return fpi.executeGQL(ADD_ADDRESS, payload);
@@ -103,7 +102,6 @@ const useAddress = (fpi, pageName) => {
     const add = data;
     delete add?.custom_json;
     delete add?.otherAddressType;
-    delete add?.email_consent;
     /* eslint-disable no-underscore-dangle */
     delete add?.__typename;
     const payload = {

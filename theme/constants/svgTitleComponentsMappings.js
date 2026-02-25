@@ -16,6 +16,7 @@ import scrollTop from "../assets/images/scroll-top.svg";
 import TruckSvg from "../assets/images/truck.svg";
 import ItemCloseSvg from "../assets/images/item-close.svg";
 import IncreaseSvg from "../assets/images/increase.svg";
+import LocationFill from "../assets/images/icons/location-fill.svg";
 import DecreaseSvg from "../assets/images/decrease.svg";
 import CelebrationSvg from "../assets/images/celebration.svg";
 import oneNumber from "../assets/images/one-number.svg";
@@ -199,8 +200,8 @@ import FavoriteLarge from "../assets/images/icons/favorite-large.svg";
 import AccountLarge from "../assets/images/icons/account-large.svg";
 import OrderLarge from "../assets/images/icons/order-large.svg";
 import LocationLarge from "../assets/images/icons/location-large.svg";
-import OpeningHoursIcon from "../assets/images/icons/opening-hours.svg";
 import EmailLarge from "../assets/images/icons/email-large.svg";
+import EmailSmall from "../assets/images/icons/email-small.svg";
 import PhoneLarge from "../assets/images/icons/phone-large.svg";
 import PhoneSmall from "../assets/images/icons/phone-small.svg";
 import OrderMedium from "../assets/images/icons/order-medium.svg";
@@ -215,6 +216,8 @@ import CloseXSmall from "../assets/images/icons/close-x-small.svg";
 import HeartIcon from "../assets/images/icons/heart-outline.svg";
 import SizeUnavailableStrike from "../assets/images/icons/size-unavailable-strike.svg";
 import ChevronDown from "../assets/images/icons/chevron-down.svg";
+import PencilIcon from "../assets/images/icons/pencil.svg";
+import BinIcon from "../assets/images/icons/bin.svg";
 
 export const svgTitleComponentsMappings = {
   "accordion-arrow": AccordionArrow,
@@ -224,6 +227,8 @@ export const svgTitleComponentsMappings = {
   "one-number": oneNumber,
   "slide-arrow-right": SlideArrowRight,
   "two-number": twoNumber,
+  "pencil-icon": PencilIcon,
+  "bin-icon": BinIcon,
   "three-number": threeNumber,
   "arrow-left": ArrowLeft,
   "socail-facebook": SocailFacebook,
@@ -375,7 +380,7 @@ export const svgTitleComponentsMappings = {
   "ship-icon": ShipIcon,
   "warranty-icon": warrantyIcon,
   "return-icon": ReturnIcon,
-  "close": Close,
+  close: Close,
   "pointer-right": PointerRight,
   account: Account,
   bag: Bag,
@@ -428,7 +433,7 @@ export const svgTitleComponentsMappings = {
   "account-large": AccountLarge,
   "order-large": OrderLarge,
   "location-large": LocationLarge,
-  "opening-hours": OpeningHoursIcon,
+  "email-small": EmailSmall,
   "email-large": EmailLarge,
   "phone-large": PhoneLarge,
   "phone-small": PhoneSmall,
@@ -444,4 +449,5 @@ export const svgTitleComponentsMappings = {
   "heart-outline": HeartIcon,
   "chevron-down": ChevronDown,
   "size-unavailable-strike": SizeUnavailableStrike,
+  "location-fill": LocationFill,
 };

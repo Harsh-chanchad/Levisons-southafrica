@@ -1,9 +1,213 @@
 @import "../../../styles/main.less";
 
-.addressContentConitainer {
-  @media @desktop {
+// Custom styles for address accordions
+:global {
+
+  .accordion[data-custom-class="address-ship-to-accordion"],
+  .accordion[data-custom-class="address-billing-accordion"] {
+    border: 1px solid @BorderLight;
     border-radius: 8px;
+    margin-bottom: 16px;
+    background: @White;
+
+    .accordionHead {
+      padding: 20px;
+      border-bottom: none;
+
+      &Open {
+        padding-bottom: 20px;
+        border-bottom: 1px solid @BorderLight;
+      }
+    }
+
+    .accordion__contentInner {
+      padding: 20px;
+      padding-top: 16px;
+    }
+
+    @media @mobile {
+      .accordionHead {
+        padding: 16px;
+
+        &Open {
+          padding-bottom: 16px;
+        }
+      }
+
+      .accordion__contentInner {
+        padding: 16px;
+        padding-top: 12px;
+      }
+    }
   }
+
+  // Ensure accordion collapsed summary has proper text truncation
+  .accordion[data-custom-class="address-ship-to-accordion"],
+  .accordion[data-custom-class="address-billing-accordion"] {
+    .accordionHead {
+      .accordion-collapsed-summary {
+        p {
+          display: -webkit-box;
+          -webkit-line-clamp: 2;
+          line-clamp: 2;
+          -webkit-box-orient: vertical;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+      }
+    }
+  }
+}
+
+.actionBtn {
+  padding: 12px !important;
+  border-radius: 2px !important;
+  border: 1px solid @Black !important;
+  background-color: transparent !important;
+
+  &:hover {
+    background-color: @GrayLighter !important;
+  }
+
+  @media @mobile {
+    padding: 8px !important;
+  }
+}
+
+.accordionContainer {
+  border-bottom: none !important;
+  border: 1px solid @GrayLighter !important;
+  border-radius: 0.5rem !important;
+
+  .otherAddresses {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .summaryContent {
+    text-align: left;
+
+    .summaryHeaderRow {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0;
+    }
+
+    .summaryHeading {
+      font-size: 1rem;
+      color: @Black;
+      font-weight: 600;
+
+    }
+
+    .addressContent {
+      padding-top: 10px;
+    }
+
+    .addressText {
+      font-size: 14px;
+      color: @Gray666;
+      line-height: 1.6;
+      margin-bottom: 0.5rem;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    // Remove margin from last addressText in any container
+    >div .addressText:last-of-type {
+      margin-bottom: 0;
+    }
+  }
+
+  .addNewBtn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    color: @Black;
+    transition: color 0.2s ease;
+    padding-left: 1rem;
+
+    &:hover {
+      color: @Gray666;
+    }
+
+    .addNewIcon {
+      font-size: 20px;
+    }
+  }
+}
+
+.headerSection {
+  padding: 16px;
+  border-bottom: 1px solid @BorderLight;
+}
+
+.headerRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.headerStepNumber {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: @BrandColor;
+  color: @White;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 14px;
+  line-height: normal;
+}
+
+.headerTitle {
+  font-family: "Inter", sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  font-style: normal;
+  color: @Black;
+
+  @media @mobile {
+    font-size: 16px;
+  }
+}
+
+.contentSection {
+  padding: 20px;
+
+  @media @tablet {
+    padding: 16px;
+  }
+}
+
+.selectAccordionContainer {
+  border: 1px solid @BrandColor !important;
+}
+
+.spacingTopLg {
+  margin-top: 24px;
+}
+
+.addressSummaryBox {
+  padding: 16px !important;
+  cursor: pointer;
+  position: relative;
+  align-items: flex-start !important;
+}
+
+.addressContentConitainer {
+  background-color: @White;
+  border-radius: 8px;
 
   .shimmer {
     @media @mobile {
@@ -31,9 +235,11 @@
       @media @mobile {
         border: none;
       }
+
       .addressActionBtn {
         display: flex;
         justify-content: flex-end;
+
         span {
           width: fit-content;
         }
@@ -47,34 +253,31 @@
 
   &.fontSize {
     font-size: 14px;
+
     @media @tablet {
       font-size: 12px;
     }
   }
+
   display: flex;
   flex-direction: column;
-  // padding: 24px;
+
   @media @tablet-range {
     padding: 16px;
   }
-  // border: 1px solid var(--dividerStokes);
+
   border-top: none;
+
   @media @mobile {
     padding: 0;
     border-width: 0;
-    // gap: 12px;
 
-    .customAddressItem + .heading {
+    .customAddressItem+.heading {
       margin-top: 0px;
     }
   }
 
   .address {
-    @media @mobile {
-      // border: 1px solid var(--dividerStokes);
-      // border-width: 1px 0;
-    }
-
     .addressActions {
       display: flex;
       justify-content: flex-end;
@@ -82,6 +285,7 @@
       padding-top: 16px;
     }
   }
+
   .heading {
     font-weight: 600;
     font-size: 12px;
@@ -97,16 +301,9 @@
 
   .customAddressItem {
     position: relative;
-    @media @mobile {
-      padding: 12px;
-      margin-bottom: 0;
-      // Border styling is now handled by the AddressItem component itself
-    }
-  }
 
-  .customAddressItem:last-child {
     @media @mobile {
-      // border-bottom: none !important;
+      margin-bottom: 0;
     }
   }
 
@@ -114,6 +311,7 @@
     display: flex;
     gap: 5px;
     align-items: center;
+
     .edit,
     .remove {
       border: none;
@@ -132,18 +330,6 @@
   .actionContainer {
     margin-top: 12px;
 
-    @media @mobile {
-      position: fixed;
-      bottom: 0;
-      inset-inline-start: 0;
-      inset-inline-end: 0;
-      padding: 16px;
-      background: @PageBackground;
-      z-index: 2;
-      box-shadow: 0 -1px 0 @color-shadow-overlay-border;
-      border-top: 1px solid var(--dividerStokes);
-    }
-
     .deliverToThis {
       padding: 10px;
       border-radius: @ButtonRadius;
@@ -156,16 +342,11 @@
       text-align: center;
       color: var(--buttonSecondary);
       cursor: pointer;
-
-      @media @mobile {
-        padding: 20px 24px;
-      }
     }
   }
 }
 
 .invalidAddError {
-  // margin-top: 24px;
   display: flex;
   flex-direction: row;
   justify-content: space-between;
@@ -175,6 +356,7 @@
   isolation: isolate;
   background: @ButtonSecondary;
   border-radius: 8px;
+
   .invalidAddErrorLeft {
     display: flex;
     gap: 14px;
@@ -188,12 +370,14 @@
       display: flex;
       flex-direction: column;
       gap: 4px;
+
       .invalidAddErrorMsg {
         font-weight: 600;
         font-size: 12px;
         line-height: 140%;
         color: @ErrorText;
       }
+
       .invalidAddErrorSuggestion {
         font-weight: 400;
         font-size: 12px;
@@ -202,6 +386,7 @@
       }
     }
   }
+
   .invalidEditCart {
     font-weight: 600;
     font-size: 12px;
@@ -210,5 +395,45 @@
     text-transform: uppercase;
     color: @ErrorText;
     cursor: pointer;
+  }
+}
+
+.deliverBtn {
+  padding: 8px;
+  background-color: @BrandColor;
+  color: @White;
+  width: fit-content;
+  margin-top: 10px;
+  font-weight: 400;
+  font-size: 12px;
+  text-transform: uppercase;
+  cursor: pointer;
+  line-height: 140%;
+  transition: opacity 0.2s ease;
+  border-radius: 2px;
+  letter-spacing: 1.25px;
+
+  &:hover:not(:disabled) {
+    opacity: 0.85;
+  }
+
+  &:disabled {
+    background-color: @Gray;
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  .loading-content {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+
+  @media @desktop {
+    margin-top: 12px;
+    font-size: 14px;
+    padding: 12px;
   }
 }

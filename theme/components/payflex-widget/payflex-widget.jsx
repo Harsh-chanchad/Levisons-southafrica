@@ -1,4 +1,10 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import styles from "./payflex-widget.less";
 import { FDKLink } from "fdk-core/components";
 import { priceFormatCurrencySymbol } from "../../helper/utils";
@@ -16,6 +22,7 @@ function PayflexWidget({
   const [payIn3Text, setPayIn3Text] = useState("");
   const [payIn4Text, setPayIn4Text] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const injectionTimeoutRef = useRef(null);
 
   const showBothOptions = useMemo(
     () => Array.isArray(payType) || payType === "both",
@@ -106,6 +113,22 @@ function PayflexWidget({
   // Helper function to wait
   const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+  const cleanupPayflexArtifacts = useCallback(() => {
+    // Remove every script loaded from the Payflex widgets domain.
+    document
+      .querySelectorAll('script[src*="widgets.payflex.co.za"]')
+      .forEach((script) => script.remove());
+
+    // Payflex injects global nodes directly into <body>.
+    document
+      .querySelectorAll("#payflexCalculatorWidget, #payflex-modal")
+      .forEach((node) => node.remove());
+
+    if (window.widgetInitialized !== undefined) {
+      window.widgetInitialized = false;
+    }
+  }, []);
+
   // Function to capture both payment options
   const captureBothPaymentOptions = async () => {
     if (
@@ -145,31 +168,28 @@ function PayflexWidget({
       return;
     }
 
+    let isActive = true;
+
+    // Reset state
     setPayIn3Text("");
     setPayIn4Text("");
     setIsLoading(showBothOptions);
 
-    const existingWidget = document.getElementById("payflexCalculatorWidget");
-    if (existingWidget) {
-      existingWidget.remove();
-    }
+    // Start from a clean slate so route navigation cannot accumulate widgets/modals.
+    cleanupPayflexArtifacts();
 
-    document
-      .querySelectorAll('script[src*="payflex-widget"]')
-      .forEach((script) => script.remove());
-
-    if (window.widgetInitialized !== undefined) {
-      window.widgetInitialized = false;
-    }
-
+    // Build script URL
     const scriptUrl = `https://widgets.payflex.co.za/${merchantName}/payflex-widget-2.0.0.js?type=calculator&amount=${amount}${logoType ? `&logo_type=${logoType}` : ""}&pay_type=${effectivePayType}${theme === "dark" ? "&theme=dark" : ""}`;
 
+    // Create and load script
     const script = document.createElement("script");
     script.src = scriptUrl;
     script.async = true;
 
     script.onload = () => {
-      setTimeout(() => {
+      // Wait for widget to be injected into DOM
+      injectionTimeoutRef.current = setTimeout(() => {
+        if (!isActive) return;
         const widget = document.getElementById("payflexCalculatorWidget");
 
         if (!widget) {
@@ -178,14 +198,19 @@ function PayflexWidget({
         }
 
         if (!containerRef.current) {
+          // If unmounted while script resolved, remove dangling widget.
+          widget.remove();
           setIsLoading(false);
           return;
         }
 
+        // Move widget to our container
         containerRef.current.appendChild(widget);
 
+        // Apply custom styles
         applyCustomStyles(widget);
 
+        // If showing both options, capture the values
         if (showBothOptions) {
           captureBothPaymentOptions();
         } else {
@@ -195,13 +220,23 @@ function PayflexWidget({
     };
 
     script.onerror = (error) => {
+      if (!isActive) return;
       setIsLoading(false);
     };
 
     document.body.appendChild(script);
 
+    // Cleanup function
     return () => {
+      isActive = false;
+      if (injectionTimeoutRef.current) {
+        clearTimeout(injectionTimeoutRef.current);
+        injectionTimeoutRef.current = null;
+      }
+      script.onload = null;
+      script.onerror = null;
       script.remove();
+      cleanupPayflexArtifacts();
     };
   }, [
     amount,
@@ -211,6 +246,7 @@ function PayflexWidget({
     theme,
     merchantName,
     enabled,
+    cleanupPayflexArtifacts,
   ]);
 
   if (!enabled || amount <= 0) {

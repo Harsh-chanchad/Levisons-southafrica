@@ -31,6 +31,7 @@ import { CART_DETAILS, VALIDATE_COUPON } from "../../../queries/cartQuery";
 import { fetchCartDetails } from "../../cart/useCart";
 import { useSnackbar } from "../../../helper/hooks";
 import useAddress from "../address/useAddress";
+import { JUSPAY_TXNS_API_URL } from "../../../helper/constant";
 
 const usePayment = (fpi) => {
   const { t } = useGlobalTranslation("translation");
@@ -45,14 +46,17 @@ const usePayment = (fpi) => {
   const [showUpiRedirectionModal, setShowUpiRedirectionModal] = useState(false);
   const [partialPaymentOption, setPartialPaymentOption] = useState(undefined);
   const [breakUpValues, setBreakupValues] = useState([]);
-  const cart = useGlobalStore(fpi.getters.CART) || {};
 
-  const { user_id = "" } = useGlobalStore(fpi.getters.USER_DATA) || {};
+  const {
+    user_id = "",
+    email = "",
+    mobile = "",
+  } = useGlobalStore(fpi.getters.USER_DATA) || {};
   const { sameBillingAddress } = useGlobalStore(fpi.getters.CUSTOM_VALUE);
-  const { billingAddresses } = useAddress(
+  const { billingAddress } = useAddress(
     () => {},
     () => {},
-    fpi
+    fpi,
   );
 
   const [searchParams] = useSearchParams();
@@ -72,7 +76,6 @@ const usePayment = (fpi) => {
   const [creditUpdating, setCreditUpdating] = useState(false);
   const [callOnce, setCallOnce] = useState(false);
   const { showSnackbar } = useSnackbar();
-  const navigate = useNavigate();
 
   const handleIsQrCodeLoading = (value) => {
     setIsQrCodeLoading(value);
@@ -117,7 +120,8 @@ const usePayment = (fpi) => {
   };
 
   useEffect(() => {
-    fpi.executeGQL(PAYMENT_AGG);
+    const res = fpi.executeGQL(PAYMENT_AGG);
+    console.log("paymentConfig", res);
   }, [fpi]);
 
   const getLinkOrderDetails = async () => {
@@ -128,7 +132,7 @@ const usePayment = (fpi) => {
       });
       setPaymentLinkData(OrderRes?.data?.paymentLinkDetail?.payment_link);
     } catch (error) {
-      console.log(error, "error in getLinkOrderDetails");
+      console.error(error, "error in getLinkOrderDetails");
     } finally {
       setIsApiLoading(false);
     }
@@ -143,17 +147,18 @@ const usePayment = (fpi) => {
       });
       setLinkPaymentOptions(
         res?.data?.payment?.payment_mode_routes_payment_link?.payment_options
-          ?.payment_option
+          ?.payment_option,
       );
       setLinkDataOption(
-        res?.data?.payment?.payment_mode_routes_payment_link?.payment_options
+        res?.data?.payment?.payment_mode_routes_payment_link?.payment_options,
       );
     } catch (error) {
-      console.log(error, "error");
+      console.error(error, "error");
     } finally {
       setIsLoading(false);
     }
   };
+
   useEffect(() => {
     if (linkPaymentOptions?.length > 0) {
       setSelectedTab(linkPaymentOptions[0]?.name);
@@ -164,7 +169,12 @@ const usePayment = (fpi) => {
 
   function getQueryParams() {
     const queryParams = {};
-    for (const [key, value] of searchParams.entries()) {
+    const urlSearchParams =
+      typeof window !== "undefined"
+        ? new URLSearchParams(window.location.search)
+        : searchParams;
+
+    for (const [key, value] of urlSearchParams.entries()) {
       queryParams[key] = value;
     }
     return queryParams;
@@ -176,20 +186,26 @@ const usePayment = (fpi) => {
       return paymentLinkData?.amount;
     }
     const totalObj = bagData?.breakup_values?.display?.find(
-      (item) => item.key === "total"
+      (item) => item.key === "total",
     );
     return totalObj?.value;
   };
+
+  const tabNameAliases =
+    selectedTab === "PL" || selectedTab === "CONSUMER_FINANCE"
+      ? ["PL", "CONSUMER_FINANCE"]
+      : [selectedTab];
+
   const selectedTabData = enableLinkPaymentOption
     ? linkPaymentOptions?.find((optn) =>
         getTotalValue?.() === 0
           ? optn.name === "PP" || optn.name === "COD"
-          : optn.name === selectedTab
+          : tabNameAliases.includes(optn.name),
       )
     : paymentOption?.payment_option?.find((optn) =>
         getTotalValue?.() === 0
           ? optn.name === "PP" || optn.name === "COD"
-          : optn.name === selectedTab
+          : tabNameAliases.includes(optn.name),
       );
 
   const selectedUPIData = enableLinkPaymentOption
@@ -209,7 +225,7 @@ const usePayment = (fpi) => {
     const upiIntentPayload = {
       payment: { ...selectedUPIData },
       paymentflow: paymentOption?.aggregator_details?.find(
-        (item) => item.aggregator_key === selectedUPIData?.aggregator_name
+        (item) => item.aggregator_key === selectedUPIData?.aggregator_name,
       ),
       aggregator_name: selectedUPIData?.aggregator_name,
       queryParams: getQueryParams(),
@@ -218,7 +234,7 @@ const usePayment = (fpi) => {
       const res = await fpi.payment.getSupportedUpiIntentApps(upiIntentPayload);
       return res.payload;
     } catch (err) {
-      console.log(err);
+      console.error(err);
     }
   };
 
@@ -226,7 +242,7 @@ const usePayment = (fpi) => {
     const cardPayload = {
       payment: { ...selectedNewCardData },
       paymentflow: paymentOption?.aggregator_details?.find(
-        (item) => item.aggregator_key === selectedNewCardData?.aggregator_name
+        (item) => item.aggregator_key === selectedNewCardData?.aggregator_name,
       ),
       inputType: "number",
       aggregator_name: selectedNewCardData?.aggregator_name,
@@ -239,7 +255,7 @@ const usePayment = (fpi) => {
     try {
       await fpi.payment.validateCardDetails(cardPayload);
     } catch (err) {
-      console.log(err);
+      console.error(err);
     }
   };
 
@@ -267,9 +283,9 @@ const usePayment = (fpi) => {
       `${urlWithoutQueryParams}?${Object.keys(params)
         .map(
           (key) =>
-            `${encodeURIComponent(key)}=${encodeURIComponent(params[key])}`
+            `${encodeURIComponent(key)}=${encodeURIComponent(params[key])}`,
         )
-        .join("&")}`
+        .join("&")}`,
     );
   }
 
@@ -303,18 +319,14 @@ const usePayment = (fpi) => {
     try {
       const {
         cart_id,
-        payment,
         meta,
         custom_meta,
-        paymentflow,
         address_id,
         billing_address_id,
         aggregator_name,
         payment_identifier,
         payment_mode,
         queryParams,
-        callback_url = "",
-        payment_config = "",
         merchant_code = "",
       } = payload;
 
@@ -414,9 +426,74 @@ const usePayment = (fpi) => {
     }
   }
 
+  const callJuspayTxnsApi = async ({
+    checkoutOrderResponse,
+    payLaterSelection,
+    checkoutOrderId,
+  }) => {
+    const callbackUrl = checkoutOrderResponse?.callback_url;
+    const amount =
+      checkoutOrderResponse?.amount ??
+      Math.round(Number(getTotalValue?.() || 0) * 100);
+    const paymentMethod = payLaterSelection?.code || "";
+    const merchantOrderId =
+      checkoutOrderResponse?.merchant_order_id || checkoutOrderId || "";
+
+    const txnsPayload = new URLSearchParams({
+      order_id: checkoutOrderId || "",
+      merchant_id: checkoutOrderResponse?.merchant_id || "fynd",
+      redirect_after_payment: "true",
+      format: "json",
+      status: "started",
+      id: checkoutOrderResponse?.id || "",
+      save_to_locker: "true",
+      payment_method_type: "CONSUMER_FINANCE",
+      payment_method: paymentMethod,
+      redirect: "true",
+      customer_id: checkoutOrderResponse?.customer_id || user_id || "",
+      success: "true",
+      aggregator: checkoutOrderResponse?.aggregator || "Juspay",
+      merchant_order_id: merchantOrderId,
+      currency:
+        checkoutOrderResponse?.currency || bagData?.currency?.code || "",
+      email: checkoutOrderResponse?.email || email || "",
+      mobile:
+        checkoutOrderResponse?.mobile ||
+        checkoutOrderResponse?.contact ||
+        mobile ||
+        "",
+      user: checkoutOrderResponse?.user || user_id || "",
+      callback_url: callbackUrl,
+      merchant_transaction_id:
+        checkoutOrderResponse?.merchant_transaction_id || "",
+      payment_mode_identifier: paymentMethod,
+      amount: String(amount || ""),
+      payment_mode: "CONSUMER_FINANCE",
+      payment_method_display_name: "PL",
+      upi_app: "",
+    });
+
+    const txnsResponse = await fetch(JUSPAY_TXNS_API_URL, {
+      method: "POST",
+      headers: { "content-type": "application/x-www-form-urlencoded" },
+      body: txnsPayload.toString(),
+    });
+
+    if (!txnsResponse.ok) {
+      throw new Error(
+        `Juspay txns API failed with status ${txnsResponse.status}`,
+      );
+    }
+
+    const contentType = txnsResponse.headers.get("content-type") || "";
+    return contentType.includes("application/json")
+      ? txnsResponse.json()
+      : txnsResponse.text();
+  };
+
   const storeCreditApplied = useMemo(() => {
     const isApplied = partialPaymentOption?.list?.some(
-      (option) => option?.balance?.is_applied
+      (option) => option?.balance?.is_applied,
     );
     const isFullyApplied = isApplied && !getTotalValue();
     const PriceBreakup = bagData?.breakup_values?.display ?? null;
@@ -450,7 +527,6 @@ const usePayment = (fpi) => {
       selectedCard,
       selectedCardCvv,
       selectedCardData,
-      isCardSecure,
       selectedCardless,
       selectedPayLater,
       selectedWallet,
@@ -473,7 +549,6 @@ const usePayment = (fpi) => {
       selectedCard,
       selectedCardData,
     ].some((method) => method && Object.keys(method).length > 0);
-
     if (
       !hasValidPayment &&
       mode !== "QR" &&
@@ -491,31 +566,7 @@ const usePayment = (fpi) => {
       return;
     }
 
-    // Implement the logic to proceed with the payment
-
-    // const a = {
-    //   address_id: "67a1da51ce832dc4d253a6ca",
-    //   billing_address_id: "67a1da51ce832dc4d253a6ca",
-    //   aggregator: "creditnote",
-    //   merchant_code: "CREDITNOTE",
-    //   payment_mode: "CREDITNOTE",
-    //   payment_methods: [
-    //     {
-    //       mode: "CREDITNOTE",
-    //       name: "CREDITNOTE",
-    //       payment: "required",
-    //       payment_identifier: "CREDITNOTE",
-    //       payment_meta: {
-    //         merchant_code: "CREDITNOTE",
-    //         payment_gateway: "creditnote",
-    //         payment_identifier: "CREDITNOTE",
-    //       },
-    //     },
-    //   ],
-    //   payment_identifier: "CREDITNOTE",
-    // };
-
-    let { mrp_total, store_credit, subtotal = 0, total } = breakUpValues;
+    let { store_credit, total } = breakUpValues;
     const isStoreCreditApplied =
       Math.abs(store_credit) &&
       Math.abs(store_credit) > 0 &&
@@ -561,129 +612,7 @@ const usePayment = (fpi) => {
 
         const res = await fpi.payment.checkoutPayment(checkoutPayload);
       }
-    } else if (mode === "newCARD") {
-      // if (!isCardSecure) {
-      //     openRbiGuidelineDialog = true;
-      //     return;
-      // }
-      try {
-        setIsLoading(true);
-        addParamsToLocation({
-          ...getQueryParams(),
-          aggregator_name: selectedNewCardData.aggregator_name,
-          payment_mode: "CARD",
-        });
-        if (enableLinkPaymentOption) {
-          const payload = {
-            createOrderUserRequestInput: {
-              currency: "INR",
-              payment_link_id: id,
-              failure_callback_url: window.location.origin + "payment/link",
-              success_callback_url: window.location.origin + "/order-tracking",
-              payment_methods: {
-                meta: {
-                  merchant_code: selectedNewCardData.merchant_code ?? "",
-                  payment_gateway: selectedNewCardData.aggregator_name ?? "",
-                  payment_identifier: selectedNewCardData.code ?? "",
-                },
-                mode: "CARD",
-                name: selectedNewCardData.name,
-              },
-            },
-          };
-          const res = await fpi.executeGQL(CREATE_ORDER_PAYMENT_LINK, payload);
-          let linkOrderInfo = res?.data?.createOrderHandlerPaymentLink;
-          const cardRes = await fpi.payment.checkoutPayment({
-            ...linkDataOption,
-            merchant_code: selectedNewCardData.merchant_code,
-            payment_gateway: selectedNewCardData.aggregator_name,
-            aggregator_name: selectedNewCardData.aggregator_name,
-            payment_identifier: selectedNewCardData.code ?? "",
-            payment_mode: mode,
-            name: selectedNewCardData.name,
-            queryParams: getQueryParams(),
-            data: {
-              amount: linkOrderInfo?.data?.amount,
-              callback_url: linkOrderInfo?.data?.callback_url,
-              contact: linkOrderInfo?.data?.contact,
-              currency: linkOrderInfo?.data?.currency,
-              customer_id: linkOrderInfo?.data?.customer_id,
-              email: linkOrderInfo?.data?.email,
-              method: linkOrderInfo?.data?.method,
-              order_id: linkOrderInfo?.data?.order_id,
-              "card[name]": selectedCardData?.name,
-              "card[number]": selectedCardData?.card_number,
-              "card[cvv]": selectedCardData?.cvv,
-              "card[expiry_month]": selectedCardData?.exp_month,
-              "card[expiry_year]": selectedCardData?.exp_year,
-            },
-            payment: {
-              ...selectedNewCardData,
-              ...selectedCardData,
-              is_card_secure: isCardSecure,
-            },
-            enableLinkPaymentOption: enableLinkPaymentOption,
-            paymentflow: linkDataOption?.aggregator_details?.find(
-              (item) =>
-                item.aggregator_key === selectedNewCardData?.aggregator_name
-            ),
-            success: linkOrderInfo?.success,
-          });
-          if (cardRes?.meta?.requestStatus === "rejected") {
-            setIsLoading(false);
-            return cardRes?.payload;
-          }
-        } else {
-          const payload = {
-            payment_mode: "CARD",
-            id: cart_id,
-            address_id,
-          };
-          const { id, is_redirection, ...options } = payload;
-          const currentModeOfPayment = getCurrentModeOfPayment(
-            payload,
-            selectedNewCardData
-          );
-          const paymentPayload = {
-            ...options,
-            aggregator_name: selectedNewCardData.aggregator_name,
-            payment: {
-              ...selectedNewCardData,
-              ...selectedCardData,
-              is_card_secure: isCardSecure,
-            },
-            address_id,
-            billing_address_id: address_id,
-            paymentflow: paymentOption?.aggregator_details?.find(
-              (item) =>
-                item.aggregator_key === selectedNewCardData?.aggregator_name
-            ),
-            buy_now: buyNow,
-            ...(isStoreCreditApplied && {
-              payment_methods: isStoreCreditApplied
-                ? [currentModeOfPayment, storeCreditPayment]
-                : [],
-            }),
-          };
-          const res = await fpi.payment.checkoutPayment(paymentPayload);
-          if (res?.meta?.requestStatus === "rejected") {
-            setIsLoading(false);
-            return res?.payload;
-          }
-          return res?.payload?.data?.checkoutCart;
-        }
-      } catch (error) {
-        console.log(error);
-        setIsLoading(false);
-      } finally {
-        setIsLoading(false);
-      }
     } else if (mode === "newJuspayCard") {
-      // if (!isCardSecure) {
-      //     openRbiGuidelineDialog = true;
-      //     return;
-      // }
-
       const payload = {
         aggregator_name: selectedNewCardData.aggregator_name,
         payment_mode: "CARD",
@@ -707,33 +636,18 @@ const usePayment = (fpi) => {
       });
 
       const { id, is_redirection, ...options } = payload;
-      // const res = await fpi.payment.checkoutPayment({
-      //   ...options,
-      //   queryParams: getQueryParams(),
-      //   payment: {},
-      //   address_id,
-      //   billing_address_id: address_id,
-      //   paymentflow:
-      //     paymentOption?.payment_flows[
-      //     selectedCard.aggregator_name.toLowerCase()
-      //     ],
-      // });
-
       const order = await createOrder({
         ...options,
         queryParams: getQueryParams(),
         address_id,
         billing_address_id: sameBillingAddress
           ? address_id
-          : billingAddresses?.id,
-        // billing_address_id: address_id,
+          : billingAddress?.id,
         paymentflow:
           paymentOption?.payment_flows[
             selectedNewCardData.aggregator_name.toLowerCase()
           ],
       });
-
-      setIsLoading(false);
 
       if (order?.data?.checkoutCart?.data) {
         const orderData = order.data.checkoutCart.data;
@@ -743,7 +657,6 @@ const usePayment = (fpi) => {
         if (typeof orderData === "string") {
           try {
             parsedData = JSON.parse(orderData);
-            console.log("Parsed order data:", parsedData);
           } catch (e) {
             console.error("Failed to parse order data:", e);
           }
@@ -758,48 +671,9 @@ const usePayment = (fpi) => {
         console.error("Response:", order);
         return null;
       }
-
-      // await fpi
-      // .executeGQL(SELECT_PAYMENT_MODE, {
-      //   updateCartPaymentRequestInput: payload,
-      // })
-      // .then(() => {
-      //   addParamsToLocation({
-      //     ...getQueryParams(),
-      //     aggregator_name: selectedNewCardData.aggregator_name,
-      //     payment_mode: "CARD",
-      //   });
-      //   const { id, is_redirection, ...options } = payload;
-      //   fpi.payment.checkoutPayment({
-      //     ...options,
-      //     queryParams: getQueryParams(),
-      //     payment: {
-      //       // ...selectedCardData,
-      //       cvv : 123,
-      //       card_number : 4242424242424242,
-      //       exp_month: 11,
-      //       exp_year: 25,
-      //       name: "John Doe",
-      //     },
-      //     address_id,
-      //     billing_address_id: address_id,
-      //     paymentflow:
-      //       paymentOption?.payment_flows[
-      //         selectedNewCardData.aggregator_name.toLowerCase()
-      //       ],
-      //   });
-      // });
     } else if (mode === "CARD") {
       try {
-        if (
-          !selectedCard.compliant_with_tokenisation_guidelines
-          //  &&!isSavedCardSecure
-        ) {
-          // openRbiGuidelineDialog = true;
-          // return;
-        }
         setIsLoading(true);
-        // const confirmedPayment = fpi.payment.confirmPayment(payload);
         addParamsToLocation({
           ...getQueryParams(),
           aggregator_name: selectedCard.aggregator_name,
@@ -821,13 +695,11 @@ const usePayment = (fpi) => {
             ...selectedCard,
             card_security_code: selectedCardCvv,
             is_card_secure: selectedCard.compliant_with_tokenisation_guidelines,
-
-            // : isSavedCardSecure,
           },
           address_id,
           billing_address_id: address_id,
           paymentflow: paymentOption?.aggregator_details?.find(
-            (item) => item.aggregator_key === selectedCard?.aggregator_name
+            (item) => item.aggregator_key === selectedCard?.aggregator_name,
           ),
           buy_now: buyNow,
           ...(isStoreCreditApplied && {
@@ -842,110 +714,81 @@ const usePayment = (fpi) => {
           return res?.payload;
         }
       } catch (error) {
-        console.log(error);
+        console.error(error);
       } finally {
         setIsLoading(false);
       }
     } else if (mode === "WL") {
-      setIsLoading(true);
-      addParamsToLocation({
+      const walletLocationParams = {
         ...getQueryParams(),
         aggregator_name: selectedWallet.aggregator_name,
         payment_mode: mode,
-        payment_identifier: selectedWallet.code ?? "",
+        payment_identifier: selectedWallet.code,
         merchant_code: selectedWallet.merchant_code,
-      });
-      if (enableLinkPaymentOption) {
-        const payload = {
-          createOrderUserRequestInput: {
-            currency: "INR",
-            payment_link_id: id,
-            failure_callback_url: window.location.origin + "payment/link",
-            success_callback_url: window.location.origin + "/order-tracking",
-            payment_methods: {
-              meta: {
-                merchant_code: selectedWallet.merchant_code,
-                payment_gateway: selectedWallet.aggregator_name,
-                payment_identifier: selectedWallet.code ?? "",
-              },
-              mode: mode,
-              name: selectedWallet.name,
-            },
-          },
-        };
-        const res = await fpi.executeGQL(CREATE_ORDER_PAYMENT_LINK, payload);
-        let linkOrderInfo = res?.data?.createOrderHandlerPaymentLink;
+      };
 
-        fpi.payment
-          .checkoutPayment({
-            ...linkDataOption,
-            merchant_code: selectedWallet.merchant_code,
-            payment_gateway: selectedWallet.aggregator_name,
+      setIsLoading(true);
+      try {
+        if (selectedWallet?.code === "MASTERPASS") {
+          addParamsToLocation(walletLocationParams);
+          const res = await fpi.payment.checkoutPayment({
+            payment_mode: "WL",
+            address_id,
             aggregator_name: selectedWallet.aggregator_name,
-            payment_identifier: selectedWallet.code ?? "",
-            payment_mode: mode,
-            name: selectedWallet.name,
-            queryParams: getQueryParams(),
-            data: {
-              amount: linkOrderInfo?.data?.amount,
-              callback_url: linkOrderInfo?.data?.callback_url,
-              contact: linkOrderInfo?.data?.contact,
-              currency: linkOrderInfo?.data?.currency,
-              customer_id: linkOrderInfo?.data?.customer_id,
-              email: linkOrderInfo?.data?.email,
-              method: linkOrderInfo?.data?.method,
-              order_id: linkOrderInfo?.data?.order_id,
-              wallet: selectedWallet.code ?? "",
-            },
-            enableLinkPaymentOption: enableLinkPaymentOption,
-            paymentflow: linkDataOption?.aggregator_details?.find(
-              (item) => item.aggregator_key === selectedWallet?.aggregator_name
+            payment_identifier: selectedWallet.code,
+            merchant_code: selectedWallet.merchant_code,
+            payment: selectedWallet,
+            billing_address_id: address_id,
+            paymentflow: paymentOption?.aggregator_details?.find(
+              (item) => item.aggregator_key === selectedWallet?.aggregator_name,
             ),
-            success: linkOrderInfo?.success,
-          })
-          .then((res) => {
-            setIsLoading(false);
-            if (res?.error?.message) {
-              console.log(res, "error value in usePayment");
-              setErrorMessage(res?.payload?.message);
-            }
+            buy_now: buyNow,
           });
-      } else {
-        const payload = {
-          payment_mode: "WL",
-          id: cart_id,
-          address_id,
-        };
-        setIsLoading(true);
-        const { id, is_redirection, ...options } = payload;
-        const currentModeOfPayment = getCurrentModeOfPayment(
-          payload,
-          selectedWallet
-        );
-        const paymentPayload = {
-          ...options,
-          aggregator_name: selectedWallet.aggregator_name,
-          payment_identifier: selectedWallet.code ?? "",
-          merchant_code: selectedWallet.merchant_code,
-          payment: selectedWallet,
-          address_id,
-          billing_address_id: address_id,
-          paymentflow: paymentOption?.aggregator_details?.find(
-            (item) => item.aggregator_key === selectedWallet?.aggregator_name
-          ),
-          buy_now: buyNow,
-          ...(isStoreCreditApplied && {
-            payment_methods: isStoreCreditApplied
-              ? [currentModeOfPayment, storeCreditPayment]
-              : [],
-          }),
-        };
-        fpi.payment.checkoutPayment(paymentPayload).then((res) => {
-          setIsLoading(false);
           if (res?.error?.message) {
-            setErrorMessage(res?.payload?.message);
+            setErrorMessage(
+              "Sorry, your order was not placed as there was an error processing payment. Please try again.",
+            );
+            return res?.payload;
           }
+          return res;
+        }
+
+        const payload = {
+          aggregator_name: selectedWallet.aggregator_name,
+          payment_mode: mode,
+          payment_identifier: selectedWallet.code,
+          merchant_code: selectedWallet.merchant_code,
+          id: cart_id,
+        };
+        const selectModeRes = await fpi.executeGQL(SELECT_PAYMENT_MODE, {
+          updateCartPaymentRequestInput: payload,
         });
+        setBreakupValues(selectModeRes?.data?.selectPaymentMode);
+        addParamsToLocation(walletLocationParams);
+
+        const { id: _cartId, ...options } = payload;
+        const order = await createOrder({
+          ...options,
+          queryParams: getQueryParams(),
+          address_id,
+          billing_address_id: sameBillingAddress
+            ? address_id
+            : billingAddress?.id,
+          paymentflow:
+            paymentOption?.payment_flows[
+              selectedWallet.aggregator_name.toLowerCase()
+            ],
+          merchant_code: selectedWallet.merchant_code,
+        });
+        setIsLoading(false);
+        return order.data.checkoutCart.data;
+      } catch (error) {
+        console.error("Error during WL payment process:", error);
+        setErrorMessage(
+          "Sorry, your order was not placed as there was an error processing payment. Please try again.",
+        );
+        setIsLoading(false);
+        return null;
       }
     } else if (mode === "UPI") {
       setIsLoading(true);
@@ -961,7 +804,6 @@ const usePayment = (fpi) => {
           setShowUpiRedirectionModal(true);
         }
 
-        // Uncomment and use this block if VALID_UPI validation is required
         if (vpa) {
           const res = await fpi.executeGQL(VALID_UPI, {
             validateVPARequestInput: {
@@ -969,10 +811,7 @@ const usePayment = (fpi) => {
               aggregator: selectedUPIData.aggregator_name,
             },
           });
-          if (
-            // !res?.data?.validateVPA?.success &&
-            !res?.data?.validateVPA?.data?.is_valid
-          ) {
+          if (!res?.data?.validateVPA?.data?.is_valid) {
             setUPIError(true);
             return { isUPIError: true };
           }
@@ -1028,7 +867,8 @@ const usePayment = (fpi) => {
             },
             enableLinkPaymentOption: enableLinkPaymentOption,
             paymentflow: linkDataOption?.aggregator_details?.find(
-              (item) => item.aggregator_key === selectedUPIData?.aggregator_name
+              (item) =>
+                item.aggregator_key === selectedUPIData?.aggregator_name,
             ),
             success: linkOrderInfo?.success,
           });
@@ -1045,7 +885,7 @@ const usePayment = (fpi) => {
           const currentModeOfPayment = getCurrentModeOfPayment(
             payload,
             selectedUPIData,
-            vpa
+            vpa,
           );
           const finalres = isStoreCreditApplied
             ? await fpi.payment.checkoutPayment({
@@ -1064,7 +904,7 @@ const usePayment = (fpi) => {
                 aggregator_name: selectedUPIData.aggregator_name,
                 paymentflow: paymentOption?.aggregator_details?.find(
                   (item) =>
-                    item.aggregator_key === selectedUPIData?.aggregator_name
+                    item.aggregator_key === selectedUPIData?.aggregator_name,
                 ),
                 buy_now: buyNow,
                 payment_methods: [currentModeOfPayment, storeCreditPayment],
@@ -1085,7 +925,7 @@ const usePayment = (fpi) => {
                 aggregator_name: selectedUPIData.aggregator_name,
                 paymentflow: paymentOption?.aggregator_details?.find(
                   (item) =>
-                    item.aggregator_key === selectedUPIData?.aggregator_name
+                    item.aggregator_key === selectedUPIData?.aggregator_name,
                 ),
                 buy_now: buyNow,
                 payment_methods: [],
@@ -1149,7 +989,7 @@ const usePayment = (fpi) => {
             data: res?.data,
             enableLinkPaymentOption: enableLinkPaymentOption,
             paymentflow: linkDataOption?.aggregator_details?.find(
-              (item) => item.aggregator_key === selectedQrData?.aggregator_name
+              (item) => item.aggregator_key === selectedQrData?.aggregator_name,
             ),
           });
           if (qrRes?.meta?.requestStatus === "rejected") {
@@ -1165,7 +1005,7 @@ const usePayment = (fpi) => {
           const { id, is_redirection, ...options } = payload;
           const currentModeOfPayment = getCurrentModeOfPayment(
             payload,
-            selectedQrData
+            selectedQrData,
           );
           const res = isStoreCreditApplied
             ? await fpi.payment.checkoutPayment({
@@ -1181,7 +1021,7 @@ const usePayment = (fpi) => {
                 billing_address_id: address_id,
                 paymentflow: paymentOption?.aggregator_details?.find(
                   (item) =>
-                    item.aggregator_key === selectedQrData?.aggregator_name
+                    item.aggregator_key === selectedQrData?.aggregator_name,
                 ),
                 buy_now: buyNow,
                 payment_methods: [currentModeOfPayment, storeCreditPayment],
@@ -1199,7 +1039,7 @@ const usePayment = (fpi) => {
                 billing_address_id: address_id,
                 paymentflow: paymentOption?.aggregator_details?.find(
                   (item) =>
-                    item.aggregator_key === selectedQrData?.aggregator_name
+                    item.aggregator_key === selectedQrData?.aggregator_name,
                 ),
                 buy_now: buyNow,
               });
@@ -1264,15 +1104,20 @@ const usePayment = (fpi) => {
             success: linkOrderInfo?.success,
             enableLinkPaymentOption: enableLinkPaymentOption,
             paymentflow: linkDataOption?.aggregator_details?.find(
-              (item) => item.aggregator_key === selectedNB?.aggregator_name
+              (item) => item.aggregator_key === selectedNB?.aggregator_name,
             ),
           })
           .then((res) => {
-            setIsLoading(false);
             if (res?.error?.message) {
-              console.log(res, "error value in usePayment");
-              setErrorMessage(res?.payload?.message);
+              console.error(res, "error value in usePayment");
+              setErrorMessage(
+                "Sorry, your order was not placed as there was an error processing payment. Please try again.",
+              );
             }
+          })
+          .catch((err) => {
+            console.error(err);
+            setIsLoading(false);
           });
       } else {
         const payload = {
@@ -1284,7 +1129,7 @@ const usePayment = (fpi) => {
         const { id, is_redirection, ...options } = payload;
         const currentModeOfPayment = getCurrentModeOfPayment(
           payload,
-          selectedNB
+          selectedNB,
         );
         const paymentPayload = {
           ...options,
@@ -1296,7 +1141,9 @@ const usePayment = (fpi) => {
           address_id,
           billing_address_id: address_id,
           paymentflow: paymentOption?.aggregator_details?.find(
-            (item) => item.aggregator_key === options?.aggregator_name
+            (item) =>
+              item.aggregator_key === selectedNB?.aggregator_name ||
+              options?.aggregator_name,
           ),
           buy_now: buyNow,
           ...(isStoreCreditApplied && {
@@ -1305,12 +1152,20 @@ const usePayment = (fpi) => {
               : [],
           }),
         };
-        fpi.payment.checkoutPayment(paymentPayload).then((res) => {
-          setIsLoading(false);
-          if (res?.error?.message) {
-            setErrorMessage(res?.payload?.message);
-          }
-        });
+        fpi.payment
+          .checkoutPayment(paymentPayload)
+          .then((res) => {
+            if (res?.error?.message) {
+              setErrorMessage(
+                "Sorry, your order was not placed as there was an error processing payment. Please try again.",
+              );
+              setIsLoading(false);
+            }
+          })
+          .catch((err) => {
+            console.error(err);
+            setIsLoading(false);
+          });
       }
     } else if (mode === "COD" || mode === "PP") {
       const payload = {
@@ -1336,7 +1191,8 @@ const usePayment = (fpi) => {
             address_id,
             billing_address_id: address_id,
             paymentflow: paymentOption?.aggregator_details?.find(
-              (item) => item.aggregator_key === selectedTabData?.aggregator_name
+              (item) =>
+                item.aggregator_key === selectedTabData?.aggregator_name,
             ),
             buy_now: buyNow,
             payment_methods: ["store_credits", mode],
@@ -1359,7 +1215,8 @@ const usePayment = (fpi) => {
             address_id,
             billing_address_id: address_id,
             paymentflow: paymentOption?.aggregator_details?.find(
-              (item) => item.aggregator_key === selectedTabData?.aggregator_name
+              (item) =>
+                item.aggregator_key === selectedTabData?.aggregator_name,
             ),
             buy_now: buyNow,
           })
@@ -1370,12 +1227,12 @@ const usePayment = (fpi) => {
             }
           });
       }
-    } else if (mode === "PL") {
+    } else if (mode === "PL" || mode === "CONSUMER_FINANCE") {
       setIsLoading(true);
       addParamsToLocation({
         ...getQueryParams(),
         aggregator_name: selectedPayLater.aggregator_name,
-        payment_mode: mode,
+        payment_mode: "PL",
         payment_identifier: selectedPayLater.code ?? "",
         merchant_code: selectedPayLater.merchant_code,
       });
@@ -1392,7 +1249,7 @@ const usePayment = (fpi) => {
                 payment_gateway: selectedPayLater.aggregator_name,
                 payment_identifier: selectedPayLater.code ?? "",
               },
-              mode: mode,
+              mode: "PL",
               name: selectedPayLater.name,
             },
           },
@@ -1406,7 +1263,7 @@ const usePayment = (fpi) => {
             payment_gateway: selectedPayLater.aggregator_name,
             aggregator_name: selectedPayLater.aggregator_name,
             payment_identifier: selectedPayLater.code ?? "",
-            payment_mode: mode,
+            payment_mode: "PL",
             name: selectedPayLater.name,
             queryParams: getQueryParams(),
             data: {
@@ -1424,15 +1281,18 @@ const usePayment = (fpi) => {
             enableLinkPaymentOption: enableLinkPaymentOption,
             paymentflow: linkDataOption?.aggregator_details?.find(
               (item) =>
-                item.aggregator_key === selectedPayLater?.aggregator_name
+                item.aggregator_key === selectedPayLater?.aggregator_name,
             ),
           })
           .then((res) => {
-            setIsLoading(false);
             if (res?.error?.message) {
-              console.log(res, "error value in usePayment");
+              console.error(res, "error value in usePayment");
               setErrorMessage(res?.payload?.message);
             }
+          })
+          .catch((err) => {
+            console.error(err);
+            setIsLoading(false);
           });
       } else {
         const payload = {
@@ -1445,7 +1305,7 @@ const usePayment = (fpi) => {
         const { id, is_redirection, ...options } = payload;
         const currentModeOfPayment = getCurrentModeOfPayment(
           payload,
-          selectedPayLater
+          selectedPayLater,
         );
         if (isStoreCreditApplied) {
           fpi.payment
@@ -1460,7 +1320,7 @@ const usePayment = (fpi) => {
               billing_address_id: address_id,
               paymentflow: paymentOption?.aggregator_details?.find(
                 (item) =>
-                  item.aggregator_key === selectedPayLater?.aggregator_name
+                  item.aggregator_key === selectedPayLater?.aggregator_name,
               ),
               buy_now: buyNow,
               payment_methods: isStoreCreditApplied
@@ -1468,34 +1328,65 @@ const usePayment = (fpi) => {
                 : [],
             })
             .then((res) => {
-              setIsLoading(false);
               if (res?.error?.message) {
+                setIsLoading(false);
                 setErrorMessage(res?.payload?.message);
               }
+            })
+            .catch((err) => {
+              console.error(err);
+              setIsLoading(false);
             });
         } else {
-          fpi.payment
-            .checkoutPayment({
+          try {
+            const order = await createOrder({
               ...options,
-              aggregator_name: selectedPayLater.aggregator_name,
-              payment_identifier: selectedPayLater.code ?? "",
-              merchant_code: selectedPayLater.merchant_code,
               queryParams: getQueryParams(),
-              payment: selectedPayLater,
               address_id,
-              billing_address_id: address_id,
-              paymentflow: paymentOption?.aggregator_details?.find(
-                (item) =>
-                  item.aggregator_key === selectedPayLater?.aggregator_name
-              ),
-              buy_now: buyNow,
-            })
-            .then((res) => {
-              setIsLoading(false);
-              if (res?.error?.message) {
-                setErrorMessage(res?.payload?.message);
-              }
+              billing_address_id: sameBillingAddress
+                ? address_id
+                : billingAddress?.id,
+              paymentflow:
+                paymentOption?.payment_flows[
+                  selectedPayLater.aggregator_name.toLowerCase()
+                ],
             });
+            const checkoutCart = order?.data?.checkoutCart || {};
+            const checkoutOrderId = checkoutCart?.order_id || "";
+            let checkoutOrderResponse = checkoutCart?.data || {};
+
+            if (typeof checkoutOrderResponse === "string") {
+              try {
+                checkoutOrderResponse = JSON.parse(checkoutOrderResponse);
+              } catch (error) {
+                console.error("Failed to parse checkoutCart.data:", error);
+                checkoutOrderResponse = {};
+              }
+            }
+
+            const txnsResponse = await callJuspayTxnsApi({
+              checkoutOrderResponse,
+              payLaterSelection: selectedPayLater,
+              checkoutOrderId,
+            });
+
+            const authenticationUrl =
+              txnsResponse?.payment?.authentication?.url || "";
+            if (authenticationUrl) {
+              window.location.assign(authenticationUrl);
+            } else {
+              throw new Error("Missing authentication URL in txns response");
+            }
+
+            return txnsResponse;
+          } catch (error) {
+            console.error("Error calling Juspay txns API:", error);
+            setErrorMessage(
+              "Sorry, your order was not placed as there was an error processing payment. Please try again.",
+            );
+            setIsLoading(false);
+            return null;
+          }
         }
       }
     } else if (mode === "CARDLESS_EMI") {
@@ -1541,13 +1432,13 @@ const usePayment = (fpi) => {
             enableLinkPaymentOption: enableLinkPaymentOption,
             paymentflow: linkDataOption?.aggregator_details?.find(
               (item) =>
-                item.aggregator_key === selectedCardless?.aggregator_name
+                item.aggregator_key === selectedCardless?.aggregator_name,
             ),
           })
           .then((res) => {
             setIsLoading(false);
             if (res?.error?.message) {
-              console.log(res, "error value in usePayment");
+              console.error(res, "error value in usePayment");
               setErrorMessage(res?.payload?.message);
             }
           });
@@ -1561,7 +1452,7 @@ const usePayment = (fpi) => {
         const { id, is_redirection, ...options } = payload;
         const currentModeOfPayment = getCurrentModeOfPayment(
           payload,
-          selectedCardless
+          selectedCardless,
         );
         const paymentPayload = {
           queryParams: getQueryParams(),
@@ -1573,7 +1464,7 @@ const usePayment = (fpi) => {
           address_id,
           billing_address_id: address_id,
           paymentflow: paymentOption?.aggregator_details?.find(
-            (item) => item.aggregator_key === selectedCardless?.aggregator_name
+            (item) => item.aggregator_key === selectedCardless?.aggregator_name,
           ),
           buy_now: buyNow,
           ...(isStoreCreditApplied && {
@@ -1634,13 +1525,13 @@ const usePayment = (fpi) => {
             enableLinkPaymentOption: enableLinkPaymentOption,
             paymentflow: linkDataOption?.aggregator_details?.find(
               (item) =>
-                item.aggregator_key === selectedOtherPayment?.aggregator_name
+                item.aggregator_key === selectedOtherPayment?.aggregator_name,
             ),
           })
           .then((res) => {
             if (res?.error?.message) {
               setIsLoading(false);
-              console.log(res, "error value in usePayment");
+              console.error(res, "error value in usePayment");
               setErrorMessage(res?.payload?.message);
             }
           });
@@ -1656,7 +1547,7 @@ const usePayment = (fpi) => {
         const { id, is_redirection, ...options } = payload;
         const currentModeOfPayment = getCurrentModeOfPayment(
           payload,
-          selectedOtherPayment
+          selectedOtherPayment,
         );
         fpi.payment
           .checkoutPayment({
@@ -1669,7 +1560,7 @@ const usePayment = (fpi) => {
             billing_address_id: address_id,
             paymentflow: paymentOption?.aggregator_details?.find(
               (item) =>
-                item.aggregator_key === selectedOtherPayment?.aggregator_name
+                item.aggregator_key === selectedOtherPayment?.aggregator_name,
             ),
             buy_now: buyNow,
             ...(isStoreCreditApplied && {
@@ -1681,10 +1572,6 @@ const usePayment = (fpi) => {
           .then((res) => {
             if (res?.error?.message) {
               setIsLoading(false);
-              console.log(
-                res,
-                "response while calling fpi.payment.checkoutPayment"
-              );
               setErrorMessage(res?.payload?.message);
             }
           });
@@ -1711,9 +1598,15 @@ const usePayment = (fpi) => {
       ? linkPaymentOptions
       : orderBy(paymentOption?.payment_option, "display_priority", "asc");
 
-    orderedOptions = orderedOptions.filter((opt) => opt.flow === "custom");
+    const baseOptions = orderedOptions || [];
+    const customFlowOptions = baseOptions.filter(
+      (opt) => opt.flow === "custom",
+    );
+
+    // Fallback for failure-return cases where API can temporarily miss `custom` flow options.
+    orderedOptions = customFlowOptions.length ? customFlowOptions : baseOptions;
     orderedOptions = orderedOptions.filter(
-      (opt) => !opt.list?.[0]?.partial_payment_allowed
+      (opt) => !opt.list?.[0]?.partial_payment_allowed,
     );
     orderedOptions = orderedOptions.filter((opt) => opt.name !== "QR");
     orderedOptions?.forEach((optn) => {
@@ -1758,7 +1651,7 @@ const usePayment = (fpi) => {
       };
       const { data, errors } = await fpi.executeGQL(
         CREDIT_NOTE_BALANCE,
-        payload
+        payload,
       );
 
       if (errors) {
@@ -1796,27 +1689,30 @@ const usePayment = (fpi) => {
     try {
       setIsLoading(true);
       let option = paymentOption?.payment_option?.find(
-        ({ name }) => name === "CREDITNOTE"
+        ({ name }) => name === "CREDITNOTE",
       );
 
       option = { ...option };
 
-      const list = [];
-
       if (option?.list?.length > 0) {
-        for (let i = 0; i < option?.list?.length; i++) {
-          const { partial_payment_allowed, aggregator_name } = option?.list[i];
-          if (partial_payment_allowed && !option.list[i].balance) {
-            // eslint-disable-next-line no-await-in-loop
-            const data = await fetchCreditNoteBalance(aggregator_name);
-            list.push({ ...option.list[i], balance: data });
-            option.list = list;
-          }
+        const itemsNeedingBalance = option.list.filter(
+          ({ partial_payment_allowed, balance }) =>
+            partial_payment_allowed && !balance,
+        );
+
+        if (itemsNeedingBalance.length > 0) {
+          const list = await Promise.all(
+            itemsNeedingBalance.map(async (item) => {
+              const data = await fetchCreditNoteBalance(item.aggregator_name);
+              return { ...item, balance: data };
+            }),
+          );
+          option.list = list;
         }
         setPartialPaymentOption(option);
       }
     } catch (error) {
-      console.log(error);
+      console.error(error);
     } finally {
       setIsLoading(false);
     }
@@ -1847,7 +1743,7 @@ const usePayment = (fpi) => {
       setCreditUpdating(true);
       const { data, errors } = await fpi.executeGQL(
         UPDATE_CART_BREAKUP,
-        payload
+        payload,
       );
 
       if (errors) {
@@ -1857,10 +1753,9 @@ const usePayment = (fpi) => {
       await fetchCartDetails(fpi, { buyNow }).then(async ({ data, errors }) => {
         const amount =
           data?.cart?.breakup_values?.display?.find(
-            (item) => item.key === "total"
+            (item) => item.key === "total",
           )?.value * 100 || 0;
 
-        // if (amount) {
         const paymentPayload = {
           pincode: localStorage?.getItem("pincode") || "",
           cartId: cart_id,
@@ -1868,7 +1763,6 @@ const usePayment = (fpi) => {
           amount,
         };
         await fpi.executeGQL(PAYMENT_OPTIONS, paymentPayload);
-        // }
       });
 
       return data;
@@ -1896,8 +1790,19 @@ const usePayment = (fpi) => {
     }
   }, [paymentOption, bagData]);
 
+  // Reset payment state function
+  const resetPaymentState = () => {
+    setSelectedTab("");
+    setIsLoading(false);
+    setIsQrCodeLoading(false);
+    setUPIError(false);
+    setShowUpiRedirectionModal(false);
+    setErrorMessage("");
+  };
+
   return {
     selectedTab,
+    resetPaymentState,
     getCurrencySymbol,
     selectedTabData,
     paymentConfig,

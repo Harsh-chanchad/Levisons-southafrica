@@ -2,7 +2,7 @@ import React from "react";
 import styles from "./share-block.less";
 import { copyToClipboard } from "../../helper/utils";
 import { useSnackbar } from "../../helper/hooks";
-import CopyLinkIcon from "../../assets/images/copy-link.svg";
+import CopyLinkIcon from "../../assets/images/icons/link.svg";
 import GmailIcon from "../../assets/images/gmail.svg";
 import WhatsappShareIcon from "../../assets/images/wattsapp-share.svg";
 

@@ -1,201 +1,242 @@
-import React, { useRef, forwardRef, useImperativeHandle } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import AddressForm from "../../../components/address-form/v2/address-form-checkout";
-import Modal from "../../../components/core/modal/modal";
 import SingleAddressContent from "./single-address-content";
 import SinglesAddressHeader from "./single-address-header";
-import InlineAddressForm from "./inline-address-form";
-import styles from "./single-address-header.less";
 import { useGlobalStore, useFPI } from "fdk-core/utils";
-import { useSearchParams } from "react-router-dom";
+import SvgWrapper from "../../../components/core/svgWrapper/SvgWrapper";
+import styles from "./single-address.less";
+import { useAccounts } from "../../../helper/hooks";
+import { FDKLink } from "fdk-core/components";
+import CheckoutShippingSelector from "../../../components/checkout-shipping-selector/checkout-shipping-selector";
 
-const SingleAddress = forwardRef(
-  (
-    {
-      address,
-      showPayment,
-      showShipment,
-      setShowPayment,
-      setShowShipment,
-      mapApiKey,
-      showGoogleMap,
-      loader,
-      isGuestUser = false,
-      isApiLoading = false,
-      getTotalValue,
-      showPaymentOptions,
-    },
-    ref
-  ) => {
-    const fpi = useFPI();
-    const userDetails = useGlobalStore(fpi.getters.USER_DATA);
-    const inlineFormRef = useRef(null);
-    const addressFormRef = useRef(null);
-    const [searchParams] = useSearchParams();
-    const selectedAddressIdFromUrl = searchParams.get("address_id");
+function SingleAddress({
+  address,
+  showPayment,
+  showShipment,
+  setShowPayment,
+  setShowShipment,
+  mapApiKey,
+  showGoogleMap,
+  loader,
+  isGuestUser = false,
+  isApiLoading = false,
+  getTotalValue,
+  showPaymentOptions,
+  resetPaymentState,
+  onServicePlanSelected,
+  cartShipmentDetails,
+  isAuthenticated,
+  buyNow,
+  setHasShippingError,
+  onShippingLoading,
+}) {
+  const fpi = useFPI();
+  const userDetails = useGlobalStore(fpi.getters.USER_DATA);
+  const { signOut } = useAccounts({ fpi });
 
-    // Expose validation and submission method to parent
-    useImperativeHandle(ref, () => ({
-      validateAddressForm: async () => {
-        if (inlineFormRef.current) {
-          return await inlineFormRef.current.validateForm();
-        }
-        if (addressFormRef.current) {
-          return await addressFormRef.current.validateAndSubmit();
-        }
-        return true; // If no form, validation passes
-      },
-      getValues: () => {
-        if (addressFormRef.current?.getValues) {
-          return addressFormRef.current.getValues();
-        }
-        return null;
-      },
-    }));
-    const {
-      allAddresses = [],
-      isAddressLoading = false,
-      editAddress,
-      removeAddress,
-      addressLoader,
-      selectAddress,
-      invalidAddressError,
-      selectedAddressId,
-      setSelectedAddressId,
-      getOtherAddress,
-      getDefaultAddress,
-      billingAddress,
-      setOpenModal,
-      openModal,
-      resetAddressState,
-      updateAddress,
-      addAddress,
-      modalTitle,
-      isNewAddress,
-      addressItem,
-      showAddNewAddressModal,
-      getLocality,
-      setAddressAsDefault,
-      isInternationalShippingEnabled,
-      defaultFormSchema,
-      setI18nDetails,
-      handleCountrySearch,
-      getFilteredCountries,
-      selectedCountry,
-      countryDetails,
-    } = address;
+  const {
+    allAddresses = [],
+    isAddressLoading = false,
+    editAddress,
+    removeAddress,
+    addressLoader,
+    selectAddress,
+    invalidAddressError,
+    selectedAddressId,
+    setSelectedAddressId,
+    getOtherAddress,
+    getDefaultAddress,
+    billingAddress,
+    openModal,
+    resetAddressState,
+    updateAddress,
+    addAddress,
+    isNewAddress,
+    addressItem,
+    showAddNewAddressModal,
+    getLocality,
+    setAddressAsDefault,
+    isInternationalShippingEnabled,
+    defaultFormSchema,
+    setI18nDetails,
+    handleCountrySearch,
+    getFilteredCountries,
+    selectedCountry,
+    countryDetails,
+  } = address;
 
-    function backToEdit() {
-      setShowPayment(false);
-      setShowShipment(false);
+  const selectedAddressObj = useMemo(() => {
+    if (selectedAddressId && allAddresses) {
+      return allAddresses.find((addr) => addr.id === selectedAddressId);
     }
+    return null;
+  }, [address?.selectedAddressId, address?.allAddresses]);
 
-    // Get the selected address to pre-fill the form
-    const selectedAddressForForm =
-      selectedAddressIdFromUrl && allAddresses?.length > 0
-        ? allAddresses.find((addr) => addr.id == selectedAddressIdFromUrl)
-        : addressItem;
+  function backToEdit() {
+    // Call the backToEdit from useAddress to update showAddressHeader
+    if (address.backToEdit) {
+      address.backToEdit();
+    }
+    setShowPayment(false);
+    setShowShipment(false);
+    setShowServicePlans(false);
 
-    // Use isNewAddress prop directly from useAddress hook
-    // This is set to true when clicking "+ ADD NEW ADDRESS" and false when editing
-    const isEditingExistingAddress = !isNewAddress;
-
-    // Show form when: editing (openModal) or no addresses exist
-    // Don't show form while addresses are loading to prevent flash on refresh
-    const shouldShowInlineForm =
-      openModal || (!isAddressLoading && allAddresses?.length === 0);
-
-    return (
-      <>
-        <div>
-          {/* Hide header when editing address (openModal is true) */}
-          {!openModal && (
-            <SinglesAddressHeader
-              allAddresses={allAddresses}
-              showAddNewAddressModal={showAddNewAddressModal}
-              showPayment={showPayment}
-              showShipment={showShipment}
-              backToEdit={backToEdit}
-              editAddress={editAddress}
-              billingAddress={billingAddress}
-            ></SinglesAddressHeader>
-          )}
-
-          {/* Show modal for editing existing address */}
-          {shouldShowInlineForm && (
-            // <Modal
-            //   title={modalTitle}
-            //   hideHeader
-            //   isOpen={openModal}
-            //   modalType="center-modal"
-            //   closeDialog={resetAddressState}
-            //   containerClassName={styles.addressModalContainer}
-            //   bodyClassName={styles.addressModalBody}
-            // >
-            <AddressForm
-              ref={addressFormRef}
-              internationalShipping={isInternationalShippingEnabled}
-              formSchema={defaultFormSchema}
-              isNewAddress={isEditingExistingAddress ? false : isNewAddress}
-              addressItem={addressItem}
-              onUpdateAddress={updateAddress}
-              onAddAddress={addAddress}
-              mapApiKey={mapApiKey}
-              isMap={showGoogleMap}
-              openModal={openModal}
-              onGetLocality={getLocality}
-              setI18nDetails={setI18nDetails}
-              handleCountrySearch={handleCountrySearch}
-              getFilteredCountries={getFilteredCountries}
-              selectedCountry={selectedCountry?.display_name ?? ""}
-              countryDetails={countryDetails}
-              isGuestUser={isGuestUser}
-              user={userDetails}
-              onClose={resetAddressState}
-              isCheckout={true}
-              isBillingAddressForm={addressItem?.address_type === "Billing"}
-            />
-            // </Modal>
-          )}
-
-          {/* Show inline form when adding new address or no addresses exist */}
-          {/* {shouldShowInlineForm && (
-            <InlineAddressForm
-              ref={inlineFormRef}
-              formSchema={defaultFormSchema}
-              onAddAddress={addAddress}
-              isGuestUser={isGuestUser}
-              user={userDetails}
-              onCancel={resetAddressState}
-            />
-          )} */}
-
-          {/* Show address listing when form is not open and not in shipment or payment view */}
-          {!shouldShowInlineForm && !showShipment && !showPayment && (
-            <SingleAddressContent
-              allAddresses={allAddresses}
-              addressLoading={isAddressLoading}
-              editAddress={editAddress}
-              removeAddress={removeAddress}
-              setAddressAsDefault={setAddressAsDefault}
-              addressLoader={addressLoader}
-              selectAddress={selectAddress}
-              invalidAddressError={invalidAddressError}
-              selectedAddressId={selectedAddressId}
-              setSelectedAddressId={setSelectedAddressId}
-              getOtherAddress={getOtherAddress}
-              getDefaultAddress={getDefaultAddress}
-              billingAddress={billingAddress}
-              loader={loader}
-              isApiLoading={isApiLoading}
-              showPaymentOptions={showPaymentOptions}
-              getTotalValue={getTotalValue}
-              showAddNewAddressModal={showAddNewAddressModal}
-            ></SingleAddressContent>
-          )}
-        </div>
-      </>
-    );
+    // Reset payment component's internal state (selectedTab, etc.)
+    if (resetPaymentState) {
+      resetPaymentState();
+    }
   }
-);
+
+  const [showServicePlans, setShowServicePlans] = useState(
+    showShipment || showPayment,
+  );
+
+  // Sync showServicePlans when showShipment/showPayment becomes true (e.g. after HMR)
+  useEffect(() => {
+    if (showShipment || showPayment) {
+      setShowServicePlans(true);
+      onShippingLoading(true);
+    }
+  }, [showShipment, showPayment, onShippingLoading]);
+
+  // Reset showServicePlans when component unmounts (user navigates away)
+  useEffect(() => {
+    // Cleanup when component unmounts
+    return () => {
+      setShowServicePlans(false);
+      setHasShippingError(false);
+    };
+  }, []);
+
+  // Handle service plan selected callback - transition to header view
+  const handleServicePlanSelected = (plan) => {
+    setShowServicePlans(true);
+    setHasShippingError(false);
+    setShowShipment(true);
+    onShippingLoading(false);
+    onServicePlanSelected(plan);
+  };
+
+  // Handle shipping error callback
+  const handleShippingError = (hasError) => {
+    setHasShippingError(hasError);
+  };
+
+  const isEditingExistingAddress = !isNewAddress;
+  const shouldShowInlineForm =
+    openModal || (!isAddressLoading && allAddresses?.length === 0);
+
+  return (
+    <>
+      {userDetails?.first_name ? (
+        <div className={styles.userWelcomeBanner}>
+          <SvgWrapper svgSrc="profile-user" />
+          <p>
+            Welcome {userDetails?.first_name || userDetails?.name || "User"}{" "}
+            <button onClick={signOut} className={`${styles.signOutButton}`}>
+              Sign out
+            </button>
+          </p>
+        </div>
+      ) : (
+        <div className={styles.userSignInBanner}>
+          <SvgWrapper svgSrc="profile-user" />
+          <p>
+            Already have an account?{" "}
+            <FDKLink className={styles.signInButton} to="auth/login">
+              Sign In
+            </FDKLink>
+          </p>
+        </div>
+      )}
+      <div>
+        {/* Hide header when editing address (openModal is true) */}
+        {!openModal && (
+          <SinglesAddressHeader
+            allAddresses={allAddresses}
+            showAddNewAddressModal={showAddNewAddressModal}
+            showPayment={showPayment}
+            showShipment={showShipment}
+            backToEdit={backToEdit}
+            editAddress={editAddress}
+            billingAddress={billingAddress}
+            selectedAddressId={selectedAddressId}
+          ></SinglesAddressHeader>
+        )}
+
+        {/* Show modal for editing existing address */}
+        {shouldShowInlineForm && (
+          <AddressForm
+            internationalShipping={isInternationalShippingEnabled}
+            formSchema={defaultFormSchema}
+            isNewAddress={isEditingExistingAddress ? false : isNewAddress}
+            addressItem={addressItem}
+            onUpdateAddress={updateAddress}
+            onAddAddress={addAddress}
+            mapApiKey={mapApiKey}
+            isMap={showGoogleMap}
+            openModal={openModal}
+            onGetLocality={getLocality}
+            setI18nDetails={setI18nDetails}
+            handleCountrySearch={handleCountrySearch}
+            getFilteredCountries={getFilteredCountries}
+            selectedCountry={selectedCountry?.display_name ?? ""}
+            countryDetails={countryDetails}
+            isGuestUser={isGuestUser}
+            user={userDetails}
+            onClose={resetAddressState}
+            isCheckout={true}
+            isBillingAddressForm={addressItem?.address_type === "Billing"}
+            hasAddresses={allAddresses?.length > 0}
+            selectAddress={selectAddress}
+            setSelectedAddressId={setSelectedAddressId}
+          />
+        )}
+
+        {/* Show address listing when form is not open and not in shipment or payment view */}
+        {!shouldShowInlineForm && !showShipment && !showPayment && (
+          <SingleAddressContent
+            allAddresses={allAddresses}
+            addressLoading={isAddressLoading}
+            editAddress={editAddress}
+            removeAddress={removeAddress}
+            setAddressAsDefault={setAddressAsDefault}
+            addressLoader={addressLoader}
+            selectAddress={selectAddress}
+            invalidAddressError={invalidAddressError}
+            selectedAddressId={selectedAddressId}
+            setSelectedAddressId={setSelectedAddressId}
+            getOtherAddress={getOtherAddress}
+            getDefaultAddress={getDefaultAddress}
+            billingAddress={billingAddress}
+            loader={loader}
+            isApiLoading={isApiLoading}
+            showPaymentOptions={showPaymentOptions}
+            getTotalValue={getTotalValue}
+            showAddNewAddressModal={showAddNewAddressModal}
+            setShowServicePlans={setShowServicePlans}
+            onShippingLoading={onShippingLoading}
+          ></SingleAddressContent>
+        )}
+
+        <div className={styles.servicePlanSection}>
+          <CheckoutShippingSelector
+            fpi={fpi}
+            deliveryAddress={selectedAddressObj}
+            cartShipmentDetails={cartShipmentDetails}
+            isAuthenticated={isAuthenticated}
+            buyNow={buyNow}
+            onServicePlanSelected={handleServicePlanSelected}
+            onShippingError={handleShippingError}
+            onShippingLoading={onShippingLoading}
+            shouldFetch={showServicePlans}
+            showShipment={showShipment}
+            showPayment={showPayment}
+          />
+        </div>
+      </div>
+    </>
+  );
+}
 
 export default SingleAddress;

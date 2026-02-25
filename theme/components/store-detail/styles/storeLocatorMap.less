@@ -5,6 +5,14 @@
     height: 100%;
     position: relative;
     max-height: 600px;
+
+    @media @tablet {
+        height: 255px;
+    }
+
+    @media @tablet-range {
+        height: 300px;
+    }
 }
 
 .mapLoading,
@@ -21,124 +29,124 @@
     padding: 20px;
 }
 
-.mapToggle {
-    position: absolute;
-    top: 16px;
-    left: 16px;
-    z-index: 10;
-    display: flex;
-    background-color: @ButtonSecondary;
-    border-radius: 4px;
-    overflow: hidden;
-    box-shadow: 0 2px 4px @color-shadow-default;
-}
-
-.mapToggleBtn {
-    padding: 8px 16px;
-    border: none;
-    background-color: transparent;
-    color: @TextSecondary;
-    font-size: 14px;
-    cursor: pointer;
-    transition: all 0.2s;
-
-    &.active {
-        background-color: @ButtonPrimary;
-        color: @ButtonSecondary;
-    }
-
-    &:hover:not(.active) {
-        background-color: @color-bg-surface-light;
-    }
-}
-
 /* Info Window Styles */
 .infoWindow {
-    min-width: 250px;
+    width: 300px;
+    min-width: 300px;
     max-width: 300px;
+    background: @White;
+    border-radius: 4px;
+    box-sizing: border-box;
+}
+
+.infoWindowContent {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    box-sizing: border-box;
 }
 
 .infoWindowHeader {
     display: flex;
+    flex-direction: row;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 12px;
-    padding-bottom: 8px;
-    border-bottom: 1px solid @DividerStokes;
+    width: 100%;
+    min-width: 0;
 }
 
 .infoWindowTitle {
-    font-size: 16px;
-    font-weight: bold;
-    color: @TextHeading;
     margin: 0;
-    flex: 1;
-}
-
-.infoWindowClose {
-    background: none;
-    border: none;
-    font-size: 24px;
-    color: @TextSecondary;
-    cursor: pointer;
-    padding: 0;
-    width: 24px;
-    height: 24px;
+    font-style: normal;
+    font-weight: 700;
+    font-size: 14px;
+    line-height: 16px;
     display: flex;
     align-items: center;
-    justify-content: center;
-    line-height: 1;
-
-    &:hover {
-        color: @ButtonPrimary;
-    }
+    color: @Black;
+    flex: 1;
+    min-width: 0;
 }
 
-.infoWindowContent {
-    padding-top: 8px;
-}
-
-.storeAddress {
-    font-size: 14px;
-    color: @TextBody;
-    margin: 0 0 8px 0;
-    line-height: 1.5;
+.infoWindowDivider {
+    width: calc(100% - 12px);
+    height: 0;
+    border: none;
+    border-top: 1px solid @BorderLight;
+    margin: 0;
+    align-self: stretch;
 }
 
 .infoWindowLink {
     display: inline-block;
-    margin-top: 8px;
-    font-size: 13px;
-    font-weight: bold;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 16px;
     text-decoration: underline;
-    color: @TextHeading;
+    color: @Black;
+    flex: none;
 
     &:hover {
-        color: @ButtonPrimary;
+        color: @Gray333;
     }
 }
 
 .businessHours {
-    margin-top: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    width: 100%;
+    padding: 0 0 10px 0;
+}
 
-    h5 {
-        font-size: 12px;
-        font-weight: bold;
-        text-transform: uppercase;
-        letter-spacing: 1px;
-        color: @TextHeading;
-        margin: 0 0 8px 0;
-    }
+.businessHoursTitle {
+    margin: 0;
+    font-style: normal;
+    font-weight: 400;
+    font-size: 14px;
+    line-height: 18px;
+    text-transform: uppercase;
+    color: @Black;
+    align-self: stretch;
 }
 
 .hoursList {
     display: flex;
     flex-direction: column;
-    gap: 4px;
-    font-size: 14px;
-    color: @TextSecondary;
+    align-items: flex-start;
+    gap: 6px;
+    width: 100%;
+}
 
-    div {
-        line-height: 1.5;
-    }
+.hoursRow {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 21px;
+    width: 100%;
+    min-width: 0;
+}
+
+.hoursDay {
+
+    font-style: normal;
+    font-weight: 300;
+    font-size: 14px;
+    line-height: 16px;
+    text-transform: capitalize;
+    color: @Black;
+    flex: none;
+    min-width: 32px;
+}
+
+.hoursTime {
+    font-style: normal;
+    font-weight: 300;
+    font-size: 14px;
+    line-height: 16px;
+    color: @Black;
+    flex: 1;
+    min-width: 0;
 }

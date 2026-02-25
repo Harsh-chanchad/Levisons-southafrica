@@ -43,17 +43,18 @@ const useAddress = (setShowShipment, setShowPayment, fpi) => {
   const [hideAddress, setHideAddress] = useState(false);
   const [isShipmentLoading, setIsShipmentLoading] = useState(false);
   const [isCartValid, setIsCartValid] = useState(true);
+  const [showAddressHeader, setAddressShowHeader] = useState(false);
 
   const getDefaultAddress =
     allAddresses?.filter(
-      (item) => item?.is_default_address && item?.address_type !== "Billing"
+      (item) => item?.is_default_address && item?.address_type !== "Billing",
     ) || [];
   const getOtherAddress =
     allAddresses?.filter(
-      (item) => !item?.is_default_address && item?.address_type !== "Billing"
+      (item) => !item?.is_default_address && item?.address_type !== "Billing",
     ) || [];
   const billingAddress = allAddresses?.find(
-    (item) => item?.address_type === "Billing"
+    (item) => item?.address_type === "Billing",
   );
   const { selectedAddress } = useGlobalStore(fpi?.getters?.CUSTOM_VALUE);
   const CART = useGlobalStore(fpi.getters.CART);
@@ -74,6 +75,7 @@ const useAddress = (setShowShipment, setShowPayment, fpi) => {
   const { updatedSelectedAddress } = useHyperlocal(fpi);
   const [selectedCountry, setSelectedCountry] = useState(currentCountry);
   const [countrySearchText, setCountrySearchText] = useState("");
+  const [cartShipmentDetails, setCartShipmentDetails] = useState(null);
 
   useEffect(() => {
     if (
@@ -112,13 +114,17 @@ const useAddress = (setShowShipment, setShowPayment, fpi) => {
   }
 
   const handleCountryChange = async (e) => {
-    const selectedCountry = countries.find(
-      (country) => country.display_name === e
-    );
-    setSelectedCountry(selectedCountry);
+    const nextCountry = countries.find((country) => country.display_name === e);
+    if (
+      !nextCountry ||
+      nextCountry?.meta?.country_code === selectedCountry?.meta?.country_code
+    ) {
+      return;
+    }
+    setSelectedCountry(nextCountry);
     try {
       const response = await fetchCountrieDetails({
-        countryIsoCode: selectedCountry?.meta?.country_code,
+        countryIsoCode: nextCountry?.meta?.country_code,
       });
       if (response?.data?.country) {
         const countryInfo = response.data.country;
@@ -145,7 +151,7 @@ const useAddress = (setShowShipment, setShowPayment, fpi) => {
         country?.display_name
           ?.toLowerCase()
           ?.indexOf(countrySearchText?.toLowerCase()) !== -1 &&
-        country?.id !== selectedCountry?.id
+        country?.id !== selectedCountry?.id,
     );
   };
 
@@ -189,13 +195,6 @@ const useAddress = (setShowShipment, setShowPayment, fpi) => {
   }, [location.state, navigate]);
 
   const resetAddressState = () => {
-
-    // If there are no addresses, redirect to cart page instead of showing empty state
-    if (!allAddresses || allAddresses.length === 0) {
-      navigate("/cart/bag");
-      return;
-    }
-
     setOpenModal(false);
     setIssNewAddress(true);
     setAddressItem(false);
@@ -260,7 +259,7 @@ const useAddress = (setShowShipment, setShowPayment, fpi) => {
           success
         }
     }`,
-        payload
+        payload,
       )
       .then((res) => {
         setAddressLoader(false);
@@ -270,7 +269,7 @@ const useAddress = (setShowShipment, setShowPayment, fpi) => {
           }
           showSnackbar(
             t("resource.common.address.address_addition_success"),
-            "success"
+            "success",
           );
           resetAddressState();
           fpi
@@ -278,7 +277,7 @@ const useAddress = (setShowShipment, setShowPayment, fpi) => {
             .then((data) => {
               selectAddress(
                 res?.data?.addAddress?.id,
-                data?.data?.addresses?.address
+                data?.data?.addresses?.address,
               );
             });
           setAddressLoader(false);
@@ -308,7 +307,7 @@ const useAddress = (setShowShipment, setShowPayment, fpi) => {
           showSnackbar(
             displayMessage ||
             t("resource.common.address.new_address_creation_failure"),
-            "error"
+            "error",
           );
           setAddressLoader(false);
         }
@@ -356,7 +355,7 @@ const useAddress = (setShowShipment, setShowPayment, fpi) => {
         is_updated
         }
     }`,
-        payload
+        payload,
       )
       .then((res) => {
         if (res?.data?.updateAddress?.success) {
@@ -365,12 +364,12 @@ const useAddress = (setShowShipment, setShowPayment, fpi) => {
             .then((data) => {
               selectAddress(
                 res?.data?.updateAddress?.id,
-                data?.data?.addresses?.address
+                data?.data?.addresses?.address,
               );
             });
           showSnackbar(
             t("resource.common.address.address_update_success"),
-            "success"
+            "success",
           );
           resetAddressState();
         } else {
@@ -378,7 +377,7 @@ const useAddress = (setShowShipment, setShowPayment, fpi) => {
           showSnackbar(
             res?.errors?.[0]?.message ||
             t("resource.common.address.address_update_failure"),
-            "error"
+            "error",
           );
         }
       });
@@ -394,7 +393,7 @@ const useAddress = (setShowShipment, setShowPayment, fpi) => {
             is_deleted
         }
     }`,
-        { id: selectedAddressId }
+        { id: selectedAddressId },
       )
       .then((res) => {
         const { is_deleted } = res?.data?.removeAddress ?? {};
@@ -404,12 +403,12 @@ const useAddress = (setShowShipment, setShowPayment, fpi) => {
         if (is_deleted) {
           showSnackbar(
             t("resource.common.address.address_deletion_success"),
-            "success"
+            "success",
           );
         } else {
           showSnackbar(
             t("resource.common.address.address_deletion_failure"),
-            "error"
+            "error",
           );
           resetAddressState();
         }
@@ -445,10 +444,10 @@ const useAddress = (setShowShipment, setShowPayment, fpi) => {
       selectCartAddressRequestInput: {
         cart_id,
         id: id.length ? id : findAddress?.id,
-        billing_address_id: id.length ? id : findAddress?.id,
+        billing_address_id:
+          billingAddress?.id || (id.length ? id : findAddress?.id),
       },
     };
-
     fpi.executeGQL(SELECT_ADDRESS, payload).then((res) => {
       if (res?.data?.selectAddress?.is_valid) {
         setIsShipmentLoading(true);
@@ -462,6 +461,9 @@ const useAddress = (setShowShipment, setShowPayment, fpi) => {
                 buyNow,
               })
               .then((res) => {
+                // Always store the latest cart shipment details
+                setCartShipmentDetails(res?.data?.cartShipmentDetails);
+
                 if (!res?.data?.cartShipmentDetails?.is_valid) {
                   showSnackbar(res?.data?.cartShipmentDetails?.message);
                   setIsCartValid(false);
@@ -471,21 +473,27 @@ const useAddress = (setShowShipment, setShowPayment, fpi) => {
                 setIsShipmentLoading(false);
               });
           })
-          .catch(() => { });
+          .catch((error) => {
+            console.error("Error in updatedSelectedAddress:", error);
+            setIsShipmentLoading(false);
+          });
+        setAddressShowHeader(true);
         setShowShipment(true);
         setAddressLoader(false);
         setInvalidAddressError(null);
         window.scrollTo({
-          top: 0,
+          top: 400, // need to add proper scroll value that scrolled proper in both screen
           behavior: "smooth",
         });
       } else {
+        const errorMessage =
+          translateDynamicLabel(res?.data?.selectAddress?.message, t) ||
+          res?.errors?.[0]?.message;
         setInvalidAddressError({
           id: id.length ? id : findAddress?.id,
-          message:
-            translateDynamicLabel(res?.data?.selectAddress?.message, t) ||
-            res?.errors?.[0]?.message,
+          message: errorMessage,
         });
+        showSnackbar(errorMessage, "error");
       }
     });
   };
@@ -511,30 +519,22 @@ const useAddress = (setShowShipment, setShowPayment, fpi) => {
 
     const updatedSearch = searchParam.toString();
 
-    navigate(updatedSearch ? `?${updatedSearch}` : "");
+    navigate(location.pathname + (updatedSearch ? `?${updatedSearch}` : ""), {
+      replace: true,
+    });
   };
 
   function backToEdit() {
     removeQuery("address_id");
     setShowShipment(false);
     setShowPayment(false);
+    setAddressShowHeader(false);
   }
 
   function showAddNewAddressModal() {
     setIssNewAddress(true);
     setAddressItem(false);
     setModalTitle(t("resource.common.address.add_new_address"));
-    // setSelectedAddressId(""); // Clear selected address ID
-
-    // Remove address_id from URL to prevent it from being used in add address API
-    // const newSearchParams = new URLSearchParams(location.search);
-    // if (newSearchParams.has("address_id")) {
-    //   newSearchParams.delete("address_id");
-    //   navigate(`${location.pathname}?${newSearchParams.toString()}`, {
-    //     replace: true,
-    //   });
-    // }
-
     setOpenModal(true);
   }
 
@@ -569,7 +569,7 @@ const useAddress = (setShowShipment, setShowPayment, fpi) => {
         } else {
           showSnackbar(
             res?.errors?.[0]?.message ||
-            t("resource.common.address.pincode_verification_failure")
+            t("resource.common.address.pincode_verification_failure"),
           );
           data.showError = true;
           data.errorMsg =
@@ -607,20 +607,20 @@ const useAddress = (setShowShipment, setShowPayment, fpi) => {
             success
           }
         }`,
-        { id: addressItem.id, address2Input: add }
+        { id: addressItem.id, address2Input: add },
       )
       .then((res) => {
         if (res?.data?.updateAddress?.success) {
           showSnackbar(
             t("resource.common.address.address_update_success"),
-            "success"
+            "success",
           );
           fpi.executeGQL(CHECKOUT_LANDING, { includeBreakup: true, buyNow });
         } else {
           showSnackbar(
             res?.errors?.[0]?.message ||
             t("resource.common.address.address_update_failure"),
-            "error"
+            "error",
           );
         }
       });
@@ -664,6 +664,8 @@ const useAddress = (setShowShipment, setShowPayment, fpi) => {
     onFailedGetCartShipmentDetails,
     isShipmentLoading,
     isCartValid,
+    showAddressHeader,
+    cartShipmentDetails,
   };
 };
 

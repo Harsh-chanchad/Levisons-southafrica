@@ -5,6 +5,7 @@ export const useGoogleMapConfig = ({ fpi }) => {
   const { globalConfig } = useThemeConfig({ fpi });
 
   const [mapApiKey] = useState(globalConfig?.map_api_key || "");
+  const [mapId] = useState(globalConfig?.map_id || "");
 
   return {
     isGoogleMap: !!globalConfig?.is_checkout_map && !!globalConfig?.map_api_key,
@@ -12,5 +13,6 @@ export const useGoogleMapConfig = ({ fpi }) => {
     isCheckoutMap:
       !!globalConfig?.is_checkout_map && !!globalConfig?.map_api_key,
     mapApiKey: mapApiKey,
+    mapId: mapId,
   };
 };

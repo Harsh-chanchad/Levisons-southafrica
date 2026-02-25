@@ -1,5 +1,259 @@
 @import "../../../styles/main.less";
 
+.savedCardsSection {
+  display: block;
+}
+
+.hiddenSection {
+  display: none;
+}
+
+.savedCardsTitle {
+  font-weight: 600;
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+
+.backToSavedCardsButton {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  font-size: 14px;
+  font-weight: 500;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.payUsingCardTitle {
+  font-weight: 600;
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+
+.savedCardsList {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.savedCardItem {
+  border: 1px solid @color-border-gray-light;
+  border-radius: 8px;
+  padding: 16px;
+  cursor: pointer;
+}
+
+.savedCardItemSelected {
+  border-color: @Black;
+  background: @Alabaster2;
+}
+
+.savedCardItemDefault {
+  border-color: @color-border-gray-light;
+}
+
+.savedCardRow {
+  display: flex;
+  align-items: flex-start;
+}
+
+.savedCardRadio {
+  margin-top: 4px;
+  margin-right: 12px;
+}
+
+.savedCardInfo {
+  flex: 1;
+}
+
+.savedCardInfoHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.savedCardNumber {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.savedCardBrandImage {
+  height: 24px;
+  width: auto;
+}
+
+.savedCardNickname {
+  font-size: 12px;
+  color: @color-bg-gray-medium-dark;
+  margin-top: 4px;
+}
+
+.savedCardFormSection {
+  margin-top: 24px;
+}
+
+.savedCardSecurityCodeWrap {
+  margin-bottom: 24px;
+}
+
+.savedCardSecurityCodeBox {
+  width: 150px;
+  height: 44px;
+}
+
+.savedCardCvvError {
+  color: @color-error-red;
+  font-size: 14px;
+  margin-top: 4px;
+}
+
+.savedCardPayButtonContainer {
+  width: 100%;
+}
+
+.savedCardPayButton {
+  padding: 14px 16px;
+}
+
+.juspayFieldBlock {
+  margin-bottom: 12px;
+}
+
+.juspayFieldFrame {
+  transition: border-color 0.2s ease;
+
+  &:focus-within {
+    border-color: @Black;
+  }
+}
+
+.juspayFieldError {
+  color: @color-error-red;
+  font-size: 14px;
+  margin-top: 4px;
+}
+
+.juspayInlineSection {
+  .expiryRow {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 12px;
+  }
+
+  .expiryColumn {
+    width: 100%;
+  }
+
+  .expiryError {
+    color: @color-error-red;
+    font-size: 14px;
+    margin-top: -8px;
+    margin-bottom: 12px;
+  }
+
+  .securityCodeWrap {
+    margin-bottom: 12px;
+    max-width: 150px;
+  }
+
+  .saveCardRow {
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+  }
+
+  .saveCardCheckbox {
+    width: 16px;
+    height: 16px;
+    border: 1px solid @color-border-gray-light;
+    border-radius: 4px;
+    accent-color: @Black;
+  }
+
+  .saveCardLabel {
+    font-size: 14px;
+    margin-left: 8px;
+    color: @color-bg-gray-medium-dark;
+  }
+
+  .payButtonRow {
+    display: flex;
+    justify-content: flex-start;
+  }
+}
+
+.walletSectionTitle {
+  font-weight: 600;
+  font-size: 14px;
+  color: @TextHeading;
+  margin-bottom: 16px;
+}
+
+.walletList {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+
+.walletOptionLabel {
+  cursor: pointer;
+}
+
+.walletOptionDisabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.walletCard {
+  display: flex;
+  width: 204px;
+  height: 56px;
+  border-radius: 8px;
+  margin-bottom: 16px;
+  padding: 5px;
+  border: 1px solid @DividerStokes;
+}
+
+.walletCardSelected {
+  border: 1px solid @Black;
+}
+
+.walletCardDefault {
+  border: 1px solid @DividerStokes;
+}
+
+.walletRadioIcon {
+  align-self: center;
+  margin-right: 10px;
+  margin-left: 10px;
+}
+
+.walletLogoWrap {
+  align-self: center;
+  margin-right: 10px;
+}
+
+.walletLogo {
+  width: 45px;
+}
+
+.walletDisplayName {
+  align-self: center;
+  font-weight: 400;
+  font-size: 14px;
+  color: @color-text-dark;
+}
+
+.walletLoaderWrap {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
 :global {
 
   .card_number_div,
@@ -23,10 +277,6 @@
     width: 103px;
   }
 
-  // .card_exp_month_div,
-  // .card_exp_year_div {
-  //   width: 25%;
-  // }
   .security_code_div {
     width: 50%;
   }
@@ -83,6 +333,44 @@
     margin-top: 12px;
     font-size: 14px;
     margin-left: 0px;
+  }
+}
+
+.addNewCard {
+  padding: 14px;
+  border-radius: @ButtonRadius;
+  background-color:@BrandColor;
+  border: none;
+  color: @White;
+  width: 100%;
+  margin-top: 10px;
+  font-weight: 600;
+  font-size: 12px;
+  cursor: pointer;
+  line-height: 140%;
+  transition: opacity 0.2s ease;
+  border-radius: 2px;
+
+  &:hover:not(:disabled) {
+    opacity: 0.85;
+  }
+
+  &:disabled {
+    background-color: @Gray;
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  .loading-content {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  @media @desktop {
+    margin-top: 12px;
+    font-size: 14px;
   }
 }
 
@@ -161,7 +449,6 @@
 .container {
   background: @color-bg-surface-light;
   border-radius: 8px;
-  padding: 12px !important;
 
   &.unsetBorder {
     border: unset;
@@ -222,10 +509,12 @@
       gap: 8px;
     }
 
+    .codTab{
+      padding-top: 12px;
+    }
+
     .linkWrapper {
       background-color: transparent;
-      // border-bottom: 1px solid @DividerStokes;
-      // padding: 20px 0;
       cursor: pointer;
       transition: all 0.2s ease;
 
@@ -252,7 +541,7 @@
       }
 
       @media @tablet {
-        // background-color: @PageBackground;
+        background-color: @PageBackground;
         border-inline-end: none;
         padding: 0 16px;
       }
@@ -265,18 +554,11 @@
         flex-direction: column;
         gap: 16px;
         margin-bottom: 16px;
-        flex-direction: row;
-        // padding: 0 24px;
-
-        // @media @tablet {
-        //   padding: 0 16px;
-        // }
 
         .subMopIcons {
           display: flex;
           align-items: center;
           gap: 8px;
-          // margin-left: auto;
 
           @media @tablet {
             gap: 6px;
@@ -323,7 +605,7 @@
             width: 12px;
             height: 12px;
             background-color: @BrandColor;
-            border-radius: 50%; 
+            border-radius: 50%;
           }
         }
       }
@@ -435,13 +717,6 @@
 
   .navigationTab {
     width: 100%;
-    // padding: 24px;
-    // background-color: @color-bg-surface-neutral;
-    // border-top: 1px solid @DividerStokes;
-
-    // @media @tablet {
-    //   padding: 16px;
-    // }
   }
 
   .selectedBorder {
@@ -451,10 +726,6 @@
     .modeItemName {
       font-weight: 600 !important;
     }
-
-    // @media @desktop {
-    //   border: 1px solid var(--primaryColor);
-    // }
   }
 
   .nonSelectedBorder {
@@ -861,7 +1132,6 @@
           display: flex;
           justify-content: space-between;
 
-          // gap: 16px;
           .cardInputWrapper {
             flex: 1;
             display: flex;
@@ -879,7 +1149,6 @@
         .cardCvv {
           padding: 16px;
           border: 1px solid var(--dividerStokes);
-          // border-radius: 4px;
           border-top-left-radius: 8px;
           border-top-right-radius: 8px;
           color: @TextBody;
@@ -911,10 +1180,6 @@
         }
 
         .rbiGuidelines {
-
-          // @media @tablet {
-          //   margin-bottom: 24px;
-          // }
           input:checked:before {
             background-color: var(--primaryColor);
           }
@@ -1480,7 +1745,6 @@
     &::after {
       content: "";
       flex: 1;
-      //   border-bottom: 1px solid var(--dividerStokes);
     }
 
     .upiOrText {
@@ -1495,7 +1759,6 @@
     position: relative;
 
     .upiInput {
-      // margin: 24px 0;
       padding: 16px;
       border: 1px solid var(--dividerStokes);
       border-radius: 4px;
@@ -1584,8 +1847,6 @@
     -webkit-appearance: none;
     user-select: none;
     padding: 16px;
-    // background: url(/public/assets/arrow-dropdown-black.svg) 96% 50% no-repeat
-    //   @White;
     border: 1px solid @color-border-medium;
     border-radius: 4px;
     width: 100%;
@@ -1731,7 +1992,6 @@
   }
 
   .upiAutoCompleteItem {
-    // border-bottom: 1px solid var(--dividerStokes);
     width: 100%;
     padding: 15.5px 16px;
     cursor: pointer;
@@ -2021,14 +2281,8 @@
   }
 
   img {
-    // border: 1px solid @DividerStokes;
     padding: 8px 4px;
-    // border-radius: 50%;
     object-fit: contain;
-    // @media @tablet {
-    //   margin-inline-end: 8px;
-    // }
-    // margin-inline-end: 12px;
   }
 }
 
@@ -2148,17 +2402,14 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
-  // margin-bottom: 24px;
 
   @media @tablet {
-    flex-direction: column;
     gap: 12px;
   }
 }
 
 // Individual Wallet Option Card
 .walletOptionCard {
-  // flex: 1;
   min-width: 0;
   padding: 8px 16px;
   border: 1px solid var(--dividerStokes);
@@ -2166,6 +2417,10 @@
   cursor: pointer;
   transition: all 0.2s ease;
   background: @PageBackground;
+
+  &:hover {
+    border-color: @TextHeading;
+  }
 
   @media @tablet {
     width: fit-content;
@@ -2178,7 +2433,7 @@
   border: 1px solid @BrandColor;
   background: @color-bg-warm-yellow;
 
-  .paymentBtn{
+  .paymentBtn {
     margin-top: 0;
     margin-bottom: 8px;
 
@@ -2259,7 +2514,6 @@
     @media @tablet {
       max-width: 100%;
       margin-top: 0;
-      margin-left: 0;
     }
   }
 }
@@ -2274,10 +2528,6 @@
 
 .newCardBodyModal {
   @media @tablet {
-
-    // .rbiGuidelines {
-    //   margin-top: 24px !important;
-    // }
     .saveNewCard {
       margin-top: 0 !important;
     }
@@ -2347,7 +2597,6 @@
   align-items: center;
   gap: 24px;
   align-self: stretch;
-  //   border: 1px solid var(--dividerStokes);
   border-top: unset;
   border-radius: 0 0 8px 8px;
   background: @PageBackground;

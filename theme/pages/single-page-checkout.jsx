@@ -1,8 +1,12 @@
-import React, { useEffect, useState, useMemo } from "react";
+import React, {
+  useEffect,
+  useState,
+  useMemo,
+  useCallback,
+  useRef,
+} from "react";
 import { useGlobalStore, useGlobalTranslation } from "fdk-core/utils";
 import { useSearchParams } from "react-router-dom";
-// import CheckoutPage from "@gofynd/theme-template/pages/checkout/checkout";
-// import "@gofynd/theme-template/pages/checkout/checkout.css";
 import CheckoutPage from "../page-layouts/checkout/checkout";
 import { CHECKOUT_LANDING, PAYMENT_OPTIONS } from "../queries/checkoutQuery";
 import { useGoogleMapConfig, useDeliverPromise } from "../helper/hooks";
@@ -19,9 +23,10 @@ function SingleCheckoutPage({ fpi }) {
   const { shipments } = useGlobalStore(fpi.getters.SHIPMENTS) || {};
   const isLoggedIn = useGlobalStore(fpi.getters.LOGGED_IN);
   const { buybox, fulfillment_option } = useGlobalStore(
-    fpi.getters.APP_FEATURES
+    fpi.getters.APP_FEATURES,
   );
   const breakupValues = bagData?.breakup_values?.display || [];
+  const breakUpRawValues = bagData?.breakup_values?.raw;
   const [showShipment, setShowShipment] = useState(false);
   const [showPayment, setShowPayment] = useState(false);
   const [currentStepIdx, setCurrentStepIdx] = useState(0);
@@ -42,20 +47,24 @@ function SingleCheckoutPage({ fpi }) {
   const cart_id = searchParams.get("id");
   const buy_now = searchParams.get("buy_now") || false;
   const address_id = searchParams.get("address_id");
-  const error = searchParams.get("error");
-  const transactionFailed = searchParams.get("failed");
   const cartComment = useCartComment({ fpi, cartData: bagData });
-  const { setIsLoading, ...payment } = usePayment(fpi);
-  const { getTotalValue } = payment;
+  const payment = usePayment(fpi);
+  const { setIsLoading } = payment;
   const { currentStep = null } = useGlobalStore(fpi.getters.CUSTOM_VALUE);
+  const [payUsingCard, setPayUsingCard] = useState(null);
+  const enterPaymentFlowInFlightRef = useRef(false);
+  const hasRefetchedFailedOptionsRef = useRef(false);
+  const transactionFailed = searchParams.get("failed");
 
   const currencySymbol = useMemo(
     () => bagData?.currency?.symbol || "₹",
-    [bagData]
+    [bagData],
   );
 
   useEffect(() => {
-    if (cartData?.id) {
+    // Only update URL if cart ID is missing (not if it's just different)
+    const currentCartId = searchParams.get("id");
+    if (cartData?.id && !currentCartId) {
       const newParams = new URLSearchParams(searchParams);
       newParams.set("id", cartData?.id);
       setSearchParams(newParams);
@@ -74,46 +83,45 @@ function SingleCheckoutPage({ fpi }) {
     }
   }, [currentStep]);
 
-  async function showPaymentOptions(amount) {
-    try {
-      setIsLoading(true);
-      // setShowShipment(false);
-      // showPaymentHandler(true);
+  const loadPaymentOptions = useCallback(
+    async (amount) => {
+      try {
+        setIsLoading(true);
 
-      let finalAmount = 0;
+        const breakupTotal =
+          breakupValues?.find((item) => item.key === "total")?.value ?? 0;
+        const normalizedAmount = Math.abs(Number(amount) || 0);
+        const normalizedBreakupTotal = Math.abs(Number(breakupTotal) || 0);
+        const normalizedCheckoutAmount = Math.abs(Number(checkoutAmount) || 0);
 
-      if (amount !== undefined && amount !== null) {
-        finalAmount = amount;
-      } else if (checkoutAmount !== undefined && checkoutAmount !== null) {
-        finalAmount = checkoutAmount;
-      } else if (breakupValues && Array.isArray(breakupValues)) {
-        // Always use the 'total' key in breakupValues and handle negative values
-        const totalItem = breakupValues.find((item) => item.key === "total");
-        finalAmount =
-          totalItem && typeof totalItem.value === "number"
-            ? Math.abs(totalItem.value)
-            : 0;
+        // Pick the first valid positive total; use 0 only when every source is 0.
+        const finalAmount =
+          normalizedAmount ||
+          normalizedBreakupTotal ||
+          normalizedCheckoutAmount ||
+          0;
+
+        const paymentPayload = {
+          pincode: localStorage?.getItem("pincode") || "",
+          cartId: cart_id || cartData?.id,
+          checkoutMode: "self",
+          amount: finalAmount ? finalAmount * 100 : 0,
+        };
+
+        await fpi.executeGQL(PAYMENT_OPTIONS, paymentPayload);
+      } catch (error) {
+        console.error(error, "error");
+      } finally {
+        setIsLoading(false);
       }
-
-      const paymentPayload = {
-        pincode: localStorage?.getItem("pincode") || "",
-        cartId: cart_id || cartData?.id,
-        checkoutMode: "self",
-        amount: finalAmount ? finalAmount * 100 : 0,
-      };
-
-      await fpi.executeGQL(PAYMENT_OPTIONS, paymentPayload);
-    } catch (error) {
-      console.log(error, "error");
-    } finally {
-      setIsLoading(false);
-    }
-  }
+    },
+    [breakupValues, cart_id, cartData?.id, checkoutAmount, fpi, setIsLoading],
+  );
 
   const cartCoupon = useCartCoupon({
     fpi,
     cartData: bagData,
-    showPaymentOptions,
+    showPaymentOptions: loadPaymentOptions,
     setShowShipment,
     setShowPayment,
     setIsLoading,
@@ -144,10 +152,7 @@ function SingleCheckoutPage({ fpi }) {
         // If amount is negative, set to 0
         amount = amount < 0 ? 0 : amount;
         setCheckoutAmount(amount);
-        // Load payment options on initial load to show them in disabled state
-        if (amount) {
-          showPaymentOptions(amount);
-        }
+        // Don't load payment options on initial load - only when user navigates to payment step
       } catch (err) {
         console.error("checkout error", err);
       } finally {
@@ -177,11 +182,13 @@ function SingleCheckoutPage({ fpi }) {
     }
   }, [showShipment, showPayment]);
 
-  const { isShipmentLoading, isCartValid, ...address } = useAddress(
-    showShipmentHandler,
-    showPaymentHandler,
-    fpi
-  );
+  const {
+    isShipmentLoading,
+    isCartValid,
+    showAddressHeader,
+    cartShipmentDetails,
+    ...address
+  } = useAddress(showShipmentHandler, showPaymentHandler, fpi);
 
   useEffect(() => {
     if (address_id?.length && address?.allAddresses?.length) {
@@ -189,35 +196,80 @@ function SingleCheckoutPage({ fpi }) {
     }
   }, []);
 
-  const addressId = useMemo(() => {
-    return address?.getDefaultAddress?.find(
-      ({ is_default_address }) => is_default_address
-    )?.id;
-  }, [address.getDefaultAddress]);
-
   useEffect(() => {
-    if (addressId) {
-      const newParams = new URLSearchParams(searchParams);
-      newParams.set("address_id", addressId);
-      setSearchParams(newParams);
+    // On payment failure return, checkout total can hydrate after first render.
+    // Refetch payment options once total is available so paymentOptions map doesn't stay empty.
+    const breakupTotal =
+      breakupValues?.find((item) => item.key === "total")?.value ?? 0;
+    const hasCheckoutData =
+      Math.abs(Number(checkoutAmount) || 0) > 0 ||
+      Math.abs(Number(breakupTotal) || 0) > 0;
+    if (
+      transactionFailed === "true" &&
+      showPayment &&
+      hasCheckoutData &&
+      !hasRefetchedFailedOptionsRef.current
+    ) {
+      hasRefetchedFailedOptionsRef.current = true;
+      loadPaymentOptions(checkoutAmount);
     }
-  }, [addressId]);
+    if (transactionFailed !== "true") {
+      hasRefetchedFailedOptionsRef.current = false;
+    }
+  }, [
+    transactionFailed,
+    showPayment,
+    checkoutAmount,
+    breakupValues,
+    loadPaymentOptions,
+  ]);
 
-  const redirectPaymentOptions = () => {
-    setIsLoading(true);
+  const goToPaymentStep = useCallback(() => {
     setShowShipment(false);
     showPaymentHandler(true);
-  };
+  }, [setShowShipment, showPaymentHandler]);
+
+  const goToPaymentStepAndLoadOptions = useCallback(
+    async (amount) => {
+      if (enterPaymentFlowInFlightRef.current) {
+        return;
+      }
+
+      enterPaymentFlowInFlightRef.current = true;
+      goToPaymentStep();
+
+      try {
+        await loadPaymentOptions(amount);
+      } finally {
+        enterPaymentFlowInFlightRef.current = false;
+      }
+    },
+    [goToPaymentStep, loadPaymentOptions],
+  );
+
+  // Get selected address object
+  const selectedAddressObj = useMemo(() => {
+    if (address?.selectedAddressId && address?.allAddresses) {
+      return address.allAddresses.find(
+        (addr) => addr.id === address.selectedAddressId,
+      );
+    }
+    return null;
+  }, [address?.selectedAddressId, address?.allAddresses]);
 
   return (
-    <>
+    <div className="checkoutPageContainer">
       <CheckoutPage
         fpi={fpi}
         breakupValues={breakupValues}
         cartItemsCount={bagData?.items?.length}
         currencySymbol={currencySymbol}
-        address={{ ...address, isAddressLoading: isApiLoading }}
-        payment={payment}
+        address={{
+          ...address,
+          isAddressLoading: isApiLoading,
+          showAddressHeader,
+        }}
+        payment={{ ...payment, setPayUsingCard, payUsingCard }}
         showShipment={showShipment}
         showPayment={showPayment}
         cartCouponProps={{
@@ -231,26 +283,30 @@ function SingleCheckoutPage({ fpi }) {
         shipments={shipments}
         bagItems={bagData?.items || []}
         isShipmentLoading={isShipmentLoading}
-        showPaymentOptions={() => {
-          showPaymentOptions();
-        }}
+        showPaymentOptions={loadPaymentOptions}
         stepperProps={{ steps, currentStepIdx }}
-        // mapApiKey={"AIzaSyAVCJQAKy6UfgFqZUNABAuGQp2BkGLhAgI"}
         showGoogleMap={isCheckoutMap}
         mapApiKey={mapApiKey}
         getDeliveryPromise={(promise) => getFormattedPromise(promise?.iso)}
         loader={<Loader />}
         buybox={buybox}
         isCartValid={isCartValid}
-        redirectPaymentOptions={redirectPaymentOptions}
+        goToPaymentStepAndLoadOptions={goToPaymentStepAndLoadOptions}
+        goToPaymentStep={goToPaymentStep}
         availableFOCount={fulfillment_option?.count || 1}
         setMopPayload={setMopPayload}
         isCouponValid={isCouponValid}
         setIsCouponValid={setIsCouponValid}
         inValidCouponData={inValidCouponData}
+        breakUpRawValues={breakUpRawValues}
+        selectedAddress={selectedAddressObj}
+        cartShipmentDetails={cartShipmentDetails}
+        isAuthenticated={isLoggedIn}
+        buyNow={buy_now === "true"}
+        cartId={cartData?.id}
+        setIsLoading={setIsLoading}
       />
-      {/* <PriceBreakup breakUpValues={breakupValues}></PriceBreakup> */}
-    </>
+    </div>
   );
 }
 
