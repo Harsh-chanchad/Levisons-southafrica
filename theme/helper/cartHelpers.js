@@ -2,19 +2,44 @@ export const HARD_CODED_MAX_QTY = 5;
 export const MAX_QTY_MESSAGE =
   "The maximum quantity of this item is already in your cart.";
 
-export const getProductQuantityFromCartData = (cartData, productUid) => {
+const normalizeSizeValue = (sizeValue) => {
+  if (sizeValue === undefined || sizeValue === null) return "";
+  return `${sizeValue}`.trim().toLowerCase();
+};
+
+const getCartItemSize = (item) => {
+  return (
+    item?.article?.size ||
+    item?.item_size ||
+    item?.size ||
+    item?.article_size ||
+    ""
+  );
+};
+
+const isCartItemMatchingScope = (item, productUid, itemSize) => {
+  if (item?.product?.uid !== productUid) return false;
+
+  if (!itemSize) return true;
+
+  return (
+    normalizeSizeValue(getCartItemSize(item)) === normalizeSizeValue(itemSize)
+  );
+};
+
+export const getProductQuantityFromCartData = (cartData, productUid, itemSize,) => {
   const items = cartData?.cart_items?.items || cartData?.items || [];
   return items.reduce((total, item) => {
-    if (item?.product?.uid === productUid) {
+    if (isCartItemMatchingScope(item, productUid, itemSize)) {
       return total + (item?.quantity || 0);
     }
     return total;
   }, 0);
 };
 
-export const getProductQuantityFromCartItems = (cartItems, productUid) => {
+export const getProductQuantityFromCartItems = (cartItems, productUid, itemSize,) => {
   return Object.values(cartItems || {}).reduce((total, item) => {
-    if (item?.product?.uid === productUid) {
+    if (isCartItemMatchingScope(item, productUid, itemSize)) {
       return total + (item?.quantity || 0);
     }
 
@@ -27,13 +52,12 @@ export const isProductQuantityLimitReached = ({
   cartItems,
   productUid,
   maxQty = HARD_CODED_MAX_QTY,
+  itemSize,
 }) => {
   if (!productUid) return false;
-  console.log('cartData', cartData)
   const quantity = cartData
-    ? getProductQuantityFromCartData(cartData, productUid)
-    : getProductQuantityFromCartItems(cartItems, productUid);
-    console.log('isProductQuantityLimitReached quantity', quantity)
+    ? getProductQuantityFromCartData(cartData, productUid, itemSize)
+    : getProductQuantityFromCartItems(cartItems, productUid, itemSize);
   return quantity >= maxQty;
 };
 

@@ -81,14 +81,18 @@ const AddToCart = ({
     const [isErrorExiting, setIsErrorExiting] = useState(false);
     const prevErrorStateRef = useRef(false);
 
-    // Calculate max quantity restrictions
+    // Calculate max quantity restrictions (per selected size)
     const productUid = product?.uid;
     const currentCartQuantity = useMemo(() => {
         if (!productUid) return 0;
-        return getProductQuantityFromCartData(cartData, productUid);
-    }, [productUid, cartData]);
+        return getProductQuantityFromCartData(
+            cartData,
+            productUid,
+            selectedSize
+        );
+    }, [productUid, cartData, selectedSize]);
 
-    // Calculate remaining quantity that can be added
+    // Calculate remaining quantity that can be added for this size
     const remainingMaxQty = useMemo(() => {
         return Math.max(0, HARD_CODED_MAX_QTY - currentCartQuantity);
     }, [currentCartQuantity]);

@@ -538,7 +538,7 @@ const useProductDescription = ({
       // Check max quantity limit before proceeding (skip for buy now)
       const productUid = product_details?.uid;
       if (productUid && !buyNow) {
-        const currentQty = getProductQuantityFromCartItems(cartItems, productUid);
+        const currentQty = getProductQuantityFromCartItems(cartItems, productUid, size);
         const totalAfterAdd = currentQty + finalQuantity;
         
         if (totalAfterAdd > HARD_CODED_MAX_QTY) {
@@ -566,6 +566,7 @@ const useProductDescription = ({
           isProductQuantityLimitReached({
             cartItems,
             productUid: product_details?.uid,
+            itemSize: size,
           })
         ) {
           setIsAtcQuantityLimitReached(true);
@@ -577,10 +578,6 @@ const useProductDescription = ({
         }
         setIsAtcQuantityLimitReached(false);
 
-        // Check if product already has 5 items in cart
-        if (isAtcQuantityLimitReached) {
-          return;
-        }
       }
 
         // NEW CODE - Inline operation like useAddToCartModal.jsx
@@ -616,6 +613,10 @@ const useProductDescription = ({
 
   const moq = product_details?.moq;
   const { incrementDecrementUnit, minCartQuantity, maxCartQuantity } = getMoqLimits(moq, currentSize?.quantity);
+
+  useEffect(() => {
+    setIsAtcQuantityLimitReached(false);
+  }, [currentSize?.value]);
 
   return {
     isProductDataLoading,

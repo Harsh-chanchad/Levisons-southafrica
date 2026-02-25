@@ -383,12 +383,14 @@ const useAddToCartModal = ({ fpi, pageConfig }) => {
           const isMaxQtyReached = isProductQuantityLimitReached({
             cartItems,
             productUid,
+            itemSize: size,
           });
 
           if (isMaxQtyReached) {
             showSnackbar(
-              getMaxQtyMessage(t),
-              "error"
+              "You have reached maximum order quantity for this size",
+              "error",
+              "bottom-center",
             );
             return;
           }
