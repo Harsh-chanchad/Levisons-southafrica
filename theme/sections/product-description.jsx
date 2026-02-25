@@ -277,7 +277,7 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
 
     return selectedItemDetails;
   }, [currentSize, cartItems, productDetails, productPriceBySlug]);
-
+  console.log('singleItemDetails 991', singleItemDetails)
   const priceDataDefault = productMeta?.price;
   const selectedSize = currentSize?.value || "";
   const [showSizeDropdown, setShowSizeDropdown] = useState(false);
@@ -1246,10 +1246,10 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
                                     )}
 
                                     <div className={styles.cartWrapperAtcGroup}>
-                                      {singleItemDetails?.article?.quantity < 5000 && (
+                                      {currentSize?.quantity != null && currentSize.quantity <= 5 && (
                                         <div className={styles.limitedQtyBox}>
                                           {t("resource.common.hurry_only_left", {
-                                            quantity: getMaxQuantity(singleItemDetails),
+                                            quantity: currentSize.quantity,
                                           })}
                                         </div>
                                       )}

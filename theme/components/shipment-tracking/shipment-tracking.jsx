@@ -22,6 +22,12 @@ import {
   useGlobalTranslation,
 } from "fdk-core/utils";
 import { useMobile } from "../../helper/hooks/useMobile";
+import {
+  CANCELLED_MILESTONE_MAPPING,
+  FORWARD_MILESTONE_MAPPING,
+  RTO_MILESTONE_MAPPING,
+  RETURN_MILESTONE_MAPPING,
+} from "../../helper/constant";
 
 function ShipmentTracking({
   tracking,
@@ -35,6 +41,80 @@ function ShipmentTracking({
   const locale = language?.locale;
   const navigate = useNavigate();
   const isMobile = useMobile();
+  const normalizeStatus = (status) =>
+    (status || "").toString().toLowerCase().trim();
+
+  const statusMatches = (status, candidate) => {
+    const normalizedStatus = normalizeStatus(status);
+    const normalizedCandidate = normalizeStatus(candidate);
+    return (
+      normalizedStatus === normalizedCandidate ||
+      normalizedStatus.includes(normalizedCandidate)
+    );
+  };
+
+  const getTrackingDetailsForFlow = () =>
+    Array.isArray(tracking) ? tracking : shipmentInfo?.tracking_details;
+  const findMatchingMilestoneIndex = (milestones, statuses = []) => {
+    for (let i = 0; i < milestones.length; i++) {
+      const milestone = milestones[i];
+      const hasMatch = milestone.statuses.some((candidateStatus) =>
+        statuses.some((status) => statusMatches(status, candidateStatus))
+      );
+      if (hasMatch) {
+        return i;
+      }
+    }
+    return -1;
+  };
+
+  const buildMilestoneState = (milestones, currentMilestoneIndex) =>
+    milestones.map((milestone, index) => ({
+      ...milestone,
+      isCompleted: index <= currentMilestoneIndex,
+      isCurrent: index === currentMilestoneIndex,
+      isPending: index > currentMilestoneIndex,
+    }));
+
+  const getShipmentStatusSignals = () => {
+    const statusTitle = normalizeStatus(shipmentInfo?.shipment_status?.title);
+    const statusValue = normalizeStatus(shipmentInfo?.shipment_status?.value);
+    return [statusTitle, statusValue].filter(Boolean);
+  };
+
+  const getTrackingStatusSignals = (details = []) => {
+    if (!Array.isArray(details)) {
+      return [];
+    }
+    return details.flatMap((detail) => [
+      normalizeStatus(detail?.status),
+      normalizeStatus(detail?.value),
+      ...getTrackingStatusSignals(detail?.tracking_details),
+    ]);
+  };
+
+  const getAllStatusSignals = () => {
+    const statusSignals = getShipmentStatusSignals();
+    const trackingSignals = getTrackingStatusSignals(getTrackingDetailsForFlow());
+    return [...statusSignals, ...trackingSignals].filter(Boolean);
+  };
+
+  const hasUndeliveredDeliveredNode = (details = []) => {
+    if (!Array.isArray(details)) {
+      return false;
+    }
+    return details.some((detail) => {
+      // This node signals "delivered" but isn't current or passed, so is considered "undelivered"
+      const isDeliveredSignal = normalizeStatus(detail?.status) === "delivered";
+      const isUndelivered = detail?.is_current === false && detail?.is_passed === false;
+      if (isDeliveredSignal && isUndelivered) {
+        return true;
+      }
+      // Recursively check any nested tracking_details arrays
+      return hasUndeliveredDeliveredNode(detail?.tracking_details);
+    });
+  };
+
   const getTime = (item) => {
     return convertUTCDateToLocalDate(
       item?.created_ts ? item?.created_ts : item?.time,
@@ -48,15 +128,57 @@ function ShipmentTracking({
    * Returns true if shipment_status.title indicates a return/refund status
    */
   const isInReturnPhase = () => {
-    const shipmentStatus = shipmentInfo?.shipment_status;
-    if (!shipmentStatus?.title) {
+    const [statusTitle] = getShipmentStatusSignals();
+    if (!statusTitle) {
       return false;
     }
-
-    const statusTitle = shipmentStatus.title.toLowerCase();
     const returnStatusKeywords = ["return", "refund"];
-    
-    return returnStatusKeywords.some((keyword) => statusTitle.includes(keyword));
+    return returnStatusKeywords.some((keyword) =>
+      statusTitle.includes(keyword)
+    );
+  };
+
+  // This function checks if the shipment is currently in the RTO (Return to Origin) phase.
+  // In simple terms:
+  // - It first gets the shipment's status as a list of normalized strings.
+  // - It looks for any of the common RTO statuses in this list.
+  // - If none are found, it returns false (it's NOT in the RTO phase).
+  // - If one of these RTO statuses is found, it does an extra check to confirm RTO:
+  //   - It checks if there's an "undelivered delivered" node in the tracking details,
+  //     which means that the RTO process is actively happening.
+  // - If both conditions pass, it returns true (shipment IS in RTO phase).
+  const isInRtoPhase = () => {
+    const statusSignals = getShipmentStatusSignals();
+    // Check if any RTO-style status is present
+    const hasRtoStatus = statusSignals.some((status) =>
+      [
+        "rto initiated",
+        "rto delivered",
+        "rto accepted",
+        "rto bag delivered",
+        "rto_bag_delivered",
+      ].some((candidateStatus) => statusMatches(status, candidateStatus))
+    );
+    if (!hasRtoStatus) {
+      // Not an RTO phase if no RTO status matches
+      return false;
+    }
+    // Final check inside the shipment's tracking details for RTO confirmation
+    return hasUndeliveredDeliveredNode(getTrackingDetailsForFlow());
+  };
+
+  const isInCancelledPhase = () => {
+    const allSignals = getAllStatusSignals();
+    const cancelledMilestoneStatuses =
+      CANCELLED_MILESTONE_MAPPING[0]?.statuses || [];
+
+    return allSignals.some(
+      (status) =>
+        status.includes("cancel") ||
+        cancelledMilestoneStatuses.some((candidateStatus) =>
+          statusMatches(status, candidateStatus),
+        ),
+    );
   };
 
   /**
@@ -66,40 +188,9 @@ function ShipmentTracking({
    * Maps status titles from shipment_status to milestone labels
    */
   const getReturnMilestoneState = () => {
-    const returnMilestones = [
-      {
-        key: "returnProcessing",
-        label: "Return Processing",
-        statuses: [
-          "return initiated",
-          "return dp assigned",
-          "return processing",
-          "returned",
-        ],
-      },
-      {
-        key: "returnProductPicked",
-        label: "Return Product Picked",
-        statuses: ["return bag picked", "return on way"],
-      },
-      {
-        key: "refundProcessing",
-        label: "Refund Processing",
-        statuses: [
-          "refund processing",
-          "return completed",
-          "warehouse processing",
-        ],
-      },
-      {
-        key: "refundDone",
-        label: "Refund Done",
-        statuses: ["refunded", "refund completed"],
-      },
-    ];
-
-    const shipmentStatus = shipmentInfo?.shipment_status;
-    if (!shipmentStatus?.title) {
+    const returnMilestones = RETURN_MILESTONE_MAPPING;
+    const statusSignals = getShipmentStatusSignals();
+    if (statusSignals.length === 0) {
       return returnMilestones.map((milestone) => ({
         ...milestone,
         isCompleted: false,
@@ -107,79 +198,67 @@ function ShipmentTracking({
         isPending: true,
       }));
     }
-
-    const statusTitle = shipmentStatus.title.toLowerCase().trim();
-    let currentMilestoneIndex = -1;
-
-    for (let i = 0; i < returnMilestones.length; i++) {
-      const milestone = returnMilestones[i];
-      if (
-        milestone.statuses.some((s) => {
-          const searchTerm = s.toLowerCase();
-          return statusTitle === searchTerm || statusTitle.includes(searchTerm);
-        })
-      ) {
-        currentMilestoneIndex = i;
-        break;
-      }
-    }
-
-    return returnMilestones.map((milestone, index) => ({
-      ...milestone,
-      isCompleted: index <= currentMilestoneIndex,
-      isCurrent: index === currentMilestoneIndex,
-      isPending: index > currentMilestoneIndex,
-    }));
+    const currentMilestoneIndex = findMatchingMilestoneIndex(
+      returnMilestones,
+      statusSignals
+    );
+    return buildMilestoneState(returnMilestones, currentMilestoneIndex);
   };
 
-  // Get milestone state based on tracking data
-  const getMilestoneState = () => {
-    const milestones = [
-      { key: "orderPlaced", label: "Order placed", statuses: ["processing"] },
-      {
-        key: "inProgress",
-        label: "In progress",
-        statuses: ["confirmed", "dp assigned", "dp_assigned", "dp-assigned"],
-      },
-      {
-        key: "inTransit",
-        label: "Shipped",
-        statuses: [
-          "in transit",
-          "in_transit",
-          "in-transit",
-          "out for delivery",
-          "out_for_delivery",
-          "out-for-delivery",
-        ],
-      },
-      { key: "delivered", label: "Delivered", statuses: ["delivered"] },
-    ];
+  const getRtoMilestoneState = () => {
+    const rtoMilestones = RTO_MILESTONE_MAPPING;
+    const statusSignals = getShipmentStatusSignals();
+    if (statusSignals.length === 0) {
+      return rtoMilestones.map((milestone) => ({
+        ...milestone,
+        isCompleted: false,
+        isCurrent: false,
+        isPending: true,
+      }));
+    }
+    const currentMilestoneIndex = findMatchingMilestoneIndex(
+      rtoMilestones,
+      statusSignals
+    );
+    return buildMilestoneState(rtoMilestones, currentMilestoneIndex);
+  };
 
-    // Find the highest completed milestone
+  const getCancelledMilestoneState = () => {
+    const cancelledMilestones = CANCELLED_MILESTONE_MAPPING;
+    const statusSignals = getAllStatusSignals();
+
+    if (statusSignals.length === 0) {
+      return cancelledMilestones.map((milestone) => ({
+        ...milestone,
+        isCompleted: false,
+        isCurrent: false,
+        isPending: true,
+      }));
+    }
+
+    const currentMilestoneIndex = findMatchingMilestoneIndex(
+      cancelledMilestones,
+      statusSignals
+    );
+
+    return buildMilestoneState(cancelledMilestones, currentMilestoneIndex);
+  };
+
+  // Get forward milestone state based on tracking data
+  const getForwardMilestoneState = () => {
+    const milestones = FORWARD_MILESTONE_MAPPING;
     let currentMilestoneIndex = -1;
 
     if (tracking && tracking.length > 0) {
-      // Find the most recent current or passed status
       for (let i = tracking.length - 1; i >= 0; i--) {
         const item = tracking[i];
         if (item?.is_current || item?.is_passed) {
           const statusLower = (item?.status || item?.value || "")
             .toLowerCase()
             .trim();
-
-          // Check which milestone this status belongs to
           for (let j = 0; j < milestones.length; j++) {
             const milestone = milestones[j];
-            if (
-              milestone.statuses.some((s) => {
-                const searchTerm = s.toLowerCase();
-                // Check for exact match or if status contains the search term
-                return (
-                  statusLower === searchTerm || statusLower.includes(searchTerm)
-                );
-              })
-            ) {
+            if (milestone.statuses.some((s) => statusMatches(statusLower, s))) {
               currentMilestoneIndex = j;
               break;
             }
@@ -188,19 +267,19 @@ function ShipmentTracking({
         }
       }
     }
-
-    return milestones.map((milestone, index) => ({
-      ...milestone,
-      isCompleted: index <= currentMilestoneIndex,
-      isCurrent: index === currentMilestoneIndex,
-      isPending: index > currentMilestoneIndex,
-    }));
+    return buildMilestoneState(milestones, currentMilestoneIndex);
   };
 
+  const isCancelledPhase = isInCancelledPhase();
+  const isRtoPhase = isInRtoPhase();
   const isReturnPhase = isInReturnPhase();
-  const milestones = isReturnPhase
-    ? getReturnMilestoneState()
-    : getMilestoneState();
+  const milestones = isCancelledPhase
+    ? getCancelledMilestoneState()
+    : isRtoPhase
+      ? getRtoMilestoneState()
+      : isReturnPhase
+        ? getReturnMilestoneState()
+        : getForwardMilestoneState();
 
   const getLinks = () => {
     const arrLinks = [];
@@ -288,9 +367,14 @@ function ShipmentTracking({
 
       return details.some((detail) => {
         const status = (detail?.status || "").toLowerCase().trim();
-        const isCancelled = status === "cancelled" && detail?.is_current === true;
+        const isCancelled =
+          status === "cancelled" &&
+          (detail?.is_current === true || detail?.is_passed === true);
 
-        if (detail?.tracking_details && checkTrackingDetails(detail.tracking_details)) {
+        if (
+          detail?.tracking_details &&
+          checkTrackingDetails(detail.tracking_details)
+        ) {
           return true;
         }
 
@@ -340,16 +424,16 @@ function ShipmentTracking({
                 )} */}
             </div>
           </div>
-          {shipmentInfo?.promise?.timestamp?.max && (
+          {shipmentInfo?.promise && (
             <div className={styles.deliveryDateText}>
-              {/* TODO: Need show range of delivery date */}
-              Delivery by {formatDeliveryDate(shipmentInfo?.promise?.timestamp?.max)}
+              Delivery by{" "}
+              {formatDeliveryDate(shipmentInfo?.promise?.timestamp?.max)}
             </div>
           )}
         </div>
       </div>
 
-      {(!isShipmentCancelled() || isReturnPhase) && (
+      {(!isShipmentCancelled() || isReturnPhase || isCancelledPhase) && (
         <>
           {isMobile ? (
             <div className={styles.trackingItemContainerMobile}>
@@ -361,6 +445,7 @@ function ShipmentTracking({
                   const showBottomLine = !isLast;
                   const topLineCompleted =
                     index > 0 && milestones[index - 1]?.isCompleted;
+                  const topLinePartial = index > 0 && milestones[index - 1]?.isCurrent;
                   const bottomLineCompleted = milestone.isCompleted;
 
                   return (
@@ -372,7 +457,7 @@ function ShipmentTracking({
                         {showTopLine && (
                           <div
                             className={`${styles.progressLineSegmentMobile} ${styles.topLine} ${
-                              topLineCompleted ? styles.completed : ""
+                              topLineCompleted ? !topLinePartial ? styles.completed : "" : ""
                             }`}
                           />
                         )}
@@ -419,6 +504,7 @@ function ShipmentTracking({
                   const showRightLine = !isLast;
                   const leftLineCompleted =
                     index > 0 && milestones[index - 1]?.isCompleted;
+                  const leftLinePartial = index > 0 && milestones[index - 1]?.isCurrent;
                   const rightLineCompleted = milestone.isCompleted;
                   return (
                     <div
@@ -442,7 +528,7 @@ function ShipmentTracking({
                         {showLeftLine && (
                           <div
                             className={`${styles.progressLineSegment} ${styles.leftLine} ${
-                              leftLineCompleted ? styles.completed : ""
+                              leftLineCompleted ? !leftLinePartial ? styles.completed : "" : ""
                             }`}
                           />
                         )}
