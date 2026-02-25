@@ -43,6 +43,7 @@ function Coupon({
     e.preventDefault();
     if (hasCancel) {
       onRemoveCouponClick(couponId);
+      setLastSubmittedCoupon("");
     }
   };
 
@@ -81,14 +82,21 @@ function Coupon({
     if (errors?.root && lastSubmittedCoupon === trimmedInput) {
       return;
     }
-
+    if (trimmedInput.toLowerCase() === lastSubmittedCoupon.toLowerCase()) {
+      setError("root", {
+        type: "manual",
+        message: "Coupon already applied",
+      });
+      return;
+      
+    }
     setLastSubmittedCoupon(trimmedInput);
     onApplyCouponClick(couponInput);
   }
 
   useEffect(() => {
     if (!error) {
-      setLastSubmittedCoupon("");
+      reset();
     }
   }, [error]);
 

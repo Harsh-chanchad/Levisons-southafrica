@@ -155,12 +155,14 @@ export function ThemeProvider({ children }) {
         --buttonPrimaryL3: #${buttonPrimaryShade.tint(60).hex};
         --buttonLinkL1: #${buttonLinkShade.tint(20).hex};
         --buttonLinkL2: #${buttonLinkShade.tint(40).hex};
-        --page-max-width: ${globalConfig?.enable_page_max_width ? "1800px" : "unset"};
+        --page-max-width: ${globalConfig?.enable_page_max_width ? "1440px" : "unset"};
         --header-position: ${headerPosition};
         ${accentDarkShades?.reduce((acc, color, index) => acc.concat(`--themeAccentD${index + 1}: #${color.hex};`), "")}
         ${accentLightShades?.reduce((acc, color, index) => acc.concat(`--themeAccentL${index + 1}: #${color.hex};`), "")}
       }`
     );
+    // Old page max width
+    // --page-max-width: ${globalConfig?.enable_page_max_width ? "1800px" : "unset"};
     return styles.replace(/\s+/g, "");
   }, [globalConfig]);
 

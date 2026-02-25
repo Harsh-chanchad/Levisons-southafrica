@@ -448,60 +448,62 @@ export function Component({ blocks, globalConfig, fpi }) {
                             </div>
                           )}
                         </div>
-                        <div className={`${styles.shipmentHeader}`}>
-                          <div
-                            className={`flex-column flexOne ${styles.orderDetails}`}
-                          >
-                            <div className="flex-row">
-                              <span className="flexCenter">
-                                {"ORDER NUMBER:"}
-                              </span>
-                              <p className={styles.orderId}>
-                                {firstShipment?.order_id}
-                              </p>
-                            </div>
-                            <div className="flex-row">
-                              <span className="flexCenter">
-                                {"ORDER DATE:"}
-                              </span>
-                              <p className={styles.orderDate}>
-                                {convertUTCDateToLocalDate(
-                                  orderData?.order_created_ts,
-                                  {
-                                    year: "numeric",
-                                    month: "short",
-                                    day: "numeric",
-                                  },
-                                  "en-GB"
-                                )}
-                              </p>
+                        <div className={styles.shipmentHeaderRow}>
+                          <div className={`${styles.shipmentHeader}`}>
+                            <div
+                              className={`flex-column flexOne ${styles.orderDetails}`}
+                            >
+                              <div className={styles.orderDetailRow}>
+                                <span className={styles.orderDetailLabel}>
+                                  {"ORDER NUMBER:"}
+                                </span>
+                                <p className={styles.orderId}>
+                                  {firstShipment?.order_id}
+                                </p>
+                              </div>
+                              <div className="flex-row">
+                                <span className={styles.orderDetailLabel}>
+                                  {"ORDER DATE:"}
+                                </span>
+                                <p className={styles.orderDate}>
+                                  {convertUTCDateToLocalDate(
+                                    orderData?.order_created_ts,
+                                    {
+                                      year: "numeric",
+                                      month: "short",
+                                      day: "numeric",
+                                    },
+                                    "en-GB",
+                                  )}
+                                </p>
+                              </div>
                             </div>
                           </div>
+                          {(() => {
+                            const { canCancel, canReturn, eligibleShipment } =
+                              checkOrderLevelEligibility();
+                            return canReturn ? (
+                              <div className={styles.returnButtonContainer}>
+                                <button
+                                  type="button"
+                                  className={styles.startReturnButton}
+                                  onClick={() => {
+                                    if (eligibleShipment) {
+                                      setSelectedShipmentForCancel(
+                                        eligibleShipment,
+                                      );
+                                      setInitial(false);
+                                      const returnLink = `/profile/orders/shipment/update/${eligibleShipment.shipment_id}/return`;
+                                      setGoToLink(returnLink);
+                                    }
+                                  }}
+                                >
+                                  {"START A RETURN"}
+                                </button>
+                              </div>
+                            ) : null;
+                          })()}
                         </div>
-                        {(() => {
-                          const { canCancel, canReturn, eligibleShipment } =
-                            checkOrderLevelEligibility();
-                          return canReturn ? (
-                            <div className={styles.returnButtonContainer}>
-                              <button
-                                type="button"
-                                className={styles.startReturnButton}
-                                onClick={() => {
-                                  if (eligibleShipment) {
-                                    setSelectedShipmentForCancel(
-                                      eligibleShipment,
-                                    );
-                                    setInitial(false);
-                                    const returnLink = `/profile/orders/shipment/update/${eligibleShipment.shipment_id}/return`;
-                                    setGoToLink(returnLink);
-                                  }
-                                }}
-                              >
-                                {"START A RETURN"}
-                              </button>
-                            </div>
-                          ) : null;
-                        })()}
                       </>
                     )}
                   </>
