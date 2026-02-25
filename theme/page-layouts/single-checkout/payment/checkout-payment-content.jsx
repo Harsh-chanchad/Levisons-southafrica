@@ -3798,7 +3798,7 @@ function CheckoutPaymentContent({
                       </div>
                     )}
                     {codOption && (
-                      <div style={{ display: "flex", flex: "1" }}>
+                      <div style={{ paddingTop: "12px" }}>
                         <div
                           className={`${styles.linkWrapper} ${selectedTab === codOption.name && !isTablet ? styles.selectedNavigationTab : styles.linkWrapper} ${selectedTab === codOption.name && isTablet ? styles.headerHightlight : ""}`}
                           key={codOption?.display_name ?? ""}
