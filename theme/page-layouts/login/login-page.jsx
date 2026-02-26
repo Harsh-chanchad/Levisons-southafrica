@@ -21,9 +21,9 @@ function Login({
   isOtp = true,
   showLoginToggleButton = true,
   registerButtonLabel,
-  onLoginToggleClick = () => { },
-  onRegisterButtonClick = () => { },
-  onLoginFormSubmit = () => { },
+  onLoginToggleClick = () => {},
+  onRegisterButtonClick = () => {},
+  onLoginFormSubmit = () => {},
   onPreLoginContinue = () => {},
   onSignInWithEmailCode = () => {},
   onVerifyEmailOtp = () => {},
@@ -88,16 +88,16 @@ function Login({
 
     // Clear error if validation passes
     setEmailError(null);
-    
+
     // Call onPreLoginContinue with callback to handle user exists
-    onPreLoginContinue({ 
+    onPreLoginContinue({
       email: trimmedEmail,
       onUserExists: (userEmail) => {
         // User exists - hide initial form and show password form
         setShowInitialForm(false);
         setEmail(userEmail); // Ensure email is set
         setEmailError(null); // Clear any errors
-      }
+      },
     });
   };
 
@@ -126,7 +126,14 @@ function Login({
     e.stopPropagation();
     e.preventDefault();
     setShowEmailCodeForm(false);
+    setEmailCode(["", "", "", ""]);
     setEmailCodeError(null);
+    setEmailCodeResendTime(0);
+    if (emailCodeTimerRef.current) {
+      clearInterval(emailCodeTimerRef.current);
+      emailCodeTimerRef.current = null;
+    }
+    emailCodeTimerCountRef.current = 0;
   };
 
   const handleSignInWithEmailCode = (e) => {
@@ -157,17 +164,17 @@ function Login({
       clearInterval(emailCodeTimerRef.current);
       emailCodeTimerRef.current = null;
     }
-    
+
     // Set initial time immediately
     emailCodeTimerCountRef.current = seconds;
     setEmailCodeResendTime(seconds);
-    
+
     // Start the timer
     emailCodeTimerRef.current = setInterval(() => {
       emailCodeTimerCountRef.current -= 1;
       const newTime = emailCodeTimerCountRef.current;
       setEmailCodeResendTime(newTime);
-      
+
       if (newTime <= 0) {
         // Clear timer when it reaches 0
         if (emailCodeTimerRef.current) {
@@ -182,7 +189,7 @@ function Login({
 
   const handleEmailCodeChange = (index, value) => {
     if (!/^\d*$/.test(value)) return; // Only allow digits
-    
+
     const newCode = [...emailCode];
     newCode[index] = value.slice(0, 1); // Only allow single digit
     setEmailCode(newCode);
@@ -226,7 +233,7 @@ function Login({
       setEmailCodeError("Please enter the complete code");
       return;
     }
-    
+
     // Verify email OTP
     setEmailCodeError(null);
     onVerifyEmailOtp({ email, otp: code })
@@ -244,11 +251,11 @@ function Login({
 
   const handleResendEmailCode = () => {
     if (emailCodeResendTime > 0) return;
-    
+
     // Clear the OTP input fields
     setEmailCode(["", "", "", ""]);
     setEmailCodeError(null);
-    
+
     // Resend the OTP
     onResendEmailOtp({ email })
       .then(() => {
@@ -337,12 +344,16 @@ function Login({
                 <SvgWrapper svgSrc="soft-left-arrow" />
                 <span>Back</span>
               </button>
-              <h1 className={`${styles.initialLoginTitle} ${styles.emailCodeTitleMargin}`}>Sign In with Email Code</h1>
+              <h1
+                className={`${styles.initialLoginTitle} ${styles.emailCodeTitleMargin}`}
+              >
+                Sign In with Email Code
+              </h1>
             </div>
             <p className={styles.emailCodeMessage}>
               We sent you a one-time use code to {email}
             </p>
-            
+
             <form onSubmit={handleEmailCodeSubmit}>
               <div className={styles.emailCodeInputs}>
                 {emailCode.map((digit, index) => (
@@ -354,7 +365,9 @@ function Login({
                     maxLength={1}
                     className={`${styles.emailCodeInput} ${emailCodeError ? styles.emailCodeInputError : ""}`}
                     value={digit}
-                    onChange={(e) => handleEmailCodeChange(index, e.target.value)}
+                    onChange={(e) =>
+                      handleEmailCodeChange(index, e.target.value)
+                    }
                     onKeyDown={(e) => handleEmailCodeKeyDown(index, e)}
                     onPaste={handleEmailCodePaste}
                   />
@@ -388,8 +401,8 @@ function Login({
                 Sign in with other options
               </button>
 
-              <button 
-                type="submit" 
+              <button
+                type="submit"
                 className="w-full font-poppins font-medium text-[12px] md:text-[13px] leading-[18px] md:leading-[19.5px] tracking-[1.08px] md:tracking-[1.17px] text-center align-middle uppercase text-[#424242] bg-white py-[10px] md:py-3 rounded focus:outline-none hover:bg-[#4242420d]"
                 style={{ border: "1px solid #424242" }}
               >
@@ -398,17 +411,23 @@ function Login({
             </form>
           </div>
         ) : showInitialForm && !isFormSubmitSuccess ? (
-          <form className={styles.initialLoginForm} onSubmit={handleContinue} noValidate>
+          <form
+            className={styles.initialLoginForm}
+            onSubmit={handleContinue}
+            noValidate
+          >
             <h1 className={styles.initialLoginTitle}>
               {t("resource.auth.login.login_caps") || "LOGIN"}
             </h1>
-            <div className={`${sharedStyles.inputWrapper} ${emailError ? sharedStyles.error : ""}`}>
+            <div
+              className={`${sharedStyles.inputWrapper} ${emailError ? sharedStyles.error : ""}`}
+            >
               <div className={sharedStyles.inputContainer}>
                 <label
                   htmlFor={emailId}
                   className={`${sharedStyles.floatingLabel} ${email && email.trim() !== "" ? sharedStyles.floatingLabelActive : ""} ${styles.loginFloatingLabel} ${email && email.trim() !== "" ? styles.active : ""}`}
                   style={{
-                    opacity: email && email.trim() !== "" ? 1 : 0
+                    opacity: email && email.trim() !== "" ? 1 : 0,
                   }}
                 >
                   {t("resource.common.email_address") || "Email Address"}
@@ -417,7 +436,11 @@ function Login({
                   id={emailId}
                   type="email"
                   className={`${sharedStyles.inputField} ${emailError ? styles.inputError : ""}`}
-                  placeholder={!(email && email.trim() !== "") ? (t("resource.common.email_address") || "Email Address") : ""}
+                  placeholder={
+                    !(email && email.trim() !== "")
+                      ? t("resource.common.email_address") || "Email Address"
+                      : ""
+                  }
                   value={email}
                   onChange={handleEmailChange}
                 />
@@ -426,12 +449,14 @@ function Login({
                 <div className={styles.emailError}>{emailError}</div>
               )}
             </div>
-            <button 
-              type="submit" 
+            <button
+              type="submit"
               className={styles.continueButton}
               disabled={checkUserLoading}
             >
-              {checkUserLoading ? "LOADING..." : (t("resource.common.continue") || "CONTINUE")}
+              {checkUserLoading
+                ? "LOADING..."
+                : t("resource.common.continue") || "CONTINUE"}
             </button>
             <div className={styles.footerSeparator}></div>
             <div className={styles.footerLinks}>
@@ -464,7 +489,8 @@ function Login({
                     </h1>
                   </div>
                   {/* Error display for password login - all form errors */}
-                  {(Object.keys(passwordFormErrors).length > 0 || passwordFormErrors.root) && (
+                  {(Object.keys(passwordFormErrors).length > 0 ||
+                    passwordFormErrors.root) && (
                     <div className={styles.errorBox}>
                       <ul className={styles.errorList}>
                         {passwordFormErrors.username && (
@@ -484,7 +510,10 @@ function Login({
                         )}
                         {passwordFormErrors.root && (
                           <li className={styles.errorItem}>
-                            {translateDynamicLabel(passwordFormErrors.root.message, t)}
+                            {translateDynamicLabel(
+                              passwordFormErrors.root.message,
+                              t,
+                            )}
                           </li>
                         )}
                       </ul>
@@ -498,7 +527,8 @@ function Login({
                           htmlFor="prefilled-email"
                           className={`${sharedStyles.floatingLabel} ${sharedStyles.floatingLabelActive}`}
                         >
-                          {t("resource.common.email_address") || "Email Address"}
+                          {t("resource.common.email_address") ||
+                            "Email Address"}
                         </label>
                       )}
                       <input
@@ -543,7 +573,9 @@ function Login({
                   >
                     <SvgWrapper svgSrc="email-extra-large" />
                     <div className={styles.emailCodeContent}>
-                      <span className={styles.emailCodeTitle}>Sign in with email code</span>
+                      <span className={styles.emailCodeTitle}>
+                        Sign in with email code
+                      </span>
                       <span className={styles.emailCodeEmail}>
                         {maskEmail(email)}
                       </span>
