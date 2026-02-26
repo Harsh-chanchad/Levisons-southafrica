@@ -8,6 +8,7 @@ import React, {
 import styles from "./checkout-shipping-selector.less";
 import { priceFormatCurrencySymbol } from "../../helper/utils";
 import { useSnackbar } from "../../helper/hooks";
+import { Skeleton } from "../core/skeletons";
 import FyAccordion from "../../page-layouts/orders/Fy-accordian/fy-accordian";
 import {
   getServicePlans,
@@ -435,15 +436,31 @@ function CheckoutShippingSelector({
 
   const accordionContent = (
     <div className={styles.accordionContentContainer}>
-      {showShipment && showLoader && (
-        <div className={styles.updatingOverlay}>
-          <div className={styles.loaderWrapper}>
-            <div className={styles.spinner}></div>
-          </div>
+      {showShipment && showLoader ? (
+        <div className={styles.plansList}>
+          {[1, 2].map((i) => (
+            <div
+              key={i}
+              className={`${styles.planItem} ${styles.planItemSkeleton}`}
+            >
+              <div className={styles.planDetails}>
+                <Skeleton
+                  width="40%"
+                  height={16}
+                  borderRadius={4}
+                  className={styles.skeletonPlanName}
+                />
+                <Skeleton
+                  width="30%"
+                  height={14}
+                  borderRadius={4}
+                  className={styles.skeletonPlanDescription}
+                />
+              </div>
+            </div>
+          ))}
         </div>
-      )}
-
-      {!shouldShowContent ? (
+      ) : !shouldShowContent ? (
         <div className={styles.accordionPlaceholder}>
           <p className={styles.placeholderText}>
             Enter your shipping address to view available shipping methods.

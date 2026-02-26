@@ -38,6 +38,7 @@ function CheckoutPayment({
   } = payment;
   const isMobile = useMobile();
   const paymentSectionRef = useRef(null);
+  const prevShowPaymentRef = useRef(false);
   const lastHandledScrollRequestRef = useRef(0);
   const removeFailedQueryParams = () => {
     const newUrlParams = new URLSearchParams(window.location.search);
@@ -51,6 +52,20 @@ function CheckoutPayment({
       `${window.location.pathname}${queryString ? `?${queryString}` : ""}`,
     );
   };
+
+  // Scroll to payment when entering step 3 (same behavior as step 1→2)
+  useEffect(() => {
+    if (showPayment && !prevShowPaymentRef.current) {
+      prevShowPaymentRef.current = true;
+      paymentSectionRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    }
+    if (!showPayment) {
+      prevShowPaymentRef.current = false;
+    }
+  }, [showPayment]);
 
   useEffect(() => {
     const urlParams = new URLSearchParams(window.location.search);

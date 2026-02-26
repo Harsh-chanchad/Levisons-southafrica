@@ -1745,7 +1745,7 @@ function CheckoutPaymentContent({
                     </div>
                     <div className={styles.modeItemName}>
                       {nb?.code === "PEACHEFT"
-                        ? "EFT Payments"
+                        ? "EFT Payments | Capitec, Absa and more"
                         : translateDynamicLabel(nb?.display_name ?? "", t)}
                     </div>
                   </div>
@@ -2344,7 +2344,9 @@ function CheckoutPaymentContent({
                 <div
                   className={`${styles.modeName} ${selectedTab === opt.name ? styles.selectedModeName : ""}`}
                 >
-                  {translateDynamicLabel(opt?.display_name ?? "", t)}
+                  {opt.display_name === "Net Banking" && opt.name === "NB"
+                    ? "Pay by Bank"
+                    : translateDynamicLabel(opt?.display_name ?? "", t)}
                 </div>
               </div>
             </div>
@@ -2495,7 +2497,7 @@ function CheckoutPaymentContent({
       )}
       {isLoading ? (
         <div className={styles.container}>
-          <CheckoutPaymentSkeleton />
+          <CheckoutPaymentSkeleton paymentOptions={paymentOptions?.length} />
         </div>
       ) : (
         <div
@@ -2514,7 +2516,9 @@ function CheckoutPaymentContent({
               )}
 
               {creditUpdating ? (
-                <CheckoutPaymentSkeleton />
+                <CheckoutPaymentSkeleton
+                  paymentOptions={paymentOptions?.length}
+                />
               ) : (
                 <div
                   className={`${styles.paymentOptions} ${!getTotalValue() ? styles.displayNone : ""}`}

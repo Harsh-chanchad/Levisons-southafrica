@@ -363,6 +363,11 @@
     cursor: not-allowed;
     pointer-events: none;
   }
+
+  &.planItemSkeleton {
+    cursor: default;
+    pointer-events: none;
+  }
 }
 
 /* Custom checkbox styling - Matching address-item-checkout */
@@ -470,6 +475,34 @@
   align-self: flex-start;
   margin-top: 0px;
   margin-left: auto;
+}
+
+/* Shipping skeleton placeholders - same layout as plan items, same wave as plp-shimmer */
+.skeletonPlanName,
+.skeletonPlanDescription {
+  display: block;
+  background: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.06) 25%,
+    rgba(0, 0, 0, 0.12) 50%,
+    rgba(0, 0, 0, 0.06) 75%
+  );
+  background-size: 200% 100%;
+  animation: skeletonWave 1.5s ease-in-out infinite;
+
+  &::after {
+    background: none;
+    animation: none;
+  }
+}
+
+@keyframes skeletonWave {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
 }
 
 /* Updating Indicator */
