@@ -32,7 +32,9 @@ function Skeleton({
   };
 
   const renderSkeleton = () => {
-    const skeletonClasses = [styles.skeleton].filter(Boolean).join(" ");
+    const skeletonClasses = [styles.skeleton, className]
+      .filter(Boolean)
+      .join(" ");
 
     if (type === "text" || type === "box") {
       return (
