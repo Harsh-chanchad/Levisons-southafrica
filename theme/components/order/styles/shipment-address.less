@@ -13,8 +13,7 @@
 .addressContainer {
   display: flex;
   flex-direction: row;
-  gap: 100px;
-  
+  gap: clamp(50px, 10vw, 100px);
   @media @mobile {
     gap: 40px;
   }
