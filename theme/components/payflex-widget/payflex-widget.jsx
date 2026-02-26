@@ -19,10 +19,17 @@ function PayflexWidget({
   currencySymbol = "₹",
 }) {
   const containerRef = useRef(null);
+  const widgetRef = useRef(null);
+  const scriptRef = useRef(null);
+  const pollIntervalRef = useRef(null);
+  const debounceTimeoutRef = useRef(null);
+  const initInProgressRef = useRef(false);
+  const isWidgetReadyRef = useRef(false);
+
   const [payIn3Text, setPayIn3Text] = useState("");
   const [payIn4Text, setPayIn4Text] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const injectionTimeoutRef = useRef(null);
+  const [debouncedAmount, setDebouncedAmount] = useState(amount);
 
   const showBothOptions = useMemo(
     () => Array.isArray(payType) || payType === "both",
@@ -31,95 +38,21 @@ function PayflexWidget({
 
   const effectivePayType = useMemo(() => {
     if (showBothOptions) return 4;
-    const n = Number(payType);
-    return n === 3 ? 3 : 4;
+    return Number(payType) === 3 ? 3 : 4;
   }, [payType, showBothOptions]);
 
-  const applyCustomStyles = (widget) => {
-    if (!widget) return;
+  const initKey = useMemo(
+    () => `${merchantName}|${logoType}|${theme}|${effectivePayType}`,
+    [merchantName, logoType, theme, effectivePayType],
+  );
 
-    if (showBothOptions) {
-      widget.style.setProperty("display", "none", "important");
-      widget.style.setProperty("visibility", "hidden", "important");
-      widget.style.setProperty("position", "absolute", "important");
-      widget.style.setProperty("pointer-events", "none", "important");
-      return;
-    }
-
-    // For single payType display, apply your visual customizations
-    const logo = widget.querySelector("#payflex-logo");
-    if (logo) {
-      logo.style.display = "none";
-    }
-
-    const logoContainer = widget.querySelector(
-      ".payflex-flex.payflex-self-center",
-    );
-    if (logoContainer) {
-      logoContainer.style.display = "none";
-    }
-
-    const title = widget.querySelector(".payflex-text-title");
-    if (title) {
-      title.style.setProperty("font-size", "14px", "important");
-      title.style.setProperty("font-weight", "400", "important");
-      title.style.setProperty("color", "#000000", "important");
-    }
-
-    const subtitle = widget.querySelector(".payflex-text-subtitle");
-    if (subtitle) {
-      subtitle.style.setProperty("font-size", "14px", "important");
-      subtitle.style.setProperty("color", "#333333", "important");
-      subtitle.style.setProperty("font-weight", "400", "important");
-    }
-
-    const learnMoreLink = widget.querySelector(".payflex-learn-more-both");
-    if (learnMoreLink) {
-      learnMoreLink.style.setProperty("color", "#000000", "important");
-      learnMoreLink.style.setProperty("font-size", "14px", "important");
-      learnMoreLink.style.setProperty(
-        "text-decoration",
-        "underline",
-        "important",
-      );
-    }
-
-    const textContainer = widget.querySelector(".payflex-ml-4");
-    if (textContainer) {
-      textContainer.style.setProperty("margin-left", "0", "important");
-    }
-  };
-
-  // Helper function to extract payment amount from widget
-  const extractPaymentAmount = () => {
-    const payInElement = document.getElementById("pay-in-amount");
-    return payInElement ? payInElement.textContent.trim() : "";
-  };
-
-  const formatPayflexAmount = (raw) => {
-    if (!raw) return "";
-    const trimmed = raw.trim();
-
-    // Payflex typically returns values like: "R4,665.33". We only need to add a space.
-    const match = trimmed.match(/^([A-Za-z]+)\s*(.+)$/);
-    if (match) {
-      return `${match[1]} ${match[2].trim()}`;
-    }
-
-    // Fallback (if Payflex ever returns just a number)
-    return priceFormatCurrencySymbol(currencySymbol, trimmed);
-  };
-
-  // Helper function to wait
   const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
   const cleanupPayflexArtifacts = useCallback(() => {
-    // Remove every script loaded from the Payflex widgets domain.
     document
       .querySelectorAll('script[src*="widgets.payflex.co.za"]')
       .forEach((script) => script.remove());
 
-    // Payflex injects global nodes directly into <body>.
     document
       .querySelectorAll("#payflexCalculatorWidget, #payflex-modal")
       .forEach((node) => node.remove());
@@ -129,133 +62,346 @@ function PayflexWidget({
     }
   }, []);
 
-  // Function to capture both payment options
-  const captureBothPaymentOptions = async () => {
-    if (
-      !window.PayflexWidget ||
-      typeof window.PayflexWidget.update !== "function"
-    ) {
-      return;
-    }
+  const reportPayflexFailure = useCallback(
+    (reason, error) => {
+      setPayIn3Text("");
+      setPayIn4Text("");
+      setIsLoading(false);
+      isWidgetReadyRef.current = false;
+      cleanupPayflexArtifacts();
+    },
+    [amount, payType, merchantName, cleanupPayflexArtifacts],
+  );
 
-    try {
-      setIsLoading(true);
+  const waitForWidgetInjection = useCallback(() => {
+    const existingWidget = document.getElementById("payflexCalculatorWidget");
+    if (existingWidget) return Promise.resolve(existingWidget);
 
-      // Capture Pay in 4
-      window.PayflexWidget.update(amount, 4);
-      await wait(150); // Increased delay for more reliability
-      const pay4Value = extractPaymentAmount();
-      if (pay4Value) {
-        setPayIn4Text(formatPayflexAmount(pay4Value));
+    return new Promise((resolve) => {
+      let elapsed = 0;
+      const pollMs = 100;
+      const timeoutMs = 6000;
+
+      pollIntervalRef.current = setInterval(() => {
+        const widget = document.getElementById("payflexCalculatorWidget");
+        if (widget) {
+          clearInterval(pollIntervalRef.current);
+          pollIntervalRef.current = null;
+          resolve(widget);
+          return;
+        }
+
+        elapsed += pollMs;
+        if (elapsed >= timeoutMs) {
+          clearInterval(pollIntervalRef.current);
+          pollIntervalRef.current = null;
+          resolve(null);
+        }
+      }, pollMs);
+    });
+  }, []);
+
+  const applyCustomStyles = useCallback(
+    (widget) => {
+      if (!widget) return;
+
+      if (showBothOptions) {
+        widget.style.setProperty("display", "none", "important");
+        widget.style.setProperty("visibility", "hidden", "important");
+        widget.style.setProperty("position", "absolute", "important");
+        widget.style.setProperty("pointer-events", "none", "important");
+        return;
       }
 
-      // Capture Pay in 3
-      window.PayflexWidget.update(amount, 3);
-      await wait(150);
-      const pay3Value = extractPaymentAmount();
-      if (pay3Value) {
-        setPayIn3Text(formatPayflexAmount(pay3Value));
+      const logo = widget.querySelector("#payflex-logo");
+      if (logo) logo.style.display = "none";
+
+      const logoContainer = widget.querySelector(
+        ".payflex-flex.payflex-self-center",
+      );
+      if (logoContainer) logoContainer.style.display = "none";
+
+      const title = widget.querySelector(".payflex-text-title");
+      if (title) {
+        title.style.setProperty("font-size", "14px", "important");
+        title.style.setProperty("font-weight", "400", "important");
+        title.style.setProperty("color", "#000000", "important");
       }
 
-      setIsLoading(false);
-    } catch (error) {
-      setIsLoading(false);
-    }
+      const subtitle = widget.querySelector(".payflex-text-subtitle");
+      if (subtitle) {
+        subtitle.style.setProperty("font-size", "14px", "important");
+        subtitle.style.setProperty("color", "#333333", "important");
+        subtitle.style.setProperty("font-weight", "400", "important");
+      }
+
+      const learnMoreLink = widget.querySelector(".payflex-learn-more-both");
+      if (learnMoreLink) {
+        learnMoreLink.style.setProperty("color", "#000000", "important");
+        learnMoreLink.style.setProperty("font-size", "14px", "important");
+        learnMoreLink.style.setProperty(
+          "text-decoration",
+          "underline",
+          "important",
+        );
+      }
+
+      const textContainer = widget.querySelector(".payflex-ml-4");
+      if (textContainer) {
+        textContainer.style.setProperty("margin-left", "0", "important");
+      }
+    },
+    [showBothOptions],
+  );
+
+  const extractPaymentAmount = (widget) => {
+    const payInElement =
+      widget?.querySelector("#pay-in-amount") ||
+      document.getElementById("pay-in-amount");
+    return payInElement ? payInElement.textContent.trim() : "";
   };
 
-  useEffect(() => {
-    if (!enabled || amount <= 0) {
-      return;
+  const formatPayflexAmount = (raw) => {
+    if (!raw) return "";
+    const trimmed = raw.trim();
+    const match = trimmed.match(/^([A-Za-z]+)\s*(.+)$/);
+    if (match) {
+      return `${match[1]} ${match[2].trim()}`;
     }
+    return priceFormatCurrencySymbol(currencySymbol, trimmed);
+  };
 
-    let isActive = true;
+  const initializeWidget = useCallback(
+    async (amountForInit) => {
+      if (initInProgressRef.current) return false;
+      if (!enabled || amountForInit <= 0) return false;
+      if (!containerRef.current) return false;
 
-    // Reset state
-    setPayIn3Text("");
-    setPayIn4Text("");
-    setIsLoading(showBothOptions);
+      initInProgressRef.current = true;
+      setIsLoading(true);
+      setPayIn3Text("");
+      setPayIn4Text("");
+      isWidgetReadyRef.current = false;
+      widgetRef.current = null;
 
-    // Start from a clean slate so route navigation cannot accumulate widgets/modals.
-    cleanupPayflexArtifacts();
+      try {
+        cleanupPayflexArtifacts();
 
-    // Build script URL
-    const scriptUrl = `https://widgets.payflex.co.za/${merchantName}/payflex-widget-2.0.0.js?type=calculator&amount=${amount}${logoType ? `&logo_type=${logoType}` : ""}&pay_type=${effectivePayType}${theme === "dark" ? "&theme=dark" : ""}`;
+        const scriptUrl = `https://widgets.payflex.co.za/${merchantName}/payflex-widget-2.0.0.js?type=calculator&amount=${amountForInit}${logoType ? `&logo_type=${logoType}` : ""}&pay_type=${effectivePayType}${theme === "dark" ? "&theme=dark" : ""}`;
 
-    // Create and load script
-    const script = document.createElement("script");
-    script.src = scriptUrl;
-    script.async = true;
+        const script = document.createElement("script");
+        script.src = scriptUrl;
+        script.async = true;
+        scriptRef.current = script;
 
-    script.onload = () => {
-      // Wait for widget to be injected into DOM
-      injectionTimeoutRef.current = setTimeout(() => {
-        if (!isActive) return;
-        const widget = document.getElementById("payflexCalculatorWidget");
+        await new Promise((resolve, reject) => {
+          script.onload = resolve;
+          script.onerror = reject;
+          document.body.appendChild(script);
+        });
 
+        const widget = await waitForWidgetInjection();
         if (!widget) {
-          setIsLoading(false);
-          return;
+          reportPayflexFailure(
+            "Timed out waiting for #payflexCalculatorWidget",
+          );
+          return false;
         }
 
         if (!containerRef.current) {
-          // If unmounted while script resolved, remove dangling widget.
           widget.remove();
           setIsLoading(false);
-          return;
+          return false;
         }
 
-        // Move widget to our container
         containerRef.current.appendChild(widget);
-
-        // Apply custom styles
+        widgetRef.current = widget;
         applyCustomStyles(widget);
 
-        // If showing both options, capture the values
-        if (showBothOptions) {
-          captureBothPaymentOptions();
-        } else {
-          setIsLoading(false);
-        }
-      }, 300);
-    };
-
-    script.onerror = (error) => {
-      if (!isActive) return;
-      setIsLoading(false);
-    };
-
-    document.body.appendChild(script);
-
-    // Cleanup function
-    return () => {
-      isActive = false;
-      if (injectionTimeoutRef.current) {
-        clearTimeout(injectionTimeoutRef.current);
-        injectionTimeoutRef.current = null;
+        isWidgetReadyRef.current = true;
+        return true;
+      } catch (error) {
+        reportPayflexFailure("Failed during script initialization", error);
+        return false;
+      } finally {
+        initInProgressRef.current = false;
       }
-      script.onload = null;
-      script.onerror = null;
-      script.remove();
+    },
+    [
+      enabled,
+      merchantName,
+      logoType,
+      effectivePayType,
+      theme,
+      cleanupPayflexArtifacts,
+      waitForWidgetInjection,
+      reportPayflexFailure,
+      applyCustomStyles,
+    ],
+  );
+
+  const captureBothPaymentOptions = useCallback(
+    async (amountValue) => {
+      if (
+        !window.PayflexWidget ||
+        typeof window.PayflexWidget.update !== "function"
+      ) {
+        reportPayflexFailure("window.PayflexWidget.update is not available");
+        return false;
+      }
+
+      try {
+        setIsLoading(true);
+
+        window.PayflexWidget.update(amountValue, 4);
+        await wait(250);
+        const pay4Value = extractPaymentAmount(widgetRef.current);
+        if (pay4Value) setPayIn4Text(formatPayflexAmount(pay4Value));
+
+        window.PayflexWidget.update(amountValue, 3);
+        await wait(250);
+        const pay3Value = extractPaymentAmount(widgetRef.current);
+        if (pay3Value) setPayIn3Text(formatPayflexAmount(pay3Value));
+
+        if (!pay4Value && !pay3Value) {
+          reportPayflexFailure("Payflex returned empty installment amounts");
+          return false;
+        }
+
+        setIsLoading(false);
+        return true;
+      } catch (error) {
+        reportPayflexFailure(
+          "Failed while capturing installment options",
+          error,
+        );
+        return false;
+      }
+    },
+    [reportPayflexFailure, currencySymbol],
+  );
+
+  const updateSingleOption = useCallback(
+    async (amountValue) => {
+      if (
+        !window.PayflexWidget ||
+        typeof window.PayflexWidget.update !== "function"
+      ) {
+        reportPayflexFailure("window.PayflexWidget.update is not available");
+        return false;
+      }
+      try {
+        setIsLoading(true);
+        window.PayflexWidget.update(amountValue, effectivePayType);
+        await wait(250);
+        setIsLoading(false);
+        return true;
+      } catch (error) {
+        reportPayflexFailure(
+          "Failed while updating single installment option",
+          error,
+        );
+        return false;
+      }
+    },
+    [effectivePayType, reportPayflexFailure],
+  );
+
+  // Debounce fast amount churn so we don't trigger repeated updates.
+  useEffect(() => {
+    if (debounceTimeoutRef.current) {
+      clearTimeout(debounceTimeoutRef.current);
+    }
+    debounceTimeoutRef.current = setTimeout(() => {
+      setDebouncedAmount(Number(amount) || 0);
+    }, 250);
+
+    return () => {
+      if (debounceTimeoutRef.current) {
+        clearTimeout(debounceTimeoutRef.current);
+        debounceTimeoutRef.current = null;
+      }
+    };
+  }, [amount]);
+
+  // Reinitialize only when script configuration changes.
+  useEffect(() => {
+    if (!enabled) {
+      isWidgetReadyRef.current = false;
+      widgetRef.current = null;
       cleanupPayflexArtifacts();
+      return;
+    }
+
+    isWidgetReadyRef.current = false;
+    widgetRef.current = null;
+    setPayIn3Text("");
+    setPayIn4Text("");
+    cleanupPayflexArtifacts();
+  }, [enabled, initKey, cleanupPayflexArtifacts]);
+
+  // Initialize (once per config) and then update widget when amount changes.
+  useEffect(() => {
+    if (!enabled || debouncedAmount <= 0) return;
+
+    let isCancelled = false;
+
+    const syncWidget = async () => {
+      const ready =
+        isWidgetReadyRef.current || (await initializeWidget(debouncedAmount));
+
+      if (!ready || isCancelled) return;
+
+      if (showBothOptions) {
+        await captureBothPaymentOptions(debouncedAmount);
+      } else {
+        await updateSingleOption(debouncedAmount);
+      }
+    };
+
+    void syncWidget();
+
+    return () => {
+      isCancelled = true;
     };
   }, [
-    amount,
-    effectivePayType,
-    showBothOptions,
-    logoType,
-    theme,
-    merchantName,
     enabled,
-    cleanupPayflexArtifacts,
+    debouncedAmount,
+    showBothOptions,
+    initializeWidget,
+    captureBothPaymentOptions,
+    updateSingleOption,
   ]);
 
-  if (!enabled || amount <= 0) {
+  useEffect(
+    () => () => {
+      if (pollIntervalRef.current) {
+        clearInterval(pollIntervalRef.current);
+        pollIntervalRef.current = null;
+      }
+      if (debounceTimeoutRef.current) {
+        clearTimeout(debounceTimeoutRef.current);
+        debounceTimeoutRef.current = null;
+      }
+      if (scriptRef.current) {
+        scriptRef.current.onload = null;
+        scriptRef.current.onerror = null;
+      }
+      cleanupPayflexArtifacts();
+    },
+    [cleanupPayflexArtifacts],
+  );
+
+  if (!enabled || debouncedAmount <= 0) {
     return null;
   }
 
+  const shouldShowBothBlock =
+    showBothOptions && (isLoading || payIn4Text || payIn3Text);
+
   return (
     <div className={styles.mainContainer}>
-      {showBothOptions && (
+      {shouldShowBothBlock && (
         <div className={styles.bothWrapper}>
           <div className={styles.bothHeading}>
             Get your goods now and pay later!

@@ -30,7 +30,7 @@ const useVerifyDetails = ({ fpi, verifyBothData }) => {
 
   const isShowVerifyMobile = useMemo(
     () => !!verifyBothData?.verify_mobile_otp,
-    [verifyBothData]
+    [verifyBothData],
   );
 
   const isShowMobileOtp = useMemo(() => {
@@ -39,7 +39,7 @@ const useVerifyDetails = ({ fpi, verifyBothData }) => {
 
   const isShowVerifyEmail = useMemo(
     () => !!verifyBothData?.verify_email_otp,
-    [verifyBothData]
+    [verifyBothData],
   );
 
   console.log("isShowVerifyEmail", isShowVerifyEmail);
@@ -144,7 +144,9 @@ const useVerifyDetails = ({ fpi, verifyBothData }) => {
       .catch((err) => {
         setIsValidEmailOtp(false);
         setEmailFormError({
-          message: translateDynamicLabel(err?.message, t) || t("resource.common.error_message"),
+          message:
+            translateDynamicLabel(err?.message, t) ||
+            t("resource.common.error_message"),
         });
       });
   };
@@ -172,6 +174,11 @@ const useVerifyDetails = ({ fpi, verifyBothData }) => {
     if (verifyBothData) {
       mobileTimer(verifyBothData?.resend_timer || 30);
       emailTimer(90);
+    } else {
+      setMobileFormError(null);
+      setEmailFormError(null);
+      setIsValidMobileOtp(false);
+      setIsValidEmailOtp(false);
     }
     return () => {
       clearInterval(mobileTimerRef.current);

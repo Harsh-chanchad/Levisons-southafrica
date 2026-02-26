@@ -265,8 +265,8 @@ function SingleAddressContent({
               <div className={styles.shimmer}>
                 <Skeleton
                   className={styles.defaultAddressLabel}
-                  width={93}
-                  height={17}
+                  width={130}
+                  height={30}
                 />
                 <div className={styles.addressCard}>
                   <Skeleton width={158} height={25} />

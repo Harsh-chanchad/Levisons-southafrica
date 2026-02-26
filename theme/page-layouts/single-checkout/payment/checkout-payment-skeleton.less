@@ -2,49 +2,44 @@
 
 .paymentSkeleton {
   display: flex;
-  gap: 24px;
-  @media @tablet-range {
-    margin: 8px;
-  }
-  @media @desktop {
-    margin: 24px 0px 10px 0px;
-    border: 1px solid var(--dividerStokes);
-    border-radius: 0 0 8px 8px;
-  }
-}
-
-.leftNav {
-  width: 33.33%;
-  display: flex;
   flex-direction: column;
-  border-color: var(--dividerStokes);
-  border-radius: 4px 0 0 4px;
-  padding: 8px 0;
-  @media @tablet {
-    display: none;
+  gap: 16px;
+  width: 100%;
+  @media @tablet-range {
+    gap: 8px;
   }
 }
 
-.navItem {
-  display: grid;
-  grid-template-columns: 38px 1fr;
+.optionCard {
+  border: 1px solid var(--dividerStokes);
+  border-radius: 8px;
+  padding: 12px;
+}
+
+.optionHeader {
+  display: flex;
   align-items: center;
   gap: 12px;
-  padding: 16px;
-  border-bottom: 1px solid var(--dividerStokes);
 }
 
-.rightPanel {
-  width: 100%;
+.optionIcons {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.optionContent {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  border-color: var(--dividerStokes);
-  border-radius: 0 4px 4px 0;
-  padding: 24px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--dividerStokes);
   @media @tablet-range {
-    padding: 16px;
-    border-width: 1px;
+    gap: 12px;
+    margin-top: 12px;
+    padding-top: 12px;
   }
 }
 
@@ -66,4 +61,33 @@
   display: flex;
   align-items: center;
   gap: 8px;
+}
+
+.payButton {
+  margin-top: 4px;
+}
+
+.checkoutWave {
+  background: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.06) 25%,
+    rgba(0, 0, 0, 0.12) 50%,
+    rgba(0, 0, 0, 0.06) 75%
+  );
+  background-size: 200% 100%;
+  animation: skeletonWave 1.5s ease-in-out infinite;
+
+  &::after {
+    background: none;
+    animation: none;
+  }
+}
+
+@keyframes skeletonWave {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
 }
