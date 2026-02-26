@@ -102,17 +102,30 @@
 
       // Fix for profile button - remove extra line-height space when SVG is direct child
       &--bag {
+        position: relative;
+      
         > svg {
           display: block;
-          line-height: 0;
         }
-
-        // Remove line-height extra space for buttons with direct SVG children
-        // Cart button has .iconWrapper div, so this won't affect it
-        line-height: 0;
-
-        > .iconWrapper {
-          line-height: initial;
+      
+        &::before {
+          content: "";
+          position: absolute;
+          width: 40px;
+          height: 40px;
+          border-radius: 50%;
+          background: rgba(0, 0, 0, 0.06);
+          top: 50%;
+          left: 50%;
+          transform: translate(-50%, -50%);
+          opacity: 0;
+          transition: opacity 0.2s ease;
+          pointer-events: none;
+        }
+      
+        &:hover::before {
+          opacity: 1;
+          // transform: scale(1);
         }
       }
 

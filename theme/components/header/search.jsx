@@ -332,7 +332,7 @@ function Search({
       }
     >
       <button
-        // className={styles.searchIcon}
+        className={styles.searchIconButton}
         onClick={openSearch}
         aria-label="search"
         type="button"
