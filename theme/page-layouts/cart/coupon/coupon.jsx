@@ -24,10 +24,10 @@ function Coupon({
   isCouponListModalOpen = false,
   isCouponSuccessModalOpen = false,
   availableCouponList = [],
-  onCouponListCloseModalClick = () => { },
-  onCouponSuccessCloseModalClick = () => { },
-  onApplyCouponClick = async () => { },
-  onRemoveCouponClick = () => { },
+  onCouponListCloseModalClick = () => {},
+  onCouponSuccessCloseModalClick = () => {},
+  onApplyCouponClick = async () => {},
+  onRemoveCouponClick = () => {},
   handleRemoveQr = null,
   isCheckout = false,
 }) {
@@ -81,7 +81,10 @@ function Coupon({
       return;
     }
 
-    if (successCoupon?.is_applied && trimmedInput.toLowerCase() === successCoupon?.code?.toLowerCase()) {
+    if (
+      successCoupon?.is_applied &&
+      trimmedInput.toLowerCase() === successCoupon?.code?.toLowerCase()
+    ) {
       setError("root", {
         type: "manual",
         message: "Coupon already applied",
@@ -100,6 +103,7 @@ function Coupon({
   useEffect(() => {
     // Only sync API errors if there's actual API error and it's not a manual validation error
     if (error && errors?.root?.type !== "manual") {
+      setIsCouponLoading(false);
       setError("root", error);
     } else if (!error && errors?.root?.type !== "manual") {
       clearErrors("root");
@@ -117,9 +121,13 @@ function Coupon({
 
   return (
     <>
-      <div className={`${styles.couponBoxContainer} ${isCheckout ? styles.checkoutVariant : styles.defaultVariant}`}>
+      <div
+        className={`${styles.couponBoxContainer} ${isCheckout ? styles.checkoutVariant : styles.defaultVariant}`}
+      >
         <div className={styles.couponHeader}>
-          <p className={`${isCheckout ? styles.checkoutTitle : styles.couponTitle}`}>
+          <p
+            className={`${isCheckout ? styles.checkoutTitle : styles.couponTitle}`}
+          >
             <SvgWrapper svgSrc="promo-icon" />
             {"Apply Coupons"}
           </p>
@@ -136,9 +144,7 @@ function Coupon({
             className={`${styles.couponInput} ${errors?.root ? styles.couponInputError : ""}`}
           />
           <button
-            disabled={
-              isCouponLoading
-            }
+            disabled={isCouponLoading}
             className={styles.applyButton}
             type="submit"
           >
@@ -153,7 +159,9 @@ function Coupon({
         )}
 
         {hasCancel && couponValue > 0 && (
-          <div className={`${styles.appliedCouponBox} ${isCheckout ? styles.appliedCouponCheckout : styles.appliedCouponDefault}`}>
+          <div
+            className={`${styles.appliedCouponBox} ${isCheckout ? styles.appliedCouponCheckout : styles.appliedCouponDefault}`}
+          >
             <div className={styles.appliedCouponContent}>
               <div className={styles.appliedCouponHeadingRow}>
                 <span className={styles.appliedCouponCode}>{couponCode}</span>
@@ -270,8 +278,9 @@ function CouponItem({
   const { t } = useGlobalTranslation("translation");
   return (
     <div
-      className={`${styles.couponItem} ${!isApplicable ? styles.opacity02 : ""
-        }`}
+      className={`${styles.couponItem} ${
+        !isApplicable ? styles.opacity02 : ""
+      }`}
     >
       <div>
         <div className={styles.couponCode}>{couponCode}</div>
@@ -298,7 +307,7 @@ function CouponSuccessModal({
   coupon = {},
   currencySymbol = "₹",
   couponSuccessGif = "",
-  closeDialog = () => { },
+  closeDialog = () => {},
 }) {
   const { t } = useGlobalTranslation("translation");
   const fpi = useFPI();
@@ -333,7 +342,7 @@ function CouponSuccessModal({
                 {currencyFormat(
                   numberWithCommas(coupon.value),
                   currencySymbol,
-                  formatLocale(locale, countryCode, true)
+                  formatLocale(locale, countryCode, true),
                 )}
               </div>
               <div className={styles.couponValueSubheading}>
