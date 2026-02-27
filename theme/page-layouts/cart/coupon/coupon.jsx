@@ -35,6 +35,7 @@ function Coupon({
   const fpi = useFPI();
   const [lastSubmittedCoupon, setLastSubmittedCoupon] = useState("");
 
+  const [isCouponLoading, setIsCouponLoading] = useState(false);
   const { language, countryCode } = useGlobalStore(fpi.getters.i18N_DETAILS);
   const locale = language?.locale;
 
@@ -70,6 +71,9 @@ function Coupon({
   function handleCouponCodeSubmit({ couponInput }) {
     const trimmedInput = couponInput.trim();
 
+    if (isCouponLoading) {
+      return;
+    }
     // Validate empty input
     if (!trimmedInput) {
       setError("root", {
@@ -91,17 +95,20 @@ function Coupon({
       
     }
     setLastSubmittedCoupon(trimmedInput);
-    onApplyCouponClick(couponInput);
+    setIsCouponLoading(true);
+    onApplyCouponClick(trimmedInput);
+    setIsCouponLoading(false);
   }
 
   useEffect(() => {
-    if (!error) {
-      reset();
+    if (error) {
+      setLastSubmittedCoupon("");
     }
   }, [error]);
 
   useEffect(() => {
     if (error && errors?.root?.type !== "manual") {
+      setIsCouponLoading(false);
       setError("root", error);
     } else if (!error && errors?.root?.type !== "manual") {
       clearErrors("root");
@@ -139,7 +146,7 @@ function Coupon({
           />
           <button
             disabled={
-              !!errors?.root && lastSubmittedCoupon === couponInputValue
+              isCouponLoading
             }
             className={styles.applyButton}
             type="submit"
