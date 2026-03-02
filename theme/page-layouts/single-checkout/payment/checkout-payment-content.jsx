@@ -2324,9 +2324,6 @@ function CheckoutPaymentContent({
               setActiveMop(opt.name);
             }
             if (selectedTab !== opt.name) {
-              if (isTablet) {
-                setSelectedPaymentPayload({});
-              }
               setNameOnCard("");
               setCardExpiryDate("");
               setCvvNumber("");
@@ -2341,10 +2338,8 @@ function CheckoutPaymentContent({
                   (o) => o.name === "NB",
                 );
                 if (nbOption?.list?.length === 1) {
-                  const bankCode = nbOption?.list[0]?.code ?? "";
-                  if (bankCode) {
-                    selectMop("NB", "NB", bankCode);
-                  }
+                  const bankCode = nbOption?.list[0]?.code ?? "PEACHEFT";
+                  selectMop("NB", "NB", bankCode);
                 }
               }
             }
