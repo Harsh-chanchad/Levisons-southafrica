@@ -102,7 +102,7 @@ function StoreInfoSection({ globalConfig = {}, currentStore = null }) {
                       return (
                         <li key={index} className={styles.hoursRow}>
                           <span className={styles.hoursDay}>{day}:</span>
-                          <span className={styles.hoursTime}>{hours}</span>
+                          <span className={styles.hoursTime}>{hours} SAST</span>
                         </li>
                       );
                     })}
