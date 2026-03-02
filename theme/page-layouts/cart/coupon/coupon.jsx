@@ -26,14 +26,13 @@ function Coupon({
   availableCouponList = [],
   onCouponListCloseModalClick = () => { },
   onCouponSuccessCloseModalClick = () => { },
-  onApplyCouponClick = () => { },
+  onApplyCouponClick = async () => { },
   onRemoveCouponClick = () => { },
   handleRemoveQr = null,
   isCheckout = false,
 }) {
   const { t } = useGlobalTranslation("translation");
   const fpi = useFPI();
-  const [lastSubmittedCoupon, setLastSubmittedCoupon] = useState("");
 
   const [isCouponLoading, setIsCouponLoading] = useState(false);
   const { language, countryCode } = useGlobalStore(fpi.getters.i18N_DETAILS);
@@ -44,7 +43,6 @@ function Coupon({
     e.preventDefault();
     if (hasCancel) {
       onRemoveCouponClick(couponId);
-      setLastSubmittedCoupon("");
     }
   };
 
@@ -68,7 +66,7 @@ function Coupon({
     handleRemoveQr?.handleQr();
   }, [successCoupon?.is_applied]);
 
-  function handleCouponCodeSubmit({ couponInput }) {
+  async function handleCouponCodeSubmit({ couponInput }) {
     const trimmedInput = couponInput.trim();
 
     if (isCouponLoading) {
@@ -83,37 +81,30 @@ function Coupon({
       return;
     }
 
-    if (errors?.root && lastSubmittedCoupon === trimmedInput) {
-      return;
-    }
-    if (trimmedInput.toLowerCase() === lastSubmittedCoupon.toLowerCase()) {
+    if (successCoupon?.is_applied && trimmedInput.toLowerCase() === successCoupon?.code?.toLowerCase()) {
       setError("root", {
         type: "manual",
         message: "Coupon already applied",
       });
       return;
-      
     }
-    setLastSubmittedCoupon(trimmedInput);
+
     setIsCouponLoading(true);
-    onApplyCouponClick(trimmedInput);
-    setIsCouponLoading(false);
+    try {
+      await onApplyCouponClick(trimmedInput);
+    } finally {
+      setIsCouponLoading(false);
+    }
   }
 
   useEffect(() => {
-    if (error) {
-      setLastSubmittedCoupon("");
-    }
-  }, [error]);
-
-  useEffect(() => {
+    // Only sync API errors if there's actual API error and it's not a manual validation error
     if (error && errors?.root?.type !== "manual") {
-      setIsCouponLoading(false);
       setError("root", error);
     } else if (!error && errors?.root?.type !== "manual") {
       clearErrors("root");
     }
-  }, [error]);
+  }, [error, errors?.root?.type, setError, clearErrors]);
 
   useEffect(() => {
     const subscription = watch((value, { name }) => {
