@@ -103,7 +103,6 @@ function Coupon({
   useEffect(() => {
     // Only sync API errors if there's actual API error and it's not a manual validation error
     if (error && errors?.root?.type !== "manual") {
-      setIsCouponLoading(false);
       setError("root", error);
     } else if (!error && errors?.root?.type !== "manual") {
       clearErrors("root");
