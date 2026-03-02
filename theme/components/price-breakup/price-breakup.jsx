@@ -113,7 +113,7 @@ function PriceBreakup({
     const shippingItem = {
       key: "shipping_info",
       name: "shipping_info",
-      display: "Shipping",
+      display: "Shipping Fee",
       value: "Calculated at checkout",
       currency_symbol: breakUpValues?.[0]?.currency_symbol || currencySymbol,
       isShippingInfo: true,

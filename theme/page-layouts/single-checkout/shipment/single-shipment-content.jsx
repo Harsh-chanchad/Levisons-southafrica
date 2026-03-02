@@ -1,5 +1,6 @@
 import React from "react";
 import styles from "./single-shipment-content.less";
+import { FDKLink } from "fdk-core/components";
 
 function SingleShipmentContent({
   getTotalValue,
@@ -31,6 +32,17 @@ function SingleShipmentContent({
           >
             {getTotalValue?.() === 0 ? "PLACE ORDER" : "CONTINUE TO PAYMENT"}
           </button>
+          <p className={styles.termsText}>
+            By clicking continue to payment, you are agreeing to our{" "}
+            <FDKLink to="/sections/terms-of-use" className={styles.termsLink}>
+              Terms of Use
+            </FDKLink>{" "}
+            and{" "}
+            <FDKLink to="/sections/privacy-policy" className={styles.termsLink}>
+              Privacy Policy
+            </FDKLink>
+            .
+          </p>
         </div>
       )}
     </div>

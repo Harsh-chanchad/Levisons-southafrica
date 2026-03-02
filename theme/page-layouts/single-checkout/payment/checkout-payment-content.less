@@ -47,7 +47,7 @@
 }
 
 .savedCardItemSelected {
-  border-color: @Black;
+  border-color: @color-border-gray-light;
   background: @Alabaster2;
 }
 
@@ -219,7 +219,9 @@
 }
 
 .walletCardSelected {
-  border: 1px solid @Black;
+  border: 1px solid @color-border-gray-light;
+  background: @color-bg-surface-neutral;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
 }
 
 .walletCardDefault {
@@ -238,7 +240,7 @@
 }
 
 .walletLogo {
-  width: 45px;
+  width: 40px;
 }
 
 .walletDisplayName {
@@ -597,7 +599,7 @@
           border-color: @BrandColor;
 
           &::after {
-            content: '';
+            content: "";
             position: absolute;
             top: 50%;
             left: 50%;
@@ -692,7 +694,7 @@
       border-color: @ButtonPrimary;
 
       &::after {
-        content: '';
+        content: "";
         position: absolute;
         top: 50%;
         left: 50%;
@@ -720,8 +722,9 @@
   }
 
   .selectedBorder {
-    border: 1px solid @BrandColor !important;
-    background-color: @color-bg-warm-yellow !important;
+    border: 1px solid @color-border-gray-light !important;
+    background: @color-bg-surface-neutral;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
 
     .modeItemName {
       font-weight: 600 !important;
@@ -729,9 +732,7 @@
   }
 
   .nonSelectedBorder {
-    @media @desktop {
-      border: 1px solid var(--dividerStokes);
-    }
+    border: 1px solid var(--dividerStokes);
   }
 
   .cardHeader,
@@ -746,18 +747,12 @@
 
     @media @tablet {
       font-weight: 500;
-      display: none;
     }
 
     font-size: 14px;
     color: var(--textHeading);
     margin-bottom: 15px;
     line-height: 140%;
-
-    @media @tablet {
-      margin-bottom: 6px;
-      line-height: 1;
-    }
   }
 
   .cardTab {
@@ -1370,7 +1365,7 @@
     gap: 16px;
 
     @media @tablet {
-      gap: 0px;
+      gap: 12px;
     }
 
     .modeItemWrapper {
@@ -1378,9 +1373,7 @@
       display: flex;
       flex-direction: column;
 
-      @media @desktop {
-        border-radius: 8px;
-      }
+      border-radius: 8px;
 
       padding: 16px;
 
@@ -1389,15 +1382,7 @@
       }
 
       @media @tablet {
-        padding: 12px 8px;
-
-        &:not(:last-child) {
-          border-bottom: 1px solid @DividerStokes;
-        }
-
-        &:first-child {
-          padding-top: 8px;
-        }
+        padding: 6px 12px;
       }
 
       .modeItem {

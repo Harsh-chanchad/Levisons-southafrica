@@ -198,7 +198,7 @@ const ApplePayButton = ({ data, paymentOption }) => {
             cursor: "pointer",
           }}
         >
-          <span style={{ width: "80px", display: "inline-flex" }}>
+          <span style={{ width: "40px", display: "inline-flex" }}>
             <SvgWrapper svgSrc="apple-pay-logo" />
           </span>
         </button>
