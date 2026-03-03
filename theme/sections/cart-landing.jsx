@@ -473,8 +473,8 @@ export function Component({ globalConfig = {}, blocks }) {
                                       {checkoutButtonSettings.returns_text}{" "}
                                       <FDKLink
                                         to={
-                                          checkoutButtonSettings.returns_link_url ||
-                                          "/sections/returns"
+                                          "/sections/return-refund-policy"  ||
+                                          checkoutButtonSettings.returns_link_url 
                                         }
                                         className={styles.linkUnderline}
                                       >
