@@ -189,13 +189,6 @@ function ShipmentBreakup({ breakup, type, totalTax = null }) {
           </span>
         </div>
       )}
-      {result.charge && (
-        <div className={`${styles.charge} ${styles.lightmd}`}>
-          <span className={`${styles.label}`}>
-            {translateDynamicLabel(result.charge.display, t)}
-          </span>
-        </div>
-      )}
       {result.subtotal && (
         <div className={`${styles.subtotal} ${styles.lightmd}`}>
           <span className={`${styles.label}`}>{"Subtotal"}</span>
@@ -203,6 +196,19 @@ function ShipmentBreakup({ breakup, type, totalTax = null }) {
             {getPriceFormat(
               result.subtotal.currency_symbol,
               Number(result.subtotal.value.toString().replace(/,/g, ""))
+            )}
+          </span>
+        </div>
+      )}
+      {result.charge && (
+        <div className={`${styles.charge} ${styles.lightmd}`}>
+          <span className={`${styles.label}`}>
+            {translateDynamicLabel(result.charge.display, t)}
+          </span>
+          <span className={`${styles.values}`}>
+            {getPriceFormat(
+              result.charge.currency_symbol,
+              Number(result.charge.value.toString().replace(/,/g, "")),
             )}
           </span>
         </div>
