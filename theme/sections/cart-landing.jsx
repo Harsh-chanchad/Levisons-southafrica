@@ -63,7 +63,7 @@ export function Component({ globalConfig = {}, blocks }) {
       ),
       show_returns: getPropValue(checkoutProps.show_returns, true),
       returns_heading: String(
-        getPropValue(checkoutProps.returns_heading, "30-Day Returns."),
+        getPropValue(checkoutProps.returns_heading, "7-Day Returns."),
       ),
       returns_text: String(
         getPropValue(checkoutProps.returns_text, "View our full policy"),
@@ -601,7 +601,7 @@ export const settings = {
         {
           type: "text",
           id: "returns_heading",
-          default: "30-Day Returns.",
+          default: "7-Day Returns.",
           label: "Returns Heading",
           info: "Heading text for returns section",
         },
