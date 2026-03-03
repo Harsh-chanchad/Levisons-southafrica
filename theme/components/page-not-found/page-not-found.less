@@ -1,45 +1,199 @@
 @import "../../styles/main.less";
 
-.notFoundContainer {
+.page {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: clamp(40px, 6vw, 80px) clamp(12px, 4vw, 60px);
   display: flex;
-  height: 664px;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(24px, 4vw, 60px);
+  box-sizing: border-box;
+
+  @media @mobile {
+    padding: 40px 12px 60px;
+    gap: 24px;
+    align-items: flex-start;
+  }
+}
+
+.hero {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 34px;
+  box-sizing: border-box;
+
+  @media @mobile {
+    gap: 14px;
+    align-self: center;
+  }
+}
+
+.textContainer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  width: 100%;
+
+  @media @mobile {
+    gap: 14px;
+    align-items: center;
+  }
+}
+
+.heading {
+  font-weight: 700;
+  text-align: center;
+  color: @Black;
+  margin: 0;
+  width: 100%;
+  box-sizing: border-box;
+
+  font-size: 72px;
+  line-height: 1.222; 
+
+  @media @mobile {
+    font-size: 30px;
+    line-height: 1.233; 
+  }
+}
+
+.subtext {
+  font-weight: 400;
+  text-align: center;
+  color: @Black;
+  margin: 0;
+  width: 100%;
+  box-sizing: border-box;
+
+  font-size: 22px;
+  line-height: 1.091; 
+
+  @media @mobile {
+    font-size: 14px;
+    line-height: 1.5; 
+  }
+}
+
+.ctaLink {
+  max-width: 100%;
+  box-sizing: border-box;
+  display: inline-flex;
   justify-content: center;
   align-items: center;
-  overflow: hidden;
-  @media @tablet {
-    padding: 64px 16px;
-  }
-  .container {
-    display: flex;
-    width: 532px;
-    padding: 0px 24px;
-    flex-direction: column;
-    align-items: center;
-    @media @tablet {
-      width: 100%;
-      padding: 0;
-    }
-    gap: 32px;
-    .title {
-      text-align: center;
-    }
-    .btnPrimary {
-      height: 48px;
-      padding: 12px 32px;
-      gap: 4px;
-      border: 1px solid @ButtonPrimary;
-      border-radius: @ButtonRadius !important;
-      text-transform: uppercase;
-      font-size: 14px;
-      font-weight: 500;
-      letter-spacing: -0.28px;
+}
 
-      @media @tablet {
-        height: 44px;
-        font-size: 12px;
-        letter-spacing: -0.24px;
-        padding: 12px 20px;
-      }
-    }
+.ctaButton {
+  box-sizing: border-box;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  padding: 14px 20px;
+  gap: 10px;
+  max-width: 100%;
+  border: 1px solid @Black;
+  background: @Black;
+  border-radius: 6px;
+  color: @White;
+  font-weight: 500;
+  font-size: 16px;
+  line-height: 1.25;
+  text-align: center;
+  cursor: pointer;
+  white-space: nowrap;
+
+  @media @mobile {
+    font-size: 14px;
+    line-height: 1.214; 
+  }
+}
+
+.productGrid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+  align-items: start;
+
+  @media @mobile {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 32px;
+  }
+}
+
+.productCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  box-sizing: border-box;
+}
+
+.productCardLoading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  box-sizing: border-box;
+}
+
+.productImage {
+  width: 100%;
+  aspect-ratio: 315 / 410;
+  object-fit: cover;
+  box-sizing: border-box;
+  transition: transform 0.3s ease-in-out;
+ 
+  @media @mobile {
+    aspect-ratio: 167 / 217;
+  }
+}
+
+.productLabel {
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 1.188;
+  display: block;
+  text-align: center;
+  text-decoration-line: underline;
+  color: @Black;
+  box-sizing: border-box;
+  width: 100%;
+  text-transform: uppercase;
+}
+
+.productCardLoadingWave {
+  width: 100%;
+  aspect-ratio: 315 / 410;
+  background: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.06) 25%,
+    rgba(0, 0, 0, 0.12) 50%,
+    rgba(0, 0, 0, 0.06) 75%
+  );
+  background-size: 200% 100%;
+  animation: skeletonWave 1.5s ease-in-out infinite;
+  box-sizing: border-box;
+
+  &::after {
+    background: none;
+    animation: none;
+  }
+
+  @media @mobile {
+    aspect-ratio: 167 / 217;
+  }
+}
+
+@keyframes skeletonWave {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
   }
 }

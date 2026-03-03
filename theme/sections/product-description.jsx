@@ -57,6 +57,8 @@ import { Skeleton } from "../components/core/skeletons";
 import ProductBundles from "../page-layouts/pdp/components/bundle/product-bundles/product-bundles";
 import BundleItems from "../page-layouts/pdp/components/bundle/bundle-items/bundle-items";
 import DotIcon from "../assets/images/dot.svg";
+import PageNotFound from "../components/page-not-found/page-not-found";
+
 export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
   const fpi = useFPI();
   // const { language, countryCode } = useGlobalStore(fpi.getters.i18N_DETAILS);
@@ -776,7 +778,7 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
   }
 
   if (isProductNotFound) {
-    return <EmptyState title={t("resource.common.no_product_found")} />;
+    return <PageNotFound />;
   }
 
 
