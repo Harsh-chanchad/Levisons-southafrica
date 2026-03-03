@@ -59,6 +59,7 @@ function ShipmentBreakup({ breakup, type, totalTax = null }) {
           "total",
           "delivery_charges",
           "cod_charges",
+          "charge",
         ].includes(key)
       ) {
         if (item.value !== 0) {
@@ -97,6 +98,7 @@ function ShipmentBreakup({ breakup, type, totalTax = null }) {
       total,
       delivery_charges: map.delivery_charges ?? null,
       cod_charges: map.cod_charges ?? null,
+      charge: map.charge ?? null,
       totalDiscount:
         totalDiscount > 0
           ? { value: totalDiscount, currency_symbol: currencySymbol }
@@ -184,6 +186,13 @@ function ShipmentBreakup({ breakup, type, totalTax = null }) {
               result.cod_charges.currency_symbol,
               Number(result.cod_charges.value.toString().replace(/,/g, "")),
             )}
+          </span>
+        </div>
+      )}
+      {result.charge && (
+        <div className={`${styles.charge} ${styles.lightmd}`}>
+          <span className={`${styles.label}`}>
+            {translateDynamicLabel(result.charge.display, t)}
           </span>
         </div>
       )}
