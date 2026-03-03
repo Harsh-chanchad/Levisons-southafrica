@@ -1,17 +1,29 @@
 import React from "react";
-import { CREATE_TICKET } from "../queries/supportQuery";
 import { useSnackbar } from "../helper/hooks";
-import Base64 from "crypto-js/enc-base64";
-import Utf8 from "crypto-js/enc-utf8";
-import { useFPI, useGlobalTranslation } from "fdk-core/utils";
+import { useGlobalTranslation, useGlobalStore, useFPI } from "fdk-core/utils";
 import { getConfigFromProps } from "../helper/utils";
 import { useLocation } from "react-router-dom";
 import ContactUsPage from "../page-layouts/contact-us/contact-us";
+import { CONTACT_US_API_URL, API_KEY } from "../helper/constant";
+
+  // Map topic values to display text
+  const getTopicDisplayText = (topicValue) => {
+    const topicMap = {
+      "order-inquiry": "Order Inquiry",
+      "product-question": "Product Inquiry",
+      return: "Return",
+      "return-exchange": "Return & Exchange",
+      "shipping-details": "Shipping",
+      other: "Other",
+    };
+    return topicMap[topicValue] || topicValue;
+  };
 
 function Component({ props = {}, blocks = [] }) {
-  const fpi = useFPI();
   const { t } = useGlobalTranslation("translation");
-
+  const fpi = useFPI();
+  const CONFIGURATION = useGlobalStore(fpi?.getters?.CONFIGURATION);
+  const companyId = CONFIGURATION?.application?.company_id || "";
   const pageConfig = getConfigFromProps(props);
   const { showSnackbar } = useSnackbar();
 
@@ -54,51 +66,42 @@ function Component({ props = {}, blocks = [] }) {
   const location = useLocation();
   const prefillData = getPrefillData(location.search);
 
-  const handleSubmitForm = (data) => {
+  const handleSubmitForm = async (data) => {
     try {
-      let finalText = "";
-      if (data?.name) {
-        finalText += `<b>${t("resource.header.shop_logo_alt_text")}: </b>${data?.name}<br>`;
-      }
-      if (data?.email) {
-        finalText += `<b>${t("resource.common.email")}: </b>${data?.email}<br>`;
-      }
-      if (data?.comment) {
-        finalText += `<b>${t("resource.header.comment")}: </b>${data?.comment}<br>`;
-      }
-      finalText = `<div>${finalText}</div>`;
-      const wordArray = Utf8.parse(finalText);
-      finalText = Base64.stringify(wordArray);
-      const values = {
-        addTicketPayloadInput: {
-          _custom_json: {
-            comms_details: {
-              name: data?.name,
-              email: data?.email,
-            },
-          },
-          category: "contact-us",
-          content: {
-            attachments: [],
-            description: finalText,
-            title: t("resource.header.contact_request"),
-          },
-          priority: "low",
-        },
+      const payload = {
+        full_name: data?.name ?? "",
+        comments: data?.comment ?? "",
+        phone_no: data?.phone ?? "",
+        email: data?.email ?? "",
+        confirm_email: data?.confirmEmail ?? "",
+        topic: getTopicDisplayText(data?.topic),
+        company_id: companyId,
       };
+      if (data?.orderNumber && String(data.orderNumber).trim() !== "") {
+        payload.order_id = String(data.orderNumber).trim();
+      }
 
-      fpi
-        .executeGQL(CREATE_TICKET, values)
-        .then(() => {
-          showSnackbar(t("resource.common.form_success"), "success");
-        })
-        .catch(() => showSnackbar(t("resource.common.error_message"), "error"));
+      const response = await fetch(CONTACT_US_API_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-api-key": API_KEY,
+        },
+        body: JSON.stringify(payload),
+      });
+
+      if (!response.ok) {
+        throw new Error(`API request failed with status ${response.status}`);
+      }
+
+      showSnackbar(t("resource.common.form_success") || "Form submitted successfully", "success");
     } catch (error) {
       console.error("Error submitting form:", error);
       showSnackbar(
-        t("resource.common.error_occurred_submitting_form"),
+        t("resource.common.error_message") || "An error occurred while submitting the form. Please try again.",
         "error"
       );
+      throw error;
     }
   };
 
