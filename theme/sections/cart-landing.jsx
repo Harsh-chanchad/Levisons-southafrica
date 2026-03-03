@@ -496,8 +496,8 @@ export function Component({ globalConfig = {}, blocks }) {
                                 {checkoutButtonSettings.contact_us_text}{" "}
                                 <FDKLink
                                   to={
-                                    checkoutButtonSettings.contact_us_link_url ||
-                                    "/contact-us"
+                                    "/contact-us" ||
+                                    checkoutButtonSettings.contact_us_link_url 
                                   }
                                   className={styles.linkUnderline}
                                 >
