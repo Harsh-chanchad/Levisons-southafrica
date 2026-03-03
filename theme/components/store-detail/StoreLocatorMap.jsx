@@ -98,14 +98,13 @@ const MarkerWithInfoWindow = ({
                                                 </span>
                                                 <span className={styles.hoursTime}>
                                                     {day.open
-                                                    ? `${day.slots
-                                                        .map(
-                                                            (slot) =>
-                                                                `${slot.opening.hour}:${String(slot.opening.minute).padStart(2, "0")} - ${slot.closing.hour}:${String(slot.closing.minute).padStart(2, "0")}`
-                                                        )
-                                                        .join(", ")
-                                                        .join(", ")} SAST`
-                                                    : "Closed"}
+                                                        ? `${day.slots
+                                                            .map(
+                                                                (slot) =>
+                                                                    `${slot.opening.hour}:${String(slot.opening.minute).padStart(2, "0")} - ${slot.closing.hour}:${String(slot.closing.minute).padStart(2, "0")}`
+                                                            )
+                                                            .join(", ")} SAST`
+                                                        : "Closed"}
                                                 </span>
                                             </div>
                                         ))}
