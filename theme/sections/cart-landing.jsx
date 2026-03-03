@@ -59,7 +59,7 @@ export function Component({ globalConfig = {}, blocks }) {
         getPropValue(checkoutProps.free_shipping_heading, "Free Shipping."),
       ),
       free_shipping_text: String(
-        getPropValue(checkoutProps.free_shipping_text, "on orders $75+."),
+        getPropValue(checkoutProps.free_shipping_text, "on orders R6000+."),
       ),
       show_returns: getPropValue(checkoutProps.show_returns, true),
       returns_heading: String(
