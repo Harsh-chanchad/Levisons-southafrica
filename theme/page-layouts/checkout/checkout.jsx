@@ -298,7 +298,7 @@ function Checkout({
             <SvgWrapper svgSrc="return-icon" />
             <div className={`${styles.checkoutInfoTextGroup}`}>
               <span className={`${styles.checkoutInfoHeading}`}>
-                30-Day Returns.
+                7-Day Returns.
               </span>
               <span className={`${styles.checkoutInfoText}`}>
                 View our full policy{" "}
