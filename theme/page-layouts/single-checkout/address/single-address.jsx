@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import AddressForm from "../../../components/address-form/v2/address-form-checkout";
 import SingleAddressContent from "./single-address-content";
 import SinglesAddressHeader from "./single-address-header";
@@ -28,11 +28,10 @@ function SingleAddress({
   isAuthenticated,
   buyNow,
   setHasShippingError,
-  onShippingLoading,
 }) {
   const fpi = useFPI();
   const userDetails = useGlobalStore(fpi.getters.USER_DATA);
-  const { signOut } = useAccounts({ fpi });
+  const { signOut, openLogin } = useAccounts({ fpi });
 
   const {
     allAddresses = [],
@@ -90,14 +89,32 @@ function SingleAddress({
   const [showServicePlans, setShowServicePlans] = useState(
     showShipment || showPayment,
   );
+  const shippingSectionRef = useRef(null);
+  const prevShowShipmentRef = useRef(false);
 
   // Sync showServicePlans when showShipment/showPayment becomes true (e.g. after HMR)
   useEffect(() => {
     if (showShipment || showPayment) {
       setShowServicePlans(true);
-      onShippingLoading(true);
     }
-  }, [showShipment, showPayment, onShippingLoading]);
+  }, [showShipment, showPayment]);
+
+  // Scroll to shipping section when user clicks "Deliver to this address"
+  useEffect(() => {
+    if (!showShipment) {
+      prevShowShipmentRef.current = false;
+      return;
+    }
+    if (prevShowShipmentRef.current) return;
+    prevShowShipmentRef.current = true;
+    const t = setTimeout(() => {
+      shippingSectionRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    }, 150);
+    return () => clearTimeout(t);
+  }, [showShipment]);
 
   // Reset showServicePlans when component unmounts (user navigates away)
   useEffect(() => {
@@ -113,7 +130,6 @@ function SingleAddress({
     setShowServicePlans(true);
     setHasShippingError(false);
     setShowShipment(true);
-    onShippingLoading(false);
     onServicePlanSelected(plan);
   };
 
@@ -142,10 +158,7 @@ function SingleAddress({
         <div className={styles.userSignInBanner}>
           <SvgWrapper svgSrc="profile-user" />
           <p>
-            Already have an account?{" "}
-            <FDKLink className={styles.signInButton} to="auth/login">
-              Sign In
-            </FDKLink>
+            Already have an account? <FDKLink to="auth/login">Sign In</FDKLink>
           </p>
         </div>
       )}
@@ -214,12 +227,10 @@ function SingleAddress({
             showPaymentOptions={showPaymentOptions}
             getTotalValue={getTotalValue}
             showAddNewAddressModal={showAddNewAddressModal}
-            setShowServicePlans={setShowServicePlans}
-            onShippingLoading={onShippingLoading}
           ></SingleAddressContent>
         )}
 
-        <div className={styles.servicePlanSection}>
+        <div ref={shippingSectionRef} className={styles.servicePlanSection}>
           <CheckoutShippingSelector
             fpi={fpi}
             deliveryAddress={selectedAddressObj}
@@ -228,7 +239,6 @@ function SingleAddress({
             buyNow={buyNow}
             onServicePlanSelected={handleServicePlanSelected}
             onShippingError={handleShippingError}
-            onShippingLoading={onShippingLoading}
             shouldFetch={showServicePlans}
             showShipment={showShipment}
             showPayment={showPayment}
