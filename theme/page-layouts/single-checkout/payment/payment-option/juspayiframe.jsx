@@ -56,6 +56,7 @@ const JuspayIframe = ({
           success_handler: () => {},
           error_handler: (error_code, error_message) => {
             console.error("Payment Error: ", error_code, error_message);
+            setIsLoading(false);
           },
           customer: {
             customer_id: paymentOption?.data?.customer_id,

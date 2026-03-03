@@ -669,6 +669,7 @@ const usePayment = (fpi) => {
         };
       } else {
         console.error("Response:", order);
+        setIsLoading(false);
         return null;
       }
     } else if (mode === "CARD") {
