@@ -44,9 +44,9 @@ function OrdersList({ fpi }) {
           }}
           initial="hidden"
           animate="visible"
-          className="basePageContainer margin0auto"
+          className={styles.ordersListContainer}
         >
-          <div className={styles.orderDetailsContainer}>
+          <>
             <OrdersHeader
               filters={orderShipments?.filters}
               title={t("resource.order.list.my_orders")}
@@ -58,7 +58,10 @@ function OrdersList({ fpi }) {
             {orderShipments?.items?.length === 0 ? (
               <div className={`${styles.error}`}>
                 <EmptyState
-                  title={t("resource.common.empty_state")}
+                  title="No orders found"
+                  description="There are no orders associated with your account at this time. Your order history is saved for 2 years after an order is placed. If you have any questions about your order, please contact us below."
+                  btnLink="/contact-us"
+                  btnTitle="Contact Us"
                 ></EmptyState>
               </div>
             ) : (
@@ -76,7 +79,7 @@ function OrdersList({ fpi }) {
                 ))}
               </div>
             )}
-          </div>
+          </>
         </motion.div>
       )}
     </ProfileRoot>

@@ -1741,7 +1741,13 @@ function CheckoutPaymentContent({
                 <div className={styles.modeItem}>
                   <div className={styles.logoNameContainer}>
                     <div className={styles.modeItemLogo}>
-                      <img src={nb.logo_url.small} alt={nb?.display_name} />
+                      <img
+                        src={
+                          "https://cdn.pixelbin.io/v2/falling-surf-7c8bb8/sandbx/wrkr/gringotts280/misc/default-assets/original/netbanking.png" ||
+                          nb.logo_url.small
+                        }
+                        alt={nb?.display_name}
+                      />
                     </div>
                     <div className={styles.modeItemName}>
                       {nb?.code === "PEACHEFT"
@@ -1811,9 +1817,6 @@ function CheckoutPaymentContent({
 
         return (
           <div>
-            <div className={`${styles.nbHeader} ${styles["view-mobile-up"]}`}>
-              {t("resource.checkout.select_bank")}
-            </div>
             <div className={styles.modeOption}>
               {topBanks?.map((nb, index) => (
                 <NbItem nb={nb} key={`nb-${index}`} />
@@ -1917,7 +1920,7 @@ function CheckoutPaymentContent({
         return (
           <div>
             <div
-              className={`${styles.payLaterHeader} ${styles["view-mobile-up"]}`}
+              className={styles.payLaterHeader}
             >
               {t("resource.checkout.select_pay_later_option")}
             </div>
@@ -2321,9 +2324,6 @@ function CheckoutPaymentContent({
               setActiveMop(opt.name);
             }
             if (selectedTab !== opt.name) {
-              if (isTablet) {
-                setSelectedPaymentPayload({});
-              }
               setNameOnCard("");
               setCardExpiryDate("");
               setCvvNumber("");
@@ -2331,6 +2331,17 @@ function CheckoutPaymentContent({
               setvpa("");
               setLastValidatedBin("");
               unsetSelectedSubMop();
+
+              // Auto-select the single sub-MOP when "Pay by Bank" (NB) has only one option
+              if (opt?.name === "NB") {
+                const nbOption = paymentOption?.payment_option?.find(
+                  (o) => o.name === "NB",
+                );
+                if (nbOption?.list?.length === 1) {
+                  const bankCode = nbOption?.list[0]?.code ?? "PEACHEFT";
+                  selectMop("NB", "NB", bankCode);
+                }
+              }
             }
           }}
         >
@@ -2344,9 +2355,13 @@ function CheckoutPaymentContent({
                 <div
                   className={`${styles.modeName} ${selectedTab === opt.name ? styles.selectedModeName : ""}`}
                 >
-                  {opt.display_name === "Net Banking" && opt.name === "NB"
-                    ? "Pay by Bank"
-                    : translateDynamicLabel(opt?.display_name ?? "", t)}
+                  {opt.name === "PL" ||
+                  opt.name === "CONSUMER_FINANCE" ||
+                  opt.display_name === "Pay Later"
+                    ? "Buy Now Pay Later"
+                    : opt.display_name === "Net Banking" && opt.name === "NB"
+                      ? "Pay by Bank"
+                      : translateDynamicLabel(opt?.display_name ?? "", t)}
                 </div>
               </div>
             </div>

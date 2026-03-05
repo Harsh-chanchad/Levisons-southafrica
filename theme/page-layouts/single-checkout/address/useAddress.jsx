@@ -481,10 +481,6 @@ const useAddress = (setShowShipment, setShowPayment, fpi) => {
         setShowShipment(true);
         setAddressLoader(false);
         setInvalidAddressError(null);
-        window.scrollTo({
-          top: 400, // need to add proper scroll value that scrolled proper in both screen
-          behavior: "smooth",
-        });
       } else {
         const errorMessage =
           translateDynamicLabel(res?.data?.selectAddress?.message, t) ||

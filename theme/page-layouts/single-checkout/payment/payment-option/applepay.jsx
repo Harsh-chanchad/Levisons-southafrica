@@ -182,11 +182,13 @@ const ApplePayButton = ({ data, paymentOption }) => {
       )}
       {isScriptLoaded ? (
         <button
+          type="button"
           onClick={onClick}
           style={{
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
+            gap: "8px",
             width: "250px",
             height: "40px",
             backgroundColor: "black",
@@ -196,9 +198,19 @@ const ApplePayButton = ({ data, paymentOption }) => {
             fontSize: "16px",
             fontWeight: "bold",
             cursor: "pointer",
+            WebkitAppearance: "none",
+            appearance: "none",
           }}
         >
-          <span style={{ width: "80px", display: "inline-flex" }}>
+          <span
+            style={{
+              width: "40px",
+              height: "24px",
+              display: "inline-flex",
+              flexShrink: 0,
+            }}
+            aria-hidden="true"
+          >
             <SvgWrapper svgSrc="apple-pay-logo" />
           </span>
         </button>

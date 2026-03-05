@@ -59,11 +59,11 @@ export function Component({ globalConfig = {}, blocks }) {
         getPropValue(checkoutProps.free_shipping_heading, "Free Shipping."),
       ),
       free_shipping_text: String(
-        getPropValue(checkoutProps.free_shipping_text, "on orders $75+."),
+        getPropValue(checkoutProps.free_shipping_text, "on orders R6000+."),
       ),
       show_returns: getPropValue(checkoutProps.show_returns, true),
       returns_heading: String(
-        getPropValue(checkoutProps.returns_heading, "30-Day Returns."),
+        getPropValue(checkoutProps.returns_heading, "7-Day Returns."),
       ),
       returns_text: String(
         getPropValue(checkoutProps.returns_text, "View our full policy"),
@@ -473,8 +473,8 @@ export function Component({ globalConfig = {}, blocks }) {
                                       {checkoutButtonSettings.returns_text}{" "}
                                       <FDKLink
                                         to={
-                                          checkoutButtonSettings.returns_link_url ||
-                                          "/sections/returns"
+                                          "/sections/return-refund-policy"  ||
+                                          checkoutButtonSettings.returns_link_url 
                                         }
                                         className={styles.linkUnderline}
                                       >
@@ -496,8 +496,8 @@ export function Component({ globalConfig = {}, blocks }) {
                                 {checkoutButtonSettings.contact_us_text}{" "}
                                 <FDKLink
                                   to={
-                                    checkoutButtonSettings.contact_us_link_url ||
-                                    "/contact-us"
+                                    "/contact-us" ||
+                                    checkoutButtonSettings.contact_us_link_url 
                                   }
                                   className={styles.linkUnderline}
                                 >
@@ -601,7 +601,7 @@ export const settings = {
         {
           type: "text",
           id: "returns_heading",
-          default: "30-Day Returns.",
+          default: "7-Day Returns.",
           label: "Returns Heading",
           info: "Heading text for returns section",
         },

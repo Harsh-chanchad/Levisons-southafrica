@@ -118,7 +118,15 @@ const ProductCard = ({
   const locationDetails = useGlobalStore(fpi?.getters?.LOCATION_DETAILS);
   const pincodeDetails = useGlobalStore(fpi?.getters?.PINCODE_DETAILS);
   const pincode = pincodeDetails?.localityValue ?? locationDetails?.pincode ?? locationDetails?.sector ?? "";
-  const defaultSize = product?.sizes?.sizes?.[0]?.value ?? product?.sizes?.[0] ?? "";
+  const defaultSize = (() => {
+    const fromNested = product?.sizes?.sizes?.[0];
+    const fromDirect = product?.sizes?.[0];
+    if (fromNested && typeof fromNested === "object" && "value" in fromNested)
+      return fromNested.value ?? fromNested.display ?? "";
+    if (fromDirect !== undefined && fromDirect !== null)
+      return typeof fromDirect === "string" ? fromDirect : fromDirect?.value ?? fromDirect?.display ?? "";
+    return "";
+  })();
 
   const [isImageHover, setIsImageHover] = useState(false);
   const [isHoverOnProductCard, setIsHoverOnProductCard] = useState(false);
@@ -301,19 +309,24 @@ const ProductCard = ({
   }, [product, currentShade, variantPriceMap]);
 
   const visibleSizes = useMemo(() => {
-    const variantSizes = displayedProduct?.sizes?.sizes;
-    if (Array.isArray(variantSizes)) return variantSizes;
+    let raw =
+      displayedProduct?.sizes?.sizes ??
+      (Array.isArray(displayedProduct?.sizes) ? displayedProduct.sizes : null) ??
+      product?.sizes?.sizes ??
+      (Array.isArray(product?.sizes) ? product.sizes : null) ??
+      [];
+    if (!Array.isArray(raw)) raw = [];
 
-    if (Array.isArray(displayedProduct?.sizes)) {
-      return displayedProduct?.sizes;
-    }
-
-    const productSizes = product?.sizes?.sizes;
-    if (Array.isArray(productSizes)) return productSizes;
-
-    if (Array.isArray(product?.sizes)) return product?.sizes;
-
-    return [];
+    // Normalize to array of { value, display } so both shapes work: object[] vs string[]
+    return raw.map((s) =>
+      typeof s === "object" && s !== null && ("value" in s || "display" in s)
+        ? {
+            value: s.value ?? s.display ?? "",
+            display: s.display ?? s.value ?? "",
+            ...s,
+          }
+        : { value: String(s), display: String(s) }
+    );
   }, [displayedProduct?.sizes, product?.sizes]);
 
   // Single source of truth: derive single-size and size value from visibleSizes
