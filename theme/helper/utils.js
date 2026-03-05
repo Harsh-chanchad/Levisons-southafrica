@@ -92,7 +92,16 @@ export const copyToClipboard = (str) => {
 };
 
 export function convertDate(dateString, locale = "en-US") {
-  const date = new Date(dateString);
+  if (!dateString) return "";
+
+  // Fix for API returning IST time as UTC (e.g. 12:22 IST sent as 12:22 Z)
+  // We replace 'Z' with '+05:30' so it's parsed as IST, then converted to SAST.
+  let correctedString = dateString;
+  if (typeof dateString === "string" && dateString.endsWith("Z")) {
+    correctedString = dateString.replace("Z", "+05:30");
+  }
+
+  const date = new Date(correctedString);
 
   const options = {
     month: "long",
@@ -101,7 +110,7 @@ export function convertDate(dateString, locale = "en-US") {
     hour: "numeric",
     minute: "numeric",
     hour12: true,
-    timeZone: "UTC",
+    timeZone: "Africa/Johannesburg",
   };
 
   const formatter = new Intl.DateTimeFormat(locale, options);
