@@ -21,7 +21,6 @@ export default function ChipImage({ product, type, imageWidth, globalConfig }) {
       customClass={styles.itemImg}
       src={primaryImage}
       alt={product?.name || "Product"}
-      sources={[{ width: imageWidth || 250 }]}
       aspectRatio={aspectRatio || 0.8}
       mobileAspectRatio={aspectRatio || 0.8}
       globalConfig={globalConfig}
