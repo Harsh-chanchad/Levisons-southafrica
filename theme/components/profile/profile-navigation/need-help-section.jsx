@@ -2,9 +2,11 @@ import React from "react";
 import styles from "./need-help-section.less";
 import SvgWrapper from "../../core/svgWrapper/SvgWrapper";
 
-function NeedHelpSection() {
+function NeedHelpSection({isLoggedIn = true}) {
   return (
-    <div className={styles.needHelpSection}>
+    <div 
+      className={`${styles.needHelpSection} ${!isLoggedIn ? styles.needHelpSectionGuest : ""}`}
+    >
       <div className={styles.needHelpHeading}>{"Need some help?"}</div>
       <div className={styles.needHelpCtaList}>
         <div className={styles.needHelpCta}>
