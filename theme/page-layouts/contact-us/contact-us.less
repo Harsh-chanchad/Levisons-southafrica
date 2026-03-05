@@ -89,6 +89,33 @@
   }
 }
 
+// Form section headings (hardcoded text)
+.formSubheading {
+  font-family: 'averta' !important;
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 30px;
+  color: @levisonsLightBlack;
+  letter-spacing: normal;
+  opacity: 0.8;
+}
+
+.formSubheadingMargin {
+  margin-top: 12px;
+}
+
+.selectField {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  cursor: pointer;
+  padding-right: 32px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M3 4.5L6 7.5L9 4.5' stroke='%23424242' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 12px;
+}
+
 // Override shared-form-styles inputWrapper margin-bottom
 .contactInputWrapper {
   margin-bottom: 0 !important;
@@ -219,6 +246,12 @@
     background-color: @color-scrollbar-track !important;
     color: @color-text-dark-brown !important;
     opacity: 0.8;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    pointer-events: none;
   }
 }
 

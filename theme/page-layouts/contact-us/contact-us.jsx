@@ -27,6 +27,10 @@ function ContactUsPage({
       name: (values?.name || "").replace(/^"|"$/g, ""),
       email: (values?.email || "").replace(/^"|"$/g, ""),
       comment: (values?.comment || "").replace(/^"|"$/g, ""),
+      topic: "",
+      orderNumber: "",
+      confirmEmail: "",
+      phone: "",
     },
     mode: "onSubmit",
     reValidateMode: "onSubmit",
@@ -35,6 +39,9 @@ function ContactUsPage({
   const nameInputId = useId();
   const emailInputId = useId();
   const commentInputId = useId();
+  const orderNumberInputId = useId();
+  const confirmEmailInputId = useId();
+  const phoneInputId = useId();
   const [isNameFocused, setIsNameFocused] = useState(false);
   const [isEmailFocused, setIsEmailFocused] = useState(false);
   const [isCommentFocused, setIsCommentFocused] = useState(false);
@@ -137,15 +144,20 @@ function ContactUsPage({
     // Trigger validation on all fields before submission
     const isValid = await trigger();
     if (!isValid) {
+      setIsSubmitted(false);
       return;
     }
-    
+
     try {
       await handleSubmitForm(data);
       reset({
         name: "",
         email: "",
         comment: "",
+        topic: "",
+        orderNumber: "",
+        confirmEmail: "",
+        phone: "",
       });
       setIsNameFocused(false);
       setIsEmailFocused(false);
@@ -153,6 +165,7 @@ function ContactUsPage({
       setIsSubmitted(false);
     } catch (err) {
       console.error("Form submission failed", err);
+      setIsSubmitted(false);
     }
   };
 
@@ -253,6 +266,129 @@ function ContactUsPage({
               ))}
             </div>
           )}
+
+          <p className={styles.formSubheading}>What can we help you with?</p>
+
+          {/* Topic Select */}
+          <div className={`${sharedStyles.inputWrapper} ${styles.contactInputWrapper} ${errors?.topic ? sharedStyles.error : ""}`}>
+            <Controller
+              name="topic"
+              control={control}
+              rules={{
+                required: "Please select a topic",
+              }}
+              render={({ field: { onChange, value, onBlur } }) => (
+                <div className={sharedStyles.inputContainer}>
+                  <select
+                    className={`${sharedStyles.inputField} ${styles.inputPlaceholder} ${styles.selectField} ${errors?.topic ? sharedStyles.inputError : ""}`}
+                    value={value || ""}
+                    onChange={onChange}
+                    onBlur={onBlur}
+                  >
+                    <option value="">Choose Your Topic</option>
+                    <option value="order-inquiry">Order Inquiry</option>
+                    <option value="product-question">Product Question</option>
+                    <option value="return-exchange">Return & Exchange</option>
+                    <option value="shipping">Shipping</option>
+                    <option value="other">Other</option>
+                  </select>
+                </div>
+              )}
+            />
+            {errors?.topic && (
+              <p className="text-xs font-normal leading-[140%] mt-2 text-red-500">
+                {errors?.topic?.message}
+              </p>
+            )}
+          </div>
+
+          {/* Comment/Message Textarea */}
+          <div className={`${sharedStyles.inputWrapper} ${styles.contactInputWrapper} ${errors?.comment ? sharedStyles.error : ""}`}>
+            <Controller
+              name="comment"
+              control={control}
+              rules={{
+                required: t("resource.contact_us.please_enter_your_comment"),
+                validate: (val) => {
+                  if (val && val.length > 500) {
+                    return t("resource.contact_us.entered_msg_greater_than_500_char");
+                  }
+                  return true;
+                },
+              }}
+              render={({ field: { onChange, value, onBlur } }) => (
+                <div className={sharedStyles.inputContainer}>
+                  {(watch("comment") && watch("comment") !== "") && (
+                    <label
+                      htmlFor={commentInputId}
+                      className={`${sharedStyles.floatingLabel} ${sharedStyles.floatingLabelActive} ${styles.contactFloatingLabel}`}
+                    >
+                      {t("resource.contact_us.message")}
+                    </label>
+                  )}
+                  <textarea
+                    id={commentInputId}
+                    placeholder={!(watch("comment") && watch("comment") !== "") ? t("resource.contact_us.message") : ""}
+                    className={`${sharedStyles.inputField} ${styles.inputPlaceholder} ${errors?.comment ? sharedStyles.inputError : ""}`}
+                    value={value || ""}
+                    onChange={(e) => {
+                      onChange(e);
+                      handleCommentChange();
+                    }}
+                    onBlur={(e) => {
+                      onBlur();
+                      if (!value || value.length === 0) {
+                        setIsCommentFocused(false);
+                      }
+                    }}
+                    onFocus={() => setIsCommentFocused(true)}
+                    maxLength={500}
+                    rows={10}
+                    style={{ resize: "none" }}
+                  />
+                </div>
+              )}
+            />
+            {errors?.comment && (
+              <p className="text-xs font-normal leading-[140%] mt-2 text-red-500">
+                {errors?.comment?.message}
+              </p>
+            )}
+          </div>
+
+          {/* Order Number (Optional) */}
+          <div className={`${sharedStyles.inputWrapper} ${styles.contactInputWrapper}`}>
+            <Controller
+              name="orderNumber"
+              control={control}
+              render={({ field: { onChange, value, onBlur } }) => (
+                <div className={sharedStyles.inputContainer}>
+                  {(watch("orderNumber") && watch("orderNumber") !== "") && (
+                    <label
+                      htmlFor={orderNumberInputId}
+                      className={`${sharedStyles.floatingLabel} ${sharedStyles.floatingLabelActive} ${styles.contactFloatingLabel}`}
+                    >
+                      Order Number (Optional)
+                    </label>
+                  )}
+                  <input
+                    id={orderNumberInputId}
+                    type="text"
+                    placeholder={!(watch("orderNumber") && watch("orderNumber") !== "") ? "Order Number (Optional)" : ""}
+                    className={`${sharedStyles.inputField} ${styles.inputPlaceholder}`}
+                    value={value || ""}
+                    onChange={onChange}
+                    onBlur={onBlur}
+                  />
+                </div>
+              )}
+            />
+          </div>
+
+          <p className={`${styles.formSubheading} ${styles.formSubheadingMargin}`}>
+            How can we contact you?
+          </p>
+
           {/* Name Input */}
           <div className={`${sharedStyles.inputWrapper} ${styles.contactInputWrapper} ${errors?.name ? sharedStyles.error : ""}`}>
             <Controller
@@ -357,64 +493,101 @@ function ContactUsPage({
             )}
           </div>
 
-          {/* Comment/Message Textarea */}
-          <div className={`${sharedStyles.inputWrapper} ${styles.contactInputWrapper} ${errors?.comment ? sharedStyles.error : ""}`}>
+          {/* Confirm Email */}
+          <div className={`${sharedStyles.inputWrapper} ${styles.contactInputWrapper} ${errors?.confirmEmail ? sharedStyles.error : ""}`}>
             <Controller
-              name="comment"
+              name="confirmEmail"
               control={control}
               rules={{
-                required: t("resource.contact_us.please_enter_your_comment"),
-                validate: (val) => {
-                  if (val && val.length > 500) {
-                    return t("resource.contact_us.entered_msg_greater_than_500_char");
+                required: "Please confirm your email",
+                validate: (value) =>
+                  value === watch("email") || "Emails do not match",
+              }}
+              render={({ field: { onChange, value, onBlur } }) => (
+                <div className={sharedStyles.inputContainer}>
+                  {(watch("confirmEmail") && watch("confirmEmail") !== "") && (
+                    <label
+                      htmlFor={confirmEmailInputId}
+                      className={`${sharedStyles.floatingLabel} ${sharedStyles.floatingLabelActive} ${styles.contactFloatingLabel}`}
+                    >
+                      Confirm Email Address
+                    </label>
+                  )}
+                  <input
+                    id={confirmEmailInputId}
+                    type="email"
+                    placeholder={!(watch("confirmEmail") && watch("confirmEmail") !== "") ? "Confirm Email Address" : ""}
+                    className={`${sharedStyles.inputField} ${styles.inputPlaceholder} ${errors?.confirmEmail ? sharedStyles.inputError : ""}`}
+                    value={value || ""}
+                    onChange={onChange}
+                    onBlur={onBlur}
+                  />
+                </div>
+              )}
+            />
+            {errors?.confirmEmail && (
+              <p className="text-xs font-normal leading-[140%] mt-2 text-red-500">
+                {errors?.confirmEmail?.message}
+              </p>
+            )}
+          </div>
+
+          {/* Phone Number */}
+          <div className={`${sharedStyles.inputWrapper} ${styles.contactInputWrapper} ${errors?.phone ? sharedStyles.error : ""}`}>
+            <Controller
+              name="phone"
+              control={control}
+              rules={{
+                required: "Phone number is required",
+                validate: (value) => {
+                  if (!value || value.trim() === "") {
+                    return "Phone number is required";
+                  }
+                  const cleaned = value.replace(/[\s\-\(\)\+\.]/g, "");
+                  if (!/^\d+$/.test(cleaned)) {
+                    return "Phone number can only contain digits, spaces, dashes, parentheses, and plus sign";
+                  }
+                  if (cleaned.length !== 10) {
+                    return "Phone number must be exactly 10 digits";
                   }
                   return true;
                 },
               }}
               render={({ field: { onChange, value, onBlur } }) => (
                 <div className={sharedStyles.inputContainer}>
-                  {(watch("comment") && watch("comment") !== "") && (
+                  {(watch("phone") && watch("phone") !== "") && (
                     <label
-                      htmlFor={commentInputId}
+                      htmlFor={phoneInputId}
                       className={`${sharedStyles.floatingLabel} ${sharedStyles.floatingLabelActive} ${styles.contactFloatingLabel}`}
                     >
-                      {t("resource.contact_us.message")}
+                      Phone Number
                     </label>
                   )}
-                  <textarea
-                    id={commentInputId}
-                    placeholder={!(watch("comment") && watch("comment") !== "") ? t("resource.contact_us.message") : ""}
-                    className={`${sharedStyles.inputField} ${styles.inputPlaceholder} ${errors?.comment ? sharedStyles.inputError : ""}`}
+                  <input
+                    id={phoneInputId}
+                    type="tel"
+                    placeholder={!(watch("phone") && watch("phone") !== "") ? "Phone Number" : ""}
+                    className={`${sharedStyles.inputField} ${styles.inputPlaceholder} ${errors?.phone ? sharedStyles.inputError : ""}`}
                     value={value || ""}
-                    onChange={(e) => {
-                      onChange(e);
-                      handleCommentChange();
-                    }}
-                    onBlur={(e) => {
-                      onBlur();
-                      if (!value || value.length === 0) {
-                        setIsCommentFocused(false);
-                      }
-                    }}
-                    onFocus={() => setIsCommentFocused(true)}
-                    maxLength={500}
-                    rows={10}
-                    style={{ resize: "none" }}
+                    onChange={onChange}
+                    onBlur={onBlur}
                   />
                 </div>
               )}
             />
-            {errors?.comment && (
+            {errors?.phone && (
               <p className="text-xs font-normal leading-[140%] mt-2 text-red-500">
-                {errors?.comment?.message}
+                {errors?.phone?.message}
               </p>
             )}
           </div>
+
           <button
             type="submit"
             className={styles.btn_submit}
+            disabled={isSubmitted}
           >
-            SEND
+            {isSubmitted ? "Sending..." : "SEND"}
           </button>
           </form>
           <p className={styles.hcaptchaText}>
