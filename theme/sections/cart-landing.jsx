@@ -28,6 +28,7 @@ import { useGlobalStore } from "fdk-core/utils";
 import { FDKLink } from "fdk-core/components";
 import PayflexWidget from "../components/payflex-widget/payflex-widget";
 import { FOLLOWED_PRODUCTS_IDS } from "../queries/wishlistQuery";
+import { useWishlist } from "../helper/hooks/useWishlist";
 
 const getPropValue = (prop, defaultValue) => {
   if (prop === undefined || prop === null) return defaultValue;
@@ -121,7 +122,7 @@ export function Component({ globalConfig = {}, blocks }) {
     getFulfillmentOptions = () => {},
   } = useCart(fpi);
 
-  const [followedIdList, setFollowedIdList] = useState([]);
+  const { followedIdList } = useWishlist({ fpi });
 
   const cartDeliveryLocation = useCartDeliveryLocation({ fpi });
   const cartGst = useCartGst({ fpi, cartData });
@@ -134,25 +135,6 @@ export function Component({ globalConfig = {}, blocks }) {
   const [removeItemData, setRemoveItemData] = useState(null);
 
   const navigate = useNavigate();
-  useEffect(() => {
-    if (!isLoggedIn) {
-      setFollowedIdList([]);
-      return;
-    }
-
-    fpi
-      .executeGQL(
-        FOLLOWED_PRODUCTS_IDS,
-        { collectionType: "products", pageSize: 500 },
-        { skipStoreUpdate: true },
-      )
-      .then((res) => {
-        const ids =
-          res?.data?.followedListing?.items?.map((item) => item?.uid) || [];
-        setFollowedIdList(ids);
-      })
-      .catch(() => {});
-  }, [isLoggedIn, fpi]);
 
   useEffect(() => {
     if (!cartData?.id) return;
