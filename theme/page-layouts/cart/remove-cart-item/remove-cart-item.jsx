@@ -22,6 +22,10 @@ function RemoveCartItem({
     }
   }, [cartItem]);
 
+  const checkSizes =
+  cartItem?.availability?.available_sizes?.length > 1 &&
+  cartItem?.article?.size;
+
   return (
     <Modal
       title={t("resource.cart.remove_item")}
@@ -41,10 +45,17 @@ function RemoveCartItem({
             </div>
           )}
           <div>
-            <div className={styles.itemBrand}>
-              {cartItem?.product?.brand?.name}
-            </div>
             <div className={styles.itemName}>{cartItem?.product?.name}</div>
+            {cartItem?.product?.attributes?.primary_color && (
+              <div className={styles.itemColor}>
+                Color - {cartItem?.product?.attributes?.primary_color}
+              </div>
+            )}
+            {checkSizes && (
+              <div className={styles.itemSize}>
+                Size - {cartItem?.article?.size}
+              </div>
+            )}
           </div>
         </div>
       </div>
