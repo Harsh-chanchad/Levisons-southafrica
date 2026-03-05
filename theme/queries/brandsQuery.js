@@ -67,6 +67,7 @@ export const BRAND_LISTING = `query Brands($pageNo: Int, $pageSize: Int) {
 
 export const BRAND_DETAILS = `query brand($slug: String!) {
   brand(slug: $slug) {
+    custom_config
     description
     banners{
       landscape{
