@@ -192,9 +192,9 @@ function SingleCheckoutPage({ fpi }) {
 
   useEffect(() => {
     if (address_id?.length && address?.allAddresses?.length) {
-      address?.selectAddress();
+      address?.selectAddress(address_id);
     }
-  }, []);
+  }, [address_id, address?.allAddresses?.length]);
 
   useEffect(() => {
     // On payment failure return, checkout total can hydrate after first render.

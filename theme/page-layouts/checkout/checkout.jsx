@@ -57,6 +57,7 @@ function Checkout({
   const [hasShippingError, setHasShippingError] = useState(false);
   const [isShippingLoading, setIsShippingLoading] = useState(false);
   const [isShippingApplied, setIsShippingApplied] = useState(false);
+  const [showPaymentFailed, setShowPaymentFailed] = useState(false);
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const cart_id = searchParams.get("id") || cartId;
@@ -188,6 +189,7 @@ function Checkout({
           showPaymentOptions={showPaymentOptions}
           resetPaymentState={payment?.resetPaymentState}
           onServicePlanSelected={handleServicePlanApplied}
+          onClearPaymentError={() => setShowPaymentFailed(false)}
           cartShipmentDetails={cartShipmentDetails}
           isAuthenticated={isAuthenticated}
           buyNow={buyNow}
@@ -231,6 +233,8 @@ function Checkout({
         <CheckoutPayment
           payment={payment}
           showPayment={showPayment}
+          showFailedMessage={showPaymentFailed}
+          setShowFailedMessage={setShowPaymentFailed}
           loader={loader}
           onPriceDetailsClick={onPriceDetailsClick}
           breakUpValues={breakupValues}

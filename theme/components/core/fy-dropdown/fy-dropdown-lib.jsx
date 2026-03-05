@@ -256,27 +256,9 @@ const FyDropdown = ({
             </span>
           )} */}
 
-          {error ? (
-            <svg
-              width="20"
-              height="20"
-              viewBox="0 0 20 20"
-              fill="none"
-              className={styles.errorIcon}
-            >
-              <circle cx="10" cy="10" r="9" stroke="#d93131" strokeWidth="2" />
-              <path
-                d="M13 7L7 13M7 7L13 13"
-                stroke="#d93131"
-                strokeWidth="2"
-                strokeLinecap="round"
-              />
-            </svg>
-          ) : (
-            <ArrowDownIcon
-              className={`${styles.dropdownIcon} ${isOpen ? styles.open : ""}`}
-            />
-          )}
+          <ArrowDownIcon
+            className={`${styles.dropdownIcon} ${isOpen ? styles.open : ""}`}
+          />
         </div>
         {isRunningOnClient() &&
           createPortal(

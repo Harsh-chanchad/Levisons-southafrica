@@ -1,4 +1,10 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useLayoutEffect,
+} from "react";
 import AddressForm from "../../../components/address-form/v2/address-form-checkout";
 import SingleAddressContent from "./single-address-content";
 import SinglesAddressHeader from "./single-address-header";
@@ -7,6 +13,7 @@ import SvgWrapper from "../../../components/core/svgWrapper/SvgWrapper";
 import styles from "./single-address.less";
 import { useAccounts } from "../../../helper/hooks";
 import { FDKLink } from "fdk-core/components";
+import { isRunningOnClient } from "../../../helper/utils";
 import CheckoutShippingSelector from "../../../components/checkout-shipping-selector/checkout-shipping-selector";
 
 function SingleAddress({
@@ -28,10 +35,13 @@ function SingleAddress({
   isAuthenticated,
   buyNow,
   setHasShippingError,
+  onClearPaymentError,
 }) {
+  const useIsomorphicLayoutEffect =
+    typeof window !== "undefined" ? useLayoutEffect : useEffect;
   const fpi = useFPI();
   const userDetails = useGlobalStore(fpi.getters.USER_DATA);
-  const { signOut, openLogin } = useAccounts({ fpi });
+  const { signOut } = useAccounts({ fpi });
 
   const {
     allAddresses = [],
@@ -84,11 +94,16 @@ function SingleAddress({
     if (resetPaymentState) {
       resetPaymentState();
     }
+    // Clear "Payment Failed" banner when going back to address
+    if (onClearPaymentError) {
+      onClearPaymentError();
+    }
   }
 
   const [showServicePlans, setShowServicePlans] = useState(
     showShipment || showPayment,
   );
+  const addressSectionRef = useRef(null);
   const shippingSectionRef = useRef(null);
   const prevShowShipmentRef = useRef(false);
 
@@ -139,8 +154,32 @@ function SingleAddress({
   };
 
   const isEditingExistingAddress = !isNewAddress;
+  // Delivery addresses only (exclude Billing) — when 0, show form by default
+  const deliveryAddresses =
+    allAddresses?.filter((addr) => addr?.address_type !== "Billing") ?? [];
   const shouldShowInlineForm =
-    openModal || (!isAddressLoading && allAddresses?.length === 0);
+    openModal || (!isAddressLoading && deliveryAddresses.length === 0);
+  const prevInlineFormRef = useRef(shouldShowInlineForm);
+
+  useIsomorphicLayoutEffect(() => {
+    const wasInlineFormOpen = prevInlineFormRef.current;
+    prevInlineFormRef.current = shouldShowInlineForm;
+
+    if (!isRunningOnClient()) return;
+    if (!(wasInlineFormOpen && !shouldShowInlineForm)) return;
+    if (showShipment || showPayment) return;
+
+    const sectionEl = addressSectionRef.current;
+    if (!sectionEl) return;
+
+    const sectionTop =
+      window.scrollY + sectionEl.getBoundingClientRect().top - 24;
+
+    // Form unmount shrinks page height; keep viewport anchored near address section.
+    if (window.scrollY > sectionTop + 80) {
+      window.scrollTo({ top: Math.max(sectionTop, 0), behavior: "auto" });
+    }
+  }, [shouldShowInlineForm, showShipment, showPayment]);
 
   return (
     <>
@@ -162,7 +201,7 @@ function SingleAddress({
           </p>
         </div>
       )}
-      <div>
+      <div ref={addressSectionRef}>
         {/* Hide header when editing address (openModal is true) */}
         {!openModal && (
           <SinglesAddressHeader
@@ -200,7 +239,7 @@ function SingleAddress({
             onClose={resetAddressState}
             isCheckout={true}
             isBillingAddressForm={addressItem?.address_type === "Billing"}
-            hasAddresses={allAddresses?.length > 0}
+            hasAddresses={deliveryAddresses?.length > 0}
             selectAddress={selectAddress}
             setSelectedAddressId={setSelectedAddressId}
           />
