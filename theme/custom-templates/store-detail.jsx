@@ -10,6 +10,7 @@ import StoreInfoSection from "../components/store-detail/StoreInfoSection";
 import CoachHandbag from "../components/store-detail/CoachHandbag";
 import ProductShowcase from "../components/store-detail/ProductShowcase";
 import StoreMapSection from "../components/store-detail/StoreMapSection";
+import PageNotFound from "../components/page-not-found/page-not-found";
 
 function StoreDetail() {
   const fpi = useFPI();
@@ -57,16 +58,7 @@ function StoreDetail() {
 
   // Store not found (invalid slug after data has loaded) – keep simple UI, 404 ignored per request
   if (storeSlug && storeList.length > 0 && !currentStore) {
-    return (
-      <div className={styles.storeDetailContainer}>
-        <div className={styles.storeNotFound}>
-          <p>Store not found.</p>
-          <FDKLink to="/locate-us" className={styles.backLink}>
-            ← Back to stores
-          </FDKLink>
-        </div>
-      </div>
-    );
+    return <PageNotFound />;
   }
 
   return (

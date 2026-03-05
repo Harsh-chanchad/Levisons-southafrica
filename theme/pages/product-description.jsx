@@ -4,9 +4,11 @@ import { useThemeConfig } from "../helper/hooks";
 import { SectionRenderer } from "fdk-core/components";
 import { getHelmet } from "../providers/global-provider";
 import styles from "../styles/sections/product-description.less";
+import PageNotFound from "../components/page-not-found/page-not-found";
 
 function ProductDescription({ fpi }) {
   const page = useGlobalStore(fpi.getters.PAGE) || {};
+  const { isProductNotFound } = useGlobalStore(fpi?.getters?.CUSTOM_VALUE) || {};
   const { globalConfig } = useThemeConfig({ fpi });
   const { sections = [] } = page || {};
   const PRODUCT = useGlobalStore(fpi.getters.PRODUCT);
@@ -21,6 +23,10 @@ function ProductDescription({ fpi }) {
     title: seo?.title || productName,
     image: image,
   };
+
+  if (isProductNotFound) {
+    return <PageNotFound />;
+  }
 
   return (
     <>
