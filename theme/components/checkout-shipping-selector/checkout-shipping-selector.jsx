@@ -120,7 +120,7 @@ function CheckoutShippingSelector({
       autoAppliedRef.current = false;
       setLoading(false);
     };
-  }, [addressKey, shouldFetch]);
+  }, [addressKey, shouldFetch, cartId]);
 
   // Auto-apply function for default plan selection
   const applyPlanAutomatically = useCallback(
@@ -207,7 +207,7 @@ function CheckoutShippingSelector({
         const response = await getServicePlans({
           deliveryAddress: transformedAddress,
           items: transformedItems,
-          storeId: effectiveStoreId,
+          storeId: effectiveStoreId || "",
           applicationId,
           companyId,
           cartId: cartId || "",
@@ -296,6 +296,7 @@ function CheckoutShippingSelector({
     applicationId,
     effectiveStoreId,
     hasFetched,
+    cartId,
   ]);
 
   // Reset auto-apply ref when address changes

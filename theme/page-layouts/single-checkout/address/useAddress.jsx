@@ -135,7 +135,7 @@ const useAddress = (setShowShipment, setShowPayment, fpi) => {
           currency: countryInfo.currency.code,
         });
       }
-    } catch (error) { }
+    } catch (error) {}
   };
 
   const handleCountrySearch = (event) => {
@@ -306,7 +306,7 @@ const useAddress = (setShowShipment, setShowPayment, fpi) => {
 
           showSnackbar(
             displayMessage ||
-            t("resource.common.address.new_address_creation_failure"),
+              t("resource.common.address.new_address_creation_failure"),
             "error",
           );
           setAddressLoader(false);
@@ -376,7 +376,7 @@ const useAddress = (setShowShipment, setShowPayment, fpi) => {
           fpi.executeGQL(CHECKOUT_LANDING, { includeBreakup: true, buyNow });
           showSnackbar(
             res?.errors?.[0]?.message ||
-            t("resource.common.address.address_update_failure"),
+              t("resource.common.address.address_update_failure"),
             "error",
           );
         }
@@ -482,9 +482,54 @@ const useAddress = (setShowShipment, setShowPayment, fpi) => {
         setAddressLoader(false);
         setInvalidAddressError(null);
       } else {
+        const error = res?.errors?.[0];
         const errorMessage =
           translateDynamicLabel(res?.data?.selectAddress?.message, t) ||
-          res?.errors?.[0]?.message;
+          error?.details?.message ||
+          error?.message;
+
+        const genericCartMessage = "There are no items in your cart";
+
+        // Cart/items-related error based on message
+        const isCartOrItemsError =
+          errorMessage === "No items in cart" ||
+          /no items in cart|cart is empty|items in (your )?cart/i.test(
+            errorMessage || "",
+          );
+
+        // Address-related error based on error shape
+        const isAddressError =
+          error?.status_code === 400 &&
+          error?.code === "FDK_SERVER_RESPONSE_ERROR" &&
+          error?.path?.includes("selectAddress") &&
+          error?.details?.is_valid === false;
+
+        if (isCartOrItemsError) {
+          // Cart/items-related problem → generic message + redirect
+          setInvalidAddressError({
+            id: id.length ? id : findAddress?.id,
+            message: genericCartMessage,
+          });
+          navigate("/cart/bag");
+          showSnackbar(genericCartMessage, "error");
+          return;
+        }
+
+        console.log("isAddressError", isAddressError);
+
+        if (isAddressError) {
+          // Address-related problem → original message + redirect
+          setInvalidAddressError({
+            id: id.length ? id : findAddress?.id,
+            message: errorMessage,
+          });
+          console.log("nevigate");
+          navigate("/cart/bag");
+          showSnackbar(errorMessage, "error");
+          return;
+        }
+
+        // Other errors → show original message, stay on current page
         setInvalidAddressError({
           id: id.length ? id : findAddress?.id,
           message: errorMessage,
@@ -565,7 +610,7 @@ const useAddress = (setShowShipment, setShowPayment, fpi) => {
         } else {
           showSnackbar(
             res?.errors?.[0]?.message ||
-            t("resource.common.address.pincode_verification_failure"),
+              t("resource.common.address.pincode_verification_failure"),
           );
           data.showError = true;
           data.errorMsg =
@@ -615,7 +660,7 @@ const useAddress = (setShowShipment, setShowPayment, fpi) => {
         } else {
           showSnackbar(
             res?.errors?.[0]?.message ||
-            t("resource.common.address.address_update_failure"),
+              t("resource.common.address.address_update_failure"),
             "error",
           );
         }

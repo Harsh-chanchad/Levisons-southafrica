@@ -6,7 +6,7 @@
   position: relative;
 
   .error {
-    color: @ErrorText;
+    color: @color-error-red-alt;
     font-weight: 400;
     font-size: 12px;
     padding-top: 5px;
@@ -48,17 +48,16 @@
     }
 
     &.dropDownError {
-      border-color: @ErrorText;
+      border-color: @color-error-red-alt;
     }
 
     .dropdownButton {
       min-height: 22px;
-      // padding: 10px 14px;
       position: relative;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      &:not([disabled]){
+      &:not([disabled]) {
         cursor: pointer;
       }
 
