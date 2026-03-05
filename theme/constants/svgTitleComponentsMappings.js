@@ -173,6 +173,8 @@ import AddToBag from "../assets/images/icons/add-to-bag.svg";
 import StickArrowLeft from "../assets/images/icons/stick-arrow-left.svg";
 import StickArrowRight from "../assets/images/icons/stick-arrow-right.svg";
 import SmallArrowRight from "../assets/images/icons/small-arrow-right.svg";
+import ArrowSmallLeft from "../assets/images/icons/arrow-small-left.svg";
+import ArrowSmallRight from "../assets/images/icons/arrow-small-right.svg";
 import CurvedArrowRight from "../assets/images/icons/curved-arrow-right.svg";
 import FreeShipping from "../assets/images/icons/free-shipping.svg";
 import Store from "../assets/images/icons/store.svg";
@@ -413,6 +415,8 @@ export const svgTitleComponentsMappings = {
   "free-shipping": FreeShipping,
   store: Store,
   "small-arrow-right": SmallArrowRight,
+  "arrow-small-left": ArrowSmallLeft,
+  "arrow-small-right": ArrowSmallRight,
   "soft-left-arrow": SoftLeftArrow,
   "large-left-arrow": LargeLeftArrow,
   "video-unmute": VideoUnmute,
