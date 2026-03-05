@@ -33,6 +33,7 @@ import SingleViewIcon from "../../assets/images/single-view.svg";
 import SingleViewIconInactive from "../../assets/images/single-view-inactive.svg";
 import GridViewIcon from "../../assets/images/gridview.svg";
 import GridViewIconInactive from "../../assets/images/gridview-inactive.svg";
+import PageNotFound from "../../components/page-not-found/page-not-found";
 
 const ProductListing = ({
     breadcrumb = [],
@@ -128,9 +129,12 @@ const ProductListing = ({
                     {EmptyStateComponent ? (
                         EmptyStateComponent
                     ) : (
-                        <EmptyState
-                            title={t("resource.common.sorry_we_couldnt_find_any_results")}
-                        />
+                        <PageNotFound
+                        description={
+                          "Sorry, we couldn’t find any results. But we do have some great things"
+                        }
+                        className={styles.pageNotFound}
+                      />
                     )}
                 </div>
             ) : (
