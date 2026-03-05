@@ -34,7 +34,7 @@ function getOpenCloseSubtitle(timingData) {
             const openMin = (Number(open?.hour ?? 0) * 60) + Number(open?.minute ?? 0);
             const closeMin = (Number(close?.hour ?? 0) * 60) + Number(close?.minute ?? 0);
             if (currentMinutes >= openMin && currentMinutes < closeMin) {
-                return `Open - closes at ${formatTime12(close?.hour, close?.minute)}`;
+                return `Open - Closes at ${formatTime12(close?.hour, close?.minute)}`;
             }
         }
         const firstSlot = slots[0];
@@ -160,7 +160,7 @@ function IntroVideoSection({ globalConfig = {}, currentStore = null }) {
                         )}
                         {title && <h2 className={styles.storeIntroTitle}>{title}</h2>}
                         {subtitle && (
-                            <p className={styles.storeIntroSubtitle}>{subtitle}</p>
+                            <p className={styles.storeIntroSubtitle}>{subtitle} SAST</p>
                         )}
                     </div>
                 )}

@@ -78,15 +78,7 @@
 
     .right__icons {
       justify-content: flex-end;
-      // .column-gap(16px);
-
-      .icon {
-        padding: 41px 15px;
-        // justify-content: center;
-        @media (min-width: 769px) and (max-width: 1024px) {
-          padding: 41px 8px;
-        }
-      }
+      gap: 20px;
 
       min-height: 55px;
 
@@ -152,7 +144,7 @@
         padding: 14px 0;
       }
       .left {
-        margin: 0 74px;
+        margin: 0 clamp(50px, 5vw, 74px);
         justify-content: center;
       }
 

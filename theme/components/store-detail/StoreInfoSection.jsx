@@ -1,4 +1,5 @@
-import React, { useMemo } from "react";
+import React, { useMemo, useState, useCallback, useEffect } from "react";
+import useEmblaCarousel from "embla-carousel-react";
 import { renderAnswer } from "../../helper/utils";
 import SvgWrapper from "../core/svgWrapper/SvgWrapper";
 import styles from "./styles/storeInfo.less";
@@ -6,8 +7,37 @@ import { FDKLink } from "fdk-core/components";
 
 function StoreInfoSection({ globalConfig = {}, currentStore = null }) {
   const heading = globalConfig?.store_detail_info_title || "Store Information";
-  const description = globalConfig?.store_detail_info_description || "Coach is a global fashion house founded in New York in 1941—a leader in leatherware from handbags to men's wallets and women's shoes. Inspired by the courageous vision of Creative Director Stuart Vevers and the spirit of our hometown. Stop by the store location at 12679 Wayzata Blvd, Minnetonka, MN 55305 and get your bags customized, repaired, pampered and more. Need a little inspo? Check out our Handbag Guide. We've got your backpack and clothing needs covered too. Just give us a call at 9525931718. We can't wait to welcome you in.";
-  const imageUrl = currentStore?.store_image?.[0] ?? "";
+  const description = globalConfig?.store_detail_info_description || "";
+  const storeImages = currentStore?.store_image ?? [];
+  const imageUrl = storeImages[0] ?? "";
+  const hasMultipleImages = storeImages.length > 1;
+
+  const [emblaRef, emblaApi] = useEmblaCarousel({
+    axis: "x",
+    loop: hasMultipleImages,
+    align: "start",
+    draggable: hasMultipleImages,
+  });
+  const [currentImageIndex, setCurrentImageIndex] = useState(0);
+
+  useEffect(() => {
+    if (!emblaApi) return;
+    emblaApi.reInit();
+  }, [emblaApi, storeImages]);
+
+  useEffect(() => {
+    if (!emblaApi) return;
+    const updateIndex = () => setCurrentImageIndex(emblaApi.selectedScrollSnap());
+    emblaApi.on("select", updateIndex);
+    updateIndex();
+    return () => emblaApi.off("select", updateIndex);
+  }, [emblaApi]);
+
+  const scrollPrev = useCallback(() => emblaApi?.scrollPrev(), [emblaApi]);
+  const scrollNext = useCallback(() => emblaApi?.scrollNext(), [emblaApi]);
+
+  const trackPercentage = storeImages.length > 0 ? 100 / storeImages.length : 0;
+  const trackTranslateX = currentImageIndex * 100;
 
   const address = currentStore
     ? [currentStore.store_address_line_1, currentStore.store_address_line_2, currentStore.store_city, currentStore.store_state]
@@ -102,7 +132,7 @@ function StoreInfoSection({ globalConfig = {}, currentStore = null }) {
                       return (
                         <li key={index} className={styles.hoursRow}>
                           <span className={styles.hoursDay}>{day}:</span>
-                          <span className={styles.hoursTime}>{hours}</span>
+                          <span className={styles.hoursTime}>{hours} SAST</span>
                         </li>
                       );
                     })}
@@ -116,11 +146,59 @@ function StoreInfoSection({ globalConfig = {}, currentStore = null }) {
         {imageUrl && (
           <div className={styles.storeInfoRight}>
             <div className={styles.storeImageWrapper}>
-              <img
-                className={styles.storeImage}
-                src={imageUrl}
-                alt={currentStore?.store_name ? `${currentStore.store_name} store front` : "Store front"}
-              />
+              {hasMultipleImages ? (
+                <>
+                  <div className={styles.storeImageSliderContainer}>
+                    <div className={styles.storeImageEmbla} ref={emblaRef}>
+                      <div className={styles.storeImageEmblaContainer}>
+                        {storeImages.map((src, index) => (
+                          <div key={index} className={styles.storeImageSlide}>
+                            <img
+                              className={styles.storeImage}
+                              src={src}
+                              alt={currentStore?.store_name ? `${currentStore.store_name} store front ${index + 1}` : `Store front ${index + 1}`}
+                            />
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      className={`${styles.storeImageArrow} ${styles.storeImageArrowLeft}`}
+                      onClick={scrollPrev}
+                      aria-label="Previous image"
+                    >
+                      <SvgWrapper svgSrc="arrow-small-left" />
+                    </button>
+                    <button
+                      type="button"
+                      className={`${styles.storeImageArrow} ${styles.storeImageArrowRight}`}
+                      onClick={scrollNext}
+                      aria-label="Next image"
+                    >
+                      <SvgWrapper svgSrc="arrow-small-right" />
+                    </button>
+                  </div>
+                  <div className={styles.storeImageTrackContainer}>
+                    <div className={styles.storeImageTrack}>
+                      <div
+                        className={styles.storeImageTrackActive}
+                        style={{
+                          width: `${trackPercentage}%`,
+                          transform: `translateX(${trackTranslateX}%)`,
+                          transition: "transform 0.4s ease",
+                        }}
+                      />
+                    </div>
+                  </div>
+                </>
+              ) : (
+                <img
+                  className={styles.storeImage}
+                  src={imageUrl}
+                  alt={currentStore?.store_name ? `${currentStore.store_name} store front` : "Store front"}
+                />
+              )}
             </div>
           </div>
         )}
