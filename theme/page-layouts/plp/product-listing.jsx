@@ -213,8 +213,7 @@ const ProductListing = ({
                                     onClick={handleFilterToggle}
                                 >
                                     <div className="flex justify-center items-center">
-                                        <div className="hidden lg:block w-[20px] h-[20px]">
-
+                                        <div className="hidden lg:flex justify-center items-center w-[20px] h-[20px]">
                                             {
                                                 isFilterSidebarOpen ? <CrossBoldIcon /> : <FilterIcon />
                                             }
