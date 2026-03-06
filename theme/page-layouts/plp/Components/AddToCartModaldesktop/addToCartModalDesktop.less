@@ -338,10 +338,7 @@
           top: 16px;
           inset-inline-end: 16px;
           cursor: pointer;
-
-          @media @tablet {
-            display: none;
-          }
+          
         }
 
         .fulfillmentWrapper {
@@ -707,7 +704,12 @@
   margin-top: 4px;
   animation: fadeInSlideDown 0.3s ease-out;
   overflow: hidden;
-  transition: opacity 0.3s ease-out, transform 0.3s ease-out, max-height 0.3s ease-out, margin-top 0.3s ease-out, padding 0.3s ease-out;
+  transition:
+    opacity 0.3s ease-out,
+    transform 0.3s ease-out,
+    max-height 0.3s ease-out,
+    margin-top 0.3s ease-out,
+    padding 0.3s ease-out;
   max-width: 100%;
   box-sizing: border-box;
 
