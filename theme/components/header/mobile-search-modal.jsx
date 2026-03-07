@@ -296,7 +296,7 @@ const MobileSearchModal = ({
           <LeftGreyIcon />
         </button>
 
-        <div className="flex-1 relative !bg-[#f8f8f8] rounded-[10px]">
+        <div className="flex-1 relative !bg-white rounded-[10px]">
           <input
             ref={inputRef}
             type="text"
