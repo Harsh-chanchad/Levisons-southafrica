@@ -138,6 +138,8 @@
   display: flex;
   flex-direction: column;
   align-items: flex-end;
+  flex-shrink: 0;
+  min-width: min-content;
 }
 
 .effectivePrice {
@@ -146,6 +148,7 @@
   line-height: 21px;
   color: @Black;
   padding-top: 5px;
+  white-space: nowrap;
 }
 
 .outOfStockPrice {
@@ -156,6 +159,7 @@
   font-size: 13px;
   color: @Color707070;
   text-decoration: line-through;
+  white-space: nowrap;
 }
 
 .removeButton {
