@@ -25,8 +25,14 @@
  */
 
 import React, { useEffect, useMemo, useRef } from "react";
+import { createPortal } from "react-dom";
 import styles from "./modal.less";
 import { useMobile } from "../../../helper/hooks/useMobile";
+import {
+  isRunningOnClient,
+  lockBodyScroll,
+  unlockBodyScroll,
+} from "../../../helper/utils";
 import CloseBoldIcon from "../../../assets/images/close-bold.svg";
 import CrossWhiteIcon from "../../../assets/images/cross-white.svg";
 
@@ -89,9 +95,9 @@ function Modal({
     const openModals = document.querySelectorAll(`.${styles.modalContainer}`);
 
     if (isOpen) {
-      document.body.style.overflow = "hidden";
+      lockBodyScroll();
     } else if (openModals.length < 1) {
-      document.body.style.overflow = "unset";
+      unlockBodyScroll();
     }
 
     return () => {
@@ -99,7 +105,7 @@ function Modal({
         `.${styles.modalContainer}`
       );
       if (remainingModals.length < 1) {
-        document.body.style.overflow = "unset";
+        unlockBodyScroll();
       }
     };
   }, [isOpen, disableScrollLock]);
