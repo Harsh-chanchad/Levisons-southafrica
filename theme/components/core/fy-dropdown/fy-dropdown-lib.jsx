@@ -47,6 +47,7 @@ const FyDropdown = ({
   onChange = (value) => {},
   dataKey = "key",
   getOptionLabel = (option) => option.display ?? option,
+  showErrorIcon = true,
 }) => {
   const { t } = useGlobalTranslation("translation");
   const [selectedValue, setSelectedValue] = useState();
@@ -256,7 +257,7 @@ const FyDropdown = ({
             </span>
           )} */}
 
-          {error ? (
+          {error && showErrorIcon ? (
             <svg
               width="20"
               height="20"
