@@ -25,7 +25,6 @@
  */
 
 import React, { useEffect, useMemo, useRef } from "react";
-import { createPortal } from "react-dom";
 import styles from "./modal.less";
 import { useMobile } from "../../../helper/hooks/useMobile";
 import {
@@ -42,7 +41,7 @@ function Modal({
   childHandleFocus = false,
   hideHeader = false,
   modalType = "",
-  closeDialog = () => { },
+  closeDialog = () => {},
   children,
   title,
   titleClassName,
@@ -77,9 +76,9 @@ function Modal({
       !modalContainerRef.current.contains(event.target) &&
       (ignoreClickOutsideForClass
         ? !event.target.className.includes(ignoreClickOutsideForClass) &&
-        !event.target.parentElement?.className.includes(
-          ignoreClickOutsideForClass
-        )
+          !event.target.parentElement?.className.includes(
+            ignoreClickOutsideForClass,
+          )
         : true)
     ) {
       closeDialog(event);
@@ -102,7 +101,7 @@ function Modal({
 
     return () => {
       const remainingModals = document.querySelectorAll(
-        `.${styles.modalContainer}`
+        `.${styles.modalContainer}`,
       );
       if (remainingModals.length < 1) {
         unlockBodyScroll();
@@ -112,84 +111,47 @@ function Modal({
 
   const customHeaderClass = useMemo(
     () => `${styles.modalHeader} ${headerClassName ?? ""}`,
-    [headerClassName]
+    [headerClassName],
   );
 
   const customTitleClass = useMemo(
     () => `${styles.modalTitle} ${titleClassName ?? ""}`,
-    [titleClassName]
+    [titleClassName],
   );
   const customSubTitleClass = useMemo(
     () => `${styles.modalSubTitle} ${subTitleClassName ?? ""}`,
-    [subTitleClassName]
+    [subTitleClassName],
   );
 
   const customContainerClass = useMemo(
     () =>
       `${styles.modalContainer} ${modalType === "" ? styles["modalContainer--borders"] : ""} ${containerClassName ?? ""}`,
-    [containerClassName]
+    [containerClassName],
   );
 
   const customBodyClass = useMemo(
     () => `${styles.modalBody} ${bodyClassName ?? ""}`,
-    [bodyClassName]
+    [bodyClassName],
   );
-
-  // const animationVariants = useMemo(
-  //   () => ({
-  //     initial: { opacity: 0, x: isRunningOnClient() && document.dir === "rtl" ? "-100%" : "100%" },
-  //     animate: { opacity: 1, x: 0, transition: { duration: 0.5 } },
-  //     exit: { opacity: 0, x: isRunningOnClient() && document.dir === "rtl" ? "-100%" : "100%", transition: { duration: 0.5 } },
-  //   }),
-  //   []
-  // );
-
-  // const mobileAnimationVariants = useMemo(
-  //   () => ({
-  //     initial: { opacity: 0, y: "100%" },
-  //     animate: { opacity: 1, y: 0, transition: { duration: 0.5 } },
-  //     exit: { opacity: 0, y: "100%", transition: { duration: 0.5 } },
-  //   }),
-  //   []
-  // );
 
   return (
     <>
       {isOpen && (
         <div
-          // initial={{ opacity: 0 }}
-          // animate={{ opacity: 1 }}
-          // exit={{ opacity: 0 }}
           className={`${styles.modal} ${modalType === "right-modal" ? styles.rightModal : ""} ${modalType === "center-modal" ? styles.centerModal : ""} ${customClassName ?? ""}`}
           ref={modalRef}
-          // tabIndex="0"
-          // onKeyDown={(e) =>
-          //   e.key === "Escape" && isCancellable && closeDialog(e)
-          // }
           onClick={handleClickOutside}
         >
-          {
-            closeIcon && (
-              <button
-                onClick={closeDialog}
-                className="bg-[#222222] cursor-pointer w-[40px] h-[40px] flex items-center justify-center"
-                aria-label="Close"
-              >
-                <CrossWhiteIcon className="w-[20px] h-[20px]" fill="#ffffff" />
-              </button>
-            )
-          }
-          <div
-            // initial={{ opacity: 0 }}
-            // animate={{ opacity: 1, transition: { duration: 0.5 } }}
-            // exit={{ opacity: 0, transition: { duration: 0.5 } }}
-            // {...(modalType === "right-modal" && !isMobile && animationVariants)}
-            // {...(isMobile &&
-            //   modalType !== "center-modal" &&
-            //   mobileAnimationVariants)}
-            className={customContainerClass}
-            ref={modalContainerRef}
-          >
+          {closeIcon && (
+            <button
+              onClick={closeDialog}
+              className="bg-[#222222] cursor-pointer w-[40px] h-[40px] flex items-center justify-center"
+              aria-label="Close"
+            >
+              <CrossWhiteIcon className="w-[20px] h-[20px]" fill="#ffffff" />
+            </button>
+          )}
+          <div className={customContainerClass} ref={modalContainerRef}>
             {!hideHeader && (
               <div className={customHeaderClass}>
                 <div>
