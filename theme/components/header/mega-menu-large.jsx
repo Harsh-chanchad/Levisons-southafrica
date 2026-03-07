@@ -1,10 +1,15 @@
-import React, { useMemo, useState } from "react";
+import React, {
+  useMemo,
+  useState,
+  useRef,
+  useCallback,
+  useEffect,
+} from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useFPI, useGlobalStore } from "fdk-core/utils";
 import { FDKLink } from "fdk-core/components";
 import styles from "./styles/mega-menu-large.less";
 import FyImage from "../core/fy-image/fy-image";
-import ArrowDownIcon from "../../assets/images/arrow-down.svg";
 import ArrowRightIcon from "../../assets/images/ArrowRight.svg";
 
 function MegaMenuLarge({
@@ -13,47 +18,102 @@ function MegaMenuLarge({
   staticHeight,
 }) {
   const [activeIndex, setActiveIndex] = useState(null);
+  const leaveTimeoutRef = useRef(null);
+
+  const clearLeaveTimeout = useCallback(() => {
+    if (leaveTimeoutRef.current != null) {
+      clearTimeout(leaveTimeoutRef.current);
+      leaveTimeoutRef.current = null;
+    }
+  }, []);
+
+  const openMenu = useCallback(
+    (index) => {
+      clearLeaveTimeout();
+      setActiveIndex(index);
+    },
+    [clearLeaveTimeout],
+  );
+
+  const scheduleClose = useCallback(() => {
+    clearLeaveTimeout();
+    leaveTimeoutRef.current = setTimeout(() => {
+      leaveTimeoutRef.current = null;
+      setActiveIndex(null);
+    }, 200);
+  }, [clearLeaveTimeout]);
+
+  useEffect(() => {
+    return () => clearLeaveTimeout();
+  }, [clearLeaveTimeout]);
+
+  const isBrandsMenu = (menu) =>
+    menu?.tags?.includes("Brand Model") || menu?.display === "Brands";
 
   return (
     <div className={`${styles.headerNavigation}`}>
-      {headerNavigation.map((menu, index) => (
-        <div
-          key={index}
-          link={menu.link}
-          className={`${styles.navigationItem}`}
-          onMouseEnter={() => setActiveIndex(index)}
-          onMouseLeave={() => setActiveIndex(null)}
-        >
-          <div className={`${styles.l1Category} ${l1MenuClassName}`}>
-            <h5 className={`${styles.l1CategoryHeading}`}>
-              <FDKLink action={menu?.action}>{menu.display}</FDKLink>
-            </h5>
-            {/* {!!menu?.sub_navigation?.length && (
-              <ArrowDownIcon
-                className={`${styles.menuIcon} ${styles.dropdownIcon}`}
-              />
-            )} */}
+      {headerNavigation.map((menu, index) => {
+        const isBrands = isBrandsMenu(menu);
+        const isOpen = activeIndex === index;
+
+        return (
+          <div
+            key={index}
+            link={menu.link}
+            className={`${styles.navigationItem} ${isOpen ? styles.navigationItemActive : ""}`}
+            // IMPORTANT: no hover handlers here anymore
+          >
+            {/* L1 TEXT AREA */}
+            <div
+              className={`${styles.l1Category} ${l1MenuClassName}`}
+              onMouseEnter={() => openMenu(index)}
+              onMouseLeave={() => scheduleClose()}
+            >
+              <h5 className={`${styles.l1CategoryHeading}`}>
+                <FDKLink action={menu?.action}>{menu.display}</FDKLink>
+              </h5>
+            </div>
+
+            {/* DROPDOWN */}
+            {isBrands ? (
+              <AnimatePresence mode="wait">
+                {isOpen && (
+                  <BrandsMegamenu
+                    navigation={menu}
+                    staticHeight={staticHeight}
+                    menuIndex={index}
+                    activeIndex={activeIndex}
+                    onEnter={clearLeaveTimeout}
+                    onLeave={scheduleClose}
+                  />
+                )}
+              </AnimatePresence>
+            ) : (
+              // non-brand menus: wrap so hover over dropdown keeps menu open
+              <div
+                onMouseEnter={clearLeaveTimeout}
+                onMouseLeave={scheduleClose}
+              >
+                <Megamenu
+                  navigation={menu}
+                  staticHeight={staticHeight}
+                  isHovered={isOpen}
+                />
+              </div>
+            )}
           </div>
-          {menu?.tags?.includes("Brand Model") || menu.display === "Brands" ? (
-            <AnimatePresence>
-              {activeIndex === index && (
-                <BrandsMegamenu navigation={menu} staticHeight={staticHeight} />
-              )}
-            </AnimatePresence>
-          ) : (
-            <Megamenu
-              navigation={menu}
-              staticHeight={staticHeight}
-              isHovered={activeIndex === index}
-            />
-          )}
-        </div>
-      ))}
+        );
+      })}
     </div>
   );
 }
 
-const BrandsMegamenu = ({ navigation, staticHeight }) => {
+const BrandsMegamenu = ({
+  navigation,
+  staticHeight,
+  onEnter,
+  onLeave,
+}) => {
   const fpi = useFPI();
   const { themeHeaderHeight = 0 } = useGlobalStore(fpi.getters.CUSTOM_VALUE);
 
@@ -107,8 +167,13 @@ const BrandsMegamenu = ({ navigation, staticHeight }) => {
       initial="hidden"
       animate="visible"
       exit="exit"
+      onMouseEnter={onEnter} // keeps it open when cursor moves into dropdown
+      onMouseLeave={onLeave} // schedules close when leaving dropdown
     >
-      <motion.div className={styles.brandsMegamenuContent} variants={containerVariants}>
+      <motion.div
+        className={styles.brandsMegamenuContent}
+        variants={containerVariants}
+      >
         <ul className={styles.brandsList}>
           {navigation.sub_navigation.map((brand, index) => (
             <motion.li
