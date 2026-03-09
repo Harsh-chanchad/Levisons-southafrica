@@ -45,6 +45,8 @@ const HeroImageSectionChunk = loadable(() => import(/* webpackChunkName:"HeroIma
 
 const HeroVideoSectionChunk = loadable(() => import(/* webpackChunkName:"HeroVideoSectionChunk" */ './hero-video.jsx'));
 
+const HomeHubSliderSectionChunk = loadable(() => import(/* webpackChunkName:"HomeHubSliderSectionChunk" */ './home-hub-slider.jsx'));
+
 const ImageGallerySectionChunk = loadable(() => import(/* webpackChunkName:"ImageGallerySectionChunk" */ './image-gallery.jsx'));
 
 const ImageSlideshowSectionChunk = loadable(() => import(/* webpackChunkName:"ImageSlideshowSectionChunk" */ './image-slideshow.jsx'));
@@ -130,6 +132,8 @@ const getbundle = (type) => {
             return (props) => <HeroImageSectionChunk {...props}/>;
         case 'hero-video':
             return (props) => <HeroVideoSectionChunk {...props}/>;
+        case 'home-hub-slider':
+            return (props) => <HomeHubSliderSectionChunk {...props}/>;
         case 'image-gallery':
             return (props) => <ImageGallerySectionChunk {...props}/>;
         case 'image-slideshow':
@@ -197,6 +201,7 @@ export default {
         'hero-image-slider': { ...HeroImageSliderSectionChunk, Component: getbundle('hero-image-slider') },
         'hero-image': { ...HeroImageSectionChunk, Component: getbundle('hero-image') },
         'hero-video': { ...HeroVideoSectionChunk, Component: getbundle('hero-video') },
+        'home-hub-slider': { ...HomeHubSliderSectionChunk, Component: getbundle('home-hub-slider') },
         'image-gallery': { ...ImageGallerySectionChunk, Component: getbundle('image-gallery') },
         'image-slideshow': { ...ImageSlideshowSectionChunk, Component: getbundle('image-slideshow') },
         'lifestyleBanner': { ...LifestyleBannerSectionChunk, Component: getbundle('lifestyleBanner') },

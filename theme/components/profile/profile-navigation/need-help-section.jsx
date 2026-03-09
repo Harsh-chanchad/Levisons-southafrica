@@ -11,12 +11,12 @@ function NeedHelpSection() {
           <SvgWrapper svgSrc="phone-small" />
           <span className={styles.needHelpText}>CALL US AT 1-888-262-6224</span>
         </div>
-        <div className={styles.needHelpCta}>
+        {/* <div className={styles.needHelpCta}>
           <SvgWrapper svgSrc="contact-us-medium" />
           <span className={styles.needHelpText}>
             LIVE CHAT Monday-Sunday 24/7
           </span>
-        </div>
+        </div> */}
         <div className={styles.needHelpCta}>
           <SvgWrapper svgSrc="email-large" />
           <span className={styles.needHelpText}>LEAVE US A MESSAGE</span>
@@ -26,7 +26,7 @@ function NeedHelpSection() {
           <span className={styles.needHelpText}>SHIPPING AND RETURNS</span>
         </div>
       </div>
-      <div className={styles.needHelpMessage}>
+      {/* <div className={styles.needHelpMessage}>
         <div className={styles.needHelpTextCta}>
           <span className={styles.needHelpText}>
             <SvgWrapper svgSrc="phone-small" />
@@ -39,7 +39,7 @@ function NeedHelpSection() {
             {"SATURDAY-SUNDAY 11AM-6PM EST"}
           </span>
         </div>
-      </div>
+      </div> */}
     </div>
   );
 }

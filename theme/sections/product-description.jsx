@@ -1,4 +1,11 @@
-import React, { useEffect, useMemo, useState, useRef, Fragment, useCallback } from "react";
+import React, {
+  useEffect,
+  useMemo,
+  useState,
+  useRef,
+  Fragment,
+  useCallback,
+} from "react";
 import styles from "../styles/sections/product-description.less";
 import { useGlobalStore, useFPI, useGlobalTranslation } from "fdk-core/utils";
 import { FDKLink, BlockRenderer } from "fdk-core/components";
@@ -23,7 +30,10 @@ import MoreOffers from "../page-layouts/pdp/components/offers/more-offers";
 import DeliveryAssurancePdp from "../page-layouts/pdp/components/delivery-assurance-pdp/delivery-assurance-pdp";
 // import StoreModal from "../page-layouts/pdp/components/store/store-modal";
 import EmptyState from "../components/empty-state/empty-state";
-import { convertUrlToAction, convertActionToUrl } from "@gofynd/fdk-client-javascript/sdk/common/Utility";
+import {
+  convertUrlToAction,
+  convertActionToUrl,
+} from "@gofynd/fdk-client-javascript/sdk/common/Utility";
 import {
   isEmptyOrNull,
   isRunningOnClient,
@@ -58,6 +68,7 @@ import ProductBundles from "../page-layouts/pdp/components/bundle/product-bundle
 import BundleItems from "../page-layouts/pdp/components/bundle/bundle-items/bundle-items";
 import DotIcon from "../assets/images/dot.svg";
 import PageNotFound from "../components/page-not-found/page-not-found";
+import PayflexWidget from "../components/payflex-widget/payflex-widget";
 
 export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
   const fpi = useFPI();
@@ -86,7 +97,7 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
   const [searchParams] = useSearchParams();
 
   const isPDP = /^(?:\/[a-zA-Z-]+)?\/product\/[^/]+\/?$/i.test(
-    location.pathname
+    location.pathname,
   );
   const slug = isPDP ? params?.slug : product?.value;
   const size = isPDP ? searchParams?.get("size") : "";
@@ -108,7 +119,9 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
       const timeoutId = setTimeout(() => {
         if (descriptionTextRef.current) {
           // Check if content is truncated (scrollHeight > clientHeight)
-          const isTruncated = descriptionTextRef.current.scrollHeight > descriptionTextRef.current.clientHeight;
+          const isTruncated =
+            descriptionTextRef.current.scrollHeight >
+            descriptionTextRef.current.clientHeight;
           setHasMoreContent(isTruncated);
         }
       }, 0);
@@ -232,7 +245,6 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
     isAddingToCart,
   } = useProductDescription({ fpi, slug, size, props, cachedProductData });
 
-
   const { onUpdateCartItems, isCartUpdating, cartItems } = useCart(fpi, false);
   const cartData = useGlobalStore(fpi?.getters?.CART);
 
@@ -243,7 +255,7 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
     return getProductQuantityFromCartData(
       cartData,
       productDetails?.uid,
-      selectedSizeValue
+      selectedSizeValue,
     );
   }, [cartData, productDetails?.uid, currentSize?.value]);
 
@@ -255,14 +267,13 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
     let selectedItemDetails = {};
 
     if (currentSize?.value) {
-
       const cartItemsKey = Object.keys(cartItems || {});
       const selectedItemKey = `${productDetails?.uid}_${currentSize.value}_${currentFO?.slug}_${productPriceBySlug?.store?.uid}`;
 
       cartItemsKey.some((item, index) => {
         const itemKeyWithoutItemIndex = item.substring(
           0,
-          item.lastIndexOf("_")
+          item.lastIndexOf("_"),
         );
 
         if (itemKeyWithoutItemIndex === selectedItemKey) {
@@ -276,7 +287,7 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
 
     return selectedItemDetails;
   }, [currentSize, cartItems, productDetails, productPriceBySlug]);
-  console.log('singleItemDetails 991', singleItemDetails)
+  console.log("singleItemDetails 991", singleItemDetails);
   const priceDataDefault = productMeta?.price;
   const selectedSize = currentSize?.value || "";
   const [showSizeDropdown, setShowSizeDropdown] = useState(false);
@@ -307,10 +318,14 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
     sizes,
   } = productDetails;
 
-
   const isQuantityAvailable = useMemo(() => {
     // check i
-    return sizes?.sizes?.some((size) => size?.value === currentSize?.value && size?.is_available && size?.quantity > 0);
+    return sizes?.sizes?.some(
+      (size) =>
+        size?.value === currentSize?.value &&
+        size?.is_available &&
+        size?.quantity > 0,
+    );
   }, [sizes, currentSize]);
 
   const { isProductNotFound } = useGlobalStore(fpi?.getters?.CUSTOM_VALUE);
@@ -341,7 +356,7 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
         currencyFormat(
           priceDataDefault?.[key]?.min,
           priceDataDefault?.[key]?.currency_symbol,
-          formatLocale(locale, countryCode, true)
+          formatLocale(locale, countryCode, true),
         ) || ""
       );
     }
@@ -352,7 +367,7 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
           currencyFormat(
             productPriceBySlug?.price_per_piece[key],
             "",
-            formatLocale(locale, countryCode, true)
+            formatLocale(locale, countryCode, true),
           ) || ""
         );
       }
@@ -361,23 +376,24 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
         currencyFormat(
           price?.[key],
           price?.currency_symbol,
-          formatLocale(locale, countryCode, true)
+          formatLocale(locale, countryCode, true),
         ) || ""
       );
     }
     if (priceDataDefault) {
       return priceDataDefault?.[key]?.min !== priceDataDefault?.[key]?.max
-        ? `${priceDataDefault?.[key]?.currency_symbol || ""} ${currencyFormat(
-          priceDataDefault?.[key]?.min,
-          "",
-          formatLocale(locale, countryCode, true)
-        ) || ""
-        } - ${currencyFormat(priceDataDefault?.[key]?.max, "", formatLocale(locale, countryCode, true)) || ""}`
+        ? `${priceDataDefault?.[key]?.currency_symbol || ""} ${
+            currencyFormat(
+              priceDataDefault?.[key]?.min,
+              "",
+              formatLocale(locale, countryCode, true),
+            ) || ""
+          } - ${currencyFormat(priceDataDefault?.[key]?.max, "", formatLocale(locale, countryCode, true)) || ""}`
         : currencyFormat(
-          priceDataDefault?.[key]?.max,
-          priceDataDefault?.[key]?.currency_symbol,
-          formatLocale(locale, countryCode, true)
-        ) || "";
+            priceDataDefault?.[key]?.max,
+            priceDataDefault?.[key]?.currency_symbol,
+            formatLocale(locale, countryCode, true),
+          ) || "";
     }
   };
 
@@ -406,7 +422,9 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
     // Get raw effective price – prefer first API (priceDataDefault) when available
     const getRawPrice = () => {
       if (selectedSize && priceDataDefault?.effective != null) {
-        return priceDataDefault.effective.min ?? priceDataDefault.effective.max ?? "";
+        return (
+          priceDataDefault.effective.min ?? priceDataDefault.effective.max ?? ""
+        );
       }
       if (selectedSize && !isEmptyOrNull(productPriceBySlug.price)) {
         if (productPriceBySlug?.set) {
@@ -416,9 +434,7 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
         return price?.effective ?? "";
       }
       if (priceDataDefault?.effective) {
-        if (
-          priceDataDefault.effective.min !== priceDataDefault.effective.max
-        ) {
+        if (priceDataDefault.effective.min !== priceDataDefault.effective.max) {
           return `${priceDataDefault.effective.min ?? ""} - ${priceDataDefault.effective.max ?? ""}`;
         }
         return priceDataDefault.effective.max ?? "";
@@ -471,7 +487,9 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
     const productDiscount = productPriceBySlug?.discount; // Second API
 
     // Prefer first API (sizes.discount) when available for immediate display
-    return selectedSize ? (sizeDiscount ?? productDiscount) : (productDiscount || sizeDiscount);
+    return selectedSize
+      ? (sizeDiscount ?? productDiscount)
+      : productDiscount || sizeDiscount;
   }, [productPriceBySlug, sizes]);
 
   const isSizeGuideAvailable = useMemo(() => {
@@ -575,11 +593,10 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
 
   // Handle add to cart with max quantity check
   const handleAddToCart = async (e, buyNow = false) => {
-
     if (isAddingToCart || isLoadingCart) {
       return; // Prevent multiple clicks
     }
-    
+
     if (wouldExceedMaxQty) {
       // Set quantity to remaining allowed quantity (maxQty - currentCartQuantity)
       const allowedQuantity = Math.max(minCartQuantity, remainingMaxQty);
@@ -595,7 +612,7 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
       selectedSize,
       buyNow,
       productPriceBySlug,
-      selectedQuantity
+      selectedQuantity,
     );
   };
 
@@ -605,7 +622,7 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
     itemSize,
     quantity,
     itemIndex,
-    operation
+    operation,
   ) => {
     let totalQuantity = (itemDetails?.quantity || 0) + quantity;
 
@@ -618,11 +635,13 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
       const currentQtyForThisSize = getProductQuantityFromCartData(
         cartData,
         productDetails?.uid,
-        itemSize
+        itemSize,
       );
-      const quantityInOtherItems = currentQtyForThisSize - (itemDetails?.quantity || 0);
+      const quantityInOtherItems =
+        currentQtyForThisSize - (itemDetails?.quantity || 0);
       const maxForThisItem = HARD_CODED_MAX_QTY - quantityInOtherItems;
-      const articleMax = itemDetails?.article?.quantity || Number.POSITIVE_INFINITY;
+      const articleMax =
+        itemDetails?.article?.quantity || Number.POSITIVE_INFINITY;
       const effectiveMaxForItem = Math.min(articleMax, maxForThisItem);
 
       if (totalQuantity > effectiveMaxForItem) {
@@ -647,7 +666,7 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
         itemSize,
         totalQuantity,
         itemIndex,
-        "update_item"
+        "update_item",
       );
     }
   };
@@ -681,13 +700,10 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
     setZoomData((prev) => ({ ...prev, show: false }));
   };
 
-  const onMouseEnterGallery = () => {
-  };
+  const onMouseEnterGallery = () => {};
   const handleSearchIconClick = () => {
     setIsLightboxOpen(true);
   };
-
-
 
   const handleLightboxStateChange = useCallback((isOpen) => {
     setIsLightboxOpen(isOpen);
@@ -753,7 +769,8 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
 
     // Prefer first API (priceDataDefault) when available for immediate display
     if (selectedSize && priceDataDefault?.effective != null) {
-      effectivePrice = priceDataDefault.effective.min ?? priceDataDefault.effective.max ?? 0;
+      effectivePrice =
+        priceDataDefault.effective.min ?? priceDataDefault.effective.max ?? 0;
     } else if (selectedSize && !isEmptyOrNull(productPriceBySlug.price)) {
       if (productPriceBySlug?.set) {
         effectivePrice = productPriceBySlug?.price_per_piece?.effective ?? 0;
@@ -770,35 +787,35 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
     const totalPrice = numericPrice * numericQuantity;
     const currencySymbol = priceDataDefault?.effective?.currency_symbol;
 
-    return currencyFormat(totalPrice, currencySymbol, formatLocale(locale, countryCode, true));
-  }
+    return currencyFormat(
+      totalPrice,
+      currencySymbol,
+      formatLocale(locale, countryCode, true),
+    );
+  };
 
   const getMaxQuantity = (itemDetails) => {
     return itemDetails?.article?.quantity ?? maxCartQuantity;
-  }
+  };
 
   if (isProductNotFound) {
     return <PageNotFound />;
   }
 
-
-
-
-
   const staticDescription = {
     title: "DESCRIPTION",
     content: [
-      "Long Sleeve Cardigan In Marl Sweat With A Relaxed Fit.V - Neck, Front Buttoning And Inset Patch Pockets On The Front.This Garment Is Made From 100 % Ocs Certified Organic Cotton.Certified By Icea - Icea - Tx - 611. Products Certified According To The Organic Content Standard(Ocs) Contain Independently Verified Organic Content At Every Stage Of The Supply Chain, From The Recycling To The Finished Product"
-    ]
+      "Long Sleeve Cardigan In Marl Sweat With A Relaxed Fit.V - Neck, Front Buttoning And Inset Patch Pockets On The Front.This Garment Is Made From 100 % Ocs Certified Organic Cotton.Certified By Icea - Icea - Tx - 611. Products Certified According To The Organic Content Standard(Ocs) Contain Independently Verified Organic Content At Every Stage Of The Supply Chain, From The Recycling To The Finished Product",
+    ],
   };
-
 
   const deliveryAssurancePdp = {
     items: [
       {
         iconKey: "free-shipping-truck-clock",
         title: "FREE SHIPPING",
-        description: "All items above R500 are eligible for free delivery throughout South Africa"
+        description:
+          "All items above R500 are eligible for free delivery throughout South Africa",
       },
       {
         iconKey: "returns-exchange-bag",
@@ -806,32 +823,34 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
         description: "",
         links: [
           {
-            textBefore: "You have 14 days from receiving your item to request a return. It must be unworn, unused, with tags, in original packaging, and you'll need the receipt. Click ",
+            textBefore:
+              "You have 14 days from receiving your item to request a return. It must be unworn, unused, with tags, in original packaging, and you'll need the receipt. Click ",
             text: "here",
             url: "#",
-            textAfter: " for full Return & Exchange Policy. To start a return "
+            textAfter: " for full Return & Exchange Policy. To start a return ",
           },
           {
             textBefore: "",
             text: "click here",
             url: "#",
-            textAfter: "."
-          }
-        ]
+            textAfter: ".",
+          },
+        ],
       },
       {
         iconKey: "delivery-time-globe-airplane",
         title: "DELIVERY TIME",
-        description: "Standard delivery takes 2-5 working days from Monday to Friday and up to 10 working days to rural areas."
+        description:
+          "Standard delivery takes 2-5 working days from Monday to Friday and up to 10 working days to rural areas.",
       },
       {
         iconKey: "payment-methods-price-tag",
         title: "PAYMENT METHODS",
-        description: "We offer PayFast, Paygate, Payflex, Ozow and PayJustNow (Only available online and not in-store)"
-      }
-    ]
-  }
-
+        description:
+          "We offer PayFast, Paygate, Payflex, Ozow and PayJustNow (Only available online and not in-store)",
+      },
+    ],
+  };
 
   return (
     <>
@@ -873,7 +892,6 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
                   onLightboxStateChange={handleLightboxStateChange}
                   handleSearchIconClick={handleSearchIconClick}
                 />
-
               </div>
             </div>
           </div>
@@ -908,9 +926,10 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
                             {/* {getBlockConfigValue(block, "show_brand") && ( */}
                             <FDKLink
                               to={convertActionToUrl(brand?.action, locale)}
-
                             >
-                              <span className={styles.productBrand}>{brand?.name}</span>
+                              <span className={styles.productBrand}>
+                                {brand?.name}
+                              </span>
                             </FDKLink>
                             {/* )} */}
                             <div className={styles.productTitleWrapper}>
@@ -943,7 +962,7 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
                               {getProductPrice("effective") &&
                                 getBlockConfigValue(block, "mrp_label") &&
                                 getProductPrice("effective") ===
-                                getProductPrice("marked") && (
+                                  getProductPrice("marked") && (
                                   <span
                                     className={`${styles.mrpLabel} ${styles["mrpLabel--effective"]}`}
                                     style={{ marginLeft: 0 }}
@@ -956,11 +975,24 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
                               >
                                 {getProductPrice("effective")}
                               </h4>
+                              {/* Payflex BNPL Display */}
+                              {productPriceBySlug?.price?.effective ? (
+                                <PayflexWidget
+                                  amount={productPriceBySlug.price.effective}
+                                  enabled={true}
+                                  merchantName="for-shoppers"
+                                  payType="both"
+                                  currencySymbol={
+                                    productPriceBySlug?.price?.effective
+                                      ?.currency_symbol
+                                  }
+                                />
+                              ) : null}
                               <div className={styles.mrpStrike}>
                                 {getProductPrice("marked") &&
                                   getBlockConfigValue(block, "mrp_label") &&
                                   getProductPrice("effective") !==
-                                  getProductPrice("marked") && (
+                                    getProductPrice("marked") && (
                                     <span
                                       style={{ marginInlineStart: 0 }}
                                       className={`${styles.mrpLabel} ${styles["mrpLabel--marked"]}`}
@@ -970,20 +1002,16 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
                                   )}
                                 {getProductPrice("effective") !==
                                   getProductPrice("marked") && (
-                                    <span
-                                      className={
-                                        styles["product__price--marked"]
-                                      }
-                                    >
-                                      {getProductPrice("marked")}
-                                    </span>
-                                  )}
+                                  <span
+                                    className={styles["product__price--marked"]}
+                                  >
+                                    {getProductPrice("marked")}
+                                  </span>
+                                )}
                               </div>
                               {discountLabel && (
                                 <span
-                                  className={
-                                    styles["product__price--discount"]
-                                  }
+                                  className={styles["product__price--discount"]}
                                 >
                                   {discountLabel}
                                 </span>
@@ -994,47 +1022,53 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
                     );
                   }
 
-
-
                   if (block.type === "size_wrapper") {
                     return (
                       <Fragment key="size_wrapper">
-                        <div className={`${styles.sizeWrapperContainer} mt-[15px] flex flex-col gap-[27px] md:gap-[30px] justify-center items-start`} >
-
-
+                        <div
+                          className={`${styles.sizeWrapperContainer} mt-[15px] flex flex-col gap-[27px] md:gap-[30px] justify-center items-start`}
+                        >
                           <div className={`${styles.sizeContainer} w-full`}>
                             {isSizeSelectionBlock(block) &&
                               productMeta?.sellable &&
                               sizes?.sizes?.length && (
                                 <div
-                                  className={`${styles.sizeSelection} ${isSizeCollapsed
-                                    ? styles["sizeSelection--collapse"]
-                                    : ""
-                                    }`}
+                                  className={`${styles.sizeSelection} ${
+                                    isSizeCollapsed
+                                      ? styles["sizeSelection--collapse"]
+                                      : ""
+                                  }`}
                                 >
-                                  <div className="flex flex-col gap-[10px]"
-                                  >
+                                  <div className="flex flex-col gap-[10px]">
                                     <div className="flex items-center justify-between w-full">
                                       <div className="flex items-center">
-                                        <p className={`text-[12px] leading-[18px] tracking-[1.08px] font-poppins uppercase md:text-[13px] md:leading-[19.5px] md:tracking-[1.17px] ${styles.sizeHeadingContent}`}>SIZE</p>
-                                        <div className={`text-[12px] leading-[18px] tracking-[1.08px] 
+                                        <p
+                                          className={`text-[12px] leading-[18px] tracking-[1.08px] font-poppins uppercase md:text-[13px] md:leading-[19.5px] md:tracking-[1.17px] ${styles.sizeHeadingContent}`}
+                                        >
+                                          SIZE
+                                        </p>
+                                        <div
+                                          className={`text-[12px] leading-[18px] tracking-[1.08px] 
                                       font-poppins uppercase md:text-[13px] md:leading-[19.5px]
-                                       md:tracking-[1.17px] ml-[6px] pl-[5px] ${styles.selectedSize} ${styles.sizeHeadingContent}`}>{selectedSize}</div>
+                                       md:tracking-[1.17px] ml-[6px] pl-[5px] ${styles.selectedSize} ${styles.sizeHeadingContent}`}
+                                        >
+                                          {selectedSize}
+                                        </div>
                                       </div>
                                       {isSizeGuideAvailable && (
-                                        <span className={`text-[13px] leading-[13px] tracking-[1.17px] font-normal font-poppins cursor-pointer border ${styles.sizeguide}`}
+                                        <span
+                                          className={`text-[13px] leading-[13px] tracking-[1.17px] font-normal font-poppins cursor-pointer border ${styles.sizeguide}`}
                                           onClick={() => setShowSizeGuide(true)}
-                                        > {t("resource.common.size_guide")}</span>
+                                        >
+                                          {" "}
+                                          {t("resource.common.size_guide")}
+                                        </span>
                                       )}
                                       {/* <ScaleIcon className={styles.scaleIcon} /> */}
-
-
                                     </div>
 
                                     <div
-                                      className={
-                                        styles.sizeSelection__wrapper
-                                      }
+                                      className={styles.sizeSelection__wrapper}
                                     >
                                       {isPageLoading ? (
                                         <Skeleton
@@ -1049,39 +1083,48 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
                                           <button
                                             type="button"
                                             key={`${size?.display}`}
-                                            className={` ${styles.sizeSelection__block
-                                              } ${size.quantity === 0 &&
+                                            className={` ${
+                                              styles.sizeSelection__block
+                                            } ${
+                                              size.quantity === 0 &&
                                               !isMto &&
                                               styles[
-                                              "sizeSelection__block--disable"
+                                                "sizeSelection__block--disable"
                                               ]
-                                              } ${(size?.quantity !== 0 ||
-                                                isMto) &&
+                                            } ${
+                                              (size?.quantity !== 0 || isMto) &&
                                               styles[
-                                              "sizeSelection__block--selectable"
+                                                "sizeSelection__block--selectable"
                                               ]
-                                              } ${selectedSize === size?.value &&
+                                            } ${
+                                              selectedSize === size?.value &&
                                               styles[
-                                              "sizeSelection__block--selected"
+                                                "sizeSelection__block--selected"
                                               ]
-                                              } `}
+                                            } `}
                                             title={size?.value}
                                             onClick={() =>
                                               onSizeSelection(size)
                                             }
                                           >
-                                            <span className="min-w-[60px] text-center">{size?.display}</span>
-                                            {size?.quantity === 0 &&
-                                              !isMto && (
-                                                <svg width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none">
-                                                  <line
-                                                    x1="0"
-                                                    y1="100"
-                                                    x2="100"
-                                                    y2="0"
-                                                  />
-                                                </svg>
-                                              )}
+                                            <span className="min-w-[60px] text-center">
+                                              {size?.display}
+                                            </span>
+                                            {size?.quantity === 0 && !isMto && (
+                                              <svg
+                                                width="100%"
+                                                height="100%"
+                                                viewBox="0 0 100 100"
+                                                preserveAspectRatio="none"
+                                              >
+                                                <line
+                                                  x1="0"
+                                                  y1="100"
+                                                  x2="100"
+                                                  y2="0"
+                                                />
+                                              </svg>
+                                            )}
                                           </button>
                                         ))
                                       )}
@@ -1091,20 +1134,21 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
                               )}
                           </div>
 
-
                           <div
-                            className={`${styles.sizeCartContainer} ${isSizeCollapsed
-                              ? styles["sizeCartContainer--collapse"]
-                              : ""
-                              }`}
+                            className={`${styles.sizeCartContainer} ${
+                              isSizeCollapsed
+                                ? styles["sizeCartContainer--collapse"]
+                                : ""
+                            }`}
                           >
                             {!isSizeSelectionBlock(block) && (
                               <>
                                 {isPageLoading ? (
                                   <div
-                                    className={`${styles.sizeWrapper} ${isSizeCollapsed &&
+                                    className={`${styles.sizeWrapper} ${
+                                      isSizeCollapsed &&
                                       styles["sizeWrapper--collapse"]
-                                      }`}
+                                    }`}
                                   >
                                     <Skeleton
                                       height={60}
@@ -1117,9 +1161,10 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
                                 ) : (
                                   productMeta?.sellable && (
                                     <div
-                                      className={`${styles.sizeWrapper} ${isSizeCollapsed &&
+                                      className={`${styles.sizeWrapper} ${
+                                        isSizeCollapsed &&
                                         styles["sizeWrapper--collapse"]
-                                        }`}
+                                      }`}
                                     >
                                       <OutsideClickHandler
                                         onOutsideClick={() => {
@@ -1127,14 +1172,17 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
                                         }}
                                       >
                                         <div className="flex flex-col gap-[10px]">
-                                          <p className={`${styles.sizeLabel} `}>{t("resource.common.size")}</p>
+                                          <p className={`${styles.sizeLabel} `}>
+                                            {t("resource.common.size")}
+                                          </p>
                                           <div
-                                            className={`${styles.sizeButton} ${!sizes?.sizes?.length &&
+                                            className={`${styles.sizeButton} ${
+                                              !sizes?.sizes?.length &&
                                               styles.disabledButton
-                                              }`}
+                                            }`}
                                             onClick={() =>
                                               setShowSizeDropdown(
-                                                !showSizeDropdown
+                                                !showSizeDropdown,
                                               )
                                             }
                                             disabled={!sizes?.sizes?.length}
@@ -1145,21 +1193,26 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
                                                 selectedSize
                                                   ? `${t("resource.common.size")} : ${selectedSize}`
                                                   : t(
-                                                    "resource.common.select_size_caps"
-                                                  )
+                                                      "resource.common.select_size_caps",
+                                                    )
                                               }
                                             >
                                               {selectedSize
                                                 ? selectedSize
                                                 : t(
-                                                  "resource.common.select_size_caps"
-                                                )}
+                                                    "resource.common.select_size_caps",
+                                                  )}
                                             </p>
-                                            <div className={styles.sizeArrowWrapper}>
+                                            <div
+                                              className={
+                                                styles.sizeArrowWrapper
+                                              }
+                                            >
                                               <ArrowDownIcon
-                                                className={`${styles.dropdownArrow} ${showSizeDropdown &&
+                                                className={`${styles.dropdownArrow} ${
+                                                  showSizeDropdown &&
                                                   styles.rotateArrow
-                                                  }`}
+                                                }`}
                                               />
                                             </div>
                                           </div>
@@ -1178,13 +1231,15 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
                                                   onSizeSelection(size)
                                                 }
                                                 key={size?.value}
-                                                className={`${selectedSize ===
-                                                  size.display &&
+                                                className={`${
+                                                  selectedSize ===
+                                                    size.display &&
                                                   styles.selected_size
-                                                  } ${size.quantity === 0 && !isMto
+                                                } ${
+                                                  size.quantity === 0 && !isMto
                                                     ? styles.disabled_size
                                                     : styles.selectable_size
-                                                  }`}
+                                                }`}
                                               >
                                                 {size.display}
                                               </li>
@@ -1196,8 +1251,7 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
                                   )
                                 )}
                               </>
-                            )
-                            }
+                            )}
 
                             {/* product variants */}
                             {variants?.length > 0 && (
@@ -1211,65 +1265,73 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
                               </div>
                             )}
 
-
                             {/* quantity control */}
                             <div
-                              className={`${styles.cartWrapper} ${isSizeSelectionBlock(block) &&
+                              className={`${styles.cartWrapper} ${
+                                isSizeSelectionBlock(block) &&
                                 styles["cartWrapper--half-width"]
-                                }`}
+                              }`}
                             >
-                              {
-                                true && (
-                                  <>
-                                    <QuantityController
-                                      isCartUpdating={isCartUpdating}
-                                      count={selectedQuantity}
-                                      onDecrementClick={handleDecrementQuantity}
-                                      onIncrementClick={handleIncrementQuantity}
-                                      onQtyChange={(evt, currentNum) =>
-                                        handleInputQuantityChange(currentNum)
-                                      }
-                                      maxCartQuantity={
-                                        singleItemDetails?.article
-                                          ?.quantity ?? maxCartQuantity
-                                      }
-                                      minCartQuantity={minCartQuantity}
-                                      containerClassName={
-                                        styles.qtyContainer
-                                      }
-                                      inputClassName={styles.inputContainer}
-                                    />
+                              {true && (
+                                <>
+                                  <QuantityController
+                                    isCartUpdating={isCartUpdating}
+                                    count={selectedQuantity}
+                                    onDecrementClick={handleDecrementQuantity}
+                                    onIncrementClick={handleIncrementQuantity}
+                                    onQtyChange={(evt, currentNum) =>
+                                      handleInputQuantityChange(currentNum)
+                                    }
+                                    maxCartQuantity={
+                                      singleItemDetails?.article?.quantity ??
+                                      maxCartQuantity
+                                    }
+                                    minCartQuantity={minCartQuantity}
+                                    containerClassName={styles.qtyContainer}
+                                    inputClassName={styles.inputContainer}
+                                  />
 
-                                    {/* Max quantity error message */}
-                                    {(showMaxQtyExceededError || isErrorExiting) && (
-                                      <div className={`${styles.maxQtyErrorContainer} ${isErrorExiting ? styles.maxQtyErrorContainerExiting : ''}`}>
-                                        <span className={styles.maxQtyErrorText}>
-                                          {getMaxQtyMessage(t)}
-                                        </span>
-                                      </div>
-                                    )}
+                                  {/* Max quantity error message */}
+                                  {(showMaxQtyExceededError ||
+                                    isErrorExiting) && (
+                                    <div
+                                      className={`${styles.maxQtyErrorContainer} ${isErrorExiting ? styles.maxQtyErrorContainerExiting : ""}`}
+                                    >
+                                      <span className={styles.maxQtyErrorText}>
+                                        {getMaxQtyMessage(t)}
+                                      </span>
+                                    </div>
+                                  )}
 
-                                    <div className={styles.cartWrapperAtcGroup}>
-                                      {currentSize?.quantity != null && currentSize.quantity <= 5 && (
+                                  <div className={styles.cartWrapperAtcGroup}>
+                                    {currentSize?.quantity != null &&
+                                      currentSize.quantity <= 5 && (
                                         <div className={styles.limitedQtyBox}>
-                                          {t("resource.common.hurry_only_left", {
-                                            quantity: currentSize.quantity,
-                                          })}
+                                          {t(
+                                            "resource.common.hurry_only_left",
+                                            {
+                                              quantity: currentSize.quantity,
+                                            },
+                                          )}
                                         </div>
                                       )}
-                                      <button
+                                    <button
                                       type="button"
                                       ref={addToCartBtnRef}
                                       className={`${styles.button} ${styles.addToCart}`}
                                       onClick={(e) => {
                                         handleAddToCart(e, false);
                                       }}
-                                      disabled={isAddingToCart || isCartUpdating}
+                                      disabled={
+                                        isAddingToCart || isCartUpdating
+                                      }
                                     >
                                       {t("resource.common.add_to_cart")}
 
-                                      <span className="text-[13px] leading-[100%] tracking-[1.17px] font-medium font-poppins uppercase
-                                     text-[#ffffff] rounded-[4px] flex items-center justify-center">
+                                      <span
+                                        className="text-[13px] leading-[100%] tracking-[1.17px] font-medium font-poppins uppercase
+                                     text-[#ffffff] rounded-[4px] flex items-center justify-center"
+                                      >
                                         {/* price */}
                                         <DotIcon />
                                         <span className="text-[13px] leading-[100%] tracking-[1.17px] font-medium font-poppins uppercase text-brand-color pl-[10px]">
@@ -1277,10 +1339,9 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
                                         </span>
                                       </span>
                                     </button>
-                                    </div>
-                                  </>
-                                )
-                              }
+                                  </div>
+                                </>
+                              )}
                               {!isPageLoading && !productMeta?.sellable && (
                                 <button
                                   type="button"
@@ -1311,7 +1372,7 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
                                             selectedSize,
                                             true,
                                             productPriceBySlug,
-                                            1
+                                            1,
                                           );
                                         } finally {
                                           setIsBuyNowInProgress(false);
@@ -1323,11 +1384,9 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
                                     </button>
                                   )}
                                 </div>
-                              )
-                            }
+                              )}
                           </div>
-                          {
-                            enable_buy_now?.value &&
+                          {enable_buy_now?.value &&
                             !isSizeSelectionBlock(block) && (
                               <div className={styles.actionBuyNow}>
                                 {!disable_cart && productMeta?.sellable && (
@@ -1342,7 +1401,7 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
                                           selectedSize,
                                           true,
                                           productPriceBySlug,
-                                          1
+                                          1,
                                         );
                                       } finally {
                                         setIsBuyNowInProgress(false);
@@ -1354,9 +1413,7 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
                                   </FyButton>
                                 )}
                               </div>
-                            )
-                          }
-
+                            )}
                         </div>
                       </Fragment>
                     );
@@ -1390,24 +1447,23 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
                     );
                   }
 
-
                   return (
                     <BlockRenderer
                       key={`block-binding_${index}`}
                       block={block}
                     />
                   );
-                })
-              }
+                })}
 
               {/* ---------- Product Description Block ---------- */}
               <div
-                className={`${styles.productDescriptionBlock} ${showDescription
-                  ? showFullDescription
-                    ? styles.productDescriptionBlockExpanded
-                    : styles.productDescriptionBlockOpen
-                  : styles.productDescriptionBlockClosed
-                  }`}
+                className={`${styles.productDescriptionBlock} ${
+                  showDescription
+                    ? showFullDescription
+                      ? styles.productDescriptionBlockExpanded
+                      : styles.productDescriptionBlockOpen
+                    : styles.productDescriptionBlockClosed
+                }`}
               >
                 {/* Button menu / Header */}
                 <div
@@ -1424,39 +1480,49 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
                   <span className={styles.productDescriptionTitle}>
                     {staticDescription.title}
                   </span>
-                  <ArrowDownIcon className={`${styles.arrowDownIcon} ${showDescription ? styles.arrowDownIconUp : ""}`} />
+                  <ArrowDownIcon
+                    className={`${styles.arrowDownIcon} ${showDescription ? styles.arrowDownIconUp : ""}`}
+                  />
                 </div>
 
                 {/* Container for Description Content */}
                 {showDescription && (
                   <div
-                    className={`${styles.productDescriptionContent} ${showFullDescription
-                      ? styles.productDescriptionContentFull
-                      : styles.productDescriptionContentTruncated
-                      }`}
+                    className={`${styles.productDescriptionContent} ${
+                      showFullDescription
+                        ? styles.productDescriptionContentFull
+                        : styles.productDescriptionContentTruncated
+                    }`}
                   >
                     {/* Description Text */}
                     <div
                       ref={descriptionTextRef}
-                      className={`${styles.productDescriptionText} ${!showFullDescription ? styles.productDescriptionTextTruncated : ''}`}
+                      className={`${styles.productDescriptionText} ${!showFullDescription ? styles.productDescriptionTextTruncated : ""}`}
                     >
-                      <p>{Array.isArray(staticDescription.content) ? staticDescription.content.join(' ') : staticDescription.content}</p>
+                      <p>
+                        {Array.isArray(staticDescription.content)
+                          ? staticDescription.content.join(" ")
+                          : staticDescription.content}
+                      </p>
                     </div>
 
                     {/* Read more/less Buttons */}
                     {hasMoreContent && (
                       <div className={styles.productDescriptionReadMore}>
-                        {!showFullDescription && (
-                          <button
-                            className={styles.productDescriptionReadMoreButton}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              setShowFullDescription(true);
-                            }}
-                          >
-                            Read more
-                          </button>
-                        )
+                        {
+                          !showFullDescription && (
+                            <button
+                              className={
+                                styles.productDescriptionReadMoreButton
+                              }
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setShowFullDescription(true);
+                              }}
+                            >
+                              Read more
+                            </button>
+                          )
                           // : (
                           //   <button
                           //     className={styles.productDescriptionReadMoreButton}
@@ -1474,12 +1540,9 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
                   </div>
                 )}
               </div>
-
-
             </div>
-
           </div>
-        </div >
+        </div>
 
         {/* Delivery Assurance */}
         <DeliveryAssurancePdp deliveryAssurancePdp={deliveryAssurancePdp} />
@@ -1493,7 +1556,7 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
           product={productDetails}
           config={props}
         /> */}
-      </div >
+      </div>
       {/* {isRunningOnClient() &&
         document?.getElementById("sticky-add-to-cart") &&
         !isPageLoading &&
@@ -1545,10 +1608,9 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
           document?.getElementById("sticky-add-to-cart")
         )
       } */}
-      < MoreOffers
+      <MoreOffers
         isOpen={showMoreOffers}
-        onCloseDialog={() => setShowMoreOffers(false)
-        }
+        onCloseDialog={() => setShowMoreOffers(false)}
         couponsList={coupons}
         promotionsList={promotions}
         sidebarActiveTab={sidebarActiveTab}
@@ -2069,7 +2131,7 @@ Component.serverFetch = async ({ fpi, router, props }) => {
       if (sizes.length > 0) {
         const isMto = product?.custom_order?.is_custom_order || false;
         const firstAvailableSize = sizes.find(
-          (sizeOption) => sizeOption.quantity > 0 || isMto
+          (sizeOption) => sizeOption.quantity > 0 || isMto,
         );
         sizeToSelect = firstAvailableSize || sizes[0];
 
