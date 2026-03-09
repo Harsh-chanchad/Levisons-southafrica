@@ -55,7 +55,6 @@ function Checkout({
 }) {
   const [cancelQrPayment, setCancelQrPayment] = useState(null);
   const [hasShippingError, setHasShippingError] = useState(false);
-  const [isShippingLoading, setIsShippingLoading] = useState(false);
   const [isShippingApplied, setIsShippingApplied] = useState(false);
   const [showPaymentFailed, setShowPaymentFailed] = useState(false);
   const [searchParams] = useSearchParams();
@@ -75,8 +74,15 @@ function Checkout({
   }, [showShipment, showPayment]);
 
   // Wrap onServicePlanSelected to track successful shipping plan application
-  const handleServicePlanApplied = useCallback((plan) => {
+  const handleServicePlanApplied = useCallback(() => {
     setIsShippingApplied(true);
+  }, []);
+
+  const handleShippingError = useCallback((hasError) => {
+    setHasShippingError(hasError);
+    if (hasError) {
+      setIsShippingApplied(false);
+    }
   }, []);
 
   const gotoCart = useCallback(() => {
@@ -194,8 +200,7 @@ function Checkout({
           isAuthenticated={isAuthenticated}
           buyNow={buyNow}
           hasShippingError={hasShippingError}
-          setHasShippingError={setHasShippingError}
-          onShippingLoading={setIsShippingLoading}
+          setHasShippingError={handleShippingError}
         ></SingleAddress>
         <SinglePageShipment
           fpi={fpi}
@@ -228,7 +233,8 @@ function Checkout({
           isAuthenticated={isAuthenticated}
           buyNow={buyNow}
           hasShippingError={hasShippingError}
-          isShippingLoading={isShippingLoading}
+          setHasShippingError={handleShippingError}
+          isShippingApplied={isShippingApplied}
         ></SinglePageShipment>
         <CheckoutPayment
           payment={payment}

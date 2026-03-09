@@ -19,7 +19,7 @@ function SinglePageShipment({
   selectedAddressId,
   showAddressHeader,
   hasShippingError = false,
-  isShippingLoading = false,
+  isShippingApplied = false,
 }) {
   const { proceedToPay, getTotalValue, isLoading, isPaymentLoading } = payment;
   return (
@@ -45,7 +45,7 @@ function SinglePageShipment({
         selectedAddressId={selectedAddressId}
         showAddressHeader={showAddressHeader}
         hasShippingError={hasShippingError}
-        isShippingLoading={isShippingLoading}
+        isShippingApplied={isShippingApplied}
       ></SingleShipmentContent>
     </>
   );
