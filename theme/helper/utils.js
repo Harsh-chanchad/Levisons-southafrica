@@ -255,7 +255,7 @@ export function sanitizeHTMLTag(data) {
 
 export const getProductImgAspectRatio = (
   global_config,
-  defaultAspectRatio = 1
+  defaultAspectRatio = 1,
 ) => {
   const productImgWidth = global_config?.product_img_width;
   const productImgHeight = global_config?.product_img_height;
@@ -441,7 +441,7 @@ export const getConfigFromProps = (props) => {
 
   return Object.keys(props)?.reduce(
     (acc, curr) => ({ ...getConfigValue(curr), ...acc }),
-    {}
+    {},
   );
 };
 
@@ -480,6 +480,7 @@ export function spaNavigate(path) {
 }
 
 export function translateDynamicLabel(input, t) {
+  if (!input) return "";
   const safeInput = input
     .toLowerCase()
     .replace(/\//g, "_") // replace slashes with underscores
@@ -526,8 +527,8 @@ export const getAddressStr = (item, isAddressTypeAvailable) => {
 export const getAddressFromComponents = (components, name) => {
   const typeToName = Object.fromEntries(
     components.flatMap(({ long_name, short_name, types }) =>
-      types.map((type) => [type, { short_name, long_name }])
-    )
+      types.map((type) => [type, { short_name, long_name }]),
+    ),
   );
 
   const address = [
@@ -564,7 +565,7 @@ export function addLocaleToShareCartUrl(url, locale, supportedLocales) {
   try {
     // Extract valid locale codes from supportedLocales.items
     const validLocaleCodes = (supportedLocales?.items || []).map(
-      (item) => item.locale
+      (item) => item.locale,
     );
 
     if (!locale || locale === "en" || !validLocaleCodes.includes(locale))
@@ -600,7 +601,7 @@ export function getDiscountPercentage({ markedPrice, effectivePrice }) {
 
 export function getGroupedShipmentBags(
   bags,
-  { includePromoBags = true, isPartialCheck = false } = {}
+  { includePromoBags = true, isPartialCheck = false } = {},
 ) {
   if (!bags) {
     return {
@@ -667,7 +668,7 @@ export function getGroupedShipmentBags(
       [...bundleGroupArticles].map(([id, articles]) => [
         id,
         [...articles.values()],
-      ])
+      ]),
     ),
   };
 }
@@ -696,7 +697,7 @@ export const getVariantIdsObject = (variants) => {
   const variantIds = {};
   variants?.map((variant) => {
     variantIds[variant?.header] = variant?.items?.map(
-      (varientItem) => varientItem?.uid
+      (varientItem) => varientItem?.uid,
     );
   });
   return variantIds;
@@ -909,19 +910,19 @@ export const parseFormattedText = (text) => {
   while ((emailPhoneMatch = emailPhoneLinkRegex.exec(text)) !== null) {
     const linkValue = emailPhoneMatch[1]; // Value in brackets - used for href
     const displayLabel = emailPhoneMatch[2]; // Label in parentheses - displayed
-    
+
     // Determine if it's an email (contains @) or phone (starts with + or is a number)
     let linkUrl;
-    if (linkValue.includes('@')) {
+    if (linkValue.includes("@")) {
       // It's an email
       linkUrl = `mailto:${linkValue}`;
     } else {
       // Check if it's a phone number
-      const digitsOnly = linkValue.replace(/\D/g, '');
+      const digitsOnly = linkValue.replace(/\D/g, "");
       // If it has digits and no @, treat it as a phone number
       if (digitsOnly.length > 0) {
         // Phone number: clean it for tel: link (remove spaces, dashes, parentheses)
-        linkUrl = `tel:${linkValue.replace(/[\s\-()]/g, '')}`;
+        linkUrl = `tel:${linkValue.replace(/[\s\-()]/g, "")}`;
       } else {
         // No digits found, default to mailto
         linkUrl = `mailto:${linkValue}`;
@@ -933,7 +934,7 @@ export const parseFormattedText = (text) => {
       length: emailPhoneMatch[0].length,
       text: displayLabel, // Display the label from parentheses
       url: linkUrl, // Link to value from brackets with mailto: or tel: prefix
-      type: 'emailPhone'
+      type: "emailPhone",
     });
   }
 
@@ -945,21 +946,31 @@ export const parseFormattedText = (text) => {
 
   while ((linkMatch = linkRegex.exec(text)) !== null) {
     // Skip if this markdown link is inside an email/phone link
-    const isInsideEmailPhone = emailPhoneMatches.some(m => 
-      linkMatch.index >= m.index && linkMatch.index < m.index + m.length
+    const isInsideEmailPhone = emailPhoneMatches.some(
+      (m) => linkMatch.index >= m.index && linkMatch.index < m.index + m.length,
     );
     if (!isInsideEmailPhone) {
       const linkText = linkMatch[1];
       let linkUrl = linkMatch[2];
-      
+
       // Convert URL to /sections/{url} format if it doesn't start with http or /
-      if (!linkUrl.startsWith('http') && !linkUrl.startsWith('/') && !linkUrl.startsWith('mailto:') && !linkUrl.startsWith('tel:')) {
-        linkUrl = `/sections/${linkUrl.toLowerCase().replace(/\s+/g, '-')}`;
-      } else if (!linkUrl.startsWith('http') && !linkUrl.startsWith('/sections/') && !linkUrl.startsWith('mailto:') && !linkUrl.startsWith('tel:')) {
-        if (linkUrl.startsWith('/')) {
+      if (
+        !linkUrl.startsWith("http") &&
+        !linkUrl.startsWith("/") &&
+        !linkUrl.startsWith("mailto:") &&
+        !linkUrl.startsWith("tel:")
+      ) {
+        linkUrl = `/sections/${linkUrl.toLowerCase().replace(/\s+/g, "-")}`;
+      } else if (
+        !linkUrl.startsWith("http") &&
+        !linkUrl.startsWith("/sections/") &&
+        !linkUrl.startsWith("mailto:") &&
+        !linkUrl.startsWith("tel:")
+      ) {
+        if (linkUrl.startsWith("/")) {
           linkUrl = linkUrl.substring(1);
         }
-        linkUrl = `/sections/${linkUrl.toLowerCase().replace(/\s+/g, '-')}`;
+        linkUrl = `/sections/${linkUrl.toLowerCase().replace(/\s+/g, "-")}`;
       }
 
       linkMatches.push({
@@ -967,21 +978,22 @@ export const parseFormattedText = (text) => {
         length: linkMatch[0].length,
         text: linkText,
         url: linkUrl,
-        type: 'link'
+        type: "link",
       });
     }
   }
 
   // Combine and sort all matches by index
-  const allMatches = [
-    ...emailPhoneMatches,
-    ...linkMatches
-  ].sort((a, b) => a.index - b.index);
+  const allMatches = [...emailPhoneMatches, ...linkMatches].sort(
+    (a, b) => a.index - b.index,
+  );
 
   // If there are no links, parse the entire text for bold
   if (allMatches.length === 0) {
     const boldSegments = parseBoldText(text);
-    return boldSegments.length > 0 ? boldSegments : [{ type: 'text', content: text }];
+    return boldSegments.length > 0
+      ? boldSegments
+      : [{ type: "text", content: text }];
   }
 
   // Process matches in order
@@ -995,17 +1007,17 @@ export const parseFormattedText = (text) => {
     }
 
     // Add the link
-    if (match.type === 'emailPhone') {
+    if (match.type === "emailPhone") {
       segments.push({
-        type: 'emailPhone',
+        type: "emailPhone",
         text: match.text,
-        url: match.url
+        url: match.url,
       });
     } else {
       segments.push({
-        type: 'link',
+        type: "link",
         text: match.text,
-        url: match.url
+        url: match.url,
       });
     }
 
@@ -1019,7 +1031,7 @@ export const parseFormattedText = (text) => {
     segments.push(...boldSegments);
   }
 
-  return segments.length > 0 ? segments : [{ type: 'text', content: text }];
+  return segments.length > 0 ? segments : [{ type: "text", content: text }];
 };
 
 /**
@@ -1028,8 +1040,8 @@ export const parseFormattedText = (text) => {
  * @returns {Array} Array of text segments with bold markers
  */
 const parseBoldText = (text) => {
-  if (!text) return [{ type: 'text', content: '' }];
-  
+  if (!text) return [{ type: "text", content: "" }];
+
   const boldRegex = /\*\*([^*]+)\*\*/g;
   const segments = [];
   let lastIndex = 0;
@@ -1039,15 +1051,15 @@ const parseBoldText = (text) => {
     // Add text before the bold
     if (match.index > lastIndex) {
       segments.push({
-        type: 'text',
-        content: text.substring(lastIndex, match.index)
+        type: "text",
+        content: text.substring(lastIndex, match.index),
       });
     }
 
     // Add the bold text
     segments.push({
-      type: 'bold',
-      content: match[1]
+      type: "bold",
+      content: match[1],
     });
 
     lastIndex = match.index + match[0].length;
@@ -1056,12 +1068,12 @@ const parseBoldText = (text) => {
   // Add remaining text
   if (lastIndex < text.length) {
     segments.push({
-      type: 'text',
-      content: text.substring(lastIndex)
+      type: "text",
+      content: text.substring(lastIndex),
     });
   }
 
-  return segments.length > 0 ? segments : [{ type: 'text', content: text }];
+  return segments.length > 0 ? segments : [{ type: "text", content: text }];
 };
 
 /**
@@ -1070,7 +1082,7 @@ const parseBoldText = (text) => {
  * @returns {string} URL slug
  */
 export const textToUrl = (text) => {
-  return text.toLowerCase().replace(/\s+/g, '-');
+  return text.toLowerCase().replace(/\s+/g, "-");
 };
 
 /**
@@ -1083,11 +1095,17 @@ export const textToUrl = (text) => {
  * @returns {Array} Array of React elements
 
  */
-export const renderParsedText = (segments, LinkComponent, linkClassName, emailPhoneClassName, styles) => {
+export const renderParsedText = (
+  segments,
+  LinkComponent,
+  linkClassName,
+  emailPhoneClassName,
+  styles,
+) => {
   if (!segments || segments.length === 0) return null;
 
   return segments.map((segment, index) => {
-    if (segment.type === 'link') {
+    if (segment.type === "link") {
       return (
         <LinkComponent
           key={`link-${index}`}
@@ -1102,7 +1120,7 @@ export const renderParsedText = (segments, LinkComponent, linkClassName, emailPh
         </LinkComponent>
       );
     }
-    if (segment.type === 'emailPhone') {
+    if (segment.type === "emailPhone") {
       return (
         <a
           key={`emailPhone-${index}`}
@@ -1117,8 +1135,12 @@ export const renderParsedText = (segments, LinkComponent, linkClassName, emailPh
         </a>
       );
     }
-    if (segment.type === 'bold') {
-      return <strong key={`bold-${index}`} className={styles?.supportAnswerBold}>{segment.content}</strong>;
+    if (segment.type === "bold") {
+      return (
+        <strong key={`bold-${index}`} className={styles?.supportAnswerBold}>
+          {segment.content}
+        </strong>
+      );
     }
     return <span key={`text-${index}`}>{segment.content}</span>;
   });
@@ -1138,20 +1160,23 @@ export const renderAnswer = (answer, options = {}) => {
   const { LinkComponent, styles } = options;
 
   // Check if answer contains HTML anchor tags
-  if (answer.includes('<a href=') || answer.includes('<a>')) {
+  if (answer.includes("<a href=") || answer.includes("<a>")) {
     return <div dangerouslySetInnerHTML={{ __html: answer }} />;
   }
 
   // Remove literal \n text first, then split by actual newlines
-  const cleanedAnswer = answer.replace(/\\n/g, '');
-  const lines = cleanedAnswer.split('\n');
+  const cleanedAnswer = answer.replace(/\\n/g, "");
+  const lines = cleanedAnswer.split("\n");
   const elements = [];
 
   lines.forEach((line, idx) => {
     if (!line.trim()) {
       // Empty line - add spacing
       elements.push(
-        <div key={`space-${idx}`} className={styles?.supportAnswerSpacing}></div>
+        <div
+          key={`space-${idx}`}
+          className={styles?.supportAnswerSpacing}
+        ></div>,
       );
       return;
     }
@@ -1160,31 +1185,29 @@ export const renderAnswer = (answer, options = {}) => {
     const hasMarkdownLink = /\[([^\]]+)\]\(([^)]+)\)/.test(line);
     const hasEmailPhoneLink = /\{\[([^\]]+)\]\(([^)]+)\)\}/.test(line);
     const hasBoldText = /\*\*([^*]+)\*\*/.test(line);
-    
+
     if (hasMarkdownLink || hasEmailPhoneLink || hasBoldText) {
       // Parse the line for links and bold text
       const parsedSegments = parseFormattedText(line);
-      
+
       if (parsedSegments && parsedSegments.length > 0) {
         elements.push(
-          <p key={`p-${idx}`} >
-            {renderParsedText(parsedSegments, LinkComponent, styles?.supportAnswerLink || styles?.faqAnswerLink, styles?.supportEmailPhoneLink || styles?.faqEmailPhoneLink, styles)}
-          </p>
+          <p key={`p-${idx}`}>
+            {renderParsedText(
+              parsedSegments,
+              LinkComponent,
+              styles?.supportAnswerLink || styles?.faqAnswerLink,
+              styles?.supportEmailPhoneLink || styles?.faqEmailPhoneLink,
+              styles,
+            )}
+          </p>,
         );
       } else {
-        elements.push(
-          <p key={`p-${idx}`} >
-            {line}
-          </p>
-        );
+        elements.push(<p key={`p-${idx}`}>{line}</p>);
       }
     } else {
       // Plain text line - render as plain text
-      elements.push(
-        <p key={`p-${idx}`} >
-          {line}
-        </p>
-      );
+      elements.push(<p key={`p-${idx}`}>{line}</p>);
     }
   });
 
@@ -1218,7 +1241,7 @@ export const getReturnStatusFromShipmentStatus = (shipmentStatus) => {
   }
 
   const statusTitle = shipmentStatus.title;
-  
+
   // First, try to get return status from centralized mapping
   const returnStatus = getReturnStatusFromTitle(statusTitle);
   if (returnStatus) {
@@ -1229,7 +1252,7 @@ export const getReturnStatusFromShipmentStatus = (shipmentStatus) => {
   const returnStatusKeywords = ["return", "refund"];
 
   const isReturnStatus = returnStatusKeywords.some((keyword) =>
-    normalizedTitle.includes(keyword)
+    normalizedTitle.includes(keyword),
   );
 
   if (isReturnStatus) {
@@ -1248,8 +1271,12 @@ export const sanitizeAddressForApi = (obj) => {
       // Don't treat phone as dropdown: it has .mobile/.countryCode, not .key/.display
       if (key === "phone" && ("mobile" in val || "countryCode" in val)) return;
       // Dropdowns return { key, display }; normalize to string
-      if (typeof val.key !== "undefined" || typeof val.display !== "undefined") {
-        out[key] = val.key != null ? String(val.key) : String(val.display ?? "");
+      if (
+        typeof val.key !== "undefined" ||
+        typeof val.display !== "undefined"
+      ) {
+        out[key] =
+          val.key != null ? String(val.key) : String(val.display ?? "");
       }
     }
   });
@@ -1258,25 +1285,28 @@ export const sanitizeAddressForApi = (obj) => {
   return out;
 };
 
-
 export function generateStoreSlug(storeName) {
   if (!storeName) return "";
 
-  return storeName
+  return (
+    storeName
       .toLowerCase()
       .trim()
       // Replace spaces, hyphens, and special characters with hyphens
       .replace(/[^\w\s-]/g, "")
       .replace(/[\s_-]+/g, "-")
       // Remove leading/trailing hyphens
-      .replace(/^-+|-+$/g, "");
+      .replace(/^-+|-+$/g, "")
+  );
 }
 
 export function findStoreBySlug(stores, slug) {
   if (!stores || !Array.isArray(stores) || !slug) return null;
 
-  return stores.find((store) => {
+  return (
+    stores.find((store) => {
       const storeSlug = generateStoreSlug(store.store_name);
       return storeSlug === slug;
-  }) || null;
+    }) || null
+  );
 }

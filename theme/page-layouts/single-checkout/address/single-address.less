@@ -1,75 +1,77 @@
 @import "../../../styles/main.less";
 
 .userWelcomeBanner {
-    background-color: @White;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    border-radius: 8px;
-    height: 48px;
-    width: 100%;
-    margin-bottom: 1rem;
+  background-color: @White;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 8px;
+  height: 48px;
+  width: 100%;
+  margin-bottom: 1rem;
 
-    @media @tablet-extend-down {
-        margin-bottom: 16px;
-    }
+  @media @tablet-extend-down {
+    margin-bottom: 16px;
+  }
 
-    p {
-        font-size: 14px;
-        color: @Black;
-        line-height: 100%;
-    }
+  p {
+    font-size: 14px;
+    color: @Black;
+    line-height: 100%;
+  }
 }
 
 .userSignInBanner {
-    background-color: @White;
-    padding: 0 24px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    border-radius: 8px;
-    height: 48px;
-    width: 100%;
-    margin-bottom: 1rem;
+  background-color: @White;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 8px;
+  height: 48px;
+  width: 100%;
+  margin-bottom: 1rem;
 
-    @media @tablet-extend-down {
-        margin-bottom: 24px;
-    }
+  @media @tablet-extend-down {
+    margin-bottom: 24px;
+  }
 
-    p {
-        font-size: 14px;
-        color: @Black;
-        line-height: 100%;
-    }
+  p {
+    font-size: 14px;
+    color: @Black;
+    line-height: 100%;
+  }
 
-    a {
-        text-decoration: underline;
-        font-weight: 500;
-    }
+  a {
+    text-decoration: underline;
+    font-weight: 500;
+  }
 }
 
 .signOutButton {
-    text-decoration: underline;
-    font-weight: 500;
+  text-decoration: underline;
+  font-weight: 500;
 }
 
 .servicePlanSection {
-    margin-top: 24px;
-    padding: 0;
+  margin-top: 24px;
+  padding: 0;
+  /* Offset when scrolling into view: more on desktop so heading isn't at very top */
+  scroll-margin-top: 200px;
 
-    @media @tablet {
-        margin-top: 16px;
+  @media @tablet {
+    margin-top: 16px;
+  }
+
+  .servicePlanActions {
+    margin-top: 20px;
+    display: flex;
+    justify-content: flex-end;
+
+    @media @mobile {
+      margin-top: 16px;
     }
-
-    .servicePlanActions {
-        margin-top: 20px;
-        display: flex;
-        justify-content: flex-end;
-
-        @media @mobile {
-            margin-top: 16px;
-        }
-    }
+  }
 }

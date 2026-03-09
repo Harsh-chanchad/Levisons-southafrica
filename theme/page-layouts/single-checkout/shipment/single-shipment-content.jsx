@@ -34,7 +34,7 @@ function SingleShipmentContent({
           </button>
           <p className={styles.termsText}>
             By clicking continue to payment, you are agreeing to our{" "}
-            <FDKLink to="/sections/terms-of-use" className={styles.termsLink}>
+            <FDKLink to="/sections/terms-of-service" className={styles.termsLink}>
               Terms of Use
             </FDKLink>{" "}
             and{" "}

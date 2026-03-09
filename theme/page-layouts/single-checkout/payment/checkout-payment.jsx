@@ -10,6 +10,8 @@ function CheckoutPayment({
   loader,
   payment,
   showPayment,
+  showFailedMessage: showFailedMessageProp,
+  setShowFailedMessage: setShowFailedMessageProp,
   breakUpValues,
   onPriceDetailsClick,
   setCancelQrPayment = () => {},
@@ -25,7 +27,7 @@ function CheckoutPayment({
   setIsLoading,
 }) {
   const { t } = useGlobalTranslation("translation");
-  const [showFailedMessage, setShowFailedMessage] = useState(false);
+  const [internalShowFailed, setInternalShowFailed] = useState(false);
   const [paymentErrHeading, setPaymentErrHeading] = useState("");
   const [paymentErrMsg, setPaymentErrMsg] = useState("");
   const [juspayErrorMessage, setJuspayErrorMessage] = useState(false);
@@ -39,6 +41,17 @@ function CheckoutPayment({
   const isMobile = useMobile();
   const paymentSectionRef = useRef(null);
   const prevShowPaymentRef = useRef(false);
+
+  const showFailedMessage =
+    showFailedMessageProp !== undefined
+      ? showFailedMessageProp
+      : internalShowFailed;
+
+  const setShowFailedMessage =
+    setShowFailedMessageProp !== undefined
+      ? setShowFailedMessageProp
+      : setInternalShowFailed;
+
   const lastHandledScrollRequestRef = useRef(0);
   const removeFailedQueryParams = () => {
     const newUrlParams = new URLSearchParams(window.location.search);

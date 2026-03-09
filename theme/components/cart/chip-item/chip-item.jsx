@@ -37,7 +37,7 @@ export default function ChipItem({
   buybox,
   availableFOCount,
   isPromoModalOpen,
-  onRemoveIconClick = () => { },
+  onRemoveIconClick = () => {},
   onClosePromoModal,
   getDeliveryPromise,
   isLimitedStock,
@@ -499,28 +499,28 @@ export default function ChipItem({
                       {currencyFormat(
                         numberWithCommas(
                           singleItemDetails?.price?.converted?.effective ??
-                          singleItemDetails?.price?.base?.effective,
+                            singleItemDetails?.price?.base?.effective,
                         ),
                         singleItemDetails?.price?.converted?.currency_symbol ??
-                        singleItemDetails?.price?.base?.currency_symbol,
+                          singleItemDetails?.price?.base?.currency_symbol,
                         formattedLocale,
                       )}
                     </span>
                     {singleItemDetails?.price?.converted?.effective <
                       singleItemDetails?.price?.converted?.marked && (
-                        <span className={styles.markedPrice}>
-                          {currencyFormat(
-                            numberWithCommas(
-                              singleItemDetails?.price?.converted?.marked ??
+                      <span className={styles.markedPrice}>
+                        {currencyFormat(
+                          numberWithCommas(
+                            singleItemDetails?.price?.converted?.marked ??
                               singleItemDetails?.price?.base?.marked,
-                            ),
-                            singleItemDetails?.price?.converted
-                              ?.currency_symbol ??
+                          ),
+                          singleItemDetails?.price?.converted
+                            ?.currency_symbol ??
                             singleItemDetails?.price?.base?.currency_symbol,
-                            formattedLocale,
-                          )}
-                        </span>
-                      )}
+                          formattedLocale,
+                        )}
+                      </span>
+                    )}
                   </div>
 
                   <button
@@ -552,16 +552,6 @@ export default function ChipItem({
                   <SvgWrapper svgSrc="close-x-small" />
                 </button>
               </div>
-
-              {/* Quantity Error Messages */}
-              {maxCartQuantity > 0 &&
-                showQuantityError &&
-                !isOutOfStock &&
-                isServiceable && (
-                  <div className={styles.maxQuantityError}>
-                    {` ${t("resource.common.max_quantity")}: ${maxCartQuantity}`}
-                  </div>
-                )}
 
               {isLimitedStock &&
                 getMaxQuantity(singleItemDetails) > 0 &&
@@ -742,9 +732,9 @@ export default function ChipItem({
                   src={
                     sizeModalItemValue?.product?.images?.length > 0
                       ? sizeModalItemValue?.product?.images[0]?.url?.replace(
-                        "original",
-                        "resize-w:250",
-                      )
+                          "original",
+                          "resize-w:250",
+                        )
                       : undefined
                   }
                 />
@@ -763,11 +753,11 @@ export default function ChipItem({
                     numberWithCommas(
                       sizeModalItemValue?.article?.price?.converted
                         ?.effective ??
-                      sizeModalItemValue?.article?.price?.base?.effective,
+                        sizeModalItemValue?.article?.price?.base?.effective,
                     ),
                     sizeModalItemValue?.article?.price?.converted
                       ?.currency_symbol ??
-                    sizeModalItemValue?.article?.price?.base?.currency_symbol,
+                      sizeModalItemValue?.article?.price?.base?.currency_symbol,
                     formattedLocale,
                   )}
                 </div>
@@ -800,11 +790,13 @@ export default function ChipItem({
                       }}
                     >
                       <div
-                        className={`${styles.singleSizeDetails} ${(isEarlierSelectedSize || isCurrentSelectedSize) &&
+                        className={`${styles.singleSizeDetails} ${
+                          (isEarlierSelectedSize || isCurrentSelectedSize) &&
                           styles.singleSizeSelected
-                          }
-                          ${!singleSize?.is_available &&
-                          styles.sigleSizeDisabled
+                        }
+                          ${
+                            !singleSize?.is_available &&
+                            styles.sigleSizeDisabled
                           }
                           `}
                         onClick={(e) => {
@@ -812,8 +804,9 @@ export default function ChipItem({
                           if (!singleSize?.is_available) return;
                           if (singleSize?.value && !isEarlierSelectedSize) {
                             setSizeModalErr(null);
-                            const newSizeModalValue = `${sizeModal?.split("_")[0]
-                              }_${singleSize?.value}_${sizeModal?.split("_")[2]}`;
+                            const newSizeModalValue = `${
+                              sizeModal?.split("_")[0]
+                            }_${singleSize?.value}_${sizeModal?.split("_")[2]}`;
                             setCurrentSizeModalSize(newSizeModalValue);
                           }
                         }}
