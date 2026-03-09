@@ -406,7 +406,7 @@ function CheckoutShippingSelector({
           <div className={styles.summaryHeading}>
             <div className={styles.headerRow}>
               <div className={styles.headerStepNumber}>2</div>
-              <p className={styles.headerTitle}>Shipping method</p>
+              <p className={styles.headerTitle}>Shipping Method</p>
             </div>
           </div>
         ) : (
@@ -414,7 +414,7 @@ function CheckoutShippingSelector({
             <div className={styles.summaryHeading}>
               <div className={styles.headerRow}>
                 <div className={styles.headerStepNumber}>2</div>
-                <p className={styles.headerTitle}>Shipping method</p>
+                <p className={styles.headerTitle}>Shipping Method</p>
               </div>
             </div>
             {selectedPlan && (
