@@ -975,19 +975,7 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
                               >
                                 {getProductPrice("effective")}
                               </h4>
-                              {/* Payflex BNPL Display */}
-                              {productPriceBySlug?.price?.effective ? (
-                                <PayflexWidget
-                                  amount={productPriceBySlug.price.effective}
-                                  enabled={true}
-                                  merchantName="for-shoppers"
-                                  payType="both"
-                                  currencySymbol={
-                                    productPriceBySlug?.price?.effective
-                                      ?.currency_symbol
-                                  }
-                                />
-                              ) : null}
+
                               <div className={styles.mrpStrike}>
                                 {getProductPrice("marked") &&
                                   getBlockConfigValue(block, "mrp_label") &&
@@ -1016,6 +1004,19 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
                                   {discountLabel}
                                 </span>
                               )}
+                              {/* Payflex BNPL Display */}
+                              {productPriceBySlug?.price?.effective ? (
+                                <PayflexWidget
+                                  amount={productPriceBySlug.price.effective}
+                                  enabled={true}
+                                  merchantName="for-shoppers"
+                                  payType="both"
+                                  currencySymbol={
+                                    productPriceBySlug?.price?.effective
+                                      ?.currency_symbol
+                                  }
+                                />
+                              ) : null}
                             </div>
                           ))}
                       </Fragment>
