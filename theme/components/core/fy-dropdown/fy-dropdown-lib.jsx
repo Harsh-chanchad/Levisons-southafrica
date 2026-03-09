@@ -47,6 +47,7 @@ const FyDropdown = ({
   onChange = (value) => {},
   dataKey = "key",
   getOptionLabel = (option) => option.display ?? option,
+  showErrorIcon = true,
 }) => {
   const { t } = useGlobalTranslation("translation");
   const [selectedValue, setSelectedValue] = useState();
@@ -256,9 +257,27 @@ const FyDropdown = ({
             </span>
           )} */}
 
-          <ArrowDownIcon
-            className={`${styles.dropdownIcon} ${isOpen ? styles.open : ""}`}
-          />
+          {error && showErrorIcon ? (
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 20 20"
+              fill="none"
+              className={styles.errorIcon}
+            >
+              <circle cx="10" cy="10" r="9" stroke="#d93131" strokeWidth="2" />
+              <path
+                d="M13 7L7 13M7 7L13 13"
+                stroke="#d93131"
+                strokeWidth="2"
+                strokeLinecap="round"
+              />
+            </svg>
+          ) : (
+            <ArrowDownIcon
+              className={`${styles.dropdownIcon} ${isOpen ? styles.open : ""}`}
+            />
+          )}
         </div>
         {isRunningOnClient() &&
           createPortal(

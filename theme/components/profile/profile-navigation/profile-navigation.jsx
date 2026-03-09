@@ -30,6 +30,7 @@ function ProfileNavigation({ children, signOut, userProfilePicUrl, userName }) {
   const { pathname } = useLocation();
   const { language } = useGlobalStore(fpi.getters.i18N_DETAILS);
   const locale = language?.locale;
+  const isLoggedIn = useGlobalStore(fpi.getters.LOGGED_IN);
 
   const hideProfileContent = useMemo(() => false, []);
   const hideNavBar = useMemo(
@@ -66,6 +67,8 @@ function ProfileNavigation({ children, signOut, userProfilePicUrl, userName }) {
             className={styles.navContainer}
             aria-label={t("resource.profile.my_account")}
           >
+            {isLoggedIn && (
+            <>
             <nav>
               <ul className={styles.sectionList}>
                 {/* My Account Section */}
@@ -168,17 +171,19 @@ function ProfileNavigation({ children, signOut, userProfilePicUrl, userName }) {
                 {t("resource.profile.sign_out")}
               </div>
             </div>
-            <NeedHelpSection />
+            </>
+            )}
+            <NeedHelpSection isLoggedIn={isLoggedIn} />
           </aside>
         )}
         {!hideProfileContent && (
           <div className={styles.profileContent}>
-            {isMobile && <ProfileNavigationMobile fpi={fpi} />}
+            {isMobile && isLoggedIn && <ProfileNavigationMobile fpi={fpi} />}
             {children}
             {console.log("isMobile", isMobile)}
             {/* {isMobile && ( */}
               <div className={styles.mobileNeedHelpSection}>
-                <NeedHelpSection />
+                <NeedHelpSection isLoggedIn={isLoggedIn} />
               </div>
             {/* )} */}
           </div>

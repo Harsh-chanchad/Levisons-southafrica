@@ -124,6 +124,20 @@ const FormInputSelector = ({
     countryIso = "",
   } = formData;
 
+  // Sync first option to form state on initial load when list field value is empty (fixes "required" on submit)
+  useEffect(() => {
+    if (type !== "list" || !options?.length) return;
+    const current = formMethods?.getValues?.(key);
+    const isEmpty =
+      current === undefined ||
+      current === null ||
+      current === "" ||
+      (typeof current === "object" && !current?.key);
+    if (isEmpty) {
+      formMethods?.setValue?.(key, options[0], { shouldValidate: false });
+    }
+  }, [type, key, options, formMethods?.setValue, formMethods?.getValues]);
+
   const getInput = ({ error, field }) => {
     switch (type) {
       case "checkbox":
@@ -165,6 +179,7 @@ const FormInputSelector = ({
               field?.onChange(value);
               onChange(value, formMethods);
             }}
+            showErrorIcon={false}
           />
         );
       }

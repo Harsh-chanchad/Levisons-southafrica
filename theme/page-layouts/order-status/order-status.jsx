@@ -1,5 +1,5 @@
 import React from "react";
-import { formatLocale } from "../../helper/utils";
+import { convertDate } from "../../helper/utils";
 import styles from "./order-status.less";
 import Modal from "../../components/core/modal/modal";
 import { useGlobalStore, useFPI, useGlobalTranslation } from "fdk-core/utils";
@@ -31,32 +31,6 @@ function OrderStatus({
   function getOrderLink() {
     const basePath = `/profile/orders/shipment/${orderData?.shipments?.[0]?.shipment_id}`;
     return locale && locale !== "en" ? `/${locale}${basePath}` : basePath;
-  }
-
-  function formatOrderDate(dateString) {
-    if (!dateString) return "";
-    const date = new Date(dateString);
-    const formattedLocale = formatLocale(locale, countryCode, true);
-
-    const dateOptions = {
-      month: "long",
-      day: "numeric",
-      year: "numeric",
-    };
-
-    const timeOptions = {
-      hour: "numeric",
-      minute: "numeric",
-      hour12: true,
-    };
-
-    const dateFormatter = new Intl.DateTimeFormat(formattedLocale, dateOptions);
-    const timeFormatter = new Intl.DateTimeFormat(formattedLocale, timeOptions);
-
-    const formattedDate = dateFormatter.format(date);
-    const formattedTime = timeFormatter.format(date);
-
-    return `${formattedDate} at ${formattedTime}`;
   }
 
   return success === "true" ? (
@@ -109,7 +83,7 @@ function OrderStatus({
                     <span
                       className={`${styles["order-details__value"]} ${styles["order-details__value--wide"]}`}
                     >
-                      Placed On: {formatOrderDate(orderData.order_created_time)}
+                      Placed On: {convertDate(orderData.order_created_time)}
                     </span>
                   </div>
                 </div>

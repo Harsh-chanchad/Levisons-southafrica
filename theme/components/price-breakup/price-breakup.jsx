@@ -287,6 +287,12 @@ function PriceBreakup({
 
                     {/* Price */}
                     <div className={styles.checkoutProductPriceRow}>
+                      <span className={styles.checkoutEffectivePrice}>
+                        {priceFormatCurrencySymbol(
+                          currencySymbol,
+                          item.effectivePrice,
+                        )}
+                      </span>
                       {item.markedPrice &&
                         item.markedPrice !== item.effectivePrice && (
                           <span className={styles.checkoutMarkedPrice}>
@@ -296,12 +302,6 @@ function PriceBreakup({
                             )}
                           </span>
                         )}
-                      <span className={styles.checkoutEffectivePrice}>
-                        {priceFormatCurrencySymbol(
-                          currencySymbol,
-                          item.effectivePrice,
-                        )}
-                      </span>
                     </div>
                   </div>
                 </div>
