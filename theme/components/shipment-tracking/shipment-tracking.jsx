@@ -148,23 +148,34 @@ function ShipmentTracking({
   //     which means that the RTO process is actively happening.
   // - If both conditions pass, it returns true (shipment IS in RTO phase).
   const isInRtoPhase = () => {
-    const statusSignals = getShipmentStatusSignals();
-    // Check if any RTO-style status is present
-    const hasRtoStatus = statusSignals.some((status) =>
-      [
-        "rto initiated",
-        "rto delivered",
-        "rto accepted",
-        "rto bag delivered",
-        "rto_bag_delivered",
-      ].some((candidateStatus) => statusMatches(status, candidateStatus))
+    const allSignals = getAllStatusSignals();
+
+    const rtoMilestoneStatuses = [
+      ...new Set(
+        RTO_MILESTONE_MAPPING.flatMap((milestone) =>
+          (milestone?.statuses || []).map((status) => normalizeStatus(status)),
+        ),
+      ),
+    ];
+    const explicitRtoSignals = rtoMilestoneStatuses.filter((status) =>
+      status.includes("rto"),
     );
-    if (!hasRtoStatus) {
-      // Not an RTO phase if no RTO status matches
+
+    const hasExplicitRtoSignal = allSignals.some((status) =>
+      explicitRtoSignals.some((candidateStatus) =>
+        statusMatches(status, candidateStatus),
+      ),
+    );
+
+    if (!hasExplicitRtoSignal) {
       return false;
     }
-    // Final check inside the shipment's tracking details for RTO confirmation
-    return hasUndeliveredDeliveredNode(getTrackingDetailsForFlow());
+
+    return allSignals.some((status) =>
+      rtoMilestoneStatuses.some((candidateStatus) =>
+        statusMatches(status, candidateStatus),
+      ),
+    );
   };
 
   const isInCancelledPhase = () => {

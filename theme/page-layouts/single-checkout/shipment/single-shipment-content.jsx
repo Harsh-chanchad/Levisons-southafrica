@@ -10,9 +10,11 @@ function SingleShipmentContent({
   showPayment = false,
   selectedAddressId,
   showAddressHeader,
-  hasShippingError,
-  isShippingLoading,
+  hasShippingError = false,
+  isShippingApplied = false,
 }) {
+  const isButtonDisabled =
+    isPaymentLoading || hasShippingError || !isShippingApplied;
   return (
     <div className={styles.parent}>
       {!showPayment && showAddressHeader && (
@@ -28,13 +30,16 @@ function SingleShipmentContent({
                 }
               }
             }}
-            disabled={isPaymentLoading || hasShippingError || isShippingLoading}
+            disabled={isButtonDisabled}
           >
             {getTotalValue?.() === 0 ? "PLACE ORDER" : "CONTINUE TO PAYMENT"}
           </button>
           <p className={styles.termsText}>
             By clicking continue to payment, you are agreeing to our{" "}
-            <FDKLink to="/sections/terms-of-service" className={styles.termsLink}>
+            <FDKLink
+              to="/sections/terms-of-service"
+              className={styles.termsLink}
+            >
               Terms of Use
             </FDKLink>{" "}
             and{" "}

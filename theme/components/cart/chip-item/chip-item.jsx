@@ -259,7 +259,7 @@ export default function ChipItem({
       setIsInWishlist(false);
       return;
     }
-    setIsInWishlist(followedIdList.includes(productUid?.toString()));
+    setIsInWishlist(followedIdList.includes(productUid));
   }, [followedIdList, productUid, LoggedIn]);
 
   function addToWishList(event) {
