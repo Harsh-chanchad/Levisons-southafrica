@@ -30,7 +30,6 @@ function CheckoutShippingSelector({
   buyNow = false,
   onServicePlanSelected,
   onShippingError = () => {},
-  onShippingLoading = () => {},
   shouldFetch = false,
   showShipment = false,
   showPayment = false,
@@ -55,10 +54,6 @@ function CheckoutShippingSelector({
   const [pendingAutoApply, setPendingAutoApply] = useState(null);
   const autoAppliedRef = useRef(false);
   const [isAccordionOpen, setIsAccordionOpen] = useState(true);
-
-  useEffect(() => {
-    onShippingLoading(loading || updating);
-  }, [loading, updating, onShippingLoading]);
 
   // Extract data from cartShipmentDetails (single source of truth)
   const cartItems = cartShipmentDetails?.shipments?.[0]?.items || [];
