@@ -64,7 +64,7 @@ export const useWishlist = ({ fpi }) => {
             return Promise.reject(new Error(msg));
           }
           showSnackbar(t("resource.wishlist.product_removed"), "success");
-          return res;
+          return fetchFollowedProductsId().then(() => res);
         })
         .finally(() => {
           setIsLoading(false);
