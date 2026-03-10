@@ -798,7 +798,7 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
     return itemDetails?.article?.quantity ?? maxCartQuantity;
   };
 
-  if (isProductNotFound) {
+  if (isProductNotFound && !isPageLoading) {
     return <PageNotFound />;
   }
 
