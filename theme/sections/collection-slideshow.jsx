@@ -95,6 +95,7 @@ export function Component({ props, globalConfig }) {
 
     const collectionValue = props?.collection?.value ?? "";
     const maxCountValue = Number(props?.max_count?.value ?? 10);
+    const isWishlistIconValue = props?.show_wishlist_icon?.value ?? false;
     const sliderRef = useRef(null);
     const sliderRefMobile = useRef(null);
     const { isRTL } = useLocaleDirection();
@@ -402,7 +403,7 @@ export function Component({ props, globalConfig }) {
                                                                             isSaleBadge={true}
                                                                             showBadge={true}
                                                                             columnCount={columnCount}
-                                                                            isWishlistIcon={false}
+                                                                            isWishlistIcon={isWishlistIconValue}
                                                                             isPrice={globalConfig?.show_price}
                                                                             aspectRatio={0.8}
                                                                             mobileAspectRatio={0.8}
@@ -452,7 +453,7 @@ export function Component({ props, globalConfig }) {
                                                                         isSaleBadge={true}
                                                                         showBadge={true}
                                                                         columnCount={columnCount}
-                                                                        isWishlistIcon={false}
+                                                                        isWishlistIcon={isWishlistIconValue}
                                                                         isPrice={globalConfig?.show_price}
                                                                         aspectRatio={0.8}
                                                                         imagePlaceholder={""}
@@ -521,7 +522,7 @@ export function Component({ props, globalConfig }) {
                                                                             isSaleBadge={true}
                                                                             showBadge={true}
                                                                             columnCount={columnCount}
-                                                                            isWishlistIcon={false}
+                                                                            isWishlistIcon={isWishlistIconValue}
                                                                             isPrice={globalConfig?.show_price}
                                                                             aspectRatio={0.8}
                                                                             mobileAspectRatio={0.8}
@@ -588,7 +589,7 @@ export function Component({ props, globalConfig }) {
                                                                         isSaleBadge={true}
                                                                         showBadge={true}
                                                                         columnCount={columnCount}
-                                                                        isWishlistIcon={false}
+                                                                        isWishlistIcon={isWishlistIconValue}
                                                                         isPrice={globalConfig?.show_price}
                                                                         aspectRatio={0.8}
                                                                         imagePlaceholder={""}
@@ -763,6 +764,12 @@ export const settings = {
             default: 10,
             min: 1,
             max: 20,
+        },
+        {
+            type: "checkbox",
+            id: "show_wishlist_icon",
+            label: "Show Wishlist Icon",
+            default: false,
         },
     ],
     blocks: [],
