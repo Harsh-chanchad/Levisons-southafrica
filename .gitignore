@@ -1,3 +1,4 @@
 .fdk
 node_modules
 .cursor
+.agents
