@@ -47,6 +47,16 @@ function MegaMenuLarge({
     return () => clearLeaveTimeout();
   }, [clearLeaveTimeout]);
 
+  // Lock body scroll when megamenu is open so hover + scroll doesn't close it
+  useEffect(() => {
+    if (activeIndex !== null) {
+      document.body.classList.add("remove-scroll");
+    } else {
+      document.body.classList.remove("remove-scroll");
+    }
+    return () => document.body.classList.remove("remove-scroll");
+  }, [activeIndex]);
+
   const isBrandsMenu = (menu) =>
     menu?.tags?.includes("Brand Model") || menu?.display === "Brands";
 
@@ -108,12 +118,7 @@ function MegaMenuLarge({
   );
 }
 
-const BrandsMegamenu = ({
-  navigation,
-  staticHeight,
-  onEnter,
-  onLeave,
-}) => {
+const BrandsMegamenu = ({ navigation, staticHeight, onEnter, onLeave }) => {
   const fpi = useFPI();
   const { themeHeaderHeight = 0 } = useGlobalStore(fpi.getters.CUSTOM_VALUE);
 
@@ -181,10 +186,7 @@ const BrandsMegamenu = ({
               className={styles.brandItem}
               variants={itemVariants}
             >
-              <FDKLink
-                action={brand?.action}
-                className={styles.brandLink}
-              >
+              <FDKLink action={brand?.action} className={styles.brandLink}>
                 {brand.display.toUpperCase()}
               </FDKLink>
             </motion.li>
@@ -307,14 +309,14 @@ const Megamenu = ({ navigation, staticHeight, isHovered = false }) => {
                             variants={l3ItemVariants}
                           >
                             <FDKLink
-                            action={l3Menu?.action}
-                            className={`${styles.l3NavigationItem}`}
-                          >
-                            <NavLogo nav={l3Menu} />
-                            <div className={`${styles.l3NavigationText}`}>
-                              {l3Menu.display}
-                            </div>
-                          </FDKLink>
+                              action={l3Menu?.action}
+                              className={`${styles.l3NavigationItem}`}
+                            >
+                              <NavLogo nav={l3Menu} />
+                              <div className={`${styles.l3NavigationText}`}>
+                                {l3Menu.display}
+                              </div>
+                            </FDKLink>
                           </motion.div>
                         ))}
                       </motion.div>
@@ -326,7 +328,10 @@ const Megamenu = ({ navigation, staticHeight, isHovered = false }) => {
           </motion.div>
           {!!navigation?.image && (
             <div className={`${styles.navigationImage}`}>
-              <FDKLink action={navigation?.action} className="w-full h-full block">
+              <FDKLink
+                action={navigation?.action}
+                className="w-full h-full block"
+              >
                 <FyImage
                   src={navigation.image}
                   sources={[
@@ -359,7 +364,6 @@ const Megamenu = ({ navigation, staticHeight, isHovered = false }) => {
                   </div>
                 )}
               </FDKLink>
-
             </div>
           )}
         </div>
