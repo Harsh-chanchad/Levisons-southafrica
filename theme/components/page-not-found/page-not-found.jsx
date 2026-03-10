@@ -22,19 +22,6 @@ function PageNotFound({ description, className = "" }) {
   const { globalConfig } = useThemeConfig({ fpi });
 
   useEffect(() => {
-    fpi.custom.setValue("isNotFoundPage", true);
-    return () => {
-      fpi.custom.setValue("isNotFoundPage", false);
-    };
-  }, [fpi]);
-
-  useEffect(() => {
-    if (customValue?.notFoundBrandDetails && !brandDetails) {
-      setBrandDetails(customValue.notFoundBrandDetails);
-    }
-  }, [customValue?.notFoundBrandDetails, brandDetails]);
-
-  useEffect(() => {
     if (brandDetails) return;
     const fetchBrandDetails = async () => {
       const response = await fpi.executeGQL(BRAND_DETAILS, {
@@ -111,7 +98,6 @@ PageNotFound.serverFetch = async ({ fpi }) => {
     if (config) {
       fpi.custom.setValue("notFoundBrandDetails", config);
     }
-    fpi.custom.setValue("isNotFoundPage", true);
     return response;
   } catch (error) {
     console.error("page-not-found serverFetch error:", error);

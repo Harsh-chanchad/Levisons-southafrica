@@ -168,7 +168,7 @@ function CheckoutPayment({
               <div className={styles.stepOuter}>
                 <span className={styles.stepNumber}>3</span>
               </div>
-              <p className={styles.paymentTitle}>Payment</p>
+              <p className={styles.paymentTitle}>Payment Methods</p>
             </div>
             <p className={styles.encryptedMessageInline}>
               Your payment details are encrypted.

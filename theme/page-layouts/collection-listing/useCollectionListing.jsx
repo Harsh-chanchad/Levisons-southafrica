@@ -577,6 +577,7 @@ const useCollectionListing = ({ fpi, slug, props }) => {
     onViewMoreClick: handleLoadMoreProducts,
     onLoadMoreProducts: handleLoadMoreProducts,
     showColorVariants: globalConfig?.show_color_variants,
+    isWishlistIcon: true,
   };
 };
 
