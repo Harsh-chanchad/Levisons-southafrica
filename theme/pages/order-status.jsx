@@ -13,6 +13,7 @@ import EmptyState from "../components/empty-state/empty-state";
 import OrderPendingIcon from "../assets/images/order-pending.svg";
 import { getGroupedShipmentBags } from "../helper/utils";
 import { useThemeConfig } from "../helper/hooks";
+import empty from "../assets/images/payment-failed.png";
 
 function OrderPolling({ isLoggedIn }) {
   const { t } = useGlobalTranslation("translation");
@@ -68,7 +69,7 @@ function OrderStatus({ fpi }) {
         success={success}
         orderData={orderData}
         isLoggedIn={isloggedIn}
-        orderFailImg={""}
+        orderFailImg={empty}
         showPolling={showPolling}
         pollingComp={<OrderPolling isLoggedIn={isloggedIn} />}
         onOrderFailure={() => navigate("/cart/bag")}

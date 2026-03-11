@@ -3,6 +3,32 @@
 
 @font-family-base: 'Poppins';
 
+.buttonContainer {
+  width: 100%;
+  margin-top: 20px;
+}
+
+.errorTextContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+}
+
+.errorText {
+  width: 100%;
+  font-size: 20px;
+  line-height: 21px;
+}
+
+.errorSubText {
+  width: 100%;
+  font-size: 14px;
+  line-height: 21px;
+  color: @Gray666;
+}
+
 .orders {
   padding: 32px 20px;
   display: flex;
@@ -499,34 +525,50 @@
   flex-direction: column;
   justify-content: center;
   align-items: center;
+  gap: 20px;
 
   @media @mobile {
-    padding: 50% 8%;
+    padding: 40% 8%;
   }
 
   img {
-    width: 300px;
+    width: 100px;
+
+    @media @mobile {
+      width: 80px;
+    }
   }
 
   .cartErrorText {
     span {
       display: block;
-      margin: 24px 0;
-      font-weight: bold;
+      margin: 16px 0 16px;
+      font-weight: 600;
       color: var(--textHeading);
     }
 
-    .subtext {
+    .retryButton {
+      padding: 10px 20px;
+      min-width: 160px;
+      border-radius: 10px;
       font-weight: 400;
-      color: var(--textBody);
-    }
+      font-size: 16px;
+      margin: 0 auto;
+      cursor: pointer;
+      background-color: @Black;
+      color: @White;
+      border: 1px solid @Black;
 
-    .linkBtn {
-      border: 1px solid var(--buttonPrimary);
-      padding: 12px 30px;
-      max-width: 300px;
-      border-radius: @ButtonRadius;
-      margin: auto;
+      @media @mobile {
+        padding: 8px 10px;
+        min-width: 120px;
+      }
+
+      &:hover {
+        background-color: @White;
+        color: @Black;
+        border: 1px solid @Black;
+      }
     }
   }
 }
