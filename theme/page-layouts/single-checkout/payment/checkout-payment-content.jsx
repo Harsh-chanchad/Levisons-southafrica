@@ -2587,7 +2587,7 @@ function CheckoutPaymentContent({
                       </div>
                     )}
                     {codOption && (
-                      <div className={styles.codTab}>
+                      <div>
                         <div
                           className={`${styles.linkWrapper} ${selectedTab === codOption.name && !isTablet ? styles.selectedNavigationTab : styles.linkWrapper} ${selectedTab === codOption.name && isTablet ? styles.headerHightlight : ""}`}
                           key={codOption?.display_name ?? ""}
@@ -2601,7 +2601,7 @@ function CheckoutPaymentContent({
                         >
                           <div className={styles["linkWrapper-row1"]}>
                             {/* Radio Button */}
-                            <div className="flex gap-3">
+                            <div className="flex gap-3 pt-3">
                               <div
                                 className={`${styles.radioButton} ${selectedTab === codOption.name ? styles.selected : ""}`}
                               />

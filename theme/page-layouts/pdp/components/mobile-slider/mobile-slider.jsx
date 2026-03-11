@@ -13,6 +13,7 @@ import AutoRotateIcon from "../../../../assets/images/auto-rotate.svg";
 import useLocaleDirection from "../../../../helper/hooks/useLocaleDirection";
 import { Skeleton } from "../../../../components/core/skeletons";
 import WishlistIcon from "../../../../assets/images/wishlist";
+import SvgWrapper from "../../../../components/core/svgWrapper/SvgWrapper";
 
 function MobileSlider({
   images,
@@ -126,6 +127,14 @@ function MobileSlider({
       (src?.lastIndexOf("/") ?? "") + 1
     )}/0.jpg`;
   }
+
+  const WishlistIconComponent = ({ isFollowed }) => {
+    return isFollowed ? (
+      <SvgWrapper svgSrc="Favorite-added-red" />
+    ) : (
+      <SvgWrapper svgSrc="favorite" />
+    );
+  };
 
   return (
     <div className={styles.mobilePdpCarouselBox} style={{ maxWidth: "100vw" }}>
@@ -245,7 +254,7 @@ function MobileSlider({
             className={`${styles.wishlistIcon} ${followed ? styles.activeWishlist : ""}`}
             onClick={(e) => (followed ? removeFromWishlist(e) : addToWishList(e))}
           >
-            <WishlistIcon isActive={followed} />
+            <WishlistIconComponent isFollowed={followed} />
           </button>
         )
       }

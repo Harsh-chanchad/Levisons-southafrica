@@ -10,7 +10,7 @@ import ReplayIcon from "../../../../assets/images/replay.svg";
 import MuteIcon from "../../../../assets/images/mute.svg";
 import UnmuteIcon from "../../../../assets/images/unmute.svg";
 import AutoRotateIcon from "../../../../assets/images/auto-rotate.svg";
-import WishlistIcon from "../../../../assets/images/wishlist";
+import SvgWrapper from "../../../../components/core/svgWrapper/SvgWrapper";
 import SearchIcon from "../../../../assets/images/search.svg";
 import ScaleIcon from "../../../../assets/images/scale.svg";
 // const Viewer3D = React.lazy(() => import("../viewer-3d/viewer-3d"));
@@ -95,6 +95,14 @@ function PicZoom({
     setIsMounted(true);
     setIsFrameLoading(true);
   }, []);
+
+  const WishlistIconComponent = ({ isFollowed }) => {
+    return isFollowed ? (
+      <SvgWrapper svgSrc="Favorite-added-red" />
+    ) : (
+      <SvgWrapper svgSrc="favorite" />
+    );
+  };
 
   return (
     <div className={customClass}>
@@ -213,7 +221,7 @@ function PicZoom({
           className={`${styles.wishlistIcon} ${followed ? styles.activeWishlist : ""}`}
           onClick={(e) => (followed ? removeFromWishlist(e) : addToWishList(e))}
         >
-          <WishlistIcon isActive={followed} />
+          <WishlistIconComponent isFollowed={followed} />
         </button>
       )}
     </div>

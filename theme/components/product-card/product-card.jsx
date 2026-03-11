@@ -18,7 +18,7 @@
  * @param {string} [props.imageBackgroundColor=""] - Background color for the image.
  * @param {string} [props.imagePlaceholder=""] - Placeholder image URL.
  * @param {Object} [props.columnCount={ desktop: 4, tablet: 3, mobile: 1 }] - Number of columns for different viewports.
- * @param {Function} [props.WishlistIconComponent=() => <SvgWrapper svgSrc="wishlist-plp" />] - Custom component for the wishlist icon.
+ * @param {Function} [props.WishlistIconComponent] - Custom component for the wishlist icon. Receives { isFollowed }. Default shows filled icon when wishlisted, outline when not.
  * @param {boolean} [props.isRemoveIcon=false] - Flag to display a remove icon.
  * @param {Function} [props.RemoveIconComponent=() => <SvgWrapper svgSrc="item-close" />] - Custom component for the remove icon.
  * @param {Array} [props.followedIdList=[]] - List of followed product IDs.
@@ -56,6 +56,7 @@ import AddToCart from "../../page-layouts/plp/Components/add-to-cart/add-to-cart
 import useAddToCartModal from "../../page-layouts/plp/useAddToCartModal";
 import CartIcon from "../../assets/images/cart-dark.svg";
 import WhiteCartIcon from "../../assets/images/cart.svg";
+import WishlistIcon from "../../assets/images/wishlist";
 import { FDKLink } from "fdk-core/components";
 import OutsideClickHandler from "react-outside-click-handler";
 import { GET_PRODUCT_DETAILS, PRODUCT_SIZE_PRICE } from "../../queries/pdpQuery";
@@ -87,7 +88,12 @@ const ProductCard = ({
   customeProductDescContainerClass = "",
   imagePlaceholder = "",
   columnCount = { desktop: 3, tablet: 3, mobile: 2 },
-  WishlistIconComponent = () => <SvgWrapper svgSrc="wishlist-plp" />,
+  WishlistIconComponent = ({ isFollowed }) =>
+    isFollowed ? (
+      <SvgWrapper svgSrc="favorite-added" />
+    ) : (
+      <SvgWrapper svgSrc="favorite" />
+    ),
   isRemoveIcon = false,
   RemoveIconComponent = () => (
     <SvgWrapper svgSrc="item-close" className={styles.removeIcon} />

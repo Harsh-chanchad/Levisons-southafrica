@@ -7,9 +7,9 @@ import SvgWrapper from "../../components/core/svgWrapper/SvgWrapper";
 
 const orderFailurePageInfo = {
   link: "",
-  linktext: "resource.common.retry_caps",
-  text: "resource.common.oops_payment_failed",
-  subText: "resource.common.retry_checkout_or_other_payment_option",
+  linktext: "Retry",
+  text: "Payment Failed",
+  subText: "We were unable to process your payment.<br />You may retry the order or return to the homepage.",
   icon: "",
 };
 
@@ -130,16 +130,18 @@ function OrderStatus({
       <div className={styles.orderFail}>
         <img src={orderFailImg} alt={orderFailImg} />
         <div className={styles.cartErrorText}>
-          <span>{t(orderFailurePageInfo.text)}</span>
-          <span className={styles.subtext}>
-            {t(orderFailurePageInfo.subText)}
-          </span>
-          <button
-            className={`${styles.commonBtn} ${styles.linkBtn} ${styles.boldSm}`}
-            onClick={onOrderFailure}
-          >
-            {t(orderFailurePageInfo.linktext)}
-          </button>
+          <div className={styles.errorTextContainer}>
+            <h1 className={styles.errorText}>{orderFailurePageInfo.text}</h1>
+            <p
+              className={styles.errorSubText}
+              dangerouslySetInnerHTML={{ __html: orderFailurePageInfo.subText }}
+            />
+          </div>
+          <div className={styles.buttonContainer}>
+            <button className={styles.retryButton} onClick={onOrderFailure}>
+              {t(orderFailurePageInfo.linktext)}
+            </button>
+          </div>
         </div>
       </div>
     </div>
