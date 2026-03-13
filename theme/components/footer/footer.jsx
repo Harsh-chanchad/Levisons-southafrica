@@ -182,7 +182,7 @@ function Footer({ fpi }) {
                 customClass={styles.footerRightImage}
                 isLazyLoaded={false}
                 defer={false}
-                aspectRatio={1.49}
+                aspectRatio={1.5}
 
               />
             </div>

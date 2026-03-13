@@ -8,7 +8,6 @@ import { getProductImgAspectRatio } from "../../../../helper/utils";
 import { useGlobalTranslation } from "fdk-core/utils";
 import useWishlistPage from "../../../../page-layouts/wishlist/useWishlist";
 import { useFPI } from "fdk-core/utils";
-import WishlistIcon from "../../../../assets/images/wishlist";
 import useProductListing from "../../useProductListing";
 
 function PicZoom({
@@ -110,6 +109,14 @@ function PicZoom({
     setIsFrameLoading(true);
   }, []);
 
+  const WishlistIconComponent = ({ isFollowed }) => {
+    return isFollowed ? (
+      <SvgWrapper svgSrc="Favorite-added-red" />
+    ) : (
+      <SvgWrapper svgSrc="favorite" />
+    );
+  };
+
   return (
     <div className={customClass}>
       {type === "image" && (
@@ -146,7 +153,7 @@ function PicZoom({
               className={`${styles.wishlistIcon} ${isFollowed ? styles.activeWishlist : ""}`}
               onClick={handleWishlistClick}
             >
-              <WishlistIcon isActive={isFollowed} />
+              <WishlistIconComponent isFollowed={isFollowed} />
             </button>
           )}
         </div>

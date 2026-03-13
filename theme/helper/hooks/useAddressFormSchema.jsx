@@ -338,7 +338,7 @@ export const useAddressFormSchema = ({
           emailGroupIndex
         ].fields.map((field) => {
           if (field.key === "email") {
-            return { ...field, required: true };
+            return { ...field, required: true, validation: { ...field.validation, required: "Email is required" } };
           }
           return field;
         });
