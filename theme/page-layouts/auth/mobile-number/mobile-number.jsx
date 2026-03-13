@@ -1,12 +1,20 @@
 import React, { useRef, useEffect, useId, useMemo } from "react";
-import { PhoneInput, getCountry, defaultCountries } from "react-international-phone";
+import {
+  PhoneInput,
+  getCountry,
+  defaultCountries,
+} from "react-international-phone";
 import "react-international-phone/style.css";
 import styles from "./mobile-number.less";
 import { PhoneNumberUtil } from "google-libphonenumber";
 import { useGlobalTranslation } from "fdk-core/utils";
+import SvgWrapper from "../../../components/core/svgWrapper/SvgWrapper";
 
 function getIso2FromCountryCode(countryCode) {
-  const dialCode = String(countryCode || "").replace(/\D/g, "").trim() || "27";
+  const dialCode =
+    String(countryCode || "")
+      .replace(/\D/g, "")
+      .trim() || "27";
   const country = getCountry({
     field: "dialCode",
     value: dialCode,
@@ -28,6 +36,7 @@ function MobileNumber({
   label = "",
   error,
   onChange,
+  handleKeyDown = () => {},
   inputClassName,
   containerClassName,
   labelClassName,
@@ -49,7 +58,7 @@ function MobileNumber({
   const isPhoneValid = (phoneNumber, countryIso2) => {
     try {
       return phoneUtil.isValidNumber(
-        phoneUtil.parseAndKeepRawInput(phoneNumber, countryIso2)
+        phoneUtil.parseAndKeepRawInput(phoneNumber, countryIso2),
       );
     } catch (error) {
       return false;
@@ -60,13 +69,19 @@ function MobileNumber({
     mobileNumber?.replace(new RegExp(`^\\+${dialCode}`), "");
 
   const normalizedDialCode = useMemo(
-    () => String(countryCode || "").replace(/\D/g, "").trim() || "27",
-    [countryCode]
+    () =>
+      String(countryCode || "")
+        .replace(/\D/g, "")
+        .trim() || "27",
+    [countryCode],
   );
 
   const effectiveCountryIso = useMemo(
-    () => (countryIso?.toLowerCase() ? countryIso.toLowerCase() : getIso2FromCountryCode(countryCode)),
-    [countryIso, countryCode]
+    () =>
+      countryIso?.toLowerCase()
+        ? countryIso.toLowerCase()
+        : getIso2FromCountryCode(countryCode),
+    [countryIso, countryCode],
   );
 
   const handleChange = (phone, { country }) => {
@@ -114,59 +129,92 @@ function MobileNumber({
           )}
         </label>
       )}
-
-      <PhoneInput
-        name={name}
-        defaultCountry={effectiveCountryIso}
-        value={mobile ? `+${normalizedDialCode}${mobile}` : `+${normalizedDialCode}`}
-        onChange={handleChange}
-        forceDialCode={false}
-        ref={phoneInputRef}
-        preferredCountries={[]}
-        disableCountryGuess={true}
-        style={{
-          "--react-international-phone-height": height,
-          "--react-international-phone-width": "100%",
-          "--react-international-phone-text-color": textColor,
-          "--react-international-phone-border-radius": "4px",
-          "--react-international-phone-border-width": error ? "2px" : "1px",
-          "--react-international-phone-border-color": error
-            ? "#d93131"
-            : "var(--dividerStokes)",
-          "--react-international-phone-background-color":
-            "var(--headerBackground)",
-          "--react-international-phone-dropdown-item-background-color":
-            "var(--headerBackground)",
-          "--react-international-phone-selected-dropdown-item-background-color":
-            "var(--headerBackground)",
-          "--react-international-phone-dropdown-top": `calc(${height} + 4px)`,
-          "--react-international-phone-font-size": fontSize,
-          "--react-international-phone-country-selector-border-color": error
-            ? "#d93131"
-            : "var(--dividerStokes)",
-          "--react-international-phone-country-selector-border-width": error
-            ? "2px"
-            : "1px",
-          direction: "ltr",
-        }}
-        disabled={disable}
-        className={`${styles.mobileInputContainer} ${inputContainerClassName || ""}`}
-        inputClassName={`${styles.mobileNumberInput} ${inputClassName || ""}`}
-        inputProps={{
-          id: inputId,
-          autoComplete: "tel",
-          ...inputProps,
-        }}
-        placeholder={placeholder}
-        hideDropdown={!allowDropdown}
-        dialCodePreviewStyleProps={{
-          className: styles.dialCodePreview,
-        }}
-        disableDialCodePrefill={true}
-        disableDialCodeAndPrefix={true}
-        showDisabledDialCodeAndPrefix={true}
-        {...rest}
-      />
+      <div style={{ position: "relative" }}>
+        <PhoneInput
+          name={name}
+          defaultCountry={effectiveCountryIso}
+          value={
+            mobile
+              ? `+${normalizedDialCode}${mobile}`
+              : `+${normalizedDialCode}`
+          }
+          onChange={handleChange}
+          forceDialCode
+          ref={phoneInputRef}
+          style={{
+            "--react-international-phone-height": height,
+            "--react-international-phone-width": "100%",
+            "--react-international-phone-text-color": textColor,
+            "--react-international-phone-border-radius": "4px",
+            "--react-international-phone-border-width": error ? "2px" : "1px",
+            "--react-international-phone-border-color": error
+              ? "#d93131"
+              : "var(--dividerStokes)",
+            "--react-international-phone-background-color":
+              "var(--headerBackground)",
+            "--react-international-phone-dropdown-item-background-color":
+              "var(--headerBackground)",
+            "--react-international-phone-selected-dropdown-item-background-color":
+              "var(--headerBackground)",
+            "--react-international-phone-dropdown-top": `calc(${height} + 4px)`,
+            "--react-international-phone-font-size": fontSize,
+            "--react-international-phone-country-selector-border-color": error
+              ? "#d93131"
+              : "var(--dividerStokes)",
+            "--react-international-phone-country-selector-border-width": error
+              ? "2px"
+              : "1px",
+            direction: "ltr",
+          }}
+          countrySelectorStyleProps={{
+            buttonContentWrapperStyle: {
+              gap: "4px",
+            },
+            buttonStyle: {
+              padding: "0 8px",
+            },
+            buttonClassName: `${styles.countryButton}`,
+            dropdownStyleProps: {
+              style: {
+                zIndex: 999,
+              },
+            },
+          }}
+          disabled={disable}
+          className={`${styles.mobileInputContainer} ${inputContainerClassName || ""}`}
+          inputClassName={`${styles.mobileNumberInput} ${inputClassName || ""}`}
+          inputProps={{
+            id: inputId,
+            onKeyDown: handleKeyDown,
+            autoComplete: "tel",
+            ...inputProps,
+            style: {
+              width: "100%",
+            },
+          }}
+          placeholder={placeholder}
+          hideDropdown={!allowDropdown}
+          dialCodePreviewStyleProps={{
+            className: styles.dialCodePreview,
+          }}
+          disableDialCodePrefill={true}
+          disableDialCodeAndPrefix={true}
+          showDisabledDialCodeAndPrefix={true}
+          {...rest}
+        />
+        {error && (
+          <SvgWrapper
+            svgSrc="warning"
+            style={{
+              position: "absolute",
+              right: "12px",
+              top: "50%",
+              transform: "translateY(-50%)",
+              pointerEvents: "none",
+            }}
+          />
+        )}
+      </div>
       {/* {error && <span className={styles.errorText}>{error.message}</span>} */}
     </div>
   );

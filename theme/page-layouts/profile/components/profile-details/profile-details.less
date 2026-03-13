@@ -402,7 +402,9 @@
       font-weight: 400;
       line-height: 19.6px;
       width: 100%;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
 
       &:focus-visible {
         outline: none;
@@ -448,6 +450,15 @@
   }
   .mobileInputWrapper {
     margin-bottom: 0;
+  }
+
+  .profileDetailsMobileErrorText {
+    color: var(--errorText, @ErrorText);
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 16.8px;
+    margin-top: 8px;
   }
 
   .phoneField {

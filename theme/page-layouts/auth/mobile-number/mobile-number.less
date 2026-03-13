@@ -31,6 +31,14 @@
     .mobileNumberInput {
       border: 1px solid @color-error-red-alt;
     }
+    input {
+      &:focus-visible {
+        outline: none;
+        border: 1px solid @color-error-red-alt;
+        border-inline-start: 0;
+      }
+      border-inline-start: 0 !important;
+    }
   }
 
   .mobileInputContainer {
