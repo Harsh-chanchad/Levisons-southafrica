@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useId, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useForm, Controller } from "react-hook-form";
 import { FDKLink } from "fdk-core/components";
 import { useGlobalTranslation } from "fdk-core/utils";
@@ -10,12 +10,19 @@ import MobileNumber from "../../../../page-layouts/auth/mobile-number/mobile-num
 import TermPrivacy from "../../../../page-layouts/login/component/term-privacy/term-privacy";
 import { deepEqual, validateName } from "../../../../helper/utils";
 
+function normalizeCountryCode(code) {
+  if (code == null) return "";
+  return String(code).trim();
+}
+
 // Prefilled number was already validated at registration; only validate when user changes it
 function isPhoneUnchanged(value, initialMobile, initialCountryCode) {
   const mobile = (value?.mobile || "").trim();
-  const code = String(value?.countryCode || "").replace(/\D/g, "") || "27";
+  const code =
+    normalizeCountryCode(value?.countryCode || "").replace(/\D/g, "") || "27";
   const initMobile = (initialMobile || "").trim();
-  const initCode = String(initialCountryCode || "").replace(/\D/g, "") || "27";
+  const initCode =
+    normalizeCountryCode(initialCountryCode || "").replace(/\D/g, "") || "27";
   return mobile === initMobile && code === initCode;
 }
 
@@ -48,8 +55,6 @@ function ProfileDetails({
     watch,
     reset,
     control,
-    setValue,
-    getValues,
   } = useForm({
     defaultValues: {
       firstName,
@@ -58,9 +63,8 @@ function ProfileDetails({
       phone: {
         mobile: mobile || "",
         countryCode: countryCode,
-        isValidNumber: !!((mobile || "").trim()),
+        isValidNumber: !!(mobile || "").trim(),
       },
-      consent: false,
     },
     reValidateMode: "onChange",
     mode: "onChange",
@@ -74,11 +78,10 @@ function ProfileDetails({
       phone: {
         mobile: mobile || "",
         countryCode: countryCode,
-        isValidNumber: !!((mobile || "").trim()),
+        isValidNumber: !!(mobile || "").trim(),
       },
-      consent: false,
     });
-  }, [userData, reset, firstName, lastName, gender, email, mobile, countryCode]);
+  }, [userData, reset, countryCode]);
 
   const onSubmit = useCallback(
     async (data) => {
@@ -101,16 +104,14 @@ function ProfileDetails({
         setIsLoading(false);
       }
     },
-    [handleSave]
+    [handleSave],
   );
 
   const firstNameValue = watch("firstName");
   const lastNameValue = watch("lastName");
   const genderValue = watch("gender");
   const phoneValue = watch("phone");
-  const consentValue = watch("consent");
   const [focusedInput, setFocusedInput] = useState(null);
-  const phoneInputId = useId();
 
   const genderOptions = useMemo(
     () =>
@@ -118,12 +119,12 @@ function ProfileDetails({
         key: opt.value,
         display: tr(`resource.common.${opt.value}`, opt.display),
       })),
-    [t]
+    [t],
   );
 
   const selectedGender = useMemo(
     () => genderOptions.find((opt) => opt.key === genderValue) || null,
-    [genderOptions, genderValue]
+    [genderOptions, genderValue],
   );
 
   const disableSave = useMemo(
@@ -140,12 +141,11 @@ function ProfileDetails({
           lastName: lastName?.trim(),
           gender: gender?.trim() || "unisex",
           mobile: mobile?.trim() || "",
-        }
+        },
       ) ||
       errors?.firstName ||
       errors?.lastName ||
-      errors?.phone ||
-      !consentValue,
+      errors?.phone,
     [
       firstName,
       lastName,
@@ -155,14 +155,14 @@ function ProfileDetails({
       lastNameValue,
       genderValue,
       phoneValue,
-      consentValue,
       errors?.firstName,
       errors?.lastName,
       errors?.phone,
-    ]
+    ],
   );
 
   const handleKeyDown = (event) => {
+    /** Allow specific keys */
     const allowedKeys = [
       "Backspace",
       "ArrowLeft",
@@ -172,17 +172,19 @@ function ProfileDetails({
       "Shift",
       " ",
     ];
-    const isAlphaNumeric = /^[a-zA-Z0-9]$/.test(event.key);
+
+    const isAlphaNumeric = /^[a-zA-Z0-9]$/.test(event.key); // Allow numeric keys
+
     if (!isAlphaNumeric && !allowedKeys.includes(event.key)) {
-      event.preventDefault();
+      event.preventDefault(); // Block invalid input
     }
   };
 
-  const getGenderDisplay = (genderVal) => {
-    const genderOption = GENDER_OPTIONS.find((opt) => opt.value === genderVal);
-    return genderOption
-      ? tr(`resource.common.${genderOption.value}`, genderOption.display)
-      : genderVal || "-";
+  const getGenderDisplay = (genderValue) => {
+    const genderOption = GENDER_OPTIONS.find(
+      (opt) => opt.value === genderValue,
+    );
+    return genderOption ? t(genderOption.display) : genderValue || "-";
   };
 
   return (
@@ -230,7 +232,11 @@ function ProfileDetails({
               <div className={styles.detailLabel}>
                 {tr("resource.common.mobile", "Mobile")}
               </div>
-              <div className={styles.detailValue}>{mobile || "-"}</div>
+              <div className={styles.detailValue}>
+                {countryCode && mobile
+                  ? `+${countryCode} ${mobile}`
+                  : mobile || "-"}
+              </div>
             </div>
           </div>
           <div className={styles.cardFooter}>
@@ -245,9 +251,8 @@ function ProfileDetails({
                   phone: {
                     mobile: mobile || "",
                     countryCode: countryCode,
-                    isValidNumber: false,
+                    isValidNumber: !!(mobile || "").trim(),
                   },
-                  consent: false,
                 });
                 setIsEditModalOpen(true);
               }}
@@ -428,8 +433,8 @@ function ProfileDetails({
               control={control}
               rules={{
                 validate: (value) => {
-                  const mobile = value?.mobile?.trim() || "";
-                  if (!mobile) {
+                  const mobileTrimmed = (value?.mobile ?? "").trim();
+                  if (!mobileTrimmed) {
                     return `${tr("resource.common.mobile", "Mobile")} Number ${tr("resource.common.is_required", "is required")}`;
                   }
                   if (isPhoneUnchanged(value, mobile, countryCode)) {
@@ -445,22 +450,20 @@ function ProfileDetails({
                 <div
                   className={`${styles.registerNameInput} ${styles.phoneField} ${error ? styles.errorInput : ""} ${phoneValue?.mobile ? styles.focused : ""}`}
                 >
-                  <label className={styles.inputTitle} htmlFor={phoneInputId}>
+                  <label className={styles.inputTitle}>
                     {tr("resource.common.mobile", "Mobile")}
                     <span className={styles.required}> *</span>
                   </label>
+
                   <div className={styles.mobileInputWrapper}>
                     <MobileNumber
                       mobile={field.value?.mobile || ""}
                       countryCode={field.value?.countryCode || countryCode}
                       isRequired="required"
-                      isShowLabel={false}
                       error={error}
+                      errorClassName={styles.profileDetailsMobileErrorText}
                       onChange={(value) => {
                         field.onChange(value);
-                      }}
-                      inputProps={{
-                        id: phoneInputId,
                       }}
                     />
                   </div>

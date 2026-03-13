@@ -47,14 +47,19 @@
 }
 
 .megamenuWrapper {
-  position: fixed;
-  top: calc(var(--theme-header-height) - 1px);
-  inset-inline-start: 0;
-  inset-inline-end: 0;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  width: 100%;
   padding-top: 1px;
   display: none;
   visibility: hidden;
   opacity: 0;
+  z-index: 1000;
+  transition:
+    opacity 0.3s ease,
+    visibility 0.3s ease;
 }
 
 .megamenuContainer {
@@ -62,10 +67,10 @@
   padding-bottom: 24px;
   padding-top: 24px;
   background-color: @DialogBackground;
-  box-shadow:
-    0 12px 16px @color-shadow-darker,
-    0 4px 4px @color-shadow-dark;
-  border-radius: 0 0 min(@ButtonRadius, 8px) min(@ButtonRadius, 8px);
+  // box-shadow:
+  //   0 12px 16px @color-shadow-darker,
+  //   0 4px 4px @color-shadow-dark;
+  // border-radius: 0 0 min(@ButtonRadius, 8px) min(@ButtonRadius, 8px);
   max-height: 436px;
   display: grid;
   grid-template-rows: 1fr;
@@ -74,7 +79,7 @@
 .megamenuContent {
   display: flex;
   overflow-y: auto;
-  overscroll-behavior: none;
+  overscroll-behavior: auto;
   scrollbar-gutter: stable;
   scrollbar-width: auto;
   &::-webkit-scrollbar {
@@ -185,7 +190,7 @@
 }
 
 .navigationItem {
-  position: relative;
+  position: static;
   .l1CategoryHeading {
     color: @Black;
     font-weight: 400;
@@ -239,6 +244,9 @@
     }
   }
 }
+.brandsNavItem {
+  position: relative;
+}
 
 .menuIcon {
   width: 24px;
@@ -251,9 +259,9 @@
 // Brands Menu Styles
 .brandsMegamenuWrapper {
   position: absolute;
-  top: 100%;
+  top: 64px;
+
   inset-inline-start: -35px;
-  padding-top: 4px;
   display: none;
   visibility: hidden;
   z-index: 1000;

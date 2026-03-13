@@ -123,9 +123,9 @@ function AnnouncementBar({ announcements = [], autoplaySeconds = 5 }) {
     <div
       className="bg-[#f7f5f4] text-center overflow-hidden relative w-full"
       style={{
-        paddingBlock: 'clamp(2.4px, 0.5vw, 3.2px)',
-        WebkitFontSmoothing: 'antialiased',
-        MozOsxFontSmoothing: 'grayscale',
+        paddingBlock: "clamp(2.4px, 0.5vw, 4px)",
+        WebkitFontSmoothing: "antialiased",
+        MozOsxFontSmoothing: "grayscale",
       }}
     >
 
@@ -149,12 +149,12 @@ function AnnouncementBar({ announcements = [], autoplaySeconds = 5 }) {
           {announcements.map((announcement, index) => (
             <span
               key={index}
-              className="font-[Poppins] font-normal not-italic text-[12.5px] leading-[18px] tracking-[1.08px] flex-[0_0_100%] w-full block overflow-hidden text-ellipsis whitespace-nowrap text-center align-middle uppercase text-[#424242]"
+              className="font-[Poppins] font-normal not-italic text-[13px] leading-[19.5px] tracking-[1.08px] flex-[0_0_100%] w-full block overflow-hidden text-ellipsis whitespace-nowrap text-center align-middle uppercase text-[#424242]"
               style={{
-                WebkitFontSmoothing: 'antialiased',
-                MozOsxFontSmoothing: 'grayscale',
-                textRendering: 'geometricPrecision',
-                transform: 'translateZ(0)',
+                WebkitFontSmoothing: "antialiased",
+                MozOsxFontSmoothing: "grayscale",
+                textRendering: "geometricPrecision",
+                transform: "translateZ(0)",
               }}
             >
               {announcement}

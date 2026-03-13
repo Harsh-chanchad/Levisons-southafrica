@@ -47,16 +47,6 @@ function MegaMenuLarge({
     return () => clearLeaveTimeout();
   }, [clearLeaveTimeout]);
 
-  // Lock body scroll when megamenu is open so hover + scroll doesn't close it
-  useEffect(() => {
-    if (activeIndex !== null) {
-      document.body.classList.add("remove-scroll");
-    } else {
-      document.body.classList.remove("remove-scroll");
-    }
-    return () => document.body.classList.remove("remove-scroll");
-  }, [activeIndex]);
-
   const isBrandsMenu = (menu) =>
     menu?.tags?.includes("Brand Model") || menu?.display === "Brands";
 
@@ -70,7 +60,7 @@ function MegaMenuLarge({
           <div
             key={index}
             link={menu.link}
-            className={`${styles.navigationItem} ${isOpen ? styles.navigationItemActive : ""}`}
+            className={`${styles.navigationItem} ${isOpen ? styles.navigationItemActive : ""} ${isBrands ? styles.brandsNavItem : ""}`}
             // IMPORTANT: no hover handlers here anymore
           >
             {/* L1 TEXT AREA */}

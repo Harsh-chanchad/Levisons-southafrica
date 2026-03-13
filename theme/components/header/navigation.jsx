@@ -90,20 +90,6 @@ function Navigation({
     }
   }, [reset]);
 
-  useEffect(() => {
-    if (isRunningOnClient()) {
-      setIsClient(true);
-      if (showSidebar) {
-        document.body.classList.add("remove-scroll");
-      } else {
-        document.body.classList.remove("remove-scroll");
-        // setShowSearchModal(false); // Close search modal when sidebar closes
-      }
-      return () => {
-        document.body.classList.remove("remove-scroll");
-      };
-    }
-  }, [showSidebar]);
 
   // Ensure mobile search modal is only active below 768px
   useEffect(() => {
