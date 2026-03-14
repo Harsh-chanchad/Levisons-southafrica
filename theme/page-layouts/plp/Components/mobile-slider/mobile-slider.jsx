@@ -118,7 +118,7 @@ function MobileSlider({
                   ]}
                   defer={i > 0}
                   globalConfig={globalConfig}
-                  isImageFill={globalConfig?.img_fill}
+                  isImageCover={globalConfig?.img_fill}
                   isFixedAspectRatio={true}
                   backgroundColor={globalConfig?.img_container_bg}
                 />

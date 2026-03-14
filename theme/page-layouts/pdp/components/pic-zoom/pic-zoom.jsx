@@ -1,8 +1,8 @@
 import React, { useState, useEffect, Suspense } from "react";
 import PropTypes from "prop-types";
 import Viewer3D from "../viewer-3d/viewer-3d";
-import FyImage from "@gofynd/theme-template/components/core/fy-image/fy-image";
-import "@gofynd/theme-template/components/core/fy-image/fy-image.css";
+// import FyImage from "@gofynd/theme-template/components/core/fy-image/fy-image";
+// import "@gofynd/theme-template/components/core/fy-image/fy-image.css";
 import styles from "./pic-zoom.less";
 import { getProductImgAspectRatio } from "../../../../helper/utils";
 import { useGlobalTranslation } from "fdk-core/utils";
@@ -13,6 +13,7 @@ import AutoRotateIcon from "../../../../assets/images/auto-rotate.svg";
 import SvgWrapper from "../../../../components/core/svgWrapper/SvgWrapper";
 import SearchIcon from "../../../../assets/images/search.svg";
 import ScaleIcon from "../../../../assets/images/scale.svg";
+import FyImage from "../../../../components/core/fy-image/fy-image";
 // const Viewer3D = React.lazy(() => import("../viewer-3d/viewer-3d"));
 
 function PicZoom({

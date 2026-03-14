@@ -134,7 +134,7 @@ function PicZoom({
                 { breakpoint: { min: 480 }, width: 400 },
               ]}
               defer={currentIndex > 0}
-              isImageFill={globalConfig?.img_fill}
+              isImageCover={globalConfig?.img_fill}
               isFixedAspectRatio={true}
               backgroundColor={globalConfig?.img_container_bg}
             />

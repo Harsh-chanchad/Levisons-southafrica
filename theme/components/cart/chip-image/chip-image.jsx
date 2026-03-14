@@ -23,11 +23,12 @@ export default function ChipImage({ product, type, imageWidth, globalConfig }) {
       alt={product?.name || "Product"}
       aspectRatio={aspectRatio || 0.8}
       mobileAspectRatio={aspectRatio || 0.8}
+      sources={[{ width: 300 }]}
       globalConfig={globalConfig}
-      isImageCover={true} // ← Changed from isImageFill
+      isImageCover={true}
       showSkeleton={false}
-      isLazyLoaded={false} // ← Disable lazy loading for cart (important!)
-      defer={false} // ← Load images immediately
+      isLazyLoaded={false}
+      defer={false}
     />
   );
 }

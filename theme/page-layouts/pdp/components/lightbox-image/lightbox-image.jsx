@@ -1,10 +1,9 @@
 /* eslint-disable no-unused-vars */
 
 import React, { useState, useEffect, useRef } from "react";
-// import FyImage from "@gofynd/theme-template/components/core/fy-image/fy-image";
-// import "@gofynd/theme-template/components/core/fy-image/fy-image.css";
+import FyImage from "@gofynd/theme-template/components/core/fy-image/fy-image";
+import "@gofynd/theme-template/components/core/fy-image/fy-image.css";
 import styles from "./lightbox-image.less";
-import FyImage from "../../../../components/core/fy-image/fy-image";
 import {
   getProductImgAspectRatio,
   isRunningOnClient,
@@ -249,14 +248,12 @@ function LightboxImage({
           <div
             className={styles.lbFigure}
             onClick={(e) => e.stopPropagation()}
-          // ref={containerRef}
+            // ref={containerRef}
           >
             <CloseWhiteIcon
               className={styles.closeIcon}
               onClick={closeLightBox}
             />
-
-
 
             <div className={styles.mediaWrapper}>
               {images[select].type === "image" && (
@@ -264,10 +261,10 @@ function LightboxImage({
                   src={images[select]?.url}
                   alt={images[select]?.alt}
                   customClass={`${styles.lbModalMedia} ${styles.lbModalImage}`}
-                  sources={imgSources}
+                  // sources={[{ width: 100, height: 125 }]}
                   aspectRatio={1}
                   globalConfig={globalConfig}
-                  isImageFill={globalConfig?.img_fill}
+                  isImageCover={globalConfig?.img_fill}
                   defer={false}
                 />
               )}
@@ -326,8 +323,6 @@ function LightboxImage({
                   <Viewer3D src={images[select]?.url} />
                 </div>
               )}
-
-
 
               {/* <div
                 className={styles.lbThumbnailWrapper}
@@ -403,13 +398,15 @@ function LightboxImage({
               </div> */}
             </div>
 
-            <div className={`flex items-center justify-between w-full py-5 px-16 md:px-20`}>
-
+            <div
+              className={`flex items-center justify-between w-full py-5 px-16 md:px-20`}
+            >
               {images.length > 1 && (
                 <button
                   type="button"
-                  className={`${styles.lbLeft} ${select === 0 ? styles.disableArrow : ""
-                    }`}
+                  className={`${styles.lbLeft} ${
+                    select === 0 ? styles.disableArrow : ""
+                  }`}
                   title={t("resource.product.previous_text")}
                   onClick={previousImage}
                   disabled={select === 0}
@@ -426,8 +423,9 @@ function LightboxImage({
               {images.length > 1 && (
                 <button
                   type="button"
-                  className={`${styles.lbArrow} ${styles.lbRight} ${select === images.length - 1 ? styles.disableArrow : ""
-                    }`}
+                  className={`${styles.lbArrow} ${styles.lbRight} ${
+                    select === images.length - 1 ? styles.disableArrow : ""
+                  }`}
                   title={nextText || t("resource.facets.next")}
                   onClick={nextImage}
                   disabled={select === images.length - 1}
@@ -437,11 +435,10 @@ function LightboxImage({
                 </button>
               )}
             </div>
-
           </div>
         </div>
       </div>
-    </div >
+    </div>
   );
 }
 
