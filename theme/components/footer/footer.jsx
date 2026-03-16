@@ -188,13 +188,14 @@ function Footer({ fpi }) {
                 customClass={styles.footerRightImage}
                 isLazyLoaded={false}
                 defer={false}
-                aspectRatio={1.49}
+                aspectRatio={1.5}
                 sources={[
                   { breakpoint: { min: 1440 }, width: 1080 },
                   { breakpoint: { min: 1024 }, width: 820 },
                   { breakpoint: { min: 768 }, width: 700 },
                   { breakpoint: { max: 767 }, width: 760 },
                 ]}
+
               />
             </div>
             <div className={styles.footerTopRightSubscribe}>
