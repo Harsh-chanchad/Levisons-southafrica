@@ -897,3 +897,15 @@ export const CONTACT_US_API_URL =
   "https://asia-south1.workflow.boltic.app/e9675bc9-592c-44ef-8b5c-baf53064286d";
 
 export const API_KEY = "1ab885e6-a256-4c65-9b51-cca226e99e08";
+
+export const CTA_position_STYLES = {
+  "top-left": { justifyContent: "flex-start", alignItems: "flex-start" },
+  "top-center": { justifyContent: "flex-start", alignItems: "center" },
+  "top-right": { justifyContent: "flex-start", alignItems: "flex-end" },
+  "middle-left": { justifyContent: "center", alignItems: "flex-start" },
+  "middle-center": { justifyContent: "center", alignItems: "center" },
+  "middle-right": { justifyContent: "center", alignItems: "flex-end" },
+  "bottom-left": { justifyContent: "flex-end", alignItems: "flex-start" },
+  "bottom-center": { justifyContent: "flex-end", alignItems: "center" },
+  "bottom-right": { justifyContent: "flex-end", alignItems: "flex-end" },
+};

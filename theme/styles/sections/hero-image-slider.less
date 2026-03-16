@@ -189,23 +189,17 @@
 
 .overlayItems {
   position: absolute;
-  bottom: 83px;
-  left: 63px;
+  top: 0;
+  left: 0;
   right: 0;
+  bottom: 0;
   z-index: 10;
   display: flex;
   flex-direction: column;
-  // align-items: flex-start;
-  // justify-content: center;
-  text-align: center;
-  width: fit-content;
+  padding: 83px 63px;
 
   @media @tablet {
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    padding: 48px 32px 0 32px;
+    padding: 48px 32px;
   }
 
   ::v-deep a {
