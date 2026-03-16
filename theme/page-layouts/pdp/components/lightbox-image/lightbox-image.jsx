@@ -1,8 +1,6 @@
 /* eslint-disable no-unused-vars */
 
 import React, { useState, useEffect, useRef } from "react";
-import FyImage from "@gofynd/theme-template/components/core/fy-image/fy-image";
-import "@gofynd/theme-template/components/core/fy-image/fy-image.css";
 import styles from "./lightbox-image.less";
 import {
   getProductImgAspectRatio,
@@ -257,15 +255,15 @@ function LightboxImage({
 
             <div className={styles.mediaWrapper}>
               {images[select].type === "image" && (
-                <FyImage
+                <img
                   src={images[select]?.url}
                   alt={images[select]?.alt}
-                  customClass={`${styles.lbModalMedia} ${styles.lbModalImage}`}
-                  // sources={[{ width: 100, height: 125 }]}
-                  aspectRatio={1}
-                  globalConfig={globalConfig}
-                  isImageCover={globalConfig?.img_fill}
-                  defer={false}
+                  className={`${styles.lbModalMedia} ${styles.lbModalImage}`}
+                  style={{
+                    aspectRatio: 1,
+                    width: "100%",
+                    height: "100%",
+                  }}
                 />
               )}
               {images[select].type === "video" && (
