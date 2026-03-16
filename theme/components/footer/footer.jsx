@@ -195,7 +195,6 @@ function Footer({ fpi }) {
                   { breakpoint: { min: 768 }, width: 700 },
                   { breakpoint: { max: 767 }, width: 760 },
                 ]}
-
               />
             </div>
             <div className={styles.footerTopRightSubscribe}>
@@ -238,8 +237,8 @@ function Footer({ fpi }) {
             aspectRatio={1.49}
             mobileAspectRatio={1.49}
             sources={[
-              { breakpoint: { min: 481 }, width: 200 },
-              { breakpoint: { max: 480 }, width: 160 },
+              { breakpoint: { min: 481 }, width: 474 },
+              { breakpoint: { max: 480 }, width: 474 },
             ]}
           />
         </div>
