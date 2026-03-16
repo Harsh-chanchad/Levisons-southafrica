@@ -206,7 +206,7 @@ function ImageGallery({
                         aspectRatio={getProductImgAspectRatio(globalConfig)}
                         sources={[{ width: 100 }]}
                         globalConfig={globalConfig}
-                        isImageFill={globalConfig?.img_fill}
+                        isImageCover={globalConfig?.img_fill}
                         isFixedAspectRatio={true}
                         backgroundColor={globalConfig?.img_container_bg}
                       />

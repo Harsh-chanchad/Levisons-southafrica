@@ -121,6 +121,8 @@ function ProductVariants({
                             <FyImage
                               src={getImageURL(variant)}
                               alt={variant?.name}
+                              sources={[{ width: 50 }]}
+                              aspectRatio={1}
                               globalConfig={globalConfig}
                             />
                           </FDKLink>
