@@ -167,70 +167,80 @@ export function Component({ props, blocks, globalConfig, preset }) {
         }
     }, [isRTL]);
 
-    return (
-        <section>
-            {/* Desktop Version - visible from 769px onwards */}
-            <div
-                ref={sliderContainerRef}
-                className={`${styles.heroImageSliderContainer} ${styles.showOnDesktop} ${cursorType === "left" ? styles.cursorLeft : cursorType === "right" ? styles.cursorRight : ""}`}
-                onMouseMove={handleMouseMove}
-                onMouseLeave={handleMouseLeave}
-                onClick={handleSliderClick}
-            >
-                <Slider {...sliderConfig} ref={sliderRef} className={styles.heroImageSlider}>
-                    {blocksData?.length > 0 && blocksData?.map((block, index) => (
-                        <div key={index} className={styles.slideItem}>
-                            <div className={styles.heroImageContainer}>
-                                {/* <FDKLink
-                                    action={convertUrlToAction(block?.props?.redirect_link?.value || "")}
-                                    style={{ display: "block", width: "100%", height: "100%" }}
-                                > */}
-                                <FyImage
-                                    src={getDesktopImage(block)}
-                                    sources={getImgSrcSet(block, globalConfig)}
-                                    defer={index < 1 ? false : true}
-                                    isFixedAspectRatio={false}
-                                    alt={`hero-slide-${index}`}
-                                    aspectRatio={2.33}
-                                    customClass={styles.heroImage}
-                                    isImageCover={true}
-                                />
+  return (
+    <section>
+      {/* Desktop Version - visible from 769px onwards */}
+      <div
+        ref={sliderContainerRef}
+        className={`${styles.heroImageSliderContainer} ${styles.showOnDesktop} ${cursorType === "left" ? styles.cursorLeft : cursorType === "right" ? styles.cursorRight : ""}`}
+        onMouseMove={handleMouseMove}
+        onMouseLeave={handleMouseLeave}
+        onClick={handleSliderClick}
+      >
+        <Slider
+          {...sliderConfig}
+          ref={sliderRef}
+          className={styles.heroImageSlider}
+        >
+          {blocksData?.length > 0 &&
+            blocksData?.map((block, index) => {
+              const isTransparent = block?.props?.button_style?.value === "transparent";
+              return (
+                <div key={index} className={styles.slideItem}>
+                  <div className={styles.heroImageContainer}>
+                    {/* <FDKLink
+                                      action={convertUrlToAction(block?.props?.redirect_link?.value || "")}
+                                      style={{ display: "block", width: "100%", height: "100%" }}
+                                  > */}
+                    <FyImage
+                      src={getDesktopImage(block)}
+                      sources={getImgSrcSet(block, globalConfig)}
+                      defer={index < 1 ? false : true}
+                      isFixedAspectRatio={false}
+                      alt={`hero-slide-${index}`}
+                      aspectRatio={2.33}
+                      customClass={styles.heroImage}
+                      isImageCover={true}
+                    />
 
-                  <div
-                    className={styles.overlayItems}
-                    style={getOverlayStyle(block?.props?.cta_position_desktop?.value)}
-                  >
-                    {block?.props?.subtitle_desktop?.value && (
-                      <p className={styles.subtitleDesktop}>
-                        {block?.props?.subtitle_desktop?.value}
-                      </p>
-                    )}
-                    {block?.props?.subtitle_mobile?.value && (
-                      <p className={styles.subtitleMobile}>
-                        {block?.props?.subtitle_mobile?.value}
-                      </p>
-                    )}
-                    {block?.props?.button_text?.value && (
-                      <FDKLink
-                        action={convertUrlToAction(
-                          block?.props?.redirect_link?.value || "",
-                        )}
-                      >
-                        <button
-                          type="button"
-                          className={` ${styles.cta_button}`}
-                          disabled={
-                            !(block?.props?.redirect_link?.value?.length > 0)
-                          }
+                    <div
+                      className={styles.overlayItems}
+                      style={getOverlayStyle(
+                        block?.props?.cta_position_desktop?.value,
+                      )}
+                    >
+                      {block?.props?.subtitle_desktop?.value && (
+                        <p className={styles.subtitleDesktop}>
+                          {block?.props?.subtitle_desktop?.value}
+                        </p>
+                      )}
+                      {block?.props?.subtitle_mobile?.value && (
+                        <p className={styles.subtitleMobile}>
+                          {block?.props?.subtitle_mobile?.value}
+                        </p>
+                      )}
+                      {block?.props?.button_text?.value && (
+                        <FDKLink
+                          action={convertUrlToAction(
+                            block?.props?.redirect_link?.value || "",
+                          )}
                         >
-                          {block?.props?.button_text?.value}
-                        </button>
-                      </FDKLink>
-                    )}
+                          <button
+                            type="button"
+                            className={`${styles.cta_button}${isTransparent ? ` ${styles.cta_button_transparent}` : ""}`}
+                            disabled={
+                              !(block?.props?.redirect_link?.value?.length > 0)
+                            }
+                          >
+                            {block?.props?.button_text?.value}
+                          </button>
+                        </FDKLink>
+                      )}
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
         </Slider>
       </div>
 
@@ -239,7 +249,9 @@ export function Component({ props, blocks, globalConfig, preset }) {
         className={`${styles.heroImageSliderContainerMobile} ${styles.showOnMobile}`}
       >
         <Slider {...sliderConfig} className={styles.heroImageSliderMobile}>
-          {blocksData?.map((block, index) => (
+          {blocksData?.map((block, index) => {
+            const isTransparent = block?.props?.button_style?.value === "transparent";
+            return (
             <div key={index} className={styles.slideItem}>
               <div className={styles.heroImageContainer}>
                 <FDKLink
@@ -283,7 +295,7 @@ export function Component({ props, blocks, globalConfig, preset }) {
                     >
                       <button
                         type="button"
-                        className={styles.cta_button}
+                        className={`${styles.cta_button}${isTransparent ? ` ${styles.cta_button_transparent}` : ""}`}
                         disabled={!block?.props?.redirect_link?.value}
                       >
                         {block.props.button_text_mobile.value}
@@ -293,7 +305,7 @@ export function Component({ props, blocks, globalConfig, preset }) {
                 </div>
               </div>
             </div>
-          ))}
+          ); })}
         </Slider>
       </div>
     </section>
@@ -366,6 +378,16 @@ export const settings = {
         },
         {
           type: "select",
+          id: "button_style",
+          label: "Button Style",
+          default: "white",
+          options: [
+            { value: "white", text: "White" },
+            { value: "transparent", text: "Transparent" },
+          ],
+        },
+        {
+          type: "select",
           id: "cta_position_desktop",
           label: "Button Position (Desktop)",
           default: "bottom-left",
@@ -412,8 +434,9 @@ export const settings = {
           subtitle_mobile: { type: "text", value: "" },
           button_text: { type: "text", value: "Shop Benetton" },
           redirect_link: { type: "url", value: "" },
+          button_style: { type: "select", value: "white" },
           cta_position_desktop: { type: "select", value: "bottom-left" },
-          cta_position_mobile:  { type: "select", value: "bottom-left" },
+          cta_position_mobile: { type: "select", value: "bottom-left" },
         },
       },
     ],
