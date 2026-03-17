@@ -54,16 +54,15 @@
 
       // White color variant - add grey background/border for visibility
       &.whiteColor {
-        border: 1px solid @color-border-light-gray;
-        background-color: @color-bg-surface-hover;
+        box-shadow: 0 0 0 1px @color-border-light-gray;
 
         &.currentColor {
-          border: 1px solid @TextHeading; // Black outer ring
+          box-shadow: 0 0 0 1px @SizeColor; // Black outer ring
           background-color: transparent;
 
           &::before {
-            background-color: @color-bg-surface-hover; // Grey background for white color
-            border: 1px solid @color-border-light-gray; // Grey border for visibility
+            box-shadow: inset 0 0 0 1px @SizeColor; // Grey border for visibility
+            border: none;
           }
         }
       }
