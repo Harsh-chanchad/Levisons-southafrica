@@ -1346,3 +1346,17 @@ export function findStoreBySlug(stores, slug) {
     }) || null
   );
 }
+
+export function parseColorHexMapping(colorHexMappingStr) {
+  try {
+    return JSON.parse(colorHexMappingStr || "{}");
+  } catch {
+    return {};
+  }
+}
+
+export function getHexForColor(colorHexMap, colorName, fallbackHex = "") {
+  if (!colorName) return fallbackHex;
+  return colorHexMap[colorName] || fallbackHex;
+}
+

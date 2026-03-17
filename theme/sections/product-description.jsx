@@ -39,6 +39,7 @@ import {
   isRunningOnClient,
   currencyFormat,
   formatLocale,
+  getHexForColor
 } from "../helper/utils";
 import { useSnackbar, useViewport } from "../helper/hooks";
 import {
@@ -318,6 +319,22 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
     sizes,
   } = productDetails;
 
+  const colorHexMap = useGlobalStore(fpi?.getters?.CUSTOM_VALUE)?.colorHexMap || {};
+  const hasColorVariant = variants?.some((v) => v.display_type === "color");
+  const primaryColor = productDetails.attributes?.primary_color;
+  const hex = productDetails.attributes?.primary_color_hex;
+  const variantsToRender = !hasColorVariant && primaryColor
+    ? [
+        ...(variants || []),
+        {
+          display_type: "color",
+          header:"Colors",
+          key:"primary_color",
+          items: [{ uid: productDetails.uid, slug: productDetails.slug, color: getHexForColor(colorHexMap, primaryColor, hex), color_name: primaryColor }],
+        },
+      ]
+    : variants;
+  
   const isQuantityAvailable = useMemo(() => {
     // check i
     return sizes?.sizes?.some(
@@ -1255,11 +1272,11 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
                             )}
 
                             {/* product variants */}
-                            {variants?.length > 0 && (
+                            {variantsToRender?.length > 0 && (
                               <div>
                                 <ProductVariants
                                   product={productDetails}
-                                  variants={variants}
+                                  variants={variantsToRender}
                                   currentSlug={slug}
                                   globalConfig={globalConfig}
                                 />

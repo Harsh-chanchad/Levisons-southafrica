@@ -288,6 +288,7 @@ export const COLLECTION_WITH_ITEMS = `query collectionWithItems(
       }
     }
     items {
+    attributes
       brand {
         name
       }
@@ -447,6 +448,7 @@ export const FEATURED_COLLECTION = `query Collection($slug: String!, $first:Int,
       items {
         uid
         slug
+        attributes
         media {
           alt
           type
