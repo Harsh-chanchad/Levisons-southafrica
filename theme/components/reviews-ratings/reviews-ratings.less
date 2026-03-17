@@ -1,0 +1,1159 @@
+@import "../../styles/main.less";
+
+.reviewsRatings {
+  width: 100%;
+  position: relative;
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100vw;
+    height: 1px;
+    background-color: @DividerStokes;
+    z-index: 0;
+    pointer-events: none;
+  }
+}
+
+.summarySection {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 48px 24px 64px;
+  border-bottom: 1px solid @DividerStokes;
+}
+
+.summaryHeaderTop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.title {
+  margin: 0 0 28px;
+  font-size: 26px;
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: -0.76px;
+  text-align: center;
+}
+
+.summaryRatingBlock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.summaryMobileRatingValue {
+  display: none;
+}
+
+.starRating {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.desktopOnlyStars {
+  display: block;
+}
+
+.mobileOnlyStars {
+  display: none;
+}
+
+.compactStars {
+  gap: 2px;
+
+  .star {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.star {
+  position: relative;
+  display: inline-flex;
+  width: 24px;
+  height: 24px;
+}
+
+.starBase,
+.starFilled,
+.starAsset {
+  width: 24px;
+  height: 24px;
+
+  @media @mobile {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.starFill {
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+.summaryMeta {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  margin-top: 18px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: @Black;
+}
+
+.reviewButton {
+  width: 100%;
+  margin-top: 42px;
+  min-height: 48px;
+  border-color: @Gray !important;
+  border-radius: 2px !important;
+  color: @Black !important;
+  font-size: 14px !important;
+  font-weight: 400 !important;
+  letter-spacing: 2.64px !important;
+  background: @White !important;
+  padding: 9px 20px;
+
+  @media @desktop {
+    width: min(100%, 320px);
+    background: transparent !important;
+  }
+
+  &:hover {
+    color: @White !important;
+    background: @Black !important;
+    border-color: @Black !important;
+  }
+}
+
+.reviewList {
+  max-width: 976px;
+  margin: 0 auto;
+  padding: 0 0 40px;
+}
+
+.pdpMobileInsights {
+  display: none;
+}
+
+.pdpMobileShowingCount {
+  width: 100%;
+  font-size: 13px;
+  line-height: 1.4;
+  color: @Black;
+}
+
+.reviewCard {
+  display: grid;
+  grid-template-columns: 30% 70%;
+  gap: 0;
+  padding: 32px;
+}
+
+.reviewCardModal {
+  grid-template-columns: 30% 70%;
+  gap: 0;
+  background: @White;
+  border-radius: 4px;
+}
+
+.reviewCardModal:last-child {
+  border-bottom: 0;
+}
+
+.reviewCardBorder {
+  border-bottom: 1px solid @DividerStokes;
+}
+
+.reviewCardLast {
+  border-bottom: 1px solid @DividerStokes;
+}
+
+.reviewListFooter {
+  display: flex;
+  justify-content: center;
+  padding-block: 48px 12px;
+}
+
+.viewAllButton {
+  width: fit-content;
+  min-height: 48px;
+  border-color: @Gray !important;
+  border-radius: 2px !important;
+  color: @Black !important;
+  font-size: 14px !important;
+  font-weight: 400 !important;
+  letter-spacing: 2.64px !important;
+  background: @White !important;
+  padding: 9px 20px;
+
+  @media @desktop {
+    background: transparent !important;
+  }
+
+  &:hover {
+    color: @White !important;
+    background: @Black !important;
+    border-color: @Black !important;
+  }
+}
+
+.reviewSidebar {
+  margin-right: 24px;
+}
+
+.reviewSidebarHeader {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.reviewMeta,
+.recommendText,
+.reviewDescription,
+.helpfulText {
+  margin: 0;
+}
+
+.reviewMeta,
+.recommendText {
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.recommendText {
+  margin-top: 4px;
+}
+
+.readMoreButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: start;
+  gap: 4px;
+  margin-top: 10px;
+  min-width: 110px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: @Black;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.7px;
+  cursor: pointer;
+}
+
+.readMoreLabel {
+  display: inline-block;
+  min-width: 70px;
+  text-align: left;
+}
+
+.reviewContent {
+  max-width: 1000px;
+}
+
+.reviewTitle {
+  margin: 0 0 16px;
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: -0.64px;
+}
+
+.reviewDescription {
+  font-size: 14px;
+  line-height: 1.7;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+
+.reviewDescriptionExpanded {
+  display: block;
+  -webkit-box-orient: unset;
+  -webkit-line-clamp: unset;
+  overflow: visible;
+}
+
+.readMoreIcon {
+  width: 14px;
+  height: 14px;
+  transition: transform 0.2s ease;
+}
+
+.readMoreIconExpanded {
+  transform: rotate(180deg);
+}
+
+.helpfulRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.helpfulText {
+  font-size: 14px;
+  line-height: 1.4;
+  color: @Black;
+}
+
+.voteActions {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.voteButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: @Black;
+  font-size: 14px;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.voteIcon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.reportAbuseButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font-size: 14px;
+  line-height: 1.4;
+  color: @TextSecondary;
+  cursor: pointer;
+}
+
+.reportAbuseIcon {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.reportAbuseModalContainer {
+  width: min(100%, 890px) !important;
+  max-width: 100%;
+  border-radius: 8px !important;
+  overflow: hidden !important;
+}
+
+.reportAbuseModalBody {
+  padding: 0 !important;
+}
+
+.reportAbuseModalContent {
+  position: relative;
+  padding: 50px 34px 36px;
+  background: @White;
+}
+
+.reportAbuseCloseButton {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  cursor: pointer;
+
+  svg {
+    width: 24px;
+    height: 24px;
+  }
+}
+
+.reportAbuseModalTitle {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1.2;
+  color: @Black;
+}
+
+.reportAbuseModalDescription {
+  margin: 28px 0 0;
+  font-size: 16px;
+  line-height: 1.6;
+  color: @Black;
+}
+
+.reportAbuseModalList {
+  margin: 16px 0 0 28px;
+  padding: 0;
+  font-size: 16px;
+  line-height: 1.6;
+  color: @Black;
+}
+
+.reportAbuseModalNote {
+  margin: 20px 0 0;
+  font-size: 16px;
+  line-height: 1.45;
+  color: @Black;
+}
+
+.reportAbuseModalActions {
+  margin-top: 34px;
+}
+
+.reportAbuseSubmitButton {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 24px !important;
+  border-radius: 4px !important;
+  background: @Black !important;
+  border-color: @Black !important;
+  color: @White !important;
+  font-size: 16px !important;
+  font-weight: 400 !important;
+  letter-spacing: 0 !important;
+}
+
+.allReviewsModalContainer {
+  width: min(100%, 1180px) !important;
+  max-width: 900px !important;
+  max-height: min(92dvh, 900px) !important;
+  background-color: @BackgroundSecondary;
+  border-radius: 0 !important;
+  overflow: hidden !important;
+
+  @media @desktop {
+    max-height: 100vh !important;
+  }
+}
+
+.allReviewsModalBody {
+  padding: 0 !important;
+}
+
+.allReviewsModalContent {
+  display: flex;
+  flex-direction: column;
+  max-height: min(92dvh, 900px) !important;
+  overflow-y: auto;
+
+  @media @desktop {
+    background: @White;
+    max-height: 100vh !important;
+  }
+}
+
+.allReviewsModalHeader {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  padding: 42px 116px 44px;
+  border-bottom: 1px solid @DividerStokes;
+}
+
+.allReviewsHeaderSummary {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+.allReviewsHeaderTop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.allReviewsTitle {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.allReviewsTitleMobile {
+  display: none;
+}
+
+.allReviewsMobileRatingValue {
+  display: none;
+}
+
+.allReviewsRatingBlock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 34px;
+}
+
+.allReviewsMeta {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin: 12px 0 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: @Black;
+}
+
+.allReviewsCloseButton {
+  position: absolute;
+  top: 18px;
+  right: 22px;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+
+  svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+.allReviewsWriteButton {
+  width: min(100%, 320px);
+  min-height: 48px;
+  margin-top: 30px;
+  border-color: @GrayC4 !important;
+  border-radius: 0 !important;
+  color: @Black !important;
+  font-size: 14px !important;
+  font-weight: 400 !important;
+  letter-spacing: 1.8px !important;
+  background: @White !important;
+  padding: 9px 20px;
+
+  @media @desktop {
+    background: transparent !important;
+  }
+
+  &:hover {
+    color: @White !important;
+    background: @Black !important;
+    border-color: @Black !important;
+  }
+}
+
+.allReviewsWriteIcon {
+  display: none;
+}
+
+.ratingsBreakdown {
+  width: min(100%, 650px);
+  margin-top: 44px;
+}
+
+.ratingBreakdownRow {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 14px;
+
+  & + & {
+    margin-top: 16px;
+  }
+}
+
+.ratingBreakdownLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 16px;
+  line-height: 1;
+  color: @Black;
+}
+
+.ratingBreakdownStar {
+  width: 22px;
+  height: 22px;
+}
+
+.ratingBreakdownTrack {
+  position: relative;
+  height: 10px;
+  background: @DividerStokes;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.ratingBreakdownFill {
+  height: 100%;
+  background: @Black;
+  border-radius: 999px;
+}
+
+.ratingBreakdownValue {
+  font-size: 16px;
+  line-height: 1;
+  color: @Black;
+}
+
+.allReviewsControls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  width: min(100%, 690px);
+  margin-top: 42px;
+}
+
+.allReviewsControlItem {
+  width: 100%;
+}
+
+.allReviewsControlLabel {
+  margin-bottom: 10px;
+  font-size: 16px;
+  line-height: 1.4;
+  color: @Black;
+}
+
+.allReviewsDropdownContainer {
+  width: 100%;
+}
+
+.allReviewsDropdownButton {
+  min-height: 48px;
+  max-height: 48px;
+}
+
+.allReviewsShowingCount {
+  width: min(100%, 690px);
+  margin-top: 48px;
+  font-size: 16px;
+  line-height: 1.4;
+  color: @Black;
+  text-align: left;
+}
+
+.allReviewsModalList {
+  padding: 0 116px 24px;
+}
+
+.reviewDescriptionModal {
+  display: block;
+  overflow: visible;
+  -webkit-line-clamp: unset;
+}
+
+@media @tablet {
+  .summarySection {
+    padding: 56px 20px 64px;
+  }
+
+  .title {
+    font-size: 20px;
+  }
+
+  .reviewButton {
+    min-height: 60px;
+    font-size: 16px !important;
+    letter-spacing: 2px !important;
+  }
+
+  .reviewCard {
+    grid-template-columns: 1fr;
+    gap: 28px;
+    padding: 36px;
+  }
+
+  .reviewCardModal {
+    grid-template-columns: 30% 70%;
+    margin-bottom: 14px;
+  }
+
+  .reviewTitle {
+    font-size: 18px;
+  }
+
+  .reviewDescription {
+    font-size: 14px;
+  }
+
+  .allReviewsModalList {
+    padding: 14px 16px 48px 16px;
+  }
+
+  .ratingsBreakdown,
+  .allReviewsControls,
+  .allReviewsShowingCount {
+    width: 100%;
+  }
+
+  .allReviewsDropdownContainer,
+  .allReviewsDropdownList {
+    background-color: @White !important;
+  }
+}
+
+@media @mobile {
+  .desktopOnlyStars {
+    display: none;
+  }
+
+  .mobileOnlyStars {
+    display: block;
+  }
+
+  .summarySection {
+    padding: 44px 16px 16px;
+    border-bottom: none;
+  }
+
+  .summaryHeaderTop {
+    width: 100%;
+    align-items: stretch;
+    gap: 22px;
+  }
+
+  .title {
+    margin-bottom: 0;
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.4px;
+    text-align: left;
+  }
+
+  .summaryRatingBlock {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    align-items: center;
+    justify-content: flex-start;
+    column-gap: 14px;
+    row-gap: 2px;
+    width: 100%;
+  }
+
+  .summaryMobileRatingValue {
+    display: block;
+    grid-row: 1 / span 2;
+    grid-column: 1;
+    font-size: 76px;
+    font-weight: 400;
+    line-height: 0.9;
+    letter-spacing: -3px;
+    color: @Black;
+  }
+
+  // .summaryRatingBlock :global(.starRating) {
+  //   grid-column: 2;
+  //   grid-row: 1;
+  //   justify-content: flex-start;
+  // }
+
+  .starRating {
+    gap: 0px;
+  }
+
+  .star {
+    width: 16px;
+    height: 16px;
+  }
+
+  .compactStars .star {
+    width: 16px;
+    height: 16px;
+  }
+
+  .summaryMeta {
+    grid-column: 2;
+    grid-row: 2;
+    gap: 0;
+    margin-top: -2px;
+    font-size: 12px;
+    justify-content: flex-start;
+  }
+
+  .summaryMeta span:first-child {
+    display: none;
+  }
+
+  .reviewButton {
+    background-color: @White;
+    margin-top: 32px;
+    min-height: 48px;
+    font-size: 14px !important;
+    letter-spacing: 1.6px !important;
+  }
+
+  .reviewList {
+    padding: 14px 16px 14px;
+  }
+
+  .pdpMobileInsights {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    margin-bottom: 24px;
+  }
+
+  .pdpMobileShowingCount {
+    margin: 0;
+  }
+
+  .pdpMobileInsights .ratingsBreakdown {
+    width: 100%;
+    margin-top: 0;
+  }
+
+  .pdpMobileInsights .allReviewsControls {
+    width: 100%;
+    margin-top: 0;
+  }
+
+  .reviewCard {
+    gap: 22px;
+    padding: 28px 12px;
+    margin-bottom: 14px;
+    border-bottom: 0;
+    background: @White;
+    border-radius: 4px;
+  }
+
+  .reviewCardLast {
+    border-bottom: 0;
+  }
+
+  .reviewSidebar {
+    padding-top: 0;
+    margin-right: 0;
+  }
+
+  .reviewSidebarHeader {
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: space-between;
+    width: 100%;
+  }
+
+  .reviewSidebarHeader .starRating {
+    order: 2;
+    margin-left: auto;
+    justify-content: flex-end;
+    flex-shrink: 0;
+  }
+
+  .reviewSidebarHeader .reviewMeta {
+    order: 1;
+  }
+
+  .reviewMeta {
+    font-size: 10px;
+    line-height: 1.2;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .recommendText {
+    display: inline-flex;
+    align-items: center;
+    min-height: 22px;
+    margin-top: 12px;
+    padding: 0 12px;
+    border: 1px solid @GrayC4;
+    border-radius: 999px;
+    font-size: 10px;
+    line-height: 1;
+    // background-color: @ColorF1F1F1;
+  }
+
+  .reviewTitle {
+    margin-bottom: 12px;
+    font-size: 20px;
+    line-height: 1.2;
+    letter-spacing: -0.2px;
+    color: @Black;
+  }
+
+  .reviewListFooter {
+    padding-top: 10px;
+  }
+
+  .viewAllButton {
+    min-height: 48px;
+    font-size: 13px !important;
+    letter-spacing: 1.4px !important;
+  }
+
+  .reviewDescription {
+    font-size: 12px;
+    line-height: 1.6;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+  }
+
+  .reviewDescriptionExpanded {
+    display: block;
+    -webkit-box-orient: unset;
+    -webkit-line-clamp: unset;
+    overflow: visible;
+  }
+
+  .reviewDescriptionModal {
+    display: block;
+    -webkit-box-orient: unset;
+    -webkit-line-clamp: unset;
+    overflow: visible;
+  }
+
+  .helpfulRow {
+    margin-top: 18px;
+  }
+
+  .helpfulText,
+  .voteButton {
+    font-size: 12px;
+  }
+
+  .voteActions {
+    gap: 10px;
+  }
+
+  .voteIcon {
+    width: 16px;
+    height: 16px;
+  }
+
+  .reportAbuseButton {
+    font-size: 12px;
+  }
+
+  .reportAbuseModalContainer {
+    border-radius: 8px !important;
+  }
+
+  .reportAbuseModalContent {
+    padding: 44px 20px 24px;
+  }
+
+  .reportAbuseCloseButton {
+    top: 16px;
+    right: 16px;
+    width: 40px;
+    height: 40px;
+
+    svg {
+      width: 18px;
+      height: 18px;
+    }
+  }
+
+  .reportAbuseModalTitle {
+    font-size: 18px;
+  }
+
+  .reportAbuseModalDescription,
+  .reportAbuseModalList,
+  .reportAbuseModalNote {
+    font-size: 14px;
+  }
+
+  .reportAbuseModalActions {
+    margin-top: 24px;
+  }
+
+  .reportAbuseSubmitButton {
+    min-height: 48px;
+    font-size: 16px !important;
+    border-radius: 4px !important;
+  }
+
+  .allReviewsModalHeader {
+    display: block;
+    padding: 50px 12px 12px;
+    margin-top: 12px;
+
+    @media @desktop {
+      padding: 68px 12px 12px;
+      margin-top: 0;
+    }
+  }
+
+  .allReviewsHeaderSummary {
+    align-items: stretch;
+  }
+
+  .allReviewsHeaderTop {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 22px;
+    min-width: 0;
+  }
+
+  .allReviewsTitle {
+    font-size: 22px;
+    font-weight: 600;
+    text-align: left;
+  }
+
+  .allReviewsTitleDesktop {
+    display: none;
+  }
+
+  .allReviewsTitleMobile {
+    display: inline;
+  }
+
+  .allReviewsRatingBlock {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    align-items: center;
+    justify-content: flex-start;
+    margin-top: 0;
+    column-gap: 14px;
+    row-gap: 2px;
+    min-width: 0;
+    width: 100%;
+  }
+
+  .allReviewsMobileRatingValue {
+    display: block;
+    grid-row: 1 / span 2;
+    grid-column: 1;
+    font-size: 76px;
+    font-weight: 400;
+    line-height: 0.9;
+    letter-spacing: -3px;
+    color: @Black;
+  }
+
+  // .allReviewsRatingBlock :global(.starRating) {
+  //   grid-column: 2;
+  //   grid-row: 1;
+  //   justify-content: flex-start;
+  // }
+
+  .allReviewsMeta {
+    grid-column: 2;
+    grid-row: 2;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 0;
+    margin-top: -2px;
+    font-size: 12px;
+  }
+
+  .allReviewsMeta span:first-child {
+    display: none;
+  }
+
+  .allReviewsCloseButton {
+    top: 12px;
+    right: 12px;
+  }
+
+  .allReviewsWriteButton {
+    width: 100%;
+    min-height: 44px;
+    margin-top: 14px;
+    justify-content: center;
+    gap: 10px;
+    font-size: 13px !important;
+    letter-spacing: 1.6px !important;
+  }
+
+  .allReviewsWriteIcon {
+    display: none;
+  }
+
+  .allReviewsModalList {
+    padding: 14px 16px 48px 16px;
+  }
+
+  .ratingsBreakdown {
+    margin-top: 28px;
+    background-color: @White;
+    padding: 16px 12px;
+    border-radius: 4px;
+
+    @media @desktop {
+      padding: 0;
+      border-radius: 0;
+      background-color: transparent;
+    }
+  }
+
+  .ratingBreakdownRow {
+    grid-template-columns: 40px minmax(0, 1fr) 38px;
+    gap: 10px;
+  }
+
+  .ratingBreakdownLabel,
+  .ratingBreakdownValue {
+    font-size: 13px;
+  }
+
+  .ratingBreakdownStar {
+    width: 18px;
+    height: 18px;
+  }
+
+  .ratingBreakdownTrack {
+    height: 8px;
+
+    @media @mobile {
+      height: 4px;
+    }
+  }
+
+  .allReviewsControls {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: 28px;
+  }
+
+  .reviewCardModal {
+    grid-template-columns: 1fr;
+    gap: 22px;
+    padding: 28px 12px;
+    margin-bottom: 14px;
+    border-bottom: 0;
+    background: @White;
+    border-radius: 4px;
+  }
+
+  .allReviewsControlLabel {
+    margin-bottom: 8px;
+    font-size: 14px;
+  }
+
+  .allReviewsDropdownContainer,
+  .allReviewsDropdownList {
+    background-color: @White !important;
+  }
+
+  .allReviewsShowingCount {
+    margin-top: 28px;
+    font-size: 13px;
+  }
+}

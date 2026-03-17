@@ -1,0 +1,21 @@
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Size=default, Rating=3/4">
+<g id="Rectangle + Rectangle + Rectangle + Rectangle Mask" clip-path="url(#clip0_458_963)">
+<path id="Mask" fill-rule="evenodd" clip-rule="evenodd" d="M12 18.6811L19.416 23L17.448 14.86L24 9.38316L15.372 8.67684L12 1L8.628 8.67684L0 9.38316L6.552 14.86L4.584 23L12 18.6811Z" fill="#333333"/>
+<mask id="mask0_458_963" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="0" y="1" width="24" height="22">
+<path id="Mask_2" fill-rule="evenodd" clip-rule="evenodd" d="M12 18.6811L19.416 23L17.448 14.86L24 9.38316L15.372 8.67684L12 1L8.628 8.67684L0 9.38316L6.552 14.86L4.584 23L12 18.6811Z" fill="white"/>
+</mask>
+<g mask="url(#mask0_458_963)">
+<rect id="section 4" x="18" width="6" height="24" fill="#D8D8D8"/>
+<rect id="section 3" x="12" width="6" height="24" fill="#333333"/>
+<rect id="section 2" x="6" width="6" height="24" fill="#333333"/>
+<rect id="section 1" width="6" height="24" fill="#333333"/>
+</g>
+</g>
+</g>
+<defs>
+<clipPath id="clip0_458_963">
+<rect width="24" height="22" fill="white" transform="translate(0 1)"/>
+</clipPath>
+</defs>
+</svg>

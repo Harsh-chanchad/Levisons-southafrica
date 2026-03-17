@@ -79,6 +79,8 @@ const RegisterSectionChunk = loadable(() => import(/* webpackChunkName:"Register
 
 const ReturnRefundPolicySectionChunk = loadable(() => import(/* webpackChunkName:"ReturnRefundPolicySectionChunk" */ './return-refund-policy.jsx'));
 
+const ReviewsRatingsSectionChunk = loadable(() => import(/* webpackChunkName:"ReviewsRatingsSectionChunk" */ './reviews-ratings.jsx'));
+
 const ShippingPolicySectionChunk = loadable(() => import(/* webpackChunkName:"ShippingPolicySectionChunk" */ './shipping-policy.jsx'));
 
 const TermsSectionChunk = loadable(() => import(/* webpackChunkName:"TermsSectionChunk" */ './terms.jsx'));
@@ -168,6 +170,8 @@ const getbundle = (type) => {
             return (props) => <RegisterSectionChunk {...props}/>;
         case 'return-refund-policy':
             return (props) => <ReturnRefundPolicySectionChunk {...props}/>;
+        case 'reviews-ratings':
+            return (props) => <ReviewsRatingsSectionChunk {...props}/>;
         case 'shipping-policy':
             return (props) => <ShippingPolicySectionChunk {...props}/>;
         case 'terms':
@@ -222,6 +226,7 @@ export default {
         'raw-html': { ...RawHtmlSectionChunk, Component: getbundle('raw-html') },
         'register': { ...RegisterSectionChunk, Component: getbundle('register') },
         'return-refund-policy': { ...ReturnRefundPolicySectionChunk, Component: getbundle('return-refund-policy') },
+        'reviews-ratings': { ...ReviewsRatingsSectionChunk, Component: getbundle('reviews-ratings') },
         'shipping-policy': { ...ShippingPolicySectionChunk, Component: getbundle('shipping-policy') },
         'terms': { ...TermsSectionChunk, Component: getbundle('terms') },
         'testimonials': { ...TestimonialsSectionChunk, Component: getbundle('testimonials') },
