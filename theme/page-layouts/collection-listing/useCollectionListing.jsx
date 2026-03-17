@@ -471,6 +471,29 @@ const useCollectionListing = ({ fpi, slug, props }) => {
     filterList[0].isOpen = true;
   }
 
+  const currentSearchParams = useMemo(
+    () => (isClient ? new URLSearchParams(location?.search) : null),
+    [isClient, location?.search]
+  );
+
+  const hasSearchQuery = currentSearchParams?.has("q") || false;
+
+  const hasAppliedFilters = useMemo(() => {
+    if (!isClient) return false;
+    const skipKeys = new Set(["q", "sort_on", "page_no", "siteTheme"]);
+    return Array.from(currentSearchParams?.keys() || []).some(
+      (key) => !skipKeys.has(key)
+    );
+  }, [currentSearchParams]);
+
+  const isEmptyResult =
+    !isPageLoading && !apiLoading && (productList || []).length === 0;
+
+  const isSearchNotFound = isEmptyResult && hasSearchQuery;
+  const isCollectionNotFound = isEmptyResult && !customCollection && !hasSearchQuery;
+  const isCollectionEmptyView =
+    isEmptyResult && !!customCollection && !hasSearchQuery && !hasAppliedFilters;
+
   const { openSortModal, ...sortModalProps } = useSortModal({
     sortOn,
     handleSortUpdate,
@@ -578,6 +601,10 @@ const useCollectionListing = ({ fpi, slug, props }) => {
     onLoadMoreProducts: handleLoadMoreProducts,
     showColorVariants: globalConfig?.show_color_variants,
     isWishlistIcon: true,
+    isSearchNotFound,
+    isCollectionNotFound,
+    isCollectionEmptyView,
+    hasAppliedFilters,
   };
 };
 
