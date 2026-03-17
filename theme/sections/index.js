@@ -71,6 +71,8 @@ const ProductDescriptionSectionChunk = loadable(() => import(/* webpackChunkName
 
 const ProductListingSectionChunk = loadable(() => import(/* webpackChunkName:"ProductListingSectionChunk" */ './product-listing.jsx'));
 
+const ProductRecommendationSectionChunk = loadable(() => import(/* webpackChunkName:"ProductRecommendationSectionChunk" */ './product-recommendation.jsx'));
+
 const RawHtmlSectionChunk = loadable(() => import(/* webpackChunkName:"RawHtmlSectionChunk" */ './raw-html.jsx'));
 
 const RegisterSectionChunk = loadable(() => import(/* webpackChunkName:"RegisterSectionChunk" */ './register.jsx'));
@@ -158,6 +160,8 @@ const getbundle = (type) => {
             return (props) => <ProductDescriptionSectionChunk {...props}/>;
         case 'product-listing':
             return (props) => <ProductListingSectionChunk {...props}/>;
+        case 'product-recommendation':
+            return (props) => <ProductRecommendationSectionChunk {...props}/>;
         case 'raw-html':
             return (props) => <RawHtmlSectionChunk {...props}/>;
         case 'register':
@@ -214,6 +218,7 @@ export default {
         'privacy-policy': { ...PrivacyPolicySectionChunk, Component: getbundle('privacy-policy') },
         'product-description': { ...ProductDescriptionSectionChunk, Component: getbundle('product-description') },
         'product-listing': { ...ProductListingSectionChunk, Component: getbundle('product-listing') },
+        'product-recommendation': { ...ProductRecommendationSectionChunk, Component: getbundle('product-recommendation') },
         'raw-html': { ...RawHtmlSectionChunk, Component: getbundle('raw-html') },
         'register': { ...RegisterSectionChunk, Component: getbundle('register') },
         'return-refund-policy': { ...ReturnRefundPolicySectionChunk, Component: getbundle('return-refund-policy') },
