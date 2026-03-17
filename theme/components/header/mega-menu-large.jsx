@@ -201,7 +201,7 @@ const Megamenu = ({ navigation, staticHeight, isHovered = false }) => {
   const fpi = useFPI();
   const { themeHeaderHeight = 0 } = useGlobalStore(fpi.getters.CUSTOM_VALUE);
   const groupedNav = useMemo(() => {
-    const column = !!navigation?.image ? 4 : 5;
+    const column = !!navigation?.image ? 7 : 8;
     const result = Array.from({ length: column }, () => []);
 
     navigation?.sub_navigation?.forEach((item, index) => {
