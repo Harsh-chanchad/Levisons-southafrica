@@ -232,6 +232,12 @@
     }
   }
 
+  &.firstSlideOverlay {
+    .cta_button {
+      animation: ctaFadeIn 0.8s ease-out 0.3s both;
+    }
+  }
+
   .cta_button {
     margin-top: 0;
     padding: 21px 50px;
@@ -357,5 +363,16 @@
       outline: none;
       height: 100%;
     }
+  }
+}
+
+@keyframes ctaFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }

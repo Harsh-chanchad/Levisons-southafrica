@@ -204,7 +204,7 @@ export function Component({ props, blocks, globalConfig, preset }) {
                     />
 
                     <div
-                      className={styles.overlayItems}
+                      className={`${styles.overlayItems}${index === 0 ? ` ${styles.firstSlideOverlay}` : ""}`}
                       style={getOverlayStyle(
                         block?.props?.cta_position_desktop?.value,
                       )}
@@ -252,60 +252,66 @@ export function Component({ props, blocks, globalConfig, preset }) {
           {blocksData?.map((block, index) => {
             const isTransparent = block?.props?.button_style?.value === "transparent";
             return (
-            <div key={index} className={styles.slideItem}>
-              <div className={styles.heroImageContainer}>
-                <FDKLink
-                  action={convertUrlToAction(
-                    block?.props?.redirect_link?.value || "",
-                  )}
-                  style={{ display: "block", width: "100%", height: "100%" }}
-                >
-                  <FyImage
-                    src={getMobileImage(block)}
-                    sources={[
-                      { breakpoint: { max: 768 }, url: getMobileImage(block) },
-                    ]}
-                    defer={index < 1 ? false : true}
-                    isFixedAspectRatio={false}
-                    alt={`hero-slide-${index}`}
-                    mobileAspectRatio={0.6}
-                    customClass={styles.heroImage}
-                    isImageCover={true}
-                  />
-                </FDKLink>
-                <div
-                  className={styles.overlayItems}
-                  style={getOverlayStyle(block?.props?.cta_position_mobile?.value)}
-                >
-                  {block?.props?.subtitle_desktop?.value && (
-                    <p className={styles.subtitleDesktop}>
-                      {block.props.subtitle_desktop.value}
-                    </p>
-                  )}
-                  {block?.props?.subtitle_mobile?.value && (
-                    <p className={styles.subtitleMobile}>
-                      {block.props.subtitle_mobile.value}
-                    </p>
-                  )}
-                  {block?.props?.button_text_mobile?.value && (
-                    <FDKLink
-                      action={convertUrlToAction(
-                        block?.props?.redirect_link?.value || "",
-                      )}
-                    >
-                      <button
-                        type="button"
-                        className={`${styles.cta_button}${isTransparent ? ` ${styles.cta_button_transparent}` : ""}`}
-                        disabled={!block?.props?.redirect_link?.value}
+              <div key={index} className={styles.slideItem}>
+                <div className={styles.heroImageContainer}>
+                  <FDKLink
+                    action={convertUrlToAction(
+                      block?.props?.redirect_link?.value || "",
+                    )}
+                    style={{ display: "block", width: "100%", height: "100%" }}
+                  >
+                    <FyImage
+                      src={getMobileImage(block)}
+                      sources={[
+                        {
+                          breakpoint: { max: 768 },
+                          url: getMobileImage(block),
+                        },
+                      ]}
+                      defer={index < 1 ? false : true}
+                      isFixedAspectRatio={false}
+                      alt={`hero-slide-${index}`}
+                      mobileAspectRatio={0.6}
+                      customClass={styles.heroImage}
+                      isImageCover={true}
+                    />
+                  </FDKLink>
+                  <div
+                    className={`${styles.overlayItems}${index === 0 ? ` ${styles.firstSlideOverlay}` : ""}`}
+                    style={getOverlayStyle(
+                      block?.props?.cta_position_mobile?.value,
+                    )}
+                  >
+                    {block?.props?.subtitle_desktop?.value && (
+                      <p className={styles.subtitleDesktop}>
+                        {block.props.subtitle_desktop.value}
+                      </p>
+                    )}
+                    {block?.props?.subtitle_mobile?.value && (
+                      <p className={styles.subtitleMobile}>
+                        {block.props.subtitle_mobile.value}
+                      </p>
+                    )}
+                    {block?.props?.button_text_mobile?.value && (
+                      <FDKLink
+                        action={convertUrlToAction(
+                          block?.props?.redirect_link?.value || "",
+                        )}
                       >
-                        {block.props.button_text_mobile.value}
-                      </button>
-                    </FDKLink>
-                  )}
+                        <button
+                          type="button"
+                          className={`${styles.cta_button}${isTransparent ? ` ${styles.cta_button_transparent}` : ""}`}
+                          disabled={!block?.props?.redirect_link?.value}
+                        >
+                          {block.props.button_text_mobile.value}
+                        </button>
+                      </FDKLink>
+                    )}
+                  </div>
                 </div>
               </div>
-            </div>
-          ); })}
+            );
+          })}
         </Slider>
       </div>
     </section>
@@ -391,6 +397,7 @@ export const settings = {
           id: "cta_position_desktop",
           label: "Button Position (Desktop)",
           default: "bottom-left",
+          info: "Choose where the button appears: Top/Middle/Bottom for vertical position and Left/Center/Right for horizontal alignment.",
           options: [
             { value: "top-left",      text: "Top Left"      },
             { value: "top-center",    text: "Top Center"    },
@@ -408,6 +415,7 @@ export const settings = {
           id: "cta_position_mobile",
           label: "Button Position (Mobile)",
           default: "bottom-left",
+          info: "Choose where the button appears: Top/Middle/Bottom for vertical position and Left/Center/Right for horizontal alignment.",
           options: [
             { value: "top-left",      text: "Top Left"      },
             { value: "top-center",    text: "Top Center"    },
