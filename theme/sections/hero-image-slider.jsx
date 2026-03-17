@@ -11,6 +11,7 @@ import {
 import useLocaleDirection from "../helper/hooks/useLocaleDirection";
 import { convertUrlToAction } from "@gofynd/fdk-client-javascript/sdk/common/Utility";
 import { CTA_position_STYLES } from "../helper/constant";
+import { isRunningOnClient } from "../helper/utils";
 
 
 function getMobileImage(block) {
@@ -177,110 +178,142 @@ export function Component({ props, blocks, globalConfig, preset }) {
         onMouseLeave={handleMouseLeave}
         onClick={handleSliderClick}
       >
-        <Slider
-          {...sliderConfig}
-          ref={sliderRef}
-          className={styles.heroImageSlider}
-        >
-          {blocksData?.length > 0 &&
-            blocksData?.map((block, index) => {
-              const isTransparent = block?.props?.button_style?.value === "transparent";
-              return (
-                <div key={index} className={styles.slideItem}>
-                  <div className={styles.heroImageContainer}>
-                    {/* <FDKLink
-                                      action={convertUrlToAction(block?.props?.redirect_link?.value || "")}
-                                      style={{ display: "block", width: "100%", height: "100%" }}
-                                  > */}
-                    <FyImage
-                      src={getDesktopImage(block)}
-                      sources={getImgSrcSet(block, globalConfig)}
-                      defer={index < 1 ? false : true}
-                      isFixedAspectRatio={false}
-                      alt={`hero-slide-${index}`}
-                      aspectRatio={2.33}
-                      customClass={styles.heroImage}
-                      isImageCover={true}
-                    />
-
-                    <div
-                      className={`${styles.overlayItems}${index === 0 ? ` ${styles.firstSlideOverlay}` : ""}`}
-                      style={getOverlayStyle(
-                        block?.props?.cta_position_desktop?.value,
-                      )}
-                    >
-                      {block?.props?.subtitle_desktop?.value && (
-                        <p className={styles.subtitleDesktop}>
-                          {block?.props?.subtitle_desktop?.value}
-                        </p>
-                      )}
-                      {block?.props?.subtitle_mobile?.value && (
-                        <p className={styles.subtitleMobile}>
-                          {block?.props?.subtitle_mobile?.value}
-                        </p>
-                      )}
-                      {block?.props?.button_text?.value && (
-                        <FDKLink
-                          action={convertUrlToAction(
-                            block?.props?.redirect_link?.value || "",
-                          )}
+        {!isRunningOnClient() ? (
+          // SSR / no-JS: render first slide as plain static HTML — no Slider dependency
+          blocksData?.[0] && (() => {
+            const block = blocksData[0];
+            const isTransparent = block?.props?.button_style?.value === "transparent";
+            return (
+              <div className={styles.slideItem}>
+                <div className={styles.heroImageContainer}>
+                  <FyImage
+                    src={getDesktopImage(block)}
+                    sources={getImgSrcSet(block, globalConfig)}
+                    defer={false}
+                    priority={true}
+                    isFixedAspectRatio={false}
+                    alt="hero-slide-0"
+                    aspectRatio={2.33}
+                    customClass={styles.heroImage}
+                    isImageCover={true}
+                  />
+                  <div
+                    className={`${styles.overlayItems} ${styles.firstSlideOverlay}`}
+                    style={getOverlayStyle(block?.props?.cta_position_desktop?.value)}
+                  >
+                    {block?.props?.subtitle_desktop?.value && (
+                      <p className={styles.subtitleDesktop}>
+                        {block.props.subtitle_desktop.value}
+                      </p>
+                    )}
+                    {block?.props?.subtitle_mobile?.value && (
+                      <p className={styles.subtitleMobile}>
+                        {block.props.subtitle_mobile.value}
+                      </p>
+                    )}
+                    {block?.props?.button_text?.value && (
+                      <FDKLink action={convertUrlToAction(block?.props?.redirect_link?.value || "")}>
+                        <button
+                          type="button"
+                          className={`${styles.cta_button}${isTransparent ? ` ${styles.cta_button_transparent}` : ""}`}
                         >
-                          <button
-                            type="button"
-                            className={`${styles.cta_button}${isTransparent ? ` ${styles.cta_button_transparent}` : ""}`}
-                            disabled={
-                              !(block?.props?.redirect_link?.value?.length > 0)
-                            }
-                          >
-                            {block?.props?.button_text?.value}
-                          </button>
-                        </FDKLink>
-                      )}
-                    </div>
+                          {block.props.button_text.value}
+                        </button>
+                      </FDKLink>
+                    )}
                   </div>
                 </div>
-              );
-            })}
-        </Slider>
+              </div>
+            );
+          })()
+        ) : (
+          <Slider
+            {...sliderConfig}
+            ref={sliderRef}
+            className={styles.heroImageSlider}
+          >
+            {blocksData?.length > 0 &&
+              blocksData?.map((block, index) => {
+                const isTransparent = block?.props?.button_style?.value === "transparent";
+                return (
+                  <div key={index} className={styles.slideItem}>
+                    <div className={styles.heroImageContainer}>
+                      <FyImage
+                        src={getDesktopImage(block)}
+                        sources={getImgSrcSet(block, globalConfig)}
+                        defer={index < 1 ? false : true}
+                        priority={index === 0}
+                        isFixedAspectRatio={false}
+                        alt={`hero-slide-${index}`}
+                        aspectRatio={2.33}
+                        customClass={styles.heroImage}
+                        isImageCover={true}
+                      />
+                      <div
+                        className={`${styles.overlayItems}${index === 0 ? ` ${styles.firstSlideOverlay}` : ""}`}
+                        style={getOverlayStyle(block?.props?.cta_position_desktop?.value)}
+                      >
+                        {block?.props?.subtitle_desktop?.value && (
+                          <p className={styles.subtitleDesktop}>
+                            {block?.props?.subtitle_desktop?.value}
+                          </p>
+                        )}
+                        {block?.props?.subtitle_mobile?.value && (
+                          <p className={styles.subtitleMobile}>
+                            {block?.props?.subtitle_mobile?.value}
+                          </p>
+                        )}
+                        {block?.props?.button_text?.value && (
+                          <FDKLink action={convertUrlToAction(block?.props?.redirect_link?.value || "")}>
+                            <button
+                              type="button"
+                              className={`${styles.cta_button}${isTransparent ? ` ${styles.cta_button_transparent}` : ""}`}
+                              disabled={!(block?.props?.redirect_link?.value?.length > 0)}
+                            >
+                              {block?.props?.button_text?.value}
+                            </button>
+                          </FDKLink>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+          </Slider>
+        )}
       </div>
 
       {/* Mobile Version - visible till 768px */}
       <div
         className={`${styles.heroImageSliderContainerMobile} ${styles.showOnMobile}`}
       >
-        <Slider {...sliderConfig} className={styles.heroImageSliderMobile}>
-          {blocksData?.map((block, index) => {
+        {!isRunningOnClient() ? (
+          // SSR / no-JS: render first slide as plain static HTML — no Slider dependency
+          blocksData?.[0] && (() => {
+            const block = blocksData[0];
             const isTransparent = block?.props?.button_style?.value === "transparent";
             return (
-              <div key={index} className={styles.slideItem}>
+              <div className={styles.slideItem}>
                 <div className={styles.heroImageContainer}>
                   <FDKLink
-                    action={convertUrlToAction(
-                      block?.props?.redirect_link?.value || "",
-                    )}
+                    action={convertUrlToAction(block?.props?.redirect_link?.value || "")}
                     style={{ display: "block", width: "100%", height: "100%" }}
                   >
                     <FyImage
                       src={getMobileImage(block)}
-                      sources={[
-                        {
-                          breakpoint: { max: 768 },
-                          url: getMobileImage(block),
-                        },
-                      ]}
-                      defer={index < 1 ? false : true}
+                      sources={[{ breakpoint: { max: 768 }, url: getMobileImage(block) }]}
+                      defer={false}
+                      priority={true}
                       isFixedAspectRatio={false}
-                      alt={`hero-slide-${index}`}
+                      alt="hero-slide-0"
                       mobileAspectRatio={0.6}
                       customClass={styles.heroImage}
                       isImageCover={true}
                     />
                   </FDKLink>
                   <div
-                    className={`${styles.overlayItems}${index === 0 ? ` ${styles.firstSlideOverlay}` : ""}`}
-                    style={getOverlayStyle(
-                      block?.props?.cta_position_mobile?.value,
-                    )}
+                    className={`${styles.overlayItems} ${styles.firstSlideOverlay}`}
+                    style={getOverlayStyle(block?.props?.cta_position_mobile?.value)}
                   >
                     {block?.props?.subtitle_desktop?.value && (
                       <p className={styles.subtitleDesktop}>
@@ -293,15 +326,10 @@ export function Component({ props, blocks, globalConfig, preset }) {
                       </p>
                     )}
                     {block?.props?.button_text_mobile?.value && (
-                      <FDKLink
-                        action={convertUrlToAction(
-                          block?.props?.redirect_link?.value || "",
-                        )}
-                      >
+                      <FDKLink action={convertUrlToAction(block?.props?.redirect_link?.value || "")}>
                         <button
                           type="button"
                           className={`${styles.cta_button}${isTransparent ? ` ${styles.cta_button_transparent}` : ""}`}
-                          disabled={!block?.props?.redirect_link?.value}
                         >
                           {block.props.button_text_mobile.value}
                         </button>
@@ -311,8 +339,62 @@ export function Component({ props, blocks, globalConfig, preset }) {
                 </div>
               </div>
             );
-          })}
-        </Slider>
+          })()
+        ) : (
+          <Slider {...sliderConfig} className={styles.heroImageSliderMobile}>
+            {blocksData?.map((block, index) => {
+              const isTransparent = block?.props?.button_style?.value === "transparent";
+              return (
+                <div key={index} className={styles.slideItem}>
+                  <div className={styles.heroImageContainer}>
+                    <FDKLink
+                      action={convertUrlToAction(block?.props?.redirect_link?.value || "")}
+                      style={{ display: "block", width: "100%", height: "100%" }}
+                    >
+                      <FyImage
+                        src={getMobileImage(block)}
+                        sources={[{ breakpoint: { max: 768 }, url: getMobileImage(block) }]}
+                        defer={index < 1 ? false : true}
+                        priority={index === 0}
+                        isFixedAspectRatio={false}
+                        alt={`hero-slide-${index}`}
+                        mobileAspectRatio={0.6}
+                        customClass={styles.heroImage}
+                        isImageCover={true}
+                      />
+                    </FDKLink>
+                    <div
+                      className={`${styles.overlayItems}${index === 0 ? ` ${styles.firstSlideOverlay}` : ""}`}
+                      style={getOverlayStyle(block?.props?.cta_position_mobile?.value)}
+                    >
+                      {block?.props?.subtitle_desktop?.value && (
+                        <p className={styles.subtitleDesktop}>
+                          {block.props.subtitle_desktop.value}
+                        </p>
+                      )}
+                      {block?.props?.subtitle_mobile?.value && (
+                        <p className={styles.subtitleMobile}>
+                          {block.props.subtitle_mobile.value}
+                        </p>
+                      )}
+                      {block?.props?.button_text_mobile?.value && (
+                        <FDKLink action={convertUrlToAction(block?.props?.redirect_link?.value || "")}>
+                          <button
+                            type="button"
+                            className={`${styles.cta_button}${isTransparent ? ` ${styles.cta_button_transparent}` : ""}`}
+                            disabled={!block?.props?.redirect_link?.value}
+                          >
+                            {block.props.button_text_mobile.value}
+                          </button>
+                        </FDKLink>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </Slider>
+        )}
       </div>
     </section>
   );
