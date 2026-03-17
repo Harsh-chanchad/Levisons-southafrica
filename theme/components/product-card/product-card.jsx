@@ -48,7 +48,10 @@ import {
   currencyFormat,
   formatLocale,
   lockBodyScroll,
+  parseColorHexMapping,
+  getHexForColor
 } from "../../helper/utils";
+import { DEFAULT_COLOR_HEX_MAP } from "../../helper/constant";
 import { useMobile } from "../../helper/hooks/useMobile";
 import FyImage from "../core/fy-image/fy-image";
 import SvgWrapper from "../../components/core/svgWrapper/SvgWrapper";
@@ -165,6 +168,17 @@ const ProductCard = ({
   const isTablet = useViewport(0, 768);
   const { globalConfig } = useThemeConfig({ fpi });
   const cartData = useGlobalStore(fpi?.getters?.CART);
+  const colorHexMap = useGlobalStore(fpi?.getters?.CUSTOM_VALUE)?.colorHexMap || DEFAULT_COLOR_HEX_MAP;
+
+  useEffect(() => {
+    if (globalConfig?.color_hex_mapping) {
+      const existing = fpi.store.getState()?.custom?.colorHexMap;
+      if (!existing) {
+        fpi.custom.setValue("colorHexMap", parseColorHexMapping(globalConfig.color_hex_mapping));
+      }
+    }
+  }, [globalConfig?.color_hex_mapping]);
+ 
 
   const addToCartConfigs = {
     mandatory_pincode: false,
@@ -257,7 +271,24 @@ const ProductCard = ({
         variant.display_type === "color" || variant.display_type === "image",
     );
     if (!variants?.items?.length) {
-      return { items: [], count: 0, defaultVariant: null, hasVariants: false };
+      const primaryColor = product.attributes?.primary_color;
+      const hex = product.attributes?.primary_color_hex;
+
+      if (!primaryColor) {
+        return { items: [], count: 0, defaultVariant: null, hasVariants: false };
+      }
+      const selfVariant = {        
+        uid: product.uid,
+        slug: product.slug,
+        color: hex,
+        color_name: primaryColor || "",
+      };
+      return {
+        items: [selfVariant],
+        count: 1,
+        defaultVariant: selfVariant,
+        hasVariants: true,
+      };
     }
     const defaultVariant = variants.items.find(
       (variant) => product.slug === variant.slug,
@@ -268,7 +299,7 @@ const ProductCard = ({
       defaultVariant,
       hasVariants: true,
     };
-  }, [product.variants, product.slug]);
+  }, [product.variants, product.slug, product.uid, product.attributes]);
 
   // Optimized state management for selected variant
   const [selectedVariant, setSelectedVariant] = useState();
@@ -826,18 +857,17 @@ const ProductCard = ({
           {colorVariants.hasVariants && showColorVariants && (
             <div className={styles.productVariants}>
               <div className={styles.colorVariants}>
-                {orderedVariants.slice(0, 4).map((variant) => {
+                {orderedVariants.slice(0, 5).map((variant) => {
+
                   const isSelected = currentShade?.uid === variant.uid;
-                  const colorHex = variant.color?.toLowerCase() || "";
-                  // const isWhite = colorHex === "fff" || colorHex === "ffffff" || colorHex === "white";
+                  const resolvedHex = getHexForColor(colorHexMap, variant.color_name?.toUpperCase(), variant.color);
+                  const isWhite = resolvedHex?.toUpperCase() === "FFFFFF" || resolvedHex?.toUpperCase() === "FFF";
 
                   return (
                     <div
                       key={variant.uid}
-                      className={`${styles.colorDot} ${isSelected ? styles.currentColor : ""} border-rounded-full`}
-                      //  ${isWhite ? styles.whiteColor : ""}
-
-                      style={{ "--color": `#${variant.color}` }}
+                      className={`${styles.colorDot} ${isSelected ? styles.currentColor : ""} ${isWhite ? styles.whiteColor : ""} border-rounded-full`}
+                      style={{ "--color": `#${resolvedHex}` }}
                       title={variant.color_name || "Color variant"}
                       onClick={(e) => handleVariantClick(e, variant)}
                       role="button"
@@ -847,9 +877,9 @@ const ProductCard = ({
                   );
                 })}
 
-                {colorVariants.count > 4 && (
+                {colorVariants.count > 5 && (
                   <span className={styles.moreColors}>
-                    +{colorVariants.count - 4}
+                    +{colorVariants.count - 5}
                   </span>
                 )}
               </div>

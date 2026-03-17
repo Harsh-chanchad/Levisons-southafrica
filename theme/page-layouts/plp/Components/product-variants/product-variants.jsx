@@ -2,8 +2,9 @@ import React from "react";
 import { FDKLink } from "fdk-core/components";
 import FyImage from "../../../../components/core/fy-image/fy-image";
 import styles from "./product-variants.less";
-import { isRunningOnClient } from "../../../../helper/utils";
-import { useGlobalTranslation } from "fdk-core/utils";
+import { isRunningOnClient, getHexForColor } from "../../../../helper/utils";
+import { DEFAULT_COLOR_HEX_MAP } from "../../../../helper/constant";
+import { useGlobalTranslation, useGlobalStore, useFPI } from "fdk-core/utils";
 
 function ProductVariants({
   variants,
@@ -14,6 +15,8 @@ function ProductVariants({
   setSlug,
 }) {
 
+  const fpi = useFPI();
+  const colorHexMap = useGlobalStore(fpi?.getters?.CUSTOM_VALUE)?.colorHexMap || DEFAULT_COLOR_HEX_MAP;
   const { t } = useGlobalTranslation("translation");
   const isProductSet = product.is_set;
   const getVariantSetText = () => (isProductSet ? t("resource.common.size") : t("resource.common.set"));
@@ -30,9 +33,9 @@ function ProductVariants({
 
   const isVariantSelected = (item) => {
     if (currentSlug) {
-      return currentSlug?.includes(item.slug);
+      return currentSlug === item.slug;
     } else if (isRunningOnClient()) {
-      return window?.location?.pathname.includes(item.slug);
+      return window?.location?.pathname === `/product/${item.slug}`;
     }
   };
 
@@ -140,8 +143,10 @@ function ProductVariants({
                 {item?.display_type === "color" ? (
                   <div className={styles.variantContainer}>
                     <div className={styles.colorVariants}>
-                      {item?.items.slice(0, 4).map((variant) => {
+                      {item?.items.slice(0, 5).map((variant) => {
                         const isSelected = isVariantSelected(variant);
+                        const resolvedHex = getHexForColor(colorHexMap, variant.color_name?.toUpperCase(), variant.color);
+                        const isWhite = resolvedHex?.toUpperCase() === "FFFFFF" || resolvedHex?.toUpperCase() === "FFF";
                         return !preventRedirect ? (
                           <FDKLink
                             key={variant?.slug}
@@ -152,8 +157,8 @@ function ProductVariants({
                             }}
                           >
                             <div
-                              className={`${styles.colorDot} ${isSelected ? styles.currentColor : ""} border-rounded-full`}
-                              style={{ "--color": `#${variant.color}` }}
+                              className={`${styles.colorDot} ${isSelected ? styles.currentColor : ""} ${isWhite ? styles.whiteColor : ""} border-rounded-full`}
+                              style={{ "--color": `#${resolvedHex}` }}
                               role="button"
                               tabIndex={0}
                               aria-label={`Select ${variant.color_name || "color variant"}`}
@@ -162,8 +167,8 @@ function ProductVariants({
                         ) : (
                           <div
                             key={variant?.slug}
-                            className={`${styles.colorDot} ${isSelected ? styles.currentColor : ""} border-rounded-full`}
-                            style={{ "--color": `#${variant.color}` }}
+                            className={`${styles.colorDot} ${isSelected ? styles.currentColor : ""} ${isWhite ? styles.whiteColor : ""} border-rounded-full`}
+                            style={{ "--color": `#${resolvedHex}` }}
                             title={variant.color_name || "Color variant"}
                             onClick={() => setSlug(variant?.slug)}
                             role="button"
@@ -173,9 +178,9 @@ function ProductVariants({
                         );
                       })}
 
-                      {item?.items.length > 4 && (
+                      {item?.items.length > 5 && (
                         <span className={styles.moreColors}>
-                          +{item.items.length - 4}
+                          +{item.items.length - 5}
                         </span>
                       )}
                     </div>

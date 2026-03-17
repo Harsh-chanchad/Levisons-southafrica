@@ -229,6 +229,7 @@ export const GET_QUICK_VIEW_PRODUCT_DETAILS = `query($slug: String!)  {
       name
       uid
     }
+    attributes
     color
     item_code
     item_type
