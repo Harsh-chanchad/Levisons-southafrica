@@ -330,7 +330,7 @@
             background-color: var(--color, @color-border-gray);
 
             &:hover {
-              // transform: scale(1.1);
+              transform: scale(1.1);
               z-index: 10;
             }
 
@@ -343,7 +343,7 @@
                 background-color: transparent;
 
                 &::before {
-                  box-shadow: inset 0 0 0 1px @SizeColor; // Grey border for visibility
+                  box-shadow: inset 0 0 0 2px @SizeColor; // Grey border for visibility
                   border: none;
                 }
               }
@@ -359,13 +359,13 @@
               &::before {
                 content: "";
                 position: absolute;
-                top: 3px;
-                left: 3px;
-                width: 16px;
-                height: 16px;
+                top: 2px;
+                left: 2px;
+                width: 18px;
+                height: 18px;
                 border-radius: 50%;
                 background-color: var(--color, @color-border-gray);
-                border: 1px solid @White;
+                border: 2px solid @White;
                 box-sizing: border-box;
                 z-index: 1;
               }
