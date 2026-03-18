@@ -489,6 +489,7 @@ export const RETURN_MILESTONE_MAPPING = [
       "rto bag delivered",
       "returned",
       "return bag picked",
+      "return product picked",
       "return on way",
     ],
   },
