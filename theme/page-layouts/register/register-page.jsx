@@ -589,21 +589,22 @@ function Register({
 
           {/* hCaptcha Disclaimer */}
           <p className="text-[13px] line-height-[19.5px] letter-spacing-normal font-normal italic text-[#7b7b7b] text-center">
-            This site is protected by hCaptcha and the hCaptcha{" "}
-            <FDKLink
-              action={convertUrlToAction(privacyPolicyUrl)}
-              className="font-bold italic"
-            >
-              Privacy Policy
-            </FDKLink>{" "}
-            and{" "}
+            LEVISONS USES YOUR INFORMATION TO CREATE AND ADMINISTER YOUR
+            ACCOUNT. BY CLICKING CREATE, YOU AGREE TO ABIDE BY LEVISONS{" "}
             <FDKLink
               action={convertUrlToAction(termsOfServiceUrl)}
               className="font-bold italic"
             >
-              Terms of Service
+              TERMS AND CONDITIONS
             </FDKLink>{" "}
-            apply.
+            and{" "}
+            <FDKLink
+              action={convertUrlToAction(privacyPolicyUrl)}
+              className="font-bold italic"
+            >
+              PRIVACY POLICY
+            </FDKLink>{" "}
+            FOR MORE DETAILS.
           </p>
 
           {/* LoginRegisterToggle - COMMENTED OUT */}

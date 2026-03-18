@@ -220,7 +220,14 @@ import SizeUnavailableStrike from "../assets/images/icons/size-unavailable-strik
 import ChevronDown from "../assets/images/icons/chevron-down.svg";
 import PencilIcon from "../assets/images/icons/pencil.svg";
 import BinIcon from "../assets/images/icons/bin.svg";
-
+import StarFilledLarge from "../assets/images/icons/star-filled-large.svg";
+import StarEmptyLarge from "../assets/images/icons/star-empty-large.svg";
+import StarFilledSmall from "../assets/images/icons/star-filled-small.svg";
+import StarEmptySmall from "../assets/images/icons/star-empty-small.svg";
+import StarHalfLarge from "../assets/images/icons/star-half-large.svg";
+import StarMajorityLarge from "../assets/images/icons/star-majority-large.svg";
+import StarQuarterLarge from "../assets/images/icons/star-quarter-large.svg";
+import infoIcon2 from "../assets/images/icons/info-icon2.svg";
 export const svgTitleComponentsMappings = {
   "accordion-arrow": AccordionArrow,
   "arrow-down": ArrowDown,
@@ -454,4 +461,12 @@ export const svgTitleComponentsMappings = {
   "chevron-down": ChevronDown,
   "size-unavailable-strike": SizeUnavailableStrike,
   "location-fill": LocationFill,
+  "star-filled-large": StarFilledLarge,
+  "star-empty-large": StarEmptyLarge,
+  "star-filled-small": StarFilledSmall,
+  "star-empty-small": StarEmptySmall,
+  "star-half-large": StarHalfLarge,
+  "star-majority-large": StarMajorityLarge,
+  "star-quarter-large": StarQuarterLarge,
+  "info-icon2": infoIcon2,
 };

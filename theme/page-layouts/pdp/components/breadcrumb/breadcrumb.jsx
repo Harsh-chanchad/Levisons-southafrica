@@ -24,7 +24,8 @@ function BreadCrumb({ productData, config, customClass }) {
       className={`${styles.breadcrumbs} captionNormal ${styles.breadcrumbWrap} ${customClass}`}
     >
       <span>
-        <FDKLink to={"/"}>{t("resource.common.breadcrumb.home")}</FDKLink>&nbsp;/&nbsp;
+        <FDKLink to={"/"}>{t("resource.common.breadcrumb.home")}</FDKLink>
+        &nbsp;/&nbsp;
       </span>
       {config?.show_products_breadcrumb?.value && (
         <span>
@@ -36,19 +37,13 @@ function BreadCrumb({ productData, config, customClass }) {
       )}
       {config?.show_category_breadcrumb?.value && getCategory().name && (
         <span>
-          <FDKLink
-            to={getCategory().url}
-          >
-            {getCategory().name}
-          </FDKLink>
+          <FDKLink to={getCategory().url}>{getCategory().name}</FDKLink>
           &nbsp;/&nbsp;
         </span>
       )}
       {config?.show_brand_breadcrumb?.value && getBrand().name && (
         <span>
-          <FDKLink action={getBrand().action}>
-            {getBrand().name}
-          </FDKLink>
+          <FDKLink action={getBrand().action}>{getBrand().name}</FDKLink>
           &nbsp;/&nbsp;
         </span>
       )}

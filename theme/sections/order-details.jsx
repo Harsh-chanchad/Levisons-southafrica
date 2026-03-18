@@ -20,6 +20,7 @@ import {
 import CrossIcon from "../assets/images/cross-black.svg";
 import DefaultImage from "../assets/images/default-image.svg";
 import SvgWrapper from "../components/core/svgWrapper/SvgWrapper";
+import ReviewModal from "../components/reviews-ratings/review-modal";
 import {
   convertUTCDateToLocalDate,
   getGroupedShipmentBags,
@@ -28,6 +29,7 @@ import {
 } from "../helper/utils";
 import { ORDER_BY_ID } from "../queries/ordersQuery";
 import { useSnackbar } from "../helper/hooks";
+import useRating from "../helper/hooks/useRatings";
 import "@gofynd/theme-template/components/core/modal/modal.css";
 import useHeader from "../components/header/useHeader";
 
@@ -73,6 +75,22 @@ export function Component({ blocks, globalConfig, fpi }) {
   const [selectedMedia, setSelectedMedia] = useState(null);
   const [isMediaModalOpen, setIsMediaModalOpen] = useState(false);
   const [mediaLoadError, setMediaLoadError] = useState(false);
+  const [selectedReviewProduct, setSelectedReviewProduct] = useState(null);
+  const [isReviewModalOpen, setIsReviewModalOpen] = useState(false);
+  const [reviewEligibilityByBag, setReviewEligibilityByBag] = useState({});
+  const [checkingReviewBagId, setCheckingReviewBagId] = useState(null);
+
+  const reviewProductDetails = useMemo(() => {
+    return {
+      uid: selectedReviewProduct?.uid,
+      name: selectedReviewProduct?.name || "",
+    };
+  }, [selectedReviewProduct]);
+  const {
+    submitReview,
+    isSubmitting: isReviewSubmitting,
+    checkReviewEligibility,
+  } = useRating(fpi, reviewProductDetails);
 
   // Get shipments to display - shipmentDetails is now an array
   const shipmentsToDisplay = useMemo(() => {
@@ -280,6 +298,45 @@ export function Component({ blocks, globalConfig, fpi }) {
     setSelectedMedia(null);
     setIsMediaModalOpen(false);
     setMediaLoadError(false);
+  };
+
+  const handleOpenReviewModal = async (bag) => {
+    const item = bag?.item || {};
+    const productUid =
+      item?.uid || item?.id || item?.item_id || item?.identifier;
+
+    if (!productUid) {
+      showSnackbar("Unable to open review for this product.", "error");
+      return;
+    }
+
+    setCheckingReviewBagId(bag?.id);
+    const eligibility = await checkReviewEligibility(productUid);
+    setCheckingReviewBagId(null);
+
+    if (!eligibility?.ok) {
+      setReviewEligibilityByBag((prev) => ({
+        ...prev,
+        [bag?.id]: "submitted",
+      }));
+      return;
+    }
+
+    setSelectedReviewProduct({
+      uid: productUid,
+      bagId: bag?.id,
+      name: item?.name || "",
+      image: Array.isArray(item?.image)
+        ? item.image[0] || ""
+        : item?.image || "",
+      productUrl: item?.slug_key ? `/product/${item.slug_key}` : "",
+    });
+    setIsReviewModalOpen(true);
+  };
+
+  const handleCloseReviewModal = () => {
+    setIsReviewModalOpen(false);
+    setSelectedReviewProduct(null);
   };
 
   const handleMediaError = () => {
@@ -606,9 +663,8 @@ export function Component({ blocks, globalConfig, fpi }) {
                                       onClick={() => {
                                         setSelectedShipmentForCancel(shipment);
                                         setInitial(false);
-                                        setGoToLink(
-                                          `/profile/orders/shipment/update/${shipment.shipment_id}/cancel`,
-                                        );
+                                        const cancelLink = `/profile/orders/shipment/update/${shipment.shipment_id}/cancel`;
+                                        setGoToLink(cancelLink);
                                       }}
                                     >
                                       {"CANCEL ITEM"}
@@ -694,6 +750,20 @@ export function Component({ blocks, globalConfig, fpi }) {
                                     selectedIds={selectedIds}
                                     type="my-orders"
                                     globalConfig={globalConfig}
+                                    onWriteReview={handleOpenReviewModal}
+                                    reviewActionLabel={
+                                      reviewEligibilityByBag[item.id] ===
+                                      "submitted"
+                                        ? "REVIEW ALREADY SUBMITTED"
+                                        : checkingReviewBagId === item.id
+                                          ? "CHECKING..."
+                                          : "WRITE A REVIEW"
+                                    }
+                                    isReviewActionDisabled={
+                                      reviewEligibilityByBag[item.id] ===
+                                        "submitted" ||
+                                      checkingReviewBagId === item.id
+                                    }
                                   ></ShipmentItem>
                                 </div>
                                 {index < getSlicedBags().length - 1 && (
@@ -1010,6 +1080,25 @@ export function Component({ blocks, globalConfig, fpi }) {
           )}
         </div>
       )}
+
+      <ReviewModal
+        isOpen={isReviewModalOpen}
+        onClose={handleCloseReviewModal}
+        onSubmit={async (formData) => {
+          await submitReview(formData);
+          if (selectedReviewProduct?.bagId) {
+            setReviewEligibilityByBag((prev) => ({
+              ...prev,
+              [selectedReviewProduct.bagId]: "submitted",
+            }));
+          }
+          handleCloseReviewModal();
+        }}
+        isSubmitting={isReviewSubmitting}
+        productName={selectedReviewProduct?.name || ""}
+        productImage={selectedReviewProduct?.image || ""}
+        productUrl={selectedReviewProduct?.productUrl || ""}
+      />
     </>
   );
 }

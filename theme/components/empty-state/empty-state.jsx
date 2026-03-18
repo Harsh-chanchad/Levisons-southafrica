@@ -9,6 +9,8 @@ const EmptyState = ({
   description,
   btnLink = "/",
   btnTitle,
+  actionLabel,
+  onAction,
   iconSrc,
   Icon = <></>,
   showButton = true,
@@ -38,9 +40,15 @@ const EmptyState = ({
         </div>
       )}
       {showButton && (
-        <FDKLink to={btnLink} className={`${styles.button} btn-secondary`}>
-          {btnTitle || t("resource.common.return_home")}
-        </FDKLink>
+        onAction ? (
+          <button onClick={onAction} className={`${styles.button} btn-secondary`}>
+            {actionLabel || btnTitle || t("resource.common.return_home")}
+          </button>
+        ) : (
+          <FDKLink to={btnLink} className={`${styles.button} btn-secondary`}>
+            {btnTitle || t("resource.common.return_home")}
+          </FDKLink>
+        )
       )}
     </div>
   );
