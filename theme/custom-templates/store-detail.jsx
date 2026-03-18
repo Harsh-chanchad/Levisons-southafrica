@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useRef } from "react";
 import { useParams } from "react-router-dom";
 import { useFPI, useGlobalStore } from "fdk-core/utils";
 import { FDKLink } from "fdk-core/components";
@@ -21,8 +21,11 @@ function StoreDetail() {
 
   const storeData = customValue?.storeData;
   const storeList = Array.isArray(storeData) ? storeData : [];
-  const [currentStore, setCurrentStore] = useState(null);
   const isFetchingStoresRef = useRef(false);
+  const currentStore =
+  storeSlug && storeList.length > 0
+      ? findStoreBySlug(storeList, storeSlug)
+      : null;
 
   useEffect(() => {
     if (Array.isArray(storeData) && storeData.length > 0) {
@@ -48,13 +51,6 @@ function StoreDetail() {
         isFetchingStoresRef.current = false;
       });
   }, [storeData, fpi]);
-
-  useEffect(() => {
-    if (storeSlug && storeList.length > 0) {
-      const store = findStoreBySlug(storeList, storeSlug);
-      setCurrentStore(store);
-    }
-  }, [storeSlug, storeList]);
 
   // Store not found (invalid slug after data has loaded) – keep simple UI, 404 ignored per request
   if (storeSlug && storeList.length > 0 && !currentStore) {

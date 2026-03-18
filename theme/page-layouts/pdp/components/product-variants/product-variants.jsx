@@ -34,9 +34,9 @@ function ProductVariants({
 
   const isVariantSelected = (item) => {
     if (currentSlug) {
-      return currentSlug?.includes(item.slug);
+      return currentSlug === item.slug;
     } else if (isRunningOnClient()) {
-      return window?.location?.pathname.includes(item.slug);
+      return window?.location?.pathname === item.slug;
     }
   };
 
@@ -67,11 +67,13 @@ function ProductVariants({
 
   const hasColorType = variants?.some((v) => v.display_type === "color");
   const variantsToRender = variants?.map((v) => {
-    if (v.display_type === "color" && !v.items?.length && primaryColor) {
+    const availableItems = v.items?.filter((item) => item.is_available) ?? [];
+    if (v.display_type === "color" && !availableItems?.length && primaryColor) {
       return { ...v, items: [selfVariant] };
     }
-    return v;
+    return { ...v, items: availableItems };
   }) ?? [];
+
   if (!hasColorType && primaryColor) {
     variantsToRender.push({ display_type: "color", header: "Color", key: "color", items: [selfVariant] });
   }
@@ -80,6 +82,7 @@ function ProductVariants({
     <div>
       {variantsToRender?.length > 0 &&
         variantsToRender.map((item, type) => (
+          
           <div key={item.header + type} className={`${styles.variantWrapper} flex flex-col gap-[10px] mb-[20px]`}>
             {item.key === "is_set" ? (
               item?.items.map((variant, index) =>

@@ -42,7 +42,12 @@ function ShipmentTracking({
   const navigate = useNavigate();
   const isMobile = useMobile();
   const normalizeStatus = (status) =>
-    (status || "").toString().toLowerCase().trim();
+    (status || "")
+      .toString()
+      .toLowerCase()
+      .replace(/[_-]+/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
 
   const statusMatches = (status, candidate) => {
     const normalizedStatus = normalizeStatus(status);

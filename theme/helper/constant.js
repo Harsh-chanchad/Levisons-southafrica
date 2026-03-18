@@ -489,6 +489,7 @@ export const RETURN_MILESTONE_MAPPING = [
       "rto bag delivered",
       "returned",
       "return bag picked",
+      "return product picked",
       "return on way",
     ],
   },
@@ -1121,3 +1122,8 @@ export const DEFAULT_COLOR_HEX_MAP = {
   IVORY: "FFFFF0",
   WHITE: "FFFFFF",
 };
+
+export const BOBOGO_PROD_URL = "https://bobgo.extensions.fynd.com";
+export const BOBOGO_UAT_URL = "https://bobgo.extensions.uat.fyndx1.de";
+export const PROD_COMPANY_ID = "13465";
+export const UAT_COMPANY_ID = "11874";

@@ -834,6 +834,24 @@
       "category": "Color Hex Mapping",
       "label": "Color Hex Mapping",
       "info": "Json Color to Hex Mapping which will be used to show Product's color variants UI."
+    },
+    {
+      "type": "select",
+      "id": "google_pay_environment",
+      "label": "Google Pay Environment",
+      "default": "TEST",
+      "info": "Select the environment for Google Pay",
+      "options": [
+        {
+          "value": "TEST",
+          "text": "Test"
+        },
+        {
+          "value": "PRODUCTION",
+          "text": "Production"
+        }
+      ],
+      "category": "Google Pay Configuration"
     }
   ]
 }

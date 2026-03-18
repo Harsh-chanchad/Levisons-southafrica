@@ -1,4 +1,4 @@
-import React, { useRef, useEffect, useId, useMemo } from "react";
+import React, { useEffect, useId, useMemo } from "react";
 import {
   PhoneInput,
   getCountry,
@@ -9,6 +9,12 @@ import styles from "./mobile-number.less";
 import { PhoneNumberUtil } from "google-libphonenumber";
 import { useGlobalTranslation } from "fdk-core/utils";
 import SvgWrapper from "../../../components/core/svgWrapper/SvgWrapper";
+
+const SOUTH_AFRICA_ISO = "za";
+const SOUTH_AFRICA_DIAL_CODE = "27";
+const SOUTH_AFRICA_COUNTRIES = defaultCountries.filter(
+  ([, iso2]) => iso2 === SOUTH_AFRICA_ISO
+);
 
 function getIso2FromCountryCode(countryCode) {
   const dialCode =
@@ -26,7 +32,7 @@ function getIso2FromCountryCode(countryCode) {
 function MobileNumber({
   name = "",
   mobile = "",
-  countryCode = "27",
+  countryCode = SOUTH_AFRICA_DIAL_CODE,
   disable = false,
   isShowLabel = true,
   isRequired,
@@ -51,7 +57,8 @@ function MobileNumber({
 }) {
   const { t } = useGlobalTranslation("translation");
   const inputId = useId();
-  const phoneInputRef = useRef(null);
+  const resolvedCountryIso = SOUTH_AFRICA_ISO;
+  const resolvedCountryCode = SOUTH_AFRICA_DIAL_CODE;
 
   const phoneUtil = PhoneNumberUtil.getInstance();
 
@@ -99,19 +106,6 @@ function MobileNumber({
     }
   }, [inputId, isFocused]);
 
-  useEffect(() => {
-    if (effectiveCountryIso && phoneInputRef?.current?.setCountry) {
-      try {
-        const currentCountry = phoneInputRef?.current?.getCountry();
-        if (currentCountry?.iso2?.toLowerCase() !== effectiveCountryIso) {
-          phoneInputRef?.current?.setCountry(effectiveCountryIso);
-        }
-      } catch (error) {
-        // Silently handle if getCountry is not available
-      }
-    }
-  }, [effectiveCountryIso]);
-
   return (
     <div
       className={`${styles.mobileInputWrapper} ${error ? styles.errorInput : ""} ${containerClassName || ""}`}
@@ -132,15 +126,11 @@ function MobileNumber({
       <div style={{ position: "relative" }}>
         <PhoneInput
           name={name}
-          defaultCountry={effectiveCountryIso}
-          value={
-            mobile
-              ? `+${normalizedDialCode}${mobile}`
-              : `+${normalizedDialCode}`
-          }
+          defaultCountry={resolvedCountryIso}
+          countries={SOUTH_AFRICA_COUNTRIES}
+          value={`+${resolvedCountryCode}${mobile}`}
           onChange={handleChange}
           forceDialCode
-          ref={phoneInputRef}
           style={{
             "--react-international-phone-height": height,
             "--react-international-phone-width": "100%",

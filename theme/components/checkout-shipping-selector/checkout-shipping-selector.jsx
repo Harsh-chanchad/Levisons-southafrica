@@ -21,6 +21,11 @@ import {
 } from "../../helper/checkout-transformers";
 import { CHECKOUT_LANDING } from "../../queries/checkoutQuery";
 import { fetchCartDetails } from "../../page-layouts/cart/useCart";
+import {
+  BOBOGO_PROD_URL,
+  BOBOGO_UAT_URL,
+  PROD_COMPANY_ID,
+} from "../../helper/constant";
 
 function CheckoutShippingSelector({
   fpi,
@@ -44,6 +49,9 @@ function CheckoutShippingSelector({
   const companyId = fpi.getters?.THEME?.(state)?.company_id
     ? String(fpi.getters.THEME(state).company_id)
     : null;
+
+  const baseUrl =
+    companyId === PROD_COMPANY_ID ? BOBOGO_PROD_URL : BOBOGO_UAT_URL;
 
   const [plans, setPlans] = useState([]);
   const [selectedPlanId, setSelectedPlanId] = useState(null);
@@ -132,6 +140,7 @@ function CheckoutShippingSelector({
           servicePlan: plan,
           isAuthenticated: Boolean(isAuthenticated),
           companyId,
+          baseUrl
         });
 
         // Refresh cart data to show updated total
@@ -206,6 +215,7 @@ function CheckoutShippingSelector({
           applicationId,
           companyId,
           signal: controller.signal,
+          baseUrl
         });
 
         const rates = response.data?.rates || [];
@@ -360,6 +370,7 @@ function CheckoutShippingSelector({
           servicePlan: plan,
           isAuthenticated: Boolean(isAuthenticated),
           companyId,
+          baseUrl
         });
 
         // Refresh cart data to show updated total
