@@ -62,9 +62,9 @@
 }
 
 .megamenuContainer {
-  padding-inline: 43px;
-  padding-bottom: 24px;
-  padding-top: 24px;
+  padding-inline: 60px;
+  padding-bottom: 40px;
+  padding-top: 40px;
   background-color: @DialogBackground;
   // box-shadow:
   //   0 12px 16px @color-shadow-darker,
@@ -98,10 +98,10 @@
   .l2Container {
     flex: 1;
     display: flex;
-    justify-content: space-between;
-    gap: 40px;
+    gap: 32px;
 
     .l2Column {
+      max-width: 120px;
       flex: 1;
       min-width: 0;
     }
@@ -149,8 +149,9 @@
   }
   .l2NavigationText,
   .l3NavigationText {
-    overflow: hidden;
-    text-overflow: ellipsis;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    white-space: normal;
 
     &:hover {
       opacity: 0.5;
@@ -159,7 +160,6 @@
   .l2NavigationText {
     display: flex;
     align-items: center;
-    white-space: nowrap;
     height: 100%;
     font-family: Poppins, sans-serif;
     font-weight: 400;
@@ -174,7 +174,6 @@
   .l3NavigationText {
     display: flex;
     align-items: center;
-    white-space: nowrap;
     height: 100%;
     font-family: Poppins, sans-serif;
     font-weight: 400;
@@ -183,7 +182,7 @@
     line-height: 20.25px;
     letter-spacing: 1.03px;
     vertical-align: middle;
-    text-transform: uppercase;
+    text-transform: capitalize;
     color: @color-text-medium-alt;
   }
 }
