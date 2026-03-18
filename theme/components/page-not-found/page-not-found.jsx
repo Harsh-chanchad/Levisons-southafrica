@@ -13,7 +13,7 @@ const productTiles = [
   { id: "prod-4", label: "WALLET" },
 ];
 
-function PageNotFound({ description, className = "" }) {
+function PageNotFound({ description, title, className = "" }) {
   const fpi = useFPI();
   const customValue = useGlobalStore(fpi?.getters?.CUSTOM_VALUE) ?? {};
   const [brandDetails, setBrandDetails] = useState(
@@ -49,7 +49,7 @@ function PageNotFound({ description, className = "" }) {
       <section className={styles.hero}>
         <div className={styles.textContainer}>
           <h1 className={styles.heading}>
-            {globalConfig?.page_not_found_title?.value || "Opps!!"}
+            {title || globalConfig?.page_not_found_title?.value || "Opps!!"}
           </h1>
           <p className={styles.subtext}>
             {description ||

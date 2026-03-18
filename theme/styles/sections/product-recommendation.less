@@ -1,0 +1,153 @@
+@import "../main.less";
+
+.sectionWrapper {
+  padding: 32px @SectionInlinePaddingDesktop 32px;
+  max-width: 1200px;
+  margin-inline: auto;
+
+  @media (min-width: 768px) and (max-width: 1200px) {
+    padding: 32px 60px 32px;
+  }
+}
+
+.sectionHeading {
+  text-align: center;
+  margin-bottom: 20px;
+  font-size: var(--title-size-desktop, 28px);
+  padding-block: var(--title-vertical-padding, 0px);
+
+  @media @mobile {
+    font-size: var(--title-size-mobile, 22px);
+  }
+}
+
+.sliderWrapper {
+  --gap: 24px;
+  position: relative;
+  padding-inline: 0;
+
+  @media @tablet {
+    --gap: 16px;
+    padding-inline: 0;
+  }
+
+  @media @mobile {
+    --gap: 12px;
+    padding-inline: 0;
+  }
+
+  :global {
+    .slick-list {
+      margin: 0 calc(var(--gap) / 2 * -1);
+    }
+
+    .slick-track {
+      display: flex !important;
+    }
+
+    .slick-slide {
+      height: auto !important;
+
+      & > div {
+        height: 100%;
+      }
+    }
+
+    .slick-disabled {
+      display: none !important;
+    }
+  }
+}
+
+.skeletonGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.skeletonCard {
+  height: 100%;
+}
+
+.slideItem {
+  padding: 0 calc(var(--gap) / 2);
+  height: 100%;
+}
+
+@media @tablet {
+  .skeletonGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media @mobile {
+  .skeletonGrid {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow: hidden;
+  }
+
+  .skeletonGrid .slideItem {
+    flex: 0 0 50%;
+  }
+}
+
+.productLink {
+  display: block;
+  height: 100%;
+
+  > div {
+    @media @desktop {
+      min-height: 0 !important;
+    }
+  }
+}
+
+.nextArrowStyles {
+  right: -60px !important;
+
+  :global(svg) {
+    // transform: rotate(-90deg);
+    path {
+      fill: @Black !important;
+      stroke: @Black !important;
+    }
+  }
+}
+
+.prevArrowStyles {
+  left: -60px !important;
+
+  :global(svg) {
+    // transform: rotate(90deg);
+    path {
+      fill: @Black !important;
+      stroke: @Black !important;
+    }
+  }
+}
+
+@media @tablet {
+  .nextArrowStyles {
+    right: -28px;
+  }
+  .prevArrowStyles {
+    left: -28px;
+  }
+}
+
+@media @mobile {
+  .nextArrowStyles,
+  .prevArrowStyles {
+    display: none !important;
+  }
+}
+
+.addToCartContainer {
+  @media @desktop {
+    max-width: unset !important;
+    border-radius: 0 !important;
+    .addToCartBody {
+      overflow-y: hidden;
+    }
+  }
+}

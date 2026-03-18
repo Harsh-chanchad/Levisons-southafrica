@@ -87,6 +87,10 @@ const ProductListing = ({
   onLoadMoreProducts = () => {},
   onProductNavigation = () => {},
   EmptyStateComponent,
+  isSearchNotFound = false,
+  isCollectionNotFound = false,
+  isCollectionEmptyView = false,
+  hasAppliedFilters = false,
 }) => {
   const { t } = useGlobalTranslation("translation");
   const isDesktop = useViewport(0, 1023);
@@ -121,10 +125,34 @@ const ProductListing = ({
     <div className={styles.plpWrapper}>
       {isRunningOnClient() && isPageLoading ? (
         <div className={styles.loader}></div>
-      ) : productList?.length === 0 && !(isPageLoading || isPageLoading) ? (
-        <div>
+      ) : productList?.length === 0 && !(isPageLoading || isProductLoading) ? (
+        <div className={`${styles.emptyStateWrapper}`}>
           {EmptyStateComponent ? (
             EmptyStateComponent
+          ) : isSearchNotFound ? (
+            <PageNotFound
+              description="Sorry, we couldn’t find any results. But we do have some great things"
+              className={styles.pageNotFound}
+            />
+          ) : isCollectionNotFound ? (
+            <PageNotFound
+              description="New Items are added regularly. In meantime, explore our other collections."
+              title="This collection is currently empty"
+              className={styles.pageNotFound}
+            />
+          ) : isCollectionEmptyView ? (
+            <PageNotFound
+              description="New Items are added regularly. In meantime, explore our other collections."
+              title="This collection is currently empty"
+              className={styles.pageNotFound}
+            />
+          ) : hasAppliedFilters ? (
+            <EmptyState
+              title={t("resource.common.sorry_we_couldnt_find_any_results")}
+              showButton={true}
+              actionLabel={t("resource.facets.clear_all_caps")}
+              onAction={onResetFiltersClick}
+            />
           ) : (
             <PageNotFound
               description={

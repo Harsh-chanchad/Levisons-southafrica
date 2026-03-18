@@ -30,6 +30,9 @@ function ShipmentItem({
   onSelectItem,
   onChangeValue,
   onQuantityChange,
+  onWriteReview,
+  reviewActionLabel = "WRITE A REVIEW",
+  isReviewActionDisabled = false,
   type,
 }) {
   const [cancelQuantity, setCancelQuantity] = useState(1);
@@ -64,6 +67,14 @@ function ShipmentItem({
   // Show "Non-Cancelable item" if item cannot be cancelled (but can be returned)
   const isNonReturnable = isUpdatePage && !bag.can_return;
   const isNonCancelable = isUpdatePage && !bag.can_cancel && bag.can_return;
+  const canWriteReview =
+    initial &&
+    type === "my-orders" &&
+    onWriteReview &&
+    bag?.current_status?.status === "delivery_done";
+  const shouldShowUpdateCard =
+    isCancelState || isNonReturnable || isNonCancelable;
+  const quantityForPrice = isCancelState ? cancelQuantity : bag?.quantity || 1;
 
   const handleCardClick = (e) => {
     if (!isCancelState) return;
@@ -88,6 +99,11 @@ function ShipmentItem({
 
   const handleImageClick = (e) => {
     e.stopPropagation();
+  };
+
+  const handleWriteReviewClick = (event) => {
+    event.stopPropagation();
+    onWriteReview?.(bag);
   };
 
   useEffect(() => {
@@ -125,19 +141,15 @@ function ShipmentItem({
     quantityOptions.push(i);
   }
 
-  // Show card in update state if item can be returned/cancelled OR if it's non-returnable/non-cancelable
-  const shouldShowUpdateCard = isCancelState || isNonReturnable || isNonCancelable;
-
-  // Determine the quantity to use for price calculations
-  // Use cancelQuantity if item can be returned/cancelled and we're on update page
-  // Otherwise use the original bag quantity
-  const quantityForPrice = isCancelState ? cancelQuantity : (bag?.quantity || 1);
-
   return (
     <div
       className={`${styles.bagItem} ${shouldShowUpdateCard ? styles.cancelState : ""} ${isCancelState && isChecked ? styles.selected : ""}`}
       onClick={handleCardClick}
-      style={shouldShowUpdateCard ? { cursor: isCancelState ? "pointer" : "default" } : {}}
+      style={
+        shouldShowUpdateCard
+          ? { cursor: isCancelState ? "pointer" : "default" }
+          : {}
+      }
     >
       <div className={`${styles.label}`}>
         {!initial &&
@@ -237,6 +249,17 @@ function ShipmentItem({
               )}
             </div>
           </div>
+
+          {canWriteReview ? (
+            <button
+              type="button"
+              className={styles.writeReviewButton}
+              onClick={handleWriteReviewClick}
+              disabled={isReviewActionDisabled}
+            >
+              {reviewActionLabel}
+            </button>
+          ) : null}
         </div>
 
         {bag?.prices?.currency_symbol !== null &&

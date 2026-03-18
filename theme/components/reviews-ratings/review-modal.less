@@ -1,0 +1,415 @@
+@import "../../styles/main.less";
+
+.modalContainer {
+  width: min(100%, 960px);
+  max-height: min(92dvh, 860px);
+  border: 1px solid @DividerStokes !important;
+  border-radius: 0 !important;
+  overflow: hidden !important;
+
+  @media @tablet {
+    max-height: 92dvh;
+  }
+}
+
+.modalBody {
+  padding: 0 !important;
+}
+
+.modalContent {
+  background: @White;
+  display: flex;
+  flex-direction: column;
+  max-height: min(92dvh, 860px);
+}
+
+.productStrip {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 28px;
+  border-bottom: 1px solid @GrayLight;
+}
+
+.productLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.productThumb {
+  width: 44px;
+  height: 56px;
+  overflow: hidden;
+  background: @BackgroundSecondary;
+  flex-shrink: 0;
+}
+
+.productThumbImage {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.productName {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: @Black;
+}
+
+.contentGrid {
+  flex: 1;
+  padding: 28px 28px 36px;
+  overflow-y: auto;
+}
+
+.contentMain {
+  max-width: 620px;
+}
+
+.headerRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1.25;
+  //   color: @SurfaceDark;
+}
+
+.closeButton {
+  margin-inline-start: auto;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  color: @Black;
+  flex-shrink: 0;
+
+  svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+.description {
+  margin: 8px 0 6px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: @TextBody;
+}
+
+.guidelineLink {
+  display: inline-block;
+  font-size: 10px;
+  line-height: 1.4;
+  color: @Black;
+  text-decoration: underline;
+}
+
+.previewImageWrap {
+  width: 110px;
+  height: 136px;
+  overflow: hidden;
+  background: @BackgroundSecondary;
+  flex-shrink: 0;
+}
+
+.previewImage {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.form {
+  margin-top: 12px;
+}
+
+.fieldGroup {
+  margin-bottom: 18px;
+}
+
+.label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: @Black;
+}
+
+.required {
+  color: @Black;
+}
+
+.ratingRow {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ratingButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  line-height: 0;
+}
+
+.ratingIconDesktop,
+.ratingIconMobile {
+  line-height: 0;
+}
+
+.ratingIconDesktop {
+  width: 24px;
+  height: 24px;
+}
+
+.ratingIconMobile {
+  display: none;
+  width: 16px;
+  height: 16px;
+}
+
+.textarea {
+  width: 100%;
+  min-height: 112px;
+  padding: 14px 16px;
+  border: 1px solid @Gray;
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.6;
+  color: @Black;
+  resize: vertical;
+  outline: none;
+}
+
+.textareaError {
+  //   border-color: @DangerAccent;
+}
+
+.helperText {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: 8px;
+  font-size: 10px;
+  line-height: 1.55;
+  //   color: @Color6B6B6B;
+}
+
+.helperIcon {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.errorText {
+  margin-top: 8px;
+  font-size: 10px;
+  line-height: 1.5;
+  //   color: @DangerAccent;
+}
+
+.titleInputContainer {
+  width: 100%;
+}
+
+.titleInput {
+  height: 34px !important;
+  font-size: 12px !important;
+}
+
+.radioRow {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.radioLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: @Black;
+  cursor: pointer;
+
+  input {
+    margin: 0;
+    accent-color: @Black;
+  }
+}
+
+.uploadButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 28px;
+  padding: 0 12px;
+//   border: 1px solid @ColorCED4DA;
+  background: @White;
+  font-size: 12px;
+//   color: @Blue;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+  }
+}
+
+.uploadIcon {
+  width: 16px;
+  height: 16px;
+}
+
+.hiddenInput {
+  display: none;
+}
+
+.filePreviewGrid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.filePreviewCard {
+  position: relative;
+  width: 78px;
+  height: 92px;
+  overflow: hidden;
+  border: 1px solid @Iron;
+  //   background: @ColorF1F1F1;
+}
+
+.filePreviewImage {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.fileChipRemove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 20px;
+  height: 20px;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  padding: 0;
+  cursor: pointer;
+  //   color: @Color6B6B6B;
+
+  svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.termsText {
+  margin: 18px 0 0;
+  font-size: 10px;
+  line-height: 1.6;
+  //   color: @Color6B6B6B;
+
+  a {
+    color: @Black;
+  }
+}
+
+.submitButton {
+  margin-top: 16px;
+  min-width: 118px;
+  min-height: 38px;
+  padding: 0 18px !important;
+  background: @Black !important;
+  border-color: @Black !important;
+  color: @White !important;
+  border-radius: 0 !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  letter-spacing: 1.1px !important;
+  text-transform: uppercase !important;
+
+  &:hover {
+    background: @Black !important;
+    border-color: @Black !important;
+    color: @White !important;
+  }
+}
+
+@media @tablet {
+  .contentGrid {
+    padding: 24px 20px 28px;
+  }
+
+  .contentMain {
+    max-width: 100%;
+  }
+}
+
+@media @mobile {
+  .productStrip {
+    padding: 12px 16px;
+  }
+
+  .contentGrid {
+    padding: 20px 16px 24px;
+  }
+
+  .headerRow {
+    gap: 16px;
+  }
+
+  .title {
+    font-size: 18px;
+  }
+
+  .previewImageWrap {
+    width: 84px;
+    height: 104px;
+  }
+
+  .description {
+    max-width: 100%;
+  }
+
+  .form {
+    margin-top: 24px;
+  }
+
+  .ratingIconDesktop {
+    display: none;
+  }
+
+  .ratingIconMobile {
+    display: block;
+  }
+
+  .radioRow {
+    gap: 14px;
+  }
+
+  .submitButton {
+    width: 100%;
+  }
+}
