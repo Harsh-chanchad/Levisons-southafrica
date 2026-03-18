@@ -34,9 +34,9 @@ function ProductVariants({
 
   const isVariantSelected = (item) => {
     if (currentSlug) {
-      return currentSlug?.includes(item.slug);
+      return currentSlug === item.slug;
     } else if (isRunningOnClient()) {
-      return window?.location?.pathname.includes(item.slug);
+      return window?.location?.pathname === item.slug;
     }
   };
 
