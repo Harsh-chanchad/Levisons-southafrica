@@ -19,6 +19,12 @@ function PageNotFound({ description, className = "" }) {
   const [brandDetails, setBrandDetails] = useState(
     customValue?.notFoundBrandDetails ?? null,
   );
+
+  useEffect(() => {
+    if (customValue?.notFoundBrandDetails && !brandDetails) {
+      setBrandDetails(customValue.notFoundBrandDetails);
+    }
+  }, [customValue?.notFoundBrandDetails, brandDetails]);
   const { globalConfig } = useThemeConfig({ fpi });
 
   useEffect(() => {

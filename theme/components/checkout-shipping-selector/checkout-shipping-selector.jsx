@@ -142,7 +142,6 @@ function CheckoutShippingSelector({
           includeBreakup: true,
         });
 
-        showSnackbar("Shipping charge updated successfully", "success");
         onShippingError(false);
         if (onServicePlanSelected) onServicePlanSelected(plan);
       } catch (err) {
@@ -193,6 +192,7 @@ function CheckoutShippingSelector({
     }
     setLoading(true);
     setError(null);
+    const controller = new AbortController();
 
     const fetchPlans = async () => {
       try {
@@ -205,12 +205,12 @@ function CheckoutShippingSelector({
           storeId: effectiveStoreId || "",
           applicationId,
           companyId,
-          cartId: cartId || "",
+          signal: controller.signal,
         });
 
         const rates = response.data?.rates || [];
         if (rates.length > 0) {
-          const formattedPlans = rates.map((rate) => {
+          const formattedPlans = rates.map((rate, index) => {
             let deliveryDate = null;
             if (rate.min_delivery_date && rate.max_delivery_date) {
               const min = new Date(rate.min_delivery_date).toLocaleDateString(
@@ -232,7 +232,10 @@ function CheckoutShippingSelector({
               });
             }
 
+            const uniqueKey = `${rate.id}_${index}`;
+
             return {
+              key: uniqueKey,
               id: rate.id,
               name: rate.service_name || "Standard Shipping",
               description: rate.description,
@@ -240,6 +243,8 @@ function CheckoutShippingSelector({
               currency: rate.currency || "ZAR",
               estimated_delivery: deliveryDate,
               service_type: rate.type || "door",
+              service_code: rate.service_code || null,
+              pickup_point_location_id: rate.pickup_point_location_id || null,
             };
           });
 
@@ -249,19 +254,23 @@ function CheckoutShippingSelector({
             plan.name.toLowerCase().includes("standard"),
           );
 
+          let orderedPlans = formattedPlans;
           if (standardShipping) {
             selectedPlan = standardShipping;
+            orderedPlans = [
+              standardShipping,
+              ...formattedPlans.filter(
+                (plan) => plan.key !== standardShipping.key,
+              ),
+            ];
           } else if (formattedPlans.length > 0) {
             selectedPlan = formattedPlans[0];
           }
-
-          setPlans(formattedPlans);
-
+          setPlans(orderedPlans);
           if (selectedPlan) {
-            setSelectedPlanId(selectedPlan.id);
+            setSelectedPlanId(selectedPlan.key);
             setPendingAutoApply(selectedPlan);
           }
-
           setHasFetched(true);
         } else {
           setError("No shipping options available");
@@ -273,6 +282,7 @@ function CheckoutShippingSelector({
           onShippingError(true);
         }
       } catch (err) {
+        if (err?.name === "AbortError") return;
         const errorMessage = err.message || "Failed to load shipping options";
         setError(errorMessage);
         showSnackbar(errorMessage, "error");
@@ -284,6 +294,10 @@ function CheckoutShippingSelector({
     };
 
     fetchPlans();
+
+    return () => {
+      controller.abort();
+    };
   }, [
     shouldFetch,
     addressKey,
@@ -336,8 +350,7 @@ function CheckoutShippingSelector({
         return;
       }
 
-      setSelectedPlanId(plan.id);
-      setUpdating(true);
+      setSelectedPlanId(plan.key);
       setError(null);
 
       try {
@@ -357,7 +370,6 @@ function CheckoutShippingSelector({
           includeBreakup: true,
         });
 
-        showSnackbar("Shipping charge updated successfully", "success");
         onShippingError(false);
         if (onServicePlanSelected) onServicePlanSelected(plan);
       } catch (err) {
@@ -395,7 +407,7 @@ function CheckoutShippingSelector({
 
   // Find selected plan for accordion header
   const selectedPlan = hasPlans
-    ? plans.find((plan) => plan.id === selectedPlanId)
+    ? plans.find((plan) => plan.key === selectedPlanId)
     : null;
 
   // Accordion Header - always shows "Select a shipping method"
@@ -432,7 +444,7 @@ function CheckoutShippingSelector({
 
   const accordionContent = (
     <div className={styles.accordionContentContainer}>
-      {showShipment && showLoader ? (
+      {showLoader ? (
         <div className={styles.plansList}>
           {[1, 2].map((i) => (
             <div
@@ -477,12 +489,12 @@ function CheckoutShippingSelector({
       ) : (
         <div className={styles.plansList}>
           {plans.map((plan) => {
-            const isSelected = selectedPlanId === plan.id;
+            const isSelected = selectedPlanId === plan.key;
             const isPlanUpdating = updating && isSelected;
 
             return (
               <div
-                key={plan.id}
+                key={plan.key}
                 className={`${styles.planItem} ${isSelected ? styles.selected : ""} ${isPlanUpdating ? styles.disabled : ""}`}
                 onClick={() =>
                   !updating && !isSelected && handleSelectPlan(plan)

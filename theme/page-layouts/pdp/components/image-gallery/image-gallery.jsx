@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, Suspense } from "react";
 import PicZoom from "../pic-zoom/pic-zoom";
-import FyImage from "@gofynd/theme-template/components/core/fy-image/fy-image";
-import "@gofynd/theme-template/components/core/fy-image/fy-image.css";
+// import FyImage from "@gofynd/theme-template/components/core/fy-image/fy-image";
+// import "@gofynd/theme-template/components/core/fy-image/fy-image.css";
 import {
   getProductImgAspectRatio,
   isRunningOnClient,
@@ -15,10 +15,14 @@ import ArrowLeftIcon from "../../../../assets/images/arrow-left.svg";
 import ArrowRightIcon from "../../../../assets/images/arrow-right.svg";
 import { useGlobalTranslation, useGlobalStore, useFPI } from "fdk-core/utils";
 import { Skeleton } from "../../../../components/core/skeletons";
+import FyImage from "../../../../components/core/fy-image/fy-image";
 // import LightboxImage from "@gofynd/theme-template/page-layouts/plp/Components/lightbox-image/lightbox-image";
 // //import "@gofynd/theme-template/page-layouts/plp/Components/lightbox-image/lightbox-image.css";
 const LightboxImage = React.lazy(
-  () => import("../../../../page-layouts/pdp/components/lightbox-image/lightbox-image")
+  () =>
+    import(
+      "../../../../page-layouts/pdp/components/lightbox-image/lightbox-image"
+    ),
 );
 
 function PdpImageGallery({
@@ -42,7 +46,7 @@ function PdpImageGallery({
   showSaleTag = false,
   displayMode = "carousel", // "carousel", "vertical", or "vertical-with-thumbnail"
   onLightboxStateChange, // Callback to notify parent about lightbox state
-  handleSearchIconClick, // Callback to trigger search icon click 
+  handleSearchIconClick, // Callback to trigger search icon click
 }) {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const [enableLightBox, setEnableLightBox] = useState(false);
@@ -223,7 +227,7 @@ function PdpImageGallery({
         root: verticalContainerRef.current,
         rootMargin: "-50% 0px -50% 0px", // Trigger when image is in center of container viewport
         threshold: 0,
-      }
+      },
     );
 
     const currentRefs = mainImagesRefs.current;
@@ -260,7 +264,9 @@ function PdpImageGallery({
     const threshold = 1;
     const isOverflow = scrollWidth > clientWidth + threshold;
     setCanScrollLeft(isOverflow && scrollLeft > threshold);
-    setCanScrollRight(isOverflow && scrollLeft + clientWidth < scrollWidth - threshold);
+    setCanScrollRight(
+      isOverflow && scrollLeft + clientWidth < scrollWidth - threshold,
+    );
   };
 
   const prevSlide = () => {
@@ -398,48 +404,54 @@ function PdpImageGallery({
 
       {!hiddenDots && (
         <div
-          className={`${styles.thumbSlider} ${displayThumbnail ? "" : styles.hidden
-            }}`}
+          className={`${styles.thumbSlider} ${
+            displayThumbnail ? "" : styles.hidden
+          }}`}
         >
           <div
-            className={`${styles.thumbWrapper} ${images && images.length < 5 ? styles.removeWidth : ""
-              } relative`}
+            className={`${styles.thumbWrapper} ${
+              images && images.length < 5 ? styles.removeWidth : ""
+            } relative`}
           >
-            {
-              canScrollLeft && (
-                <button
-                  type="button"
-                  aria-label={t("resource.facets.prev")}
-                  onClick={() => {
-                    scrollThumbsLeft();
-                    prevSlide();
-                  }}
-                  className={`hidden md:flex justify-center items-center absolute left-0 top-1/2 -translate-y-1/2 
+            {canScrollLeft && (
+              <button
+                type="button"
+                aria-label={t("resource.facets.prev")}
+                onClick={() => {
+                  scrollThumbsLeft();
+                  prevSlide();
+                }}
+                className={`hidden md:flex justify-center items-center absolute left-0 top-1/2 -translate-y-1/2 
                   z-10 shadow-md border border-[#d4d1d1] hover:bg-white transition duration-200 w-[20px] h-full border-r-0
                   bg-gradient-to-l from-transparent via-white/80 to-white ${!canScrollLeft ? "opacity-40 cursor-not-allowed" : ""}`}
-                  disabled={!canScrollLeft}
-                  style={{ display: canScrollLeft ? undefined : "none" }}
-                >
-                  <div className="w-full h-full flex items-center justify-center">
-
-                    <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
-                      <path d="M9.5625 3.625L5.9375 7.25L9.5625 10.875"
-                        stroke="#424242"
-                        stroke-width="1.20833"
-                        stroke-miterlimit="10"
-                        stroke-linecap="square" />
-                    </svg>
-                  </div>
-
-                </button>
-              )}
-
-
+                disabled={!canScrollLeft}
+                style={{ display: canScrollLeft ? undefined : "none" }}
+              >
+                <div className="w-full h-full flex items-center justify-center">
+                  <svg
+                    width="15"
+                    height="15"
+                    viewBox="0 0 15 15"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      d="M9.5625 3.625L5.9375 7.25L9.5625 10.875"
+                      stroke="#424242"
+                      stroke-width="1.20833"
+                      stroke-miterlimit="10"
+                      stroke-linecap="square"
+                    />
+                  </svg>
+                </div>
+              </button>
+            )}
 
             <ul
               ref={itemWrapperRef}
-              className={`${styles.thumbnailList} ${styles.scrollbarHidden
-                } ${images && images?.length < 5 ? styles.fitContent : ""} relative`}
+              className={`${styles.thumbnailList} ${
+                styles.scrollbarHidden
+              } ${images && images?.length < 5 ? styles.fitContent : ""} relative`}
             >
               {/* eslint-disable jsx-a11y/no-noninteractive-element-interactions */}
               {images.map((item, index) =>
@@ -452,8 +464,9 @@ function PdpImageGallery({
                   <li
                     key={index}
                     onClick={(e) => setMainImage(e, index)}
-                    className={`${styles.thumbnail} ${item.type === "video" ? styles.flexAlign : ""
-                      } ${currentImageIndex === index ? styles.active : ""}`}
+                    className={`${styles.thumbnail} ${
+                      item.type === "video" ? styles.flexAlign : ""
+                    } ${currentImageIndex === index ? styles.active : ""}`}
                     style={{ "--icon-color": iconColor }}
                   >
                     <div className={styles.thumbnailMedia}>
@@ -463,7 +476,7 @@ function PdpImageGallery({
                           src={item?.url}
                           alt={item?.alt}
                           aspectRatio={getProductImgAspectRatio(globalConfig)}
-                          sources={[{ width: 100 }]}
+                          sources={[{ width: 200 }]}
                           globalConfig={globalConfig}
                           isImageFill={globalConfig?.img_fill}
                         />
@@ -490,7 +503,7 @@ function PdpImageGallery({
                       )}
                     </div>
                   </li>
-                )
+                ),
               )}
             </ul>
 
@@ -508,10 +521,21 @@ function PdpImageGallery({
                 disabled={!canScrollRight}
                 style={{ display: canScrollRight ? undefined : "none" }}
               >
-                <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <path d="M5.4375 10.875L9.0625 7.25L5.4375 3.625" stroke="#424242" stroke-width="1.20833" stroke-miterlimit="10" stroke-linecap="square" />
+                <svg
+                  width="15"
+                  height="15"
+                  viewBox="0 0 15 15"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M5.4375 10.875L9.0625 7.25L5.4375 3.625"
+                    stroke="#424242"
+                    stroke-width="1.20833"
+                    stroke-miterlimit="10"
+                    stroke-linecap="square"
+                  />
                 </svg>
-
               </button>
             )}
           </div>
@@ -585,8 +609,9 @@ function PdpImageGallery({
             {images.map((item, index) => (
               <div
                 key={index}
-                className={`${styles.thumbnailItem} ${currentImageIndex === index ? styles.activeThumbnail : ""
-                  }`}
+                className={`${styles.thumbnailItem} ${
+                  currentImageIndex === index ? styles.activeThumbnail : ""
+                }`}
                 onClick={() => {
                   setCurrentImageIndex(index);
                   // Smooth scroll to corresponding main image
@@ -608,7 +633,7 @@ function PdpImageGallery({
                     src={item?.url}
                     alt={item?.alt}
                     aspectRatio={getProductImgAspectRatio(globalConfig)}
-                    sources={[{ width: 80 }]}
+                    sources={[{ width: 200 }]}
                     globalConfig={globalConfig}
                     isImageFill={globalConfig?.img_fill}
                   />
@@ -668,7 +693,6 @@ function PdpImageGallery({
                   hideImagePreview={hideImagePreview}
                   showWishlist={false}
                   handleSearchIconClick={handleSearchIconClick}
-
                 />
                 <div className={styles.saleTagContainer}>
                   {index === 0 && !isDataLoad ? (

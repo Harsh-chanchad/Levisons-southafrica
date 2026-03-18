@@ -1,8 +1,8 @@
 import React from "react";
 import { FDKLink } from "fdk-core/components";
-import FyImage from "@gofynd/theme-template/components/core/fy-image/fy-image";
-import "@gofynd/theme-template/components/core/fy-image/fy-image.css";
+
 import styles from "./card.less";
+import FyImage from "../core/fy-image/fy-image";
 
 function Card({ card, cardType, isImageFill, globalConfig, img_fill = false }) {
   function getCardLogo() {
@@ -54,6 +54,7 @@ function Card({ card, cardType, isImageFill, globalConfig, img_fill = false }) {
         >
           <FDKLink className={styles.displayBlock} to={getUrl()}>
             <FyImage
+             
               src={getImageURL()}
               isImageFill={isImageFill}
               aspectRatio="0.8"

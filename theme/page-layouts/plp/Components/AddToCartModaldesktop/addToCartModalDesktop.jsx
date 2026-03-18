@@ -14,7 +14,9 @@ import {
     formatLocale,
     lockBodyScroll,
     unlockBodyScroll,
+    getHexForColor,
 } from "../../../../helper/utils";
+import { DEFAULT_COLOR_HEX_MAP } from "../../../../helper/constant";
 import RadioIcon from "../../../../assets/images/radio";
 import TruckIcon from "../../../../assets/images/truck-icon.svg";
 import CartIcon from "../../../../assets/images/cart.svg";
@@ -67,6 +69,22 @@ const AddToCart = ({
         globalConfig;
 
     const { media, name, short_description, variants, sizes, brand } = product;
+
+    const colorHexMap = useGlobalStore(fpi?.getters?.CUSTOM_VALUE)?.colorHexMap || DEFAULT_COLOR_HEX_MAP;
+    const hasColorVariant = variants?.some((v) => v.display_type === "color");
+    const primaryColor = product.attributes?.primary_color;
+    const hex = product.attributes?.primary_color_hex;
+    const variantsToRender = !hasColorVariant && primaryColor
+      ? [
+          ...(variants || []),
+          {
+            display_type: "color",
+            header:"Colors",
+            key:"primary_color",
+            items: [{ uid: product.uid, slug: product.slug, color: getHexForColor(colorHexMap, primaryColor?.toUpperCase(), hex), color_name: primaryColor }],
+          },
+        ]
+      : variants;
 
     const isMto = product?.custom_order?.is_custom_order || false;
     const { price_per_piece } = productPrice;
@@ -448,10 +466,10 @@ const AddToCart = ({
 
 
                         {/* ---------- Product Variants ----------  */}
-                        {slug && variants?.length > 0 && (
+                        {slug && variantsToRender?.length > 0 && (
                             <ProductVariants
                                 product={product}
-                                variants={variants}
+                                variants={variantsToRender}
                                 currentSlug={slug}
                                 globalConfig={globalConfig}
                                 preventRedirect

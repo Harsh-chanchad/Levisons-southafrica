@@ -1,9 +1,10 @@
 import React, { useEffect } from "react";
 import FyImage from "../../../../components/core/fy-image/fy-image";
 import styles from "./product-variants.less";
-import { isRunningOnClient } from "../../../../helper/utils";
+import { isRunningOnClient, getHexForColor } from "../../../../helper/utils";
+import { DEFAULT_COLOR_HEX_MAP } from "../../../../helper/constant";
 import { FDKLink } from "fdk-core/components";
-import { useGlobalTranslation } from "fdk-core/utils";
+import { useGlobalTranslation, useGlobalStore, useFPI } from "fdk-core/utils";
 
 function ProductVariants({
   variants,
@@ -13,6 +14,10 @@ function ProductVariants({
   preventRedirect = false,
   setSlug,
 }) {
+  console.log("globalconfig",typeof(globalConfig?.color_hex_mapping));
+
+  const fpi = useFPI();
+  const colorHexMap = useGlobalStore(fpi?.getters?.CUSTOM_VALUE)?.colorHexMap || DEFAULT_COLOR_HEX_MAP;
   const { t } = useGlobalTranslation("translation");
   const isProductSet = product.is_set;
   const getVariantSetText = () =>
@@ -52,10 +57,29 @@ function ProductVariants({
     };
   };
 
+  const primaryColor = product.attributes?.primary_color;
+  const selfVariant = {
+    uid: product.uid,
+    slug: product.slug,
+    color: "",
+    color_name: primaryColor || "",
+  };
+
+  const hasColorType = variants?.some((v) => v.display_type === "color");
+  const variantsToRender = variants?.map((v) => {
+    if (v.display_type === "color" && !v.items?.length && primaryColor) {
+      return { ...v, items: [selfVariant] };
+    }
+    return v;
+  }) ?? [];
+  if (!hasColorType && primaryColor) {
+    variantsToRender.push({ display_type: "color", header: "Color", key: "color", items: [selfVariant] });
+  }
+
   return (
     <div>
-      {variants?.length > 0 &&
-        variants.map((item, type) => (
+      {variantsToRender?.length > 0 &&
+        variantsToRender.map((item, type) => (
           <div key={item.header + type} className={`${styles.variantWrapper} flex flex-col gap-[10px] mb-[20px]`}>
             {item.key === "is_set" ? (
               item?.items.map((variant, index) =>
@@ -103,6 +127,8 @@ function ProductVariants({
                           <FyImage
                             src={getImageURL(variant)}
                             alt={variant?.name}
+                            sources={[{ width: 50 }]}
+                            aspectRatio={1}
                             globalConfig={globalConfig}
                           />
                         </FDKLink>
@@ -122,8 +148,10 @@ function ProductVariants({
                 {(item?.display_type === "color") ? (
                   <div className={styles.variantContainer}>
                     <div className={styles.colorVariants}>
-                      {item?.items.slice(0, 4).map((variant) => {
+                      {item?.items.slice(0, 5).map((variant) => {
                         const isSelected = isVariantSelected(variant);
+                        const resolvedHex = getHexForColor(colorHexMap, variant.color_name?.toUpperCase(), variant.color);
+                        const isWhite = resolvedHex?.toUpperCase() === "FFFFFF" || resolvedHex?.toUpperCase() === "FFF";
 
                         return !preventRedirect ? (
                           <FDKLink
@@ -132,8 +160,8 @@ function ProductVariants({
                             title={variant.color_name || "Color variant"}
                           >
                             <div
-                              className={`${styles.colorDot} ${isSelected ? styles.currentColor : ""} border-rounded-full`}
-                              style={{ "--color": `#${variant.color}` }}
+                              className={`${styles.colorDot} ${isSelected ? styles.currentColor : ""} ${isWhite ? styles.whiteColor : ""} border-rounded-full`}
+                              style={{ "--color": `#${resolvedHex}` }}
                               role="button"
                               tabIndex={0}
                               aria-label={`Select ${variant.color_name || "color variant"}`}
@@ -142,8 +170,8 @@ function ProductVariants({
                         ) : (
                           <div
                             key={variant?.slug}
-                            className={`${styles.colorDot} ${isSelected ? styles.currentColor : ""} border-rounded-full`}
-                            style={{ "--color": `#${variant.color}` }}
+                            className={`${styles.colorDot} ${isSelected ? styles.currentColor : ""} ${isWhite ? styles.whiteColor : ""} border-rounded-full`}
+                            style={{ "--color": `#${resolvedHex}` }}
                             title={variant.color_name || "Color variant"}
                             onClick={() => setSlug(variant?.slug)}
                             role="button"
@@ -153,9 +181,9 @@ function ProductVariants({
                         );
                       })}
 
-                      {item?.items.length > 4 && (
+                      {item?.items.length > 5 && (
                         <span className={styles.moreColors}>
-                          +{item.items.length - 4}
+                          +{item.items.length - 5}
                         </span>
                       )}
                     </div>

@@ -826,6 +826,14 @@
       "category": "Copilot Configuration",
       "label": "Storefront Copilot Actions",
       "info": "Enable Storefront Copilot Actions. When disabled, Copilot will give system based results instead."
+    },
+    {
+      "type": "code",
+      "id": "color_hex_mapping",
+      "default": [],
+      "category": "Color Hex Mapping",
+      "label": "Color Hex Mapping",
+      "info": "Json Color to Hex Mapping which will be used to show Product's color variants UI."
     }
   ]
 }

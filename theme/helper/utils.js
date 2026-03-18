@@ -181,30 +181,66 @@ export function isEmptyOrNull(obj) {
   );
 }
 
-export const transformImage = (url, width) => {
+export const transformImage = (url, widthOrKey, heightOrWidth) => {
   let updatedUrl = url;
+  const isKeyBased = typeof widthOrKey === "string";
+  const width = isKeyBased ? heightOrWidth : widthOrKey;
+  const height = isKeyBased ? undefined : heightOrWidth;
   try {
     const obj = Pixelbin.utils.urlToObj(url);
-    if (width) {
+    if (width || height) {
       const pixelbin = new Pixelbin({
         cloudName: obj.cloudName,
         zone: obj.zone || "default",
       });
 
-      const resizeTransformation = transformations.Basic.resize({
-        width,
+      const resizeOptions = {
         dpr: 1,
-      });
+      };
+
+      if (width) {
+        resizeOptions.width = width;
+      }
+
+      if (height) {
+        resizeOptions.height = height;
+      }
+
+      const resizeTransformation = transformations.Basic.resize(resizeOptions);
 
       updatedUrl = pixelbin
         .image(obj.workerPath)
         .setTransformation(resizeTransformation)
         .getUrl();
     }
+    return updatedUrl;
   } catch (error) {
-    console.warn("Error processing the URL:", error.message);
+    // Pixelbin parsing failed; fall through to CDN resize if possible.
   }
-  return updatedUrl;
+
+  if (!width) {
+    return updatedUrl;
+  }
+
+  const sizeKey = isKeyBased ? widthOrKey : getFyndSizeKey(updatedUrl);
+  if (sizeKey) {
+    const isAlreadyResize =
+      typeof sizeKey === "string" && sizeKey.startsWith("resize-");
+    if (!isAlreadyResize) {
+      updatedUrl = updatedUrl.replace(
+        new RegExp(`/${sizeKey}/`),
+        `/resize-w:${width}/`,
+      );
+    }
+  }
+
+  try {
+    const parsedUrl = new URL(updatedUrl);
+    parsedUrl.searchParams.append("dpr", 1);
+    return parsedUrl.toString();
+  } catch (error) {
+    return updatedUrl;
+  }
 };
 
 export function updateGraphQueryWithValue(mainString, replacements) {
@@ -1310,3 +1346,17 @@ export function findStoreBySlug(stores, slug) {
     }) || null
   );
 }
+
+export function parseColorHexMapping(colorHexMappingStr) {
+  try {
+    return JSON.parse(colorHexMappingStr || "{}");
+  } catch {
+    return {};
+  }
+}
+
+export function getHexForColor(colorHexMap, colorName, fallbackHex = "") {
+  if (!colorName) return fallbackHex;
+  return colorHexMap[colorName] || fallbackHex;
+}
+

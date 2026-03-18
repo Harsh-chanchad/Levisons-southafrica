@@ -51,6 +51,7 @@ const Component = ({ blocks = [], globalConfig }) => {
                                 <FyImage
                                     src={item.image}
                                     aspectRatio={1}
+                                    sources={[{ width: 80 }]}
                                     globalConfig={globalConfig}
                                     customClass={styles.brandPromiseImage}
                                 />

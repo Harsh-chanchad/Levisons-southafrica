@@ -179,7 +179,7 @@ function LightboxImage({
                   aspectRatio={getProductImgAspectRatio(globalConfig)}
                   globalConfig={globalConfig}
                   showSkeleton={false}
-                  isImageFill={globalConfig?.img_fill}
+                  isImageCover={globalConfig?.img_fill}
                   isFixedAspectRatio={true}
                   backgroundColor={globalConfig?.img_container_bg}
                 />
@@ -300,7 +300,7 @@ function LightboxImage({
                             )}
                             aspectRatio={getProductImgAspectRatio(globalConfig)}
                             globalConfig={globalConfig}
-                            isImageFill={globalConfig?.img_fill}
+                            isImageCover={globalConfig?.img_fill}
                             isFixedAspectRatio={true}
                             backgroundColor={globalConfig?.img_container_bg}
                           />
