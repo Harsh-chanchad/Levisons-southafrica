@@ -1,10 +1,10 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState, Suspense } from "react";
 import Slider from "react-slick";
 import { FDKLink } from "fdk-core/components";
 import { useFPI, useGlobalStore, useGlobalTranslation } from "fdk-core/utils";
 import ProductCard from "../components/product-card/product-card";
 import ProductCardSkeleton from "../components/core/skeletons/pages/product-listing/product-card-skeleton";
-import { useAccounts, useWishlist } from "../helper/hooks";
+import { useAccounts, useWishlist, useViewport } from "../helper/hooks";
 import styles from "../styles/sections/product-recommendation.less";
 import {
   SliderNextArrow,
@@ -13,6 +13,23 @@ import {
 import { getProductImgAspectRatio } from "../helper/utils";
 import useLocaleDirection from "../helper/hooks/useLocaleDirection";
 import { PLP_PRODUCTS } from "../queries/plpQuery";
+import useAddToCartModal from "../page-layouts/plp/useAddToCartModal";
+import "@gofynd/theme-template/page-layouts/plp/Components/size-guide/size-guide.css";
+import "@gofynd/theme-template/page-layouts/plp/Components/add-to-cart/add-to-cart.css";
+
+const Modal = React.lazy(() => import("../components/core/modal/modal"));
+const AddToCartModalDesktop = React.lazy(
+  () =>
+    import(
+      "../page-layouts/plp/Components/AddToCartModaldesktop/addToCartModalDesktop"
+    ),
+);
+const SizeGuide = React.lazy(
+  () =>
+    import(
+      "@gofynd/theme-template/page-layouts/plp/Components/size-guide/size-guide"
+    ),
+);
 
 const getExtWrapper = (template) => {
   switch (template) {
@@ -112,6 +129,7 @@ function ProductRecommendationCard({
   onWishlistClick,
   followedIdList = [],
   onProductNavigation = () => {},
+  handleDesktopModal,
 }) {
   return (
     <FDKLink
@@ -139,6 +157,7 @@ function ProductRecommendationCard({
         onClick={onProductNavigation}
         isLcp={false}
         isSlider
+        handleDesktopModal={handleDesktopModal}
       />
     </FDKLink>
   );
@@ -151,6 +170,14 @@ export function Component({ props = {}, globalConfig = {} }) {
   const { toggleWishlist, followedIdList } = useWishlist({ fpi });
   const { isLoggedIn, openLogin } = useAccounts({ fpi });
   const PRODUCT = useGlobalStore(fpi?.getters?.PRODUCT) || {};
+  const isTablet = useViewport(0, 768);
+  const {
+    handleAddToCart,
+    isOpen: isAddToCartOpen,
+    showSizeGuide,
+    handleCloseSizeGuide,
+    ...restAddToModalProps
+  } = useAddToCartModal({ fpi, pageConfig: {} });
   const latestFetchIdRef = useRef(0);
 
   const rawPageContext = props?.page_context?.value || "pdp";
@@ -163,7 +190,7 @@ export function Component({ props = {}, globalConfig = {} }) {
     props?.title_size_desktop?.value || props?.title_size?.value || 28;
   const titleSizeMobile = props?.title_size_mobile?.value || 22;
   const titleVerticalPadding = props?.title_vertical_padding?.value || 0;
-  const productSlug = PRODUCT?.product_details?.slug || "";
+  const [productSlug] = useState(PRODUCT?.product_details?.slug || "");
 
   const handleWishlistClick = (data) => {
     if (!isLoggedIn) {
@@ -367,41 +394,72 @@ export function Component({ props = {}, globalConfig = {} }) {
   if (!fullProducts.length) return null;
 
   return (
-    <section
-      className={styles.sectionWrapper}
-      data-recommendation-id={wrapper}
-      data-show-price={globalConfig?.show_price !== false}
-    >
-      <h2
-        className={`fx-title fontHeader ${styles.sectionHeading}`}
-        style={{
-          textAlign: titleAlignment,
-          "--title-size-desktop": `${titleSizeDesktop}px`,
-          "--title-size-mobile": `${titleSizeMobile}px`,
-          "--title-vertical-padding": `${titleVerticalPadding}px`,
-        }}
+    <>
+      <section
+        className={styles.sectionWrapper}
+        data-recommendation-id={wrapper}
+        data-show-price={globalConfig?.show_price !== false}
       >
-        {sectionTitle}
-      </h2>
-      <div className={styles.sliderWrapper}>
-        <Slider {...sliderConfig}>
-          {fullProducts.map((product) => (
-            <div
-              key={product?.slug || product?.uid}
-              className={styles.slideItem}
-            >
-              <ProductRecommendationCard
-                product={product}
-                globalConfig={globalConfig}
-                actionButtonText={t("Add to Bag")}
-                onWishlistClick={handleWishlistClick}
-                followedIdList={followedIdList}
-              />
-            </div>
-          ))}
-        </Slider>
-      </div>
-    </section>
+        <h2
+          className={`fx-title fontHeader ${styles.sectionHeading}`}
+          style={{
+            textAlign: titleAlignment,
+            "--title-size-desktop": `${titleSizeDesktop}px`,
+            "--title-size-mobile": `${titleSizeMobile}px`,
+            "--title-vertical-padding": `${titleVerticalPadding}px`,
+          }}
+        >
+          {sectionTitle}
+        </h2>
+        <div className={styles.sliderWrapper}>
+          <Slider {...sliderConfig}>
+            {fullProducts.map((product) => (
+              <div
+                key={product?.slug || product?.uid}
+                className={styles.slideItem}
+              >
+                <ProductRecommendationCard
+                  product={product}
+                  globalConfig={globalConfig}
+                  actionButtonText={t("Add to Bag")}
+                  onWishlistClick={handleWishlistClick}
+                  followedIdList={followedIdList}
+                  handleDesktopModal={handleAddToCart}
+                />
+              </div>
+            ))}
+          </Slider>
+        </div>
+      </section>
+      {isAddToCartOpen && (
+        <Suspense fallback={<div />}>
+          <Modal
+            isOpen={isAddToCartOpen}
+            hideHeader={!isTablet}
+            bodyClassName={styles.addToCartBody}
+            containerClassName={styles.addToCartContainer}
+            title={
+              isTablet ? restAddToModalProps?.productData?.product?.name : ""
+            }
+            closeDialog={restAddToModalProps?.handleClose}
+          >
+            <AddToCartModalDesktop
+              {...restAddToModalProps}
+              globalConfig={globalConfig}
+            />
+          </Modal>
+        </Suspense>
+      )}
+      {showSizeGuide && (
+        <Suspense fallback={<div />}>
+          <SizeGuide
+            isOpen={showSizeGuide}
+            onCloseDialog={handleCloseSizeGuide}
+            productMeta={restAddToModalProps?.productData?.product?.sizes}
+          />
+        </Suspense>
+      )}
+    </>
   );
 }
 

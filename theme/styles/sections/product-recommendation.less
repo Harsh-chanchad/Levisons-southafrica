@@ -2,8 +2,12 @@
 
 .sectionWrapper {
   padding: 32px @SectionInlinePaddingDesktop 32px;
-  max-width: 930px;
+  max-width: 1200px;
   margin-inline: auto;
+
+  @media (min-width: 768px) and (max-width: 1200px) {
+    padding: 32px 60px 32px;
+  }
 }
 
 .sectionHeading {
@@ -135,5 +139,15 @@
   .nextArrowStyles,
   .prevArrowStyles {
     display: none !important;
+  }
+}
+
+.addToCartContainer {
+  @media @desktop {
+    max-width: unset !important;
+    border-radius: 0 !important;
+    .addToCartBody {
+      overflow-y: hidden;
+    }
   }
 }
