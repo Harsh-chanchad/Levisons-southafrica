@@ -2,7 +2,6 @@
  * Checkout API - Simple API calls for shipping service plans
  */
 
-const API_BASE_URL = "https://bobgo.extensions.uat.fyndx1.de";
 
 /**
  * Fetch shipping service plans
@@ -13,8 +12,9 @@ export const getServicePlans = async ({
   storeId,
   applicationId,
   companyId,
+  baseUrl
 }) => {
-  const response = await fetch(`${API_BASE_URL}/api/checkout/getServicePlan`, {
+  const response = await fetch(`${baseUrl}/api/checkout/getServicePlan`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -44,8 +44,9 @@ export const updateCartPrice = async ({
   servicePlan,
   isAuthenticated,
   companyId,
+  baseUrl
 }) => {
-  const response = await fetch(`${API_BASE_URL}/api/checkout/priceadjustment`, {
+  const response = await fetch(`${baseUrl}/api/checkout/priceadjustment`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
