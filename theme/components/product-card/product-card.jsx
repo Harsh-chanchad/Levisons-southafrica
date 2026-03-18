@@ -290,12 +290,13 @@ const ProductCard = ({
         hasVariants: true,
       };
     }
-    const defaultVariant = variants.items.find(
+    const availableItems = variants.items.filter((v) => v.is_available);
+    const defaultVariant = availableItems.find(
       (variant) => product.slug === variant.slug,
     );
     return {
-      items: variants.items,
-      count: variants.items.length,
+      items: availableItems,
+      count: availableItems.length,
       defaultVariant,
       hasVariants: true,
     };

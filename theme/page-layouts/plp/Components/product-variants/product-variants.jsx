@@ -66,7 +66,9 @@ function ProductVariants({
   return (
     <div className={styles.productVariants}>
       {variants?.length > 0 &&
-        variants.map((item, type) => (
+        variants.map((item, type) => {
+          const availableItems = item?.items?.filter((v) => v.is_available) ?? [];
+          return (
           <div key={item.header + type} className={styles.variantWrapper}>
             {item.key === "is_set" ? (
               item?.items.map((variant, index) =>
@@ -104,7 +106,7 @@ function ProductVariants({
                 })()}
                 {item.display_type === "image" ? (
                   <div className={styles.variantContainer}>
-                    {item?.items.map((variant, index) => {
+                    {availableItems.map((variant, index) => {
                       const isSelected = isVariantSelected(variant);
                       return (
                         <div
@@ -143,7 +145,7 @@ function ProductVariants({
                 {item?.display_type === "color" ? (
                   <div className={styles.variantContainer}>
                     <div className={styles.colorVariants}>
-                      {item?.items.slice(0, 5).map((variant) => {
+                      {availableItems.slice(0, 5).map((variant) => {
                         const isSelected = isVariantSelected(variant);
                         const resolvedHex = getHexForColor(colorHexMap, variant.color_name?.toUpperCase(), variant.color);
                         const isWhite = resolvedHex?.toUpperCase() === "FFFFFF" || resolvedHex?.toUpperCase() === "FFF";
@@ -178,9 +180,9 @@ function ProductVariants({
                         );
                       })}
 
-                      {item?.items.length > 5 && (
+                      {availableItems.length > 5 && (
                         <span className={styles.moreColors}>
-                          +{item.items.length - 5}
+                          +{availableItems.length - 5}
                         </span>
                       )}
                     </div>
@@ -188,7 +190,7 @@ function ProductVariants({
                 ) : null}
                 {item?.display_type === "text" ? (
                   <div className={styles.variantContainer}>
-                    {item?.items.map((variant, index) => (
+                    {availableItems.map((variant, index) => (
                       <div
                         key={variant.slug + index}
                         className={`${styles.variantItemText} b2 ${isVariantSelected(variant) ? styles.selected : ""
@@ -211,7 +213,8 @@ function ProductVariants({
               </>
             )}
           </div>
-        ))}
+          );
+        })}
     </div>
   );
 }
