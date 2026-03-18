@@ -122,8 +122,13 @@ const FyImage = ({
   isImageCover = false,
   renderMode = "default",
   onImageError = null,
-  skipTransform = false,
 }) => {
+  const shouldSkipTransform = (url) => {
+    return !!(url && /cdn\.pixelbin\.io/i.test(url));
+  };
+
+  const resolvedSkipTransform = shouldSkipTransform(src);
+
   const { t } = useGlobalTranslation("translation");
   const [isError, setIsError] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
@@ -180,7 +185,7 @@ const FyImage = ({
   };
 
   const getSrc = () => {
-    if (skipTransform) {
+    if (resolvedSkipTransform) {
       return isError ? placeholder : src;
     }
 
@@ -221,7 +226,7 @@ const FyImage = ({
       url = placeholder;
     }
 
-    if (skipTransform) {
+    if (resolvedSkipTransform) {
       return sources.map((s) => `${url} ${s.width}w`).join(", ");
     }
 
@@ -286,7 +291,7 @@ const FyImage = ({
       url = placeholder;
     }
 
-    if (skipTransform) {
+    if (resolvedSkipTransform) {
       return url;
     }
 
