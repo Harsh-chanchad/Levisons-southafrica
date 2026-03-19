@@ -30,7 +30,8 @@ export const getServicePlans = async ({
 
   const data = await response.json();
   if (!response.ok || !data.success) {
-    throw new Error(data.message || "Failed to fetch shipping options");
+    console.error("getServicePlan", data.message);
+    throw new Error("Please try after sometime.");
   }
   return data;
 };
