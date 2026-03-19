@@ -277,6 +277,13 @@ const useCollectionListing = ({ fpi, slug, props }) => {
         .executeGQL(COLLECTION_WITH_ITEMS, payload)
         .then((res) => {
           if (res.errors) {
+            // Decide: treat error as “not found” or “error state”
+            fpi.custom.setValue("customCollection", null);
+            fpi.custom.setValue("customCollectionList", {
+              items: [],
+              filters: [],
+              page: { item_total: 0 },
+            });
             throw res.errors[0];
           }
           fpi.custom.setValue(
@@ -482,7 +489,7 @@ const useCollectionListing = ({ fpi, slug, props }) => {
     if (!isClient) return false;
     const skipKeys = new Set(["q", "sort_on", "page_no", "siteTheme"]);
     return Array.from(currentSearchParams?.keys() || []).some(
-      (key) => !skipKeys.has(key)
+      (key) => !skipKeys.has(key),
     );
   }, [currentSearchParams]);
 
@@ -490,10 +497,18 @@ const useCollectionListing = ({ fpi, slug, props }) => {
     !isPageLoading && !apiLoading && (productList || []).length === 0;
 
   const isSearchNotFound = isEmptyResult && hasSearchQuery;
-  const isCollectionNotFound = isEmptyResult && !customCollection && !hasSearchQuery;
+  const isCollectionNotFound =
+    !isPageLoading &&
+    !apiLoading &&
+    !customCollection.slug &&
+    !hasSearchQuery &&
+    !hasAppliedFilters;
   const isCollectionEmptyView =
-    isEmptyResult && !!customCollection && !hasSearchQuery && !hasAppliedFilters;
-
+    isEmptyResult &&
+    !!customCollection &&
+    (!productList || productList.length === 0) &&
+    !hasSearchQuery &&
+    !hasAppliedFilters;
   const { openSortModal, ...sortModalProps } = useSortModal({
     sortOn,
     handleSortUpdate,

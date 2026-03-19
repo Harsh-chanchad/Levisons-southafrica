@@ -125,6 +125,14 @@ const ProductListing = ({
     <div className={styles.plpWrapper}>
       {isRunningOnClient() && isPageLoading ? (
         <div className={styles.loader}></div>
+      ) : isCollectionNotFound ? (
+        <div className={`${styles.emptyStateWrapper}`}>
+          <PageNotFound
+            description="New Items are added regularly. In meantime, explore our other collections."
+            title="Collection not found"
+            className={styles.pageNotFound}
+          />
+        </div>
       ) : productList?.length === 0 && !(isPageLoading || isProductLoading) ? (
         <div className={`${styles.emptyStateWrapper}`}>
           {EmptyStateComponent ? (
@@ -132,12 +140,6 @@ const ProductListing = ({
           ) : isSearchNotFound ? (
             <PageNotFound
               description="Sorry, we couldn’t find any results. But we do have some great things"
-              className={styles.pageNotFound}
-            />
-          ) : isCollectionNotFound ? (
-            <PageNotFound
-              description="New Items are added regularly. In meantime, explore our other collections."
-              title="This collection is currently empty"
               className={styles.pageNotFound}
             />
           ) : isCollectionEmptyView ? (
