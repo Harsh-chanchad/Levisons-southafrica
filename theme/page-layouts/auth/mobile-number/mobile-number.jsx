@@ -183,7 +183,7 @@ function MobileNumber({
             },
           }}
           placeholder={placeholder}
-          hideDropdown={!allowDropdown}
+          hideDropdown={true}
           dialCodePreviewStyleProps={{
             className: styles.dialCodePreview,
           }}
