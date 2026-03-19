@@ -910,11 +910,11 @@ const ProductCard = ({
                   ({displayedProduct.discount})
                 </span>
               )}
-              {isLoadingVariantPrice &&
+              {/* {isLoadingVariantPrice &&
                 selectedVariant &&
                 !variantPriceMap[currentShade?.slug] && (
                   <span className={styles["productPrice--sale"]}> …</span>
-                )}
+                )} */}
             </div>
           )}
         </div>
