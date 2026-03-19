@@ -90,6 +90,16 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
+// Prevent iOS Safari from auto-zooming text-entry controls on focus.
+// Safari triggers this when the computed font size is below 16px.
+@supports (-webkit-touch-callout: none) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="file"]):not([type="color"]),
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+}
+
 .fdk-theme-header {
   position: var(--headerPosition, sticky);
   width: 100%;
