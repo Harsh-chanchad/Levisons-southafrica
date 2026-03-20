@@ -187,8 +187,9 @@ function Footer({ fpi }) {
                 alt={t("resource.footer.logo_alt_text") || "Footer Logo"}
                 customClass={styles.footerRightImage}
                 isLazyLoaded={false}
+                isImageCoverCenter={true}
                 defer={false}
-                aspectRatio={1.5}
+                aspectRatio={1.4}
                 sources={[
                   { breakpoint: { min: 1440 }, width: 1080 },
                   { breakpoint: { min: 1024 }, width: 820 },
@@ -227,15 +228,18 @@ function Footer({ fpi }) {
       <footer
         className={`${styles.footer} ${styles.mobileFooter} ${isFooterHidden ? styles.footerHidden : ""} ${styles.displayOnMobile}`}
       >
-        <div>
+        <div
+          className={`${styles.mobileFooterTop} ${styles.mobileFooterLogoContainer}`}
+        >
           <FyImage
             src={footerImage}
             alt={t("resource.footer.logo_alt_text") || "Footer Logo"}
             customClass={styles.mobileFooterLogo}
             isLazyLoaded={false}
+            isImageCoverCenter={true}
             defer={false}
-            aspectRatio={1.49}
-            mobileAspectRatio={1.49}
+            aspectRatio={1.4}
+            mobileAspectRatio={1.4}
             sources={[
               { breakpoint: { min: 481 }, width: 474 },
               { breakpoint: { max: 480 }, width: 474 },
