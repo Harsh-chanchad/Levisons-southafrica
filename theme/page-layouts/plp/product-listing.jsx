@@ -638,7 +638,7 @@ function ProductGridItem({
         isBrand={isBrand}
         isPrice={isPrice}
         isSaleBadge={isSaleBadge}
-        imgSrcSet={[{ breakpoint: { min: 481 }, width: 474, height: 592 }]}
+        imgSrcSet={imgSrcSet}
         isWishlistIcon={isWishlistIcon || false}
         WishlistIconComponent={WishlistIconComponent}
         followedIdList={followedIdList}

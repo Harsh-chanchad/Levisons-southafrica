@@ -39,8 +39,19 @@ function FilterModal({
   const { t } = useGlobalTranslation("translation");
   const [activeFilterName, setActiveFilterName] = useState("");
   const [selectedFiltersParams, setSelectedFiltersParams] = useState("");
+  const contentScrollRef = useRef(null);
   const navigate = useNavigate();
   const location = useLocation();
+
+  // Cache the last valid non-empty filters to prevent blank list during
+  // brief transitions when the parent re-fetches (filterList temporarily [])
+  const cachedFiltersRef = useRef(filters);
+  useEffect(() => {
+    if (filters.length > 0) {
+      cachedFiltersRef.current = filters;
+    }
+  }, [filters]);
+  const stableFilters = filters.length > 0 ? filters : cachedFiltersRef.current;
 
   const handleFilterItemClick = (name) => {
     setActiveFilterName(name);
@@ -50,12 +61,17 @@ function FilterModal({
     setActiveFilterName("");
   };
 
+  // When switching between category list and filter detail views, ensure the
+  // scroll position is reset so the category list does not appear blank.
   useEffect(() => {
-    if (isOpen && filters.length > 0 && !activeFilterName) {
-      // Don't auto-select first filter, show the list instead
-      setActiveFilterName("");
-    }
-  }, [isOpen, filters]);
+    if (!isOpen) return;
+
+    requestAnimationFrame(() => {
+      if (contentScrollRef.current) {
+        contentScrollRef.current.scrollTop = 0;
+      }
+    });
+  }, [activeFilterName, isOpen]);
 
   useEffect(() => {
     if (isOpen) {
@@ -77,8 +93,8 @@ function FilterModal({
   };
 
   const activeFilter = useMemo(
-    () => filters.find((filter) => filter.key.name === activeFilterName),
-    [filters, activeFilterName]
+    () => stableFilters.find((filter) => filter.key.name === activeFilterName),
+    [stableFilters, activeFilterName]
   );
 
   const isShowingFilterDetails = !!activeFilterName;
@@ -202,11 +218,11 @@ function FilterModal({
             </div>
 
             {/* Content */}
-            <div className="flex-1 overflow-y-auto bg-white">
+            <div ref={contentScrollRef} className="flex-1 overflow-y-auto bg-white">
               {!isShowingFilterDetails ? (
                 // Filter Categories List
                 <ul className={`w-full ${styles.filterList}`}>
-                  {filters?.map((item, index) => (
+                  {stableFilters?.map((item, index) => (
                     <li
                       key={`${index}-${item.key.display}`}
                       className={`${styles.filterItem} cursor-pointer hover:bg-gray-50 transition-colors`}

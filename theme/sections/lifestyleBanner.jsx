@@ -29,6 +29,7 @@ const Component = ({ props, globalConfig }) => {
           ]}
           globalConfig={globalConfig}
           customClass={styles.lifestyleBannerImage}
+          isImageCoverCenter={true}
         />
       </div>
     </section>

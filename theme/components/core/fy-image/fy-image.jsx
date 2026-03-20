@@ -122,6 +122,7 @@ const FyImage = ({
   isImageCover = false,
   renderMode = "default",
   onImageError = null,
+  isImageCoverCenter = false,
 }) => {
   const shouldSkipTransform = (url) => {
     return !!(url && /cdn\.pixelbin\.io/i.test(url));
@@ -344,7 +345,8 @@ const FyImage = ({
         globalConfig?.img_fill || isImageCover ? styles.fill : ""
       } ${!isFixedAspectRatio ? styles.noFixedAspect : ""} ${
         customClass || ""
-      }`}
+      }${isImageCoverCenter ? ` ${styles.fillCenter}` : ""}
+      `}
       style={{ ...dynamicStyles, ...(wrapperStyle || {}) }}
       ref={imgWrapperRef}
     >
