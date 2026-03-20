@@ -419,7 +419,7 @@ function Navigation({
 
           <nav className={styles.sidebar__navigation}>
 
-            {/* search bar here on all l1, l2, l3 */}
+            {/* search bar here on all l1, l2, l3
             <div
               className={styles.searchBar}
               onClick={handleSearchClick}
@@ -440,7 +440,7 @@ function Navigation({
                 <SearchIcon
                 />
               </button>
-            </div>
+            </div> */}
 
 
             <ul
@@ -454,7 +454,7 @@ function Navigation({
                 >
                   {nav?.action?.page?.type === "external" ? (
                     <a
-                      href={nav?.action?.page?.query?.url[0]}
+                      href={nav?.action?.page?.query?.url[0]} o
                       target="_blank"
                       rel="noopener noreferrer"
                       className={styles.navLink}
@@ -744,7 +744,7 @@ function Navigation({
         </motion.div>
       </div>
 
-      {/* Mobile search modal - only visible below 768px */}
+      {/* Mobile search modal - only visible below 768px
       <div className="md:hidden">
 
         <Modal
@@ -769,7 +769,7 @@ function Navigation({
             screen="mobile"
           />
         </Modal>
-      </div>
+      </div> */}
     </div>
   );
 }
