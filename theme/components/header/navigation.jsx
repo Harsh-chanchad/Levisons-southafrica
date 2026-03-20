@@ -451,14 +451,20 @@ function Navigation({
                 <li
                   key={`${nav.display}-${index}`}
                   className={`${styles["sidebar__navigation--item"]} ${styles.flexAlignCenter} ${styles.justifyBetween} ${styles.fontBody} h5`}
+                  onClick={() => {
+                    if (nav.sub_navigation?.length > 0) {
+                      redirectToMenu(nav, "l2");
+                    }
+                  }}
                 >
                   {nav?.action?.page?.type === "external" ? (
                     <a
-                      href={nav?.action?.page?.query?.url[0]} o
+                      href={nav?.action?.page?.query?.url[0]}
                       target="_blank"
                       rel="noopener noreferrer"
                       className={styles.navLink}
-                      onClick={() => {
+                      onClick={(e) => {
+                        e.stopPropagation();
                         setShowSidebar(false);
                         closeSidebarNav();
                       }}
@@ -469,7 +475,8 @@ function Navigation({
                     <FDKLink
                       className={styles.navLink}
                       action={nav?.action}
-                      onClick={() => {
+                      onClick={(e) => {
+                        e.stopPropagation();
                         setShowSidebar(false);
                         closeSidebarNav();
                       }}
@@ -478,7 +485,8 @@ function Navigation({
                     </FDKLink>
                   ) : (
                     <span
-                      onClick={() => {
+                      onClick={(e) => {
+                        e.stopPropagation();
                         if (nav.sub_navigation?.length > 0) {
                           redirectToMenu(nav, "l2");
                         } else {
@@ -565,12 +573,18 @@ function Navigation({
                           },
                         },
                       }}
+                      onClick={() => {
+                        if (nav?.sub_navigation?.length) {
+                          redirectToMenu(nav, "l3");
+                        }
+                      }}
                     >
                     {convertActionToUrl(nav?.action) ? (
                       <FDKLink
                         className={`${styles.navLink} ${styles.textEllipsis}${styles.flexCenter}`}
                         action={nav?.action}
-                        onClick={() => {
+                        onClick={(e) => {
+                          e.stopPropagation();
                           goBack("l1");
                           closeSidebarNav();
                         }}
@@ -579,7 +593,8 @@ function Navigation({
                       </FDKLink>
                     ) : (
                       <span
-                        onClick={() => {
+                        onClick={(e) => {
+                          e.stopPropagation();
                           if (nav?.sub_navigation?.length) {
                             redirectToMenu(nav, "l3");
                           } else {
