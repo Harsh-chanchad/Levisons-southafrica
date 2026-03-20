@@ -39,7 +39,7 @@ import {
   isRunningOnClient,
   currencyFormat,
   formatLocale,
-  getHexForColor
+  getHexForColor,
 } from "../helper/utils";
 import { useSnackbar, useViewport } from "../helper/hooks";
 import {
@@ -319,22 +319,31 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
     sizes,
   } = productDetails;
 
-  const colorHexMap = useGlobalStore(fpi?.getters?.CUSTOM_VALUE)?.colorHexMap || {};
+  const colorHexMap =
+    useGlobalStore(fpi?.getters?.CUSTOM_VALUE)?.colorHexMap || {};
   const hasColorVariant = variants?.some((v) => v.display_type === "color");
   const primaryColor = productDetails.attributes?.primary_color;
   const hex = productDetails.attributes?.primary_color_hex;
-  const variantsToRender = !hasColorVariant && primaryColor
-    ? [
-        ...(variants || []),
-        {
-          display_type: "color",
-          header:"Colors",
-          key:"primary_color",
-          items: [{ uid: productDetails.uid, slug: productDetails.slug, color: getHexForColor(colorHexMap, primaryColor, hex), color_name: primaryColor }],
-        },
-      ]
-    : variants;
-  
+  const variantsToRender =
+    !hasColorVariant && primaryColor
+      ? [
+          ...(variants || []),
+          {
+            display_type: "color",
+            header: "Colors",
+            key: "primary_color",
+            items: [
+              {
+                uid: productDetails.uid,
+                slug: productDetails.slug,
+                color: getHexForColor(colorHexMap, primaryColor, hex),
+                color_name: primaryColor,
+              },
+            ],
+          },
+        ]
+      : variants;
+
   const isQuantityAvailable = useMemo(() => {
     // check i
     return sizes?.sizes?.some(
@@ -352,7 +361,26 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
   const priceDataBySize = productPriceBySlug?.price;
   const isSizeSelectionBlock = (block) =>
     getBlockConfigValue(block, "size_selection_style") === "block";
-  const isSingleSize = sizes?.sizes?.length === 1;
+
+  const displaySizes = useMemo(() => {
+    const list = sizes?.sizes ?? [];
+    if (list.length === 0) return list;
+    const numFromStr = (str) => {
+      const match = String(str || "")
+        .trim()
+        .match(/\d+(\.\d+)?/);
+      return match ? parseFloat(match[0]) : NaN;
+    };
+    const withNum = list.map((s) => {
+      const raw = s?.display ?? s?.value ?? "";
+      return { size: s, num: numFromStr(raw) };
+    });
+    const allContainNumber = withNum.every(({ num }) => !Number.isNaN(num));
+    if (!allContainNumber) return list;
+    return [...withNum].sort((a, b) => a.num - b.num).map(({ size }) => size);
+  }, [sizes?.sizes]);
+
+  const isSingleSize = displaySizes.length === 1;
   const isSizeCollapsed = blockProps?.hide_single_size && isSingleSize;
 
   function getManufacturingTime() {
@@ -1049,7 +1077,7 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
                           <div className={`${styles.sizeContainer} w-full`}>
                             {isSizeSelectionBlock(block) &&
                               productMeta?.sellable &&
-                              sizes?.sizes?.length && (
+                              displaySizes.length && (
                                 <div
                                   className={`${styles.sizeSelection} ${
                                     isSizeCollapsed
@@ -1093,11 +1121,11 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
                                           height={55}
                                           width={55}
                                           spacing={12}
-                                          lines={sizes?.sizes?.length || 3}
+                                          lines={displaySizes.length || 3}
                                           direction="row"
                                         />
                                       ) : (
-                                        sizes?.sizes?.map((size) => (
+                                        displaySizes.map((size) => (
                                           <button
                                             type="button"
                                             key={`${size?.display}`}
@@ -1195,7 +1223,7 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
                                           </p>
                                           <div
                                             className={`${styles.sizeButton} ${
-                                              !sizes?.sizes?.length &&
+                                              !displaySizes.length &&
                                               styles.disabledButton
                                             }`}
                                             onClick={() =>
@@ -1203,7 +1231,7 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
                                                 !showSizeDropdown,
                                               )
                                             }
-                                            disabled={!sizes?.sizes?.length}
+                                            disabled={!displaySizes.length}
                                           >
                                             <p
                                               className={styles.sizeButtonText}
@@ -1243,7 +1271,7 @@ export function Component({ props = {}, globalConfig = {}, blocks = [] }) {
                                                 : "none",
                                             }}
                                           >
-                                            {sizes?.sizes?.map((size) => (
+                                            {displaySizes.map((size) => (
                                               <li
                                                 onClick={() =>
                                                   onSizeSelection(size)
