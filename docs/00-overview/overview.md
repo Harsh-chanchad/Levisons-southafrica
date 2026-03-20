@@ -30,6 +30,8 @@ title: Project overview
 | `theme/page-layouts/` | Layouts for cart, checkout, PDP, etc. |
 | `theme/components/` | Shared UI |
 | `theme/queries/` | GraphQL/query modules |
+| `docs/11-platform-config/` | Module-wise platform/admin/theme setup notes |
+| `docs/12-module-implmentaiton/` | Module-wise code ownership and runtime notes |
 | `scripts/` | Build, publish, server |
 
 ## Gaps

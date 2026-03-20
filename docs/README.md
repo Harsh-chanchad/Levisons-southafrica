@@ -25,6 +25,8 @@ This directory is the **source of truth** for project documentation. The publish
 | `08-contributing` | PR workflow, conventions |
 | `09-theme` | Theme-specific deep dives |
 | `10-business-requirement` | Business workflows (if needed) |
+| `11-platform-config` | Platform, CMS, and theme setup dependencies by module |
+| `12-module-implmentaiton` | Code ownership and runtime implementation notes by module |
 
 ## Local preview
 

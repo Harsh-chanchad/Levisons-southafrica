@@ -1,83 +1,83 @@
-import {themes as prismThemes} from 'prism-react-renderer';
-import type {Config} from '@docusaurus/types';
-import type * as Preset from '@docusaurus/preset-classic';
+import { themes as prismThemes } from "prism-react-renderer";
+import type { Config } from "@docusaurus/types";
+import type * as Preset from "@docusaurus/preset-classic";
 
 const config: Config = {
-  title: 'Levisons Docs',
-  tagline: 'Turbo theme — documentation',
-  favicon: 'img/favicon.ico',
+  title: "Levisons Docs",
+  tagline: "Turbo theme — documentation",
+  favicon: "img/favicon.ico",
 
   future: {
     v4: true,
   },
 
-  url: 'https://your-docs.vercel.app',
-  baseUrl: '/',
+  url: "https://your-docs.vercel.app",
+  baseUrl: "/",
 
-  onBrokenLinks: 'throw',
+  onBrokenLinks: "throw",
 
   i18n: {
-    defaultLocale: 'en',
-    locales: ['en'],
+    defaultLocale: "en",
+    locales: ["en"],
   },
 
   presets: [
     [
-      'classic',
+      "classic",
       {
         docs: {
-          path: '../docs',
-          routeBasePath: '/docs',
-          sidebarPath: './sidebars.ts',
+          path: "../docs",
+          routeBasePath: "/docs",
+          sidebarPath: "./sidebars.ts",
           editUrl: undefined,
         },
         blog: false,
         theme: {
-          customCss: './src/css/custom.css',
+          customCss: "./src/css/custom.css",
         },
       } satisfies Preset.Options,
     ],
   ],
 
-  themes: ['@docusaurus/theme-mermaid'],
+  themes: ["@docusaurus/theme-mermaid"],
 
   markdown: {
     mermaid: true,
   },
 
   themeConfig: {
-    image: 'img/docusaurus-social-card.jpg',
+    image: "img/docusaurus-social-card.jpg",
     colorMode: {
       respectPrefersColorScheme: true,
     },
     navbar: {
-      title: 'Levisons Docs',
+      title: "Levisons Docs",
       logo: {
-        alt: 'Docs',
-        src: 'img/logo.svg',
+        alt: "Docs",
+        src: "img/logo.svg",
       },
       items: [
         {
-          type: 'docSidebar',
-          sidebarId: 'docsSidebar',
-          position: 'left',
-          label: 'Docs',
+          type: "docSidebar",
+          sidebarId: "docsSidebar",
+          position: "left",
+          label: "Docs",
         },
       ],
     },
     footer: {
-      style: 'dark',
+      style: "dark",
       links: [
         {
-          title: 'Docs',
+          title: "Docs",
           items: [
             {
-              label: 'Home',
-              to: '/docs/intro',
+              label: "Home",
+              to: "/",
             },
             {
-              label: 'Overview',
-              to: '/docs/overview/overview',
+              label: "Overview",
+              to: "/docs/overview/overview",
             },
           ],
         },
