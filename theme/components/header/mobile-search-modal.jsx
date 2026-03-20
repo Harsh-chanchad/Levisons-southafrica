@@ -78,13 +78,14 @@ const MobileSearchModal = ({
   // Save search to recent searches
   const saveRecentSearch = useCallback((searchTerm) => {
     if (!searchTerm || searchTerm.trim().length === 0) return;
-    setRecentSearches(prev => {
-      const updated = [searchTerm, ...prev.filter(s => s !== searchTerm)].slice(0, 5);
-      if (isRunningOnClient()) {
-        localStorage.setItem("recentSearches", JSON.stringify(updated));
-      }
-      return updated;
-    });
+    const stored = isRunningOnClient() ? localStorage.getItem("recentSearches") : null;
+    let prev = [];
+    try { prev = stored ? JSON.parse(stored) : []; } catch (e) { prev = []; }
+    const updated = [searchTerm, ...prev.filter(s => s !== searchTerm)].slice(0, 3);
+    if (isRunningOnClient()) {
+      localStorage.setItem("recentSearches", JSON.stringify(updated));
+    }
+    setRecentSearches(updated);
   }, []);
 
   const getEnterSearchData = useCallback((searchText) => {
@@ -194,6 +195,11 @@ const MobileSearchModal = ({
     setCollectionsData([]);
     setTotalCount(0);
     setShowSearchSuggestions(false);
+
+    if (onSearchNavigate) {
+      onSearchNavigate("");
+    }
+
     if (inputRef?.current) {
       inputRef.current.value = "";
       inputRef.current.focus();
