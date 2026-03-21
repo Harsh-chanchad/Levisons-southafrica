@@ -228,6 +228,8 @@ import StarHalfLarge from "../assets/images/icons/star-half-large.svg";
 import StarMajorityLarge from "../assets/images/icons/star-majority-large.svg";
 import StarQuarterLarge from "../assets/images/icons/star-quarter-large.svg";
 import infoIcon2 from "../assets/images/icons/info-icon2.svg";
+import SearchIconMobile from "../assets/images/single-row-search.svg";
+
 export const svgTitleComponentsMappings = {
   "accordion-arrow": AccordionArrow,
   "arrow-down": ArrowDown,
@@ -469,4 +471,5 @@ export const svgTitleComponentsMappings = {
   "star-majority-large": StarMajorityLarge,
   "star-quarter-large": StarQuarterLarge,
   "info-icon2": infoIcon2,
+  "search-icon-mobile": SearchIconMobile
 };

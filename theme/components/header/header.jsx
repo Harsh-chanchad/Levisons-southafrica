@@ -30,6 +30,10 @@ import Shimmer from "../shimmer/shimmer";
 import TruckIcon from "../../assets/images/truck.svg";
 import FillCartIcon from "../../assets/images/cart-fillbag.svg";
 import AnnouncementBar from "./announcement-bar/announcement-bar";
+import SvgWrapper from "../core/svgWrapper/SvgWrapper";
+import Modal from "../core/modal/modal";
+import MobileSearchModal from "./mobile-search-modal";
+
 const LocationModal = React.lazy(
   () => import("./location-modal/location-modal")
 );
@@ -89,6 +93,8 @@ function Header({ fpi }) {
 
   const [languageIscCode, setLanguageIscCode] = useState([]);
   const [scrolled, setScrolled] = useState(false);
+  const [showSearchModal, setShowSearchModal] = useState(false);
+  const [lastSearchQuery, setLastSearchQuery] = useState("");
 
   const buyNow = searchParams?.get("buy_now") || false;
 
@@ -458,17 +464,49 @@ function Header({ fpi }) {
                     />
                   </FDKLink>
                   {!hideNavList && (
-                    <div className={styles.right}>
+                    <div className={`${styles.right} gap-[9px]`}>
                       {/* <div
                         className={`${styles.icon} ${styles["right__icons--search"]}`}
                       >
                         <Search globalConfig={globalConfig} fpi={fpi} />
                       </div> */}
+                      <div className={styles.searchIcon}>
+                        <button
+                          type="button"
+                          className={`${styles.icon} ${styles["right__icons--search"]}`}
+                          onClick={() => setShowSearchModal(true)}
+                          aria-label="Search"
+                        >
+                          <SvgWrapper svgSrc="search-icon-mobile" />
+                        </button>
+                          
+                        <div className="md:hidden">
+                          <Modal
+                            isOpen={showSearchModal}
+                            closeDialog={() => setShowSearchModal(false)}
+                            bodyClassName={styles.searchModalBody}
+                            containerClassName={styles.searchModalContainer}
+                            modalType="right-modal"
+                            hideHeader
+                          >
+                            <MobileSearchModal
+                              isOpen={showSearchModal}
+                              onClose={() => setShowSearchModal(false)}
+                              onBackToSidebar={() => setShowSearchModal(false)}
+                              lastSearchQuery={lastSearchQuery}
+                              onSearchNavigate={(query) => setLastSearchQuery(query || "")}
+                              fpi={fpi}
+                              globalConfig={globalConfig}
+                              screen="mobile"
+                            />
+                          </Modal>
+                        </div>
+                      </div>
                       {!disable_cart && button_options !== "none" && (
-                        <div className="flex w-full h-full">
+                        <div className="flex">
                           <button
                             type="button"
-                            className="flex justify-end items-center w-full h-full"
+                            className="flex justify-end items-center"
                             onClick={() => checkLogin("cart")}
                             aria-label={`${cartItemCount ?? 0} ${t("resource.header.item_in_cart")}`}
                           >

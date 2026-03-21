@@ -419,7 +419,7 @@ function Navigation({
 
           <nav className={styles.sidebar__navigation}>
 
-            {/* search bar here on all l1, l2, l3 */}
+            {/* search bar here on all l1, l2, l3
             <div
               className={styles.searchBar}
               onClick={handleSearchClick}
@@ -440,7 +440,7 @@ function Navigation({
                 <SearchIcon
                 />
               </button>
-            </div>
+            </div> */}
 
 
             <ul
@@ -451,6 +451,11 @@ function Navigation({
                 <li
                   key={`${nav.display}-${index}`}
                   className={`${styles["sidebar__navigation--item"]} ${styles.flexAlignCenter} ${styles.justifyBetween} ${styles.fontBody} h5`}
+                  onClick={() => {
+                    if (nav.sub_navigation?.length > 0) {
+                      redirectToMenu(nav, "l2");
+                    }
+                  }}
                 >
                   {nav?.action?.page?.type === "external" ? (
                     <a
@@ -458,7 +463,8 @@ function Navigation({
                       target="_blank"
                       rel="noopener noreferrer"
                       className={styles.navLink}
-                      onClick={() => {
+                      onClick={(e) => {
+                        e.stopPropagation();
                         setShowSidebar(false);
                         closeSidebarNav();
                       }}
@@ -469,7 +475,8 @@ function Navigation({
                     <FDKLink
                       className={styles.navLink}
                       action={nav?.action}
-                      onClick={() => {
+                      onClick={(e) => {
+                        e.stopPropagation();
                         setShowSidebar(false);
                         closeSidebarNav();
                       }}
@@ -478,7 +485,8 @@ function Navigation({
                     </FDKLink>
                   ) : (
                     <span
-                      onClick={() => {
+                      onClick={(e) => {
+                        e.stopPropagation();
                         if (nav.sub_navigation?.length > 0) {
                           redirectToMenu(nav, "l2");
                         } else {
@@ -565,12 +573,18 @@ function Navigation({
                           },
                         },
                       }}
+                      onClick={() => {
+                        if (nav?.sub_navigation?.length) {
+                          redirectToMenu(nav, "l3");
+                        }
+                      }}
                     >
                     {convertActionToUrl(nav?.action) ? (
                       <FDKLink
                         className={`${styles.navLink} ${styles.textEllipsis}${styles.flexCenter}`}
                         action={nav?.action}
-                        onClick={() => {
+                        onClick={(e) => {
+                          e.stopPropagation();
                           goBack("l1");
                           closeSidebarNav();
                         }}
@@ -579,7 +593,8 @@ function Navigation({
                       </FDKLink>
                     ) : (
                       <span
-                        onClick={() => {
+                        onClick={(e) => {
+                          e.stopPropagation();
                           if (nav?.sub_navigation?.length) {
                             redirectToMenu(nav, "l3");
                           } else {
@@ -744,7 +759,7 @@ function Navigation({
         </motion.div>
       </div>
 
-      {/* Mobile search modal - only visible below 768px */}
+      {/* Mobile search modal - only visible below 768px
       <div className="md:hidden">
 
         <Modal
@@ -769,7 +784,7 @@ function Navigation({
             screen="mobile"
           />
         </Modal>
-      </div>
+      </div> */}
     </div>
   );
 }
