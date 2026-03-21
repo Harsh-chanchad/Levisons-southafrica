@@ -24,6 +24,13 @@ export function ThemeProvider({ children }) {
   const sections = useGlobalStore(fpi.getters.PAGE)?.sections || [];
 
   useEffect(() => {
+    fpi.setI18nDetails({
+      currency: { code: "ZAR" },
+      countryCode: "ZA",
+    });
+  }, []);
+
+  useEffect(() => {
     if (typeof window !== "undefined") {
       if (document.readyState === "loading") {
         document.addEventListener("DOMContentLoaded", () => {
@@ -42,14 +49,14 @@ export function ThemeProvider({ children }) {
   }
   const image = sanitizeHTMLTag(
     seoData?.image ||
-    seoData?.image_url ||
-    CONFIGURATION?.application?.logo?.secure_url ||
-    ""
+      seoData?.image_url ||
+      CONFIGURATION?.application?.logo?.secure_url ||
+      "",
   );
   const canonicalPath = sanitizeHTMLTag(seoData?.canonical_url);
   const { defaultCurrency } = useGlobalStore(fpi.getters.CUSTOM_VALUE);
   const sellerDetails = JSON.parse(
-    useGlobalStore(fpi.getters.SELLER_DETAILS) || "{}"
+    useGlobalStore(fpi.getters.SELLER_DETAILS) || "{}",
   );
   const { globalConfig, pallete } = useThemeConfig({ fpi });
   const { i18nDetails, countryDetails, fetchCountrieDetails } =
@@ -159,7 +166,7 @@ export function ThemeProvider({ children }) {
         --header-position: ${headerPosition};
         ${accentDarkShades?.reduce((acc, color, index) => acc.concat(`--themeAccentD${index + 1}: #${color.hex};`), "")}
         ${accentLightShades?.reduce((acc, color, index) => acc.concat(`--themeAccentL${index + 1}: #${color.hex};`), "")}
-      }`
+      }`,
     );
     // Old page max width
     // --page-max-width: ${globalConfig?.enable_page_max_width ? "1800px" : "unset"};
@@ -197,7 +204,7 @@ export function ThemeProvider({ children }) {
               key={`preconnect-${keyPrefix}-${links.length}`}
               rel="preconnect"
               href={fontDomain}
-            />
+            />,
           );
           addedDomains.add(fontDomain); // Mark domain as added
         }
@@ -209,7 +216,7 @@ export function ThemeProvider({ children }) {
             href={fontUrl}
             as="font"
             crossOrigin="anonymous"
-          />
+          />,
         );
       }
     };
@@ -275,8 +282,7 @@ export function ThemeProvider({ children }) {
   }, [i18nDetails?.countryCode]);
 
   const storefrontCopilotActions =
-      globalConfig?.storefront_copilot_actions ?? false;
-
+    globalConfig?.storefront_copilot_actions ?? false;
 
   useEffect(() => {
     const initCopilot = () => {
@@ -293,7 +299,6 @@ export function ThemeProvider({ children }) {
       initCopilot();
     }
   }, [globalConfig?.storefront_copilot_actions]);
-
 
   const content = (
     <>
@@ -319,7 +324,6 @@ export function ThemeProvider({ children }) {
 
   return content;
 }
-
 
 export const getHelmet = ({ seo }) => {
   console.log(seo, "seo");
