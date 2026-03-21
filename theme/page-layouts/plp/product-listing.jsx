@@ -129,7 +129,7 @@ const ProductListing = ({
         <div className={`${styles.emptyStateWrapper}`}>
           <PageNotFound
             description="New Items are added regularly. In meantime, explore our other collections."
-            title="Collection not found"
+            title="This collection is currently empty"
             className={styles.pageNotFound}
           />
         </div>
