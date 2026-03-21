@@ -46,36 +46,38 @@
 }
 
 .heading {
-  font-weight: 700;
+  font-family: "Poppins", sans-serif;
+  font-weight: 400;
   text-align: center;
-  color: @Black;
+  color: @levisonsLightBlack;
   margin: 0;
   width: 100%;
   box-sizing: border-box;
 
-  font-size: 72px;
-  line-height: 1.222; 
+  font-size: 54px;
+  line-height: 1.222;
 
   @media @mobile {
-    font-size: 30px;
-    line-height: 1.233; 
+    font-size: 20px;
+    line-height: 1.233;
   }
 }
 
 .subtext {
-  font-weight: 400;
+  font-family: "Poppins", sans-serif;
+  font-weight: 200;
   text-align: center;
-  color: @Black;
+  color: @levisonsLightBlack;
   margin: 0;
   width: 100%;
   box-sizing: border-box;
 
-  font-size: 22px;
-  line-height: 1.091; 
+  font-size: 20px;
+  line-height: 1.091;
 
   @media @mobile {
-    font-size: 14px;
-    line-height: 1.5; 
+    font-size: 12px;
+    line-height: 1.5;
   }
 }
 
@@ -91,23 +93,24 @@
     display: inline-flex;
     justify-content: center;
     align-items: center;
-    padding: 14px 20px;
+    padding: 12px 15px;
     gap: 10px;
     max-width: 100%;
-    border: 1px solid @Black;
-    background-color: @Black;
-    border-radius: 6px;
+    border-radius: 4px;
     color: @White;
-    font-weight: 500;
+    font-weight: 400;
     font-size: 16px;
     line-height: 1.25;
     text-align: center;
     cursor: pointer;
     white-space: nowrap;
+    background: @BrandColor;
+    color: @White;
 
     @media @mobile {
-      font-size: 14px;
-      line-height: 1.214; 
+      font-size: 12px;
+      line-height: 1.214;
+      padding: 7px 10px;
     }
   }
 }
@@ -147,7 +150,7 @@
   object-fit: cover;
   box-sizing: border-box;
   transition: transform 0.3s ease-in-out;
- 
+
   @media @mobile {
     aspect-ratio: 167 / 217;
   }
