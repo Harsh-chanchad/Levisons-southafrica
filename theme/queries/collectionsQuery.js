@@ -341,6 +341,7 @@ export const COLLECTION_WITH_ITEMS = `query collectionWithItems(
           value
         }
         key
+        total
       }
       sizes {
         discount

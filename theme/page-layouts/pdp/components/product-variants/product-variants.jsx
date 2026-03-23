@@ -151,7 +151,7 @@ function ProductVariants({
                 {(item?.display_type === "color") ? (
                   <div className={styles.variantContainer}>
                     <div className={styles.colorVariants}>
-                      {item?.items.slice(0, 5).map((variant) => {
+                      {item?.items.map((variant) => {
                         const isSelected = isVariantSelected(variant);
                         const resolvedHex = getHexForColor(colorHexMap, variant.color_name?.toUpperCase(), variant.color);
                         const isWhite = resolvedHex?.toUpperCase() === "FFFFFF" || resolvedHex?.toUpperCase() === "FFF";
@@ -183,12 +183,6 @@ function ProductVariants({
                           />
                         );
                       })}
-
-                      {item?.items.length > 5 && (
-                        <span className={styles.moreColors}>
-                          +{item.items.length - 5}
-                        </span>
-                      )}
                     </div>
                   </div>
                 ) : null}
