@@ -297,6 +297,7 @@ const ProductCard = ({
     return {
       items: availableItems,
       count: availableItems.length,
+      total: variants.total ?? availableItems.length,
       defaultVariant,
       hasVariants: true,
     };
@@ -858,7 +859,7 @@ const ProductCard = ({
           {colorVariants.hasVariants && showColorVariants && (
             <div className={styles.productVariants}>
               <div className={styles.colorVariants}>
-                {orderedVariants.slice(0, 5).map((variant) => {
+                {orderedVariants.slice(0, 4).map((variant) => {
 
                   const isSelected = currentShade?.uid === variant.uid;
                   const resolvedHex = getHexForColor(colorHexMap, variant.color_name?.toUpperCase(), variant.color);
@@ -878,10 +879,13 @@ const ProductCard = ({
                   );
                 })}
 
-                {colorVariants.count > 5 && (
-                  <span className={styles.moreColors}>
-                    +{colorVariants.count - 5}
-                  </span>
+                {colorVariants.total > 4 && (
+                  <FDKLink
+                    to={`/product/${displayedProduct.slug}`}
+                    className={`${styles.moreColors} ${styles.moreColorsLink}`}
+                  >
+                    +{colorVariants.total - 4}
+                  </FDKLink>
                 )}
               </div>
             </div>

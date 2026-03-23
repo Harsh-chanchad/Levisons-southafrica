@@ -316,6 +316,9 @@
           .flex-align-center();
           gap: 12px;
 
+          @media @mobile {
+            gap: 8px;
+          }
           .colorDot {
             width: 16px;
             height: 16px;
@@ -384,6 +387,11 @@
             line-height: 14px;
             letter-spacing: -0.24px;
             white-space: nowrap;
+
+            &.moreColorsLink {
+              text-decoration: underline;
+              cursor: pointer;
+            }
           }
         }
       }
