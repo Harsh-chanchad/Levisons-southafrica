@@ -513,11 +513,11 @@ function Header({ fpi }) {
                             {
                               cartItemCount > 0 ? (
                                 <FillCartIcon
-                                  className={`${styles.cart} ${styles.singleRowIcon}`}
+                                  // className={`${styles.cart} ${styles.singleRowIcon}`}
                                 />
                               ) : (
                                 <CartIcon
-                                  className={`${styles.cart} ${styles.singleRowIcon}`}
+                                  // className={`${styles.cart} ${styles.singleRowIcon}`}
                                 />
                               )
                             }
