@@ -197,7 +197,7 @@
 }
 
 .textareaError {
-  //   border-color: @DangerAccent;
+    border-color: @ErrorText;
 }
 
 .helperText {
@@ -219,9 +219,10 @@
 
 .errorText {
   margin-top: 8px;
-  font-size: 10px;
+  font-size: 12px;
+  font-weight: 400;
   line-height: 1.5;
-  //   color: @DangerAccent;
+  color: @ErrorText;
 }
 
 .titleInputContainer {
@@ -341,20 +342,14 @@
   min-width: 118px;
   min-height: 38px;
   padding: 0 18px !important;
-  background: @Black !important;
-  border-color: @Black !important;
+  background: @BrandColor !important;
+  border-color: @BrandColor !important;
   color: @White !important;
   border-radius: 0 !important;
   font-size: 12px !important;
   font-weight: 500 !important;
   letter-spacing: 1.1px !important;
   text-transform: uppercase !important;
-
-  &:hover {
-    background: @Black !important;
-    border-color: @Black !important;
-    color: @White !important;
-  }
 }
 
 @media @tablet {
