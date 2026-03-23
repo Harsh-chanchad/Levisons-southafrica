@@ -73,15 +73,16 @@ const AddToCart = ({
     const colorHexMap = useGlobalStore(fpi?.getters?.CUSTOM_VALUE)?.colorHexMap || DEFAULT_COLOR_HEX_MAP;
     const hasColorVariant = variants?.some((v) => v.display_type === "color");
     const primaryColor = product.attributes?.primary_color;
+    const isAvailable = product.attributes?.is_available;
     const hex = product.attributes?.primary_color_hex;
-    const variantsToRender = !hasColorVariant && primaryColor
+    const variantsToRender = !hasColorVariant && primaryColor && isAvailable
       ? [
           ...(variants || []),
           {
             display_type: "color",
             header:"Colors",
             key:"primary_color",
-            items: [{ uid: product.uid, slug: product.slug, color: getHexForColor(colorHexMap, primaryColor?.toUpperCase(), hex), color_name: primaryColor }],
+            items: [{ uid: product.uid, slug: product.slug, color: getHexForColor(colorHexMap, primaryColor?.toUpperCase(), hex), color_name: primaryColor, is_available: isAvailable }],
           },
         ]
       : variants;

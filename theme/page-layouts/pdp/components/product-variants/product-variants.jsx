@@ -58,17 +58,20 @@ function ProductVariants({
   };
 
   const primaryColor = product.attributes?.primary_color;
+  const isAvailable = product.attributes?.is_available;
+
   const selfVariant = {
     uid: product.uid,
     slug: product.slug,
     color: "",
     color_name: primaryColor || "",
+    is_available: isAvailable
   };
 
   const hasColorType = variants?.some((v) => v.display_type === "color");
   const variantsToRender = variants?.map((v) => {
     const availableItems = v.items?.filter((item) => item.is_available) ?? [];
-    if (v.display_type === "color" && !availableItems?.length && primaryColor) {
+    if (v.display_type === "color" && !availableItems?.length && primaryColor && isAvailable) {
       return { ...v, items: [selfVariant] };
     }
     return { ...v, items: availableItems };
