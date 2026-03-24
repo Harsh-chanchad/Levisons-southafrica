@@ -46,13 +46,33 @@
       width: 100%;
       overflow-x: auto;
       overflow-y: hidden;
-      justify-content: center;
+      justify-content: flex-start;
+      align-items: center;
       -webkit-overflow-scrolling: touch;
       scrollbar-width: none;
       -ms-overflow-style: none;
 
       &::-webkit-scrollbar {
         display: none;
+      }
+
+      &.brandPromiseItemsWrapperDesktopCenter {
+        justify-content: center;
+        @media @tablet {
+          justify-content: flex-start;
+        }
+        @media @mobile {
+          justify-content: flex-start;
+        }
+      }
+
+      &.brandPromiseItemsWrapperMobileCenter {
+        @media @tablet {
+          justify-content: center;
+        }
+        @media @mobile {
+          justify-content: center;
+        }
       }
 
       @media @tablet {
