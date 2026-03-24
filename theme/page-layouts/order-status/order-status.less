@@ -1,7 +1,6 @@
 @import "../../styles/main.less";
 
-
-@font-family-base: 'Poppins';
+@font-family-base: "Poppins";
 
 .buttonContainer {
   width: 100%;
@@ -18,15 +17,19 @@
 
 .errorText {
   width: 100%;
-  font-size: 20px;
-  line-height: 21px;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: @levisonsDark;
+  font-family: @FontFamily;
 }
 
 .errorSubText {
   width: 100%;
   font-size: 14px;
-  line-height: 21px;
+  line-height: 1.6;
   color: @Gray666;
+  font-family: @FontFamily;
 }
 
 .orders {
@@ -540,24 +543,29 @@
   }
 
   .cartErrorText {
+    font-family: @FontFamily;
+
     span {
       display: block;
       margin: 16px 0 16px;
       font-weight: 600;
-      color: var(--textHeading);
+      font-family: @FontFamily;
+      color: @levisonsDark;
     }
 
     .retryButton {
       padding: 10px 20px;
       min-width: 160px;
-      border-radius: 10px;
-      font-weight: 400;
+      border-radius: 6px;
+      font-weight: 500;
       font-size: 16px;
+      font-family: @FontFamily;
       margin: 0 auto;
       cursor: pointer;
-      background-color: @Black;
+      background-color: @levisonsDark;
       color: @White;
-      border: 1px solid @Black;
+      border: 1px solid @levisonsDark;
+      transition: opacity 0.2s ease;
 
       @media @mobile {
         padding: 8px 10px;
@@ -565,9 +573,7 @@
       }
 
       &:hover {
-        background-color: @White;
-        color: @Black;
-        border: 1px solid @Black;
+        opacity: 0.85;
       }
     }
   }
