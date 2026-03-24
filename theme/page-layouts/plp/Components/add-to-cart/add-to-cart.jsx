@@ -27,21 +27,21 @@ const AddToCart = ({
   selectedSize = "",
   deliverInfoProps = {},
   sizeError = false,
-  handleSlugChange = (updatedSlug) => { },
-  onSizeSelection = () => { },
-  handleShowSizeGuide = () => { },
-  addProductForCheckout = () => { },
-  handleViewMore = () => { },
-  handleClose = () => { },
+  handleSlugChange = (updatedSlug) => {},
+  onSizeSelection = () => {},
+  handleShowSizeGuide = () => {},
+  addProductForCheckout = () => {},
+  handleViewMore = () => {},
+  handleClose = () => {},
   selectedItemDetails = {},
   isCartUpdating = false,
-  cartUpdateHandler = () => { },
+  cartUpdateHandler = () => {},
   minCartQuantity,
   maxCartQuantity,
   incrementDecrementUnit,
   fulfillmentOptions = [],
   currentFO = {},
-  setCurrentFO = () => { },
+  setCurrentFO = () => {},
   availableFOCount,
   getDeliveryPromise,
   isAddingToCart = false,
@@ -62,7 +62,26 @@ const AddToCart = ({
   const { price_per_piece } = productPrice;
 
   const isSizeSelectionBlock = pageConfig?.size_selection_style === "block";
-  const isSingleSize = sizes?.sizes?.length === 1;
+
+  const displaySizes = useMemo(() => {
+    const list = sizes?.sizes ?? [];
+    if (list.length === 0) return list;
+    const numFromStr = (str) => {
+      const match = String(str || "")
+        .trim()
+        .match(/\d+(\.\d+)?/);
+      return match ? parseFloat(match[0]) : NaN;
+    };
+    const withNum = list.map((s) => {
+      const raw = s?.display ?? s?.value ?? "";
+      return { size: s, num: numFromStr(raw) };
+    });
+    const allContainNumber = withNum.every(({ num }) => !Number.isNaN(num));
+    if (!allContainNumber) return list;
+    return [...withNum].sort((a, b) => a.num - b.num).map(({ size }) => size);
+  }, [sizes?.sizes]);
+
+  const isSingleSize = displaySizes.length === 1;
   const isSizeCollapsed = pageConfig?.hide_single_size && isSingleSize;
   const preSelectFirstOfMany = pageConfig?.preselect_size;
 
@@ -82,7 +101,7 @@ const AddToCart = ({
           currencyFormat(
             price_per_piece[key],
             productPrice?.price?.currency_symbol || "",
-            formatLocale(locale, countryCode, true)
+            formatLocale(locale, countryCode, true),
           ) || ""
         );
       }
@@ -91,7 +110,7 @@ const AddToCart = ({
         currencyFormat(
           price?.[key],
           price?.currency_symbol,
-          formatLocale(locale, countryCode, true)
+          formatLocale(locale, countryCode, true),
         ) || ""
       );
     }
@@ -100,19 +119,20 @@ const AddToCart = ({
         currencyFormat(
           priceDataDefault?.[key]?.min,
           priceDataDefault?.[key]?.currency_symbol,
-          formatLocale(locale, countryCode, true)
+          formatLocale(locale, countryCode, true),
         ) || ""
       );
     }
     if (priceDataDefault) {
       return priceDataDefault?.[key]?.min !== priceDataDefault?.[key]?.max
-        ? `${priceDataDefault?.[key]?.currency_symbol || ""} ${currencyFormat(priceDataDefault?.[key]?.min) || ""
-        } - ${currencyFormat(priceDataDefault?.[key]?.max) || ""}`
+        ? `${priceDataDefault?.[key]?.currency_symbol || ""} ${
+            currencyFormat(priceDataDefault?.[key]?.min) || ""
+          } - ${currencyFormat(priceDataDefault?.[key]?.max) || ""}`
         : currencyFormat(
-          priceDataDefault?.[key]?.max,
-          priceDataDefault?.[key]?.currency_symbol,
-          formatLocale(locale, countryCode, true)
-        ) || "";
+            priceDataDefault?.[key]?.max,
+            priceDataDefault?.[key]?.currency_symbol,
+            formatLocale(locale, countryCode, true),
+          ) || "";
     }
   };
 
@@ -172,7 +192,6 @@ const AddToCart = ({
       onMouseDown={handleModalClick}
       onMouseUp={handleModalClick}
     >
-
       <div
         className={styles.right}
         onClick={handleModalClick}
@@ -196,8 +215,6 @@ const AddToCart = ({
               <CrossIcon className={styles.crossIcon} />
             </div>
 
-
-
             {/* ---------- Size Container ---------- */}
             <div
               className={styles.sizeSelection}
@@ -212,58 +229,58 @@ const AddToCart = ({
                 <p className={`${styles.sizeSelection__label}`}>
                   <span>
                     {/* {t("resource.product.style")}:{" "} */}
-                    Size :{" "}
-                    {selectedSize}
+                    Size : {selectedSize}
                   </span>
                 </p>
-                {pageConfig?.show_size_guide &&
-                  sizes?.sellable && (
-                    <FyButton
-                      variant="text"
-                      onClick={handleShowSizeGuideClick}
-                      className={styles["product__size--guide"]}
-                      endIcon={
-                        <SvgWrapper
-                          svgSrc="scale"
-                          className={styles.scaleIcon}
-                        />
-                      }
-                    >
-                      {t("resource.common.size_guide")}
-                    </FyButton>
-                  )}
+                {pageConfig?.show_size_guide && sizes?.sellable && (
+                  <FyButton
+                    variant="text"
+                    onClick={handleShowSizeGuideClick}
+                    className={styles["product__size--guide"]}
+                    endIcon={
+                      <SvgWrapper svgSrc="scale" className={styles.scaleIcon} />
+                    }
+                  >
+                    {t("resource.common.size_guide")}
+                  </FyButton>
+                )}
               </div>
 
-              <div
-                className={styles.sizeSelection__wrapper}
-                onClick={handleModalClick}
-                onMouseDown={handleModalClick}
-              >
-                {sizes?.sizes?.map((size) => (
-                  <button
-                    type="button"
-                    key={`${size?.display}`}
-                    className={`${styles.b2} ${styles.sizeSelection__block} ${size.quantity === 0 &&
-                      !isMto &&
-                      styles["sizeSelection__block--disable"]
-                      } ${(size?.quantity !== 0 || isMto) &&
-                      styles["sizeSelection__block--selectable"]
-                      } ${selectedSize === size?.value &&
-                      styles["sizeSelection__block--selected"]
+              {!isSingleSize && (
+                <div
+                  className={styles.sizeSelection__wrapper}
+                  onClick={handleModalClick}
+                  onMouseDown={handleModalClick}
+                >
+                  {displaySizes.map((size) => (
+                    <button
+                      type="button"
+                      key={`${size?.display}`}
+                      className={`${styles.b2} ${styles.sizeSelection__block} ${
+                        size.quantity === 0 &&
+                        !isMto &&
+                        styles["sizeSelection__block--disable"]
+                      } ${
+                        (size?.quantity !== 0 || isMto) &&
+                        styles["sizeSelection__block--selectable"]
+                      } ${
+                        selectedSize === size?.value &&
+                        styles["sizeSelection__block--selected"]
                       } `}
-                    title={size?.value}
-                    onClick={(e) => handleSizeSelection(e, size?.value)}
-                    onMouseDown={handleModalClick}
-                  >
-                    {size?.display}
-                    {size?.quantity === 0 && !isMto && (
-                      <svg>
-                        <line x1="0" y1="100%" x2="100%" y2="0" />
-                      </svg>
-                    )}
-                  </button>
-                ))}
-              </div>
+                      title={size?.value}
+                      onClick={(e) => handleSizeSelection(e, size?.value)}
+                      onMouseDown={handleModalClick}
+                    >
+                      {size?.display}
+                      {size?.quantity === 0 && !isMto && (
+                        <svg>
+                          <line x1="0" y1="100%" x2="100%" y2="0" />
+                        </svg>
+                      )}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
 
             {sizeError && (
@@ -293,24 +310,19 @@ const AddToCart = ({
                     {isAddingToCart ? "Adding..." : "Add to Cart"}
                   </button>
                 )}
-
               </>
             )}
 
             {!sizes?.sellable && (
-              <button
-                disabled
-                className={styles.notAvailableButton}
-              >
+              <button disabled className={styles.notAvailableButton}>
                 {t("resource.common.product_not_available")}
               </button>
             )}
           </div>
         </div>
       </div>
-    </div >
+    </div>
   );
 };
-
 
 export default AddToCart;
