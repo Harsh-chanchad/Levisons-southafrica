@@ -172,7 +172,8 @@ function ProductVariants({
                             className={`${styles.colorDot} ${isSelected ? styles.currentColor : ""} ${isWhite ? styles.whiteColor : ""} border-rounded-full`}
                             style={{ "--color": `#${resolvedHex}` }}
                             title={variant.color_name || "Color variant"}
-                            onClick={() => setSlug(variant?.slug)}
+                            onMouseDown={(e) => { e.preventDefault(); e.stopPropagation(); }}
+                            onClick={(e) => { e.preventDefault(); e.stopPropagation(); setSlug(variant?.slug); }}
                             role="button"
                             tabIndex={0}
                             aria-label={`Select ${variant.color_name || "color variant"}`}

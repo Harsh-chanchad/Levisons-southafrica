@@ -5,90 +5,99 @@ import ProductVariants from "../product-variants/product-variants";
 import VerticalThumbnailSlider from "../vertical-thumbnail-slider/vertical-thumbnail-slider";
 import SvgWrapper from "../../../../components/core/svgWrapper/SvgWrapper";
 import FyButton from "../../../../components/core/fy-button/fy-button";
-import DeliveryInfo from "../delivery-info/delivery-info";
 import QuantityControl from "../../../../components/quantity-control/quantity-control";
-import FyDropdown from "../../../../components/core/fy-dropdown/fy-dropdown-lib";
 import {
-    currencyFormat,
-    isEmptyOrNull,
-    formatLocale,
-    lockBodyScroll,
-    unlockBodyScroll,
-    getHexForColor,
+  currencyFormat,
+  isEmptyOrNull,
+  formatLocale,
+  getHexForColor,
 } from "../../../../helper/utils";
 import { DEFAULT_COLOR_HEX_MAP } from "../../../../helper/constant";
 import RadioIcon from "../../../../assets/images/radio";
 import TruckIcon from "../../../../assets/images/truck-icon.svg";
-import CartIcon from "../../../../assets/images/cart.svg";
-import BuyNowIcon from "../../../../assets/images/buy-now.svg";
 import { useGlobalTranslation, useGlobalStore, useFPI } from "fdk-core/utils";
 import RightBlackIcon from "../../../../assets/images/right-black.svg";
 import {
-    getProductQuantityFromCartData,
-    getMaxQtyMessage,
-    HARD_CODED_MAX_QTY,
+  getProductQuantityFromCartData,
+  getMaxQtyMessage,
+  HARD_CODED_MAX_QTY,
 } from "../../../../helper/cartHelpers";
 
 const AddToCart = ({
-    productData = {},
-    globalConfig = {},
-    pageConfig = {},
-    slug = "",
-    selectedSize = "",
-    deliverInfoProps = {},
-    sizeError = false,
-    handleSlugChange = (updatedSlug) => { },
-    onSizeSelection = () => { },
-    handleShowSizeGuide = () => { },
-    addProductForCheckout = () => { },
-    handleViewMore = () => { },
-    handleClose = () => { },
-    selectedItemDetails = {},
-    isCartUpdating = false,
-    isAddingToCart = false,
-    cartUpdateHandler = () => { },
-    minCartQuantity,
-    maxCartQuantity,
-    incrementDecrementUnit,
-    fulfillmentOptions = [],
-    currentFO = {},
-    setCurrentFO = () => { },
-    availableFOCount,
-    getDeliveryPromise,
+  productData = {},
+  globalConfig = {},
+  pageConfig = {},
+  slug = "",
+  selectedSize = "",
+  deliverInfoProps = {},
+  sizeError = false,
+  handleSlugChange = (updatedSlug) => {},
+  onSizeSelection = () => {},
+  handleShowSizeGuide = () => {},
+  addProductForCheckout = () => {},
+  handleViewMore = () => {},
+  handleClose = () => {},
+  selectedItemDetails = {},
+  isCartUpdating = false,
+  isAddingToCart = false,
+  cartUpdateHandler = () => {},
+  minCartQuantity,
+  maxCartQuantity,
+  incrementDecrementUnit,
+  fulfillmentOptions = [],
+  currentFO = {},
+  setCurrentFO = () => {},
+  availableFOCount,
+  getDeliveryPromise,
 }) => {
-    const fpi = useFPI();
-    const { language, countryCode } =
-        useGlobalStore(fpi.getters.i18N_DETAILS) || {};
-    const locale = language?.locale ? language?.locale : "en";
-    const { t } = useGlobalTranslation("translation");
-    const { product = {}, productPrice = {} } = productData;
-    // Get cart data to check max quantity
-    const cartData = useGlobalStore(fpi?.getters?.CART);
+  const fpi = useFPI();
+  const { language, countryCode } =
+    useGlobalStore(fpi.getters.i18N_DETAILS) || {};
+  const locale = language?.locale ? language?.locale : "en";
+  const { t } = useGlobalTranslation("translation");
+  const { product = {}, productPrice = {} } = productData;
+  // Get cart data to check max quantity
+  const cartData = useGlobalStore(fpi?.getters?.CART);
 
-    const { button_options, disable_cart, show_price, show_quantity_control } =
-        globalConfig;
+  const { button_options, disable_cart, show_price, show_quantity_control } =
+    globalConfig;
 
-    const { media, name, short_description, variants, sizes, brand } = product;
+  const { media, name, short_description, variants, sizes, brand } = product;
 
-    const colorHexMap = useGlobalStore(fpi?.getters?.CUSTOM_VALUE)?.colorHexMap || DEFAULT_COLOR_HEX_MAP;
-    const hasColorVariant = variants?.some((v) => v.display_type === "color");
-    const primaryColor = product.attributes?.primary_color;
-    const isAvailable = product.attributes?.is_available;
-    const hex = product.attributes?.primary_color_hex;
-    const variantsToRender = !hasColorVariant && primaryColor && isAvailable
+  const colorHexMap =
+    useGlobalStore(fpi?.getters?.CUSTOM_VALUE)?.colorHexMap ||
+    DEFAULT_COLOR_HEX_MAP;
+  const hasColorVariant = variants?.some((v) => v.display_type === "color");
+  const primaryColor = product.attributes?.primary_color;
+  const isAvailable = product.attributes?.is_available;
+  const hex = product.attributes?.primary_color_hex;
+  const variantsToRender =
+    !hasColorVariant && primaryColor && isAvailable
       ? [
           ...(variants || []),
           {
             display_type: "color",
-            header:"Colors",
-            key:"primary_color",
-            items: [{ uid: product.uid, slug: product.slug, color: getHexForColor(colorHexMap, primaryColor?.toUpperCase(), hex), color_name: primaryColor, is_available: isAvailable }],
+            header: "Colors",
+            key: "primary_color",
+            items: [
+              {
+                uid: product.uid,
+                slug: product.slug,
+                color: getHexForColor(
+                  colorHexMap,
+                  primaryColor?.toUpperCase(),
+                  hex,
+                ),
+                color_name: primaryColor,
+                is_available: isAvailable,
+              },
+            ],
           },
         ]
       : variants;
 
-    const isMto = product?.custom_order?.is_custom_order || false;
-    const { price_per_piece } = productPrice;
+  const isMto = product?.custom_order?.is_custom_order || false;
+  const { price_per_piece } = productPrice;
 
   // const isSizeSelectionBlock = pageConfig?.size_selection_style === "block";
   const isSizeSelectionBlock = true;
@@ -119,82 +128,72 @@ const AddToCart = ({
   const [isErrorExiting, setIsErrorExiting] = useState(false);
   const prevErrorStateRef = useRef(false);
 
-    // Calculate max quantity restrictions (per selected size)
-    const productUid = product?.uid;
-    const currentCartQuantity = useMemo(() => {
-        if (!productUid) return 0;
-        return getProductQuantityFromCartData(
-            cartData,
-            productUid,
-            selectedSize
+  // Calculate max quantity restrictions (per selected size)
+  const productUid = product?.uid;
+  const currentCartQuantity = useMemo(() => {
+    if (!productUid) return 0;
+    return getProductQuantityFromCartData(cartData, productUid, selectedSize);
+  }, [productUid, cartData, selectedSize]);
+
+  // Calculate remaining quantity that can be added for this size
+  const remainingMaxQty = useMemo(() => {
+    return Math.max(0, HARD_CODED_MAX_QTY - currentCartQuantity);
+  }, [currentCartQuantity]);
+
+  // Check if adding selectedQuantity would exceed max quantity
+  const wouldExceedMaxQty = useMemo(() => {
+    if (!productUid || isMto) return false;
+    const totalAfterAdd = currentCartQuantity + selectedQuantity;
+    return totalAfterAdd > HARD_CODED_MAX_QTY;
+  }, [currentCartQuantity, selectedQuantity, productUid, isMto]);
+
+  const getProductPrice = (key) => {
+    const priceDataDefault = sizes?.price;
+    if (selectedSize && !isEmptyOrNull(productPrice?.price)) {
+      if (productPrice?.set) {
+        return (
+          currencyFormat(
+            price_per_piece[key],
+            productPrice?.price?.currency_symbol || "",
+            formatLocale(locale, countryCode, true),
+          ) || ""
         );
-    }, [productUid, cartData, selectedSize]);
+      }
+      const price = productPrice?.price || "";
+      return (
+        currencyFormat(
+          price?.[key],
+          price?.currency_symbol,
+          formatLocale(locale, countryCode, true),
+        ) || ""
+      );
+    }
+    if (selectedSize && priceDataDefault) {
+      return (
+        currencyFormat(
+          priceDataDefault?.[key]?.min,
+          priceDataDefault?.[key]?.currency_symbol,
+          formatLocale(locale, countryCode, true),
+        ) || ""
+      );
+    }
+    if (priceDataDefault) {
+      return priceDataDefault?.[key]?.min !== priceDataDefault?.[key]?.max
+        ? `${priceDataDefault?.[key]?.currency_symbol || ""} ${
+            currencyFormat(priceDataDefault?.[key]?.min) || ""
+          } - ${currencyFormat(priceDataDefault?.[key]?.max) || ""}`
+        : currencyFormat(
+            priceDataDefault?.[key]?.max,
+            priceDataDefault?.[key]?.currency_symbol,
+            formatLocale(locale, countryCode, true),
+          ) || "";
+    }
+  };
 
-    // Calculate remaining quantity that can be added for this size
-    const remainingMaxQty = useMemo(() => {
-        return Math.max(0, HARD_CODED_MAX_QTY - currentCartQuantity);
-    }, [currentCartQuantity]);
-
-    // Check if adding selectedQuantity would exceed max quantity
-    const wouldExceedMaxQty = useMemo(() => {
-        if (!productUid || isMto) return false;
-        const totalAfterAdd = currentCartQuantity + selectedQuantity;
-        return totalAfterAdd > HARD_CODED_MAX_QTY;
-    }, [currentCartQuantity, selectedQuantity, productUid, isMto]);
-
-
-    const getProductPrice = (key) => {
-        const priceDataDefault = sizes?.price;
-        if (selectedSize && !isEmptyOrNull(productPrice?.price)) {
-            if (productPrice?.set) {
-                return (
-                    currencyFormat(
-                        price_per_piece[key],
-                        productPrice?.price?.currency_symbol || "",
-                        formatLocale(locale, countryCode, true)
-                    ) || ""
-                );
-            }
-            const price = productPrice?.price || "";
-            return (
-                currencyFormat(
-                    price?.[key],
-                    price?.currency_symbol,
-                    formatLocale(locale, countryCode, true)
-                ) || ""
-            );
-        }
-        if (selectedSize && priceDataDefault) {
-            return (
-                currencyFormat(
-                    priceDataDefault?.[key]?.min,
-                    priceDataDefault?.[key]?.currency_symbol,
-                    formatLocale(locale, countryCode, true)
-                ) || ""
-            );
-        }
-        if (priceDataDefault) {
-            return priceDataDefault?.[key]?.min !== priceDataDefault?.[key]?.max
-                ? `${priceDataDefault?.[key]?.currency_symbol || ""} ${currencyFormat(priceDataDefault?.[key]?.min) || ""
-                } - ${currencyFormat(priceDataDefault?.[key]?.max) || ""}`
-                : currencyFormat(
-                    priceDataDefault?.[key]?.max,
-                    priceDataDefault?.[key]?.currency_symbol,
-                    formatLocale(locale, countryCode, true)
-                ) || "";
-        }
-    };
-
-    const isSizeGuideAvailable = () => {
-        const sizeChartHeader = sizes?.size_chart?.headers || {};
-        return Object.keys(sizeChartHeader).length > 0 || sizes?.size_chart?.image;
-    };
-
-    // useEffect(() => {
-    //   if (isSizeCollapsed || (preSelectFirstOfMany && sizes !== undefined)) {
-    //     onSizeSelection(sizes?.sizes?.[0]?.value);
-    //   }
-    // }, [isSizeCollapsed, preSelectFirstOfMany, sizes?.sizes]);
+  const isSizeGuideAvailable = () => {
+    const sizeChartHeader = sizes?.size_chart?.headers || {};
+    return Object.keys(sizeChartHeader).length > 0 || sizes?.size_chart?.image;
+  };
 
   const disabledSizeOptions = useMemo(() => {
     return sizes?.sizes
@@ -202,56 +201,59 @@ const AddToCart = ({
       ?.map((size) => size?.value);
   }, [sizes?.sizes]);
 
-    const [currentImageIndex, setCurrentImageIndex] = useState(0);
-    const productImages = slug && media?.length ? media : [
-        {
+  const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const productImages =
+    slug && media?.length
+      ? media
+      : [
+          {
             alt: "image",
             type: "image",
             url: "https://hdn-1.fynd.com/company/884/applications/000000000000000000000001/theme/pictures/free/original/theme-image-1623307821127.png",
-        },
-    ];
+          },
+        ];
 
   useEffect(() => {
     setCurrentImageIndex(0);
   }, [productImages]);
 
-    // Reset selectedQuantity when product changes or size changes
-    useEffect(() => {
-        setSelectedQuantity(minCartQuantity || 1);
-        setShowMaxQtyExceededError(false);
+  // Reset selectedQuantity when product changes or size changes
+  useEffect(() => {
+    setSelectedQuantity(minCartQuantity || 1);
+    setShowMaxQtyExceededError(false);
+    setIsErrorExiting(false);
+    prevErrorStateRef.current = false;
+  }, [slug, selectedSize, minCartQuantity]);
+
+  // Handle exit animation for error message
+  useEffect(() => {
+    if (showMaxQtyExceededError) {
+      setIsErrorExiting(false);
+      prevErrorStateRef.current = true;
+    } else if (prevErrorStateRef.current && !showMaxQtyExceededError) {
+      // Only start exit animation if error was previously showing
+      prevErrorStateRef.current = false;
+      setIsErrorExiting(true);
+      const timer = setTimeout(() => {
         setIsErrorExiting(false);
-        prevErrorStateRef.current = false;
-    }, [slug, selectedSize, minCartQuantity]);
+      }, 300); // Match animation duration
+      return () => clearTimeout(timer);
+    }
+  }, [showMaxQtyExceededError]);
 
-    // Handle exit animation for error message
-    useEffect(() => {
-        if (showMaxQtyExceededError) {
-            setIsErrorExiting(false);
-            prevErrorStateRef.current = true;
-        } else if (prevErrorStateRef.current && !showMaxQtyExceededError) {
-            // Only start exit animation if error was previously showing
-            prevErrorStateRef.current = false;
-            setIsErrorExiting(true);
-            const timer = setTimeout(() => {
-                setIsErrorExiting(false);
-            }, 300); // Match animation duration
-            return () => clearTimeout(timer);
-        }
-    }, [showMaxQtyExceededError]);
+  const handleImageSelect = (index) => {
+    setCurrentImageIndex(index);
+  };
 
-    const handleImageSelect = (index) => {
-        setCurrentImageIndex(index);
-    };
-
-    const handleDecrementQuantity = (e) => {
-        e.stopPropagation();
-        e.preventDefault();
-        const newQty = Math.max(
-            minCartQuantity || 1,
-            selectedQuantity - incrementDecrementUnit
-        );
-        setSelectedQuantity(newQty);
-    };
+  const handleDecrementQuantity = (e) => {
+    e.stopPropagation();
+    e.preventDefault();
+    const newQty = Math.max(
+      minCartQuantity || 1,
+      selectedQuantity - incrementDecrementUnit,
+    );
+    setSelectedQuantity(newQty);
+  };
 
   const handleIncrementQuantity = (e) => {
     e.stopPropagation();
@@ -400,7 +402,7 @@ const AddToCart = ({
                     )}
                 </div>
 
-                {!isSingleSize ? (
+                {!!isSingleSize ? (
                   <div className={styles.sizeSelection__wrapper}>
                     <button
                       type="button"
@@ -443,41 +445,7 @@ const AddToCart = ({
               </div>
             )}
             {/* ---------- Size Dropdown And Action Buttons ---------- */}
-            {/* {!isSizeSelectionBlock && !isSizeCollapsed && (
-                            <div className={styles.sizeCartContainer}>
-                                <FyDropdown
-                                    options={sizes?.sizes || []}
-                                    value={selectedSize}
-                                    onChange={onSizeSelection}
-                                    placeholder={t("resource.common.select_size_caps")}
-                                    valuePrefix={`${t("resource.common.size")}:`}
-                                    dataKey="value"
-                                    containerClassName={styles.dropdownContainer}
-                                    dropdownListClassName={styles.dropdown}
-                                    valueClassName={styles.sizeValue}
-                                    disabledOptions={disabledSizeOptions}
-                                    disabledOptionClassName={styles.disabledOption}
-                                    disableSearch={true}
-                                />
-                                {pageConfig?.show_size_guide &&
-                                    // isSizeGuideAvailable() &&
-                                    sizes?.sellable && (
-                                        <FyButton
-                                            variant="text"
-                                            onClick={handleShowSizeGuide}
-                                            className={styles["product__size--guide"]}
-                                            endIcon={
-                                                <SvgWrapper
-                                                    svgSrc="scale"
-                                                    className={styles.scaleIcon}
-                                                />
-                                            }
-                                        >
-                                            {t("resource.common.size_guide")}
-                                        </FyButton>
-                                    )}
-                            </div>
-                        )} */}
+
             {sizeError && (
               <div className={styles.sizeError}>
                 {t("resource.product.please_select_size")}

@@ -47,7 +47,6 @@ import React, {
 import {
   currencyFormat,
   formatLocale,
-  lockBodyScroll,
   parseColorHexMapping,
   getHexForColor
 } from "../../helper/utils";
