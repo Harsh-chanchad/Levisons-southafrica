@@ -56,6 +56,14 @@ function SingleCheckoutPage({ fpi }) {
   const hasRefetchedFailedOptionsRef = useRef(false);
   const transactionFailed = searchParams.get("failed");
 
+
+  useEffect(() => {
+    fpi.setI18nDetails({
+      currency: { code: "ZAR" },
+      countryCode: "ZA",
+    });
+  }, []);
+  
   const currencySymbol = useMemo(
     () => bagData?.currency?.symbol || "₹",
     [bagData],

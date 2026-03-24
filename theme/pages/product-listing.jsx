@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { SectionRenderer } from "fdk-core/components";
 import { useGlobalStore, useGlobalTranslation } from "fdk-core/utils";
 import { useThemeConfig } from "../helper/hooks";
@@ -11,6 +11,13 @@ const ProductListing = ({ fpi }) => {
   const { globalConfig } = useThemeConfig({ fpi });
   const { sections = [] } = page || {};
   const seoData = page?.seo || {};
+
+  useEffect(() => {
+    fpi.setI18nDetails({
+      currency: { code: "ZAR" },
+      countryCode: "ZA",
+    });
+  }, []);
 
   const title = sanitizeHTMLTag(seoData?.title || t("resource.common.page_titles.product_listing"));
   const description = sanitizeHTMLTag(

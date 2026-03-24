@@ -10,6 +10,13 @@ function CartPage({ fpi }) {
   const { sections = [] } = page || {};
 
   useEffect(() => {
+    fpi.setI18nDetails({
+      currency: { code: "ZAR" },
+      countryCode: "ZA",
+    });
+  }, []);
+  
+  useEffect(() => {
     if (globalConfig?.disable_cart) {
       navigate("/");
     }
