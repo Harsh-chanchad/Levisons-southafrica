@@ -90,15 +90,34 @@ const AddToCart = ({
     const isMto = product?.custom_order?.is_custom_order || false;
     const { price_per_piece } = productPrice;
 
-    // const isSizeSelectionBlock = pageConfig?.size_selection_style === "block";
-    const isSizeSelectionBlock = true;
-    const isSingleSize = sizes?.sizes?.length === 1;
-    const isSizeCollapsed = pageConfig?.hide_single_size && isSingleSize;
-    const preSelectFirstOfMany = pageConfig?.preselect_size;
-    const [selectedQuantity, setSelectedQuantity] = useState(1);
-    const [showMaxQtyExceededError, setShowMaxQtyExceededError] = useState(false);
-    const [isErrorExiting, setIsErrorExiting] = useState(false);
-    const prevErrorStateRef = useRef(false);
+  // const isSizeSelectionBlock = pageConfig?.size_selection_style === "block";
+  const isSizeSelectionBlock = true;
+
+  const displaySizes = useMemo(() => {
+    const list = sizes?.sizes ?? [];
+    if (list.length === 0) return list;
+    const numFromStr = (str) => {
+      const match = String(str || "")
+        .trim()
+        .match(/\d+(\.\d+)?/);
+      return match ? parseFloat(match[0]) : NaN;
+    };
+    const withNum = list.map((s) => {
+      const raw = s?.display ?? s?.value ?? "";
+      return { size: s, num: numFromStr(raw) };
+    });
+    const allContainNumber = withNum.every(({ num }) => !Number.isNaN(num));
+    if (!allContainNumber) return list;
+    return [...withNum].sort((a, b) => a.num - b.num).map(({ size }) => size);
+  }, [sizes?.sizes]);
+
+  const isSingleSize = displaySizes.length === 1;
+  const isSizeCollapsed = pageConfig?.hide_single_size && isSingleSize;
+  const preSelectFirstOfMany = pageConfig?.preselect_size;
+  const [selectedQuantity, setSelectedQuantity] = useState(1);
+  const [showMaxQtyExceededError, setShowMaxQtyExceededError] = useState(false);
+  const [isErrorExiting, setIsErrorExiting] = useState(false);
+  const prevErrorStateRef = useRef(false);
 
     // Calculate max quantity restrictions (per selected size)
     const productUid = product?.uid;
@@ -177,11 +196,11 @@ const AddToCart = ({
     //   }
     // }, [isSizeCollapsed, preSelectFirstOfMany, sizes?.sizes]);
 
-    const disabledSizeOptions = useMemo(() => {
-        return sizes?.sizes
-            ?.filter((size) => size?.quantity === 0 && !isMto)
-            ?.map((size) => size?.value);
-    }, [sizes?.sizes]);
+  const disabledSizeOptions = useMemo(() => {
+    return sizes?.sizes
+      ?.filter((size) => size?.quantity === 0 && !isMto)
+      ?.map((size) => size?.value);
+  }, [sizes?.sizes]);
 
     const [currentImageIndex, setCurrentImageIndex] = useState(0);
     const productImages = slug && media?.length ? media : [
@@ -192,9 +211,9 @@ const AddToCart = ({
         },
     ];
 
-    useEffect(() => {
-        setCurrentImageIndex(0);
-    }, [productImages]);
+  useEffect(() => {
+    setCurrentImageIndex(0);
+  }, [productImages]);
 
     // Reset selectedQuantity when product changes or size changes
     useEffect(() => {
@@ -234,125 +253,114 @@ const AddToCart = ({
         setSelectedQuantity(newQty);
     };
 
-    const handleIncrementQuantity = (e) => {
-        e.stopPropagation();
-        e.preventDefault();
-        const newQty = selectedQuantity + incrementDecrementUnit;
-        if (newQty < minCartQuantity) {
-            setSelectedQuantity(minCartQuantity);
-        } else {
-            setSelectedQuantity(newQty);
-        }
-    };
+  const handleIncrementQuantity = (e) => {
+    e.stopPropagation();
+    e.preventDefault();
+    const newQty = selectedQuantity + incrementDecrementUnit;
+    if (newQty < minCartQuantity) {
+      setSelectedQuantity(minCartQuantity);
+    } else {
+      setSelectedQuantity(newQty);
+    }
+  };
 
-    const handleInputQuantityChange = (e, quantity) => {
-        e?.stopPropagation();
-        e?.preventDefault();
-        // QuantityControl passes (event, quantity) on blur
-        const inputValue = quantity !== undefined ? quantity : (parseInt(e?.target?.value, 10) || minCartQuantity || 1);
-        
-        if (inputValue < minCartQuantity) {
-            setSelectedQuantity(minCartQuantity);
-        } else {
-            setSelectedQuantity(inputValue);
-        }
-    };
+  const handleInputQuantityChange = (e, quantity) => {
+    e?.stopPropagation();
+    e?.preventDefault();
+    // QuantityControl passes (event, quantity) on blur
+    const inputValue =
+      quantity !== undefined
+        ? quantity
+        : parseInt(e?.target?.value, 10) || minCartQuantity || 1;
 
-    // Handle add to cart with max quantity check
-    const handleAddToCart = (e) => {
-        if (isAddingToCart || isCartUpdating) return; // Prevent multiple clicks
-        
-        if (wouldExceedMaxQty) {
-            // Set quantity to remaining allowed quantity (maxQty - currentCartQuantity)
-            const allowedQuantity = Math.max(minCartQuantity || 1, remainingMaxQty);
-            setSelectedQuantity(allowedQuantity);
-            setShowMaxQtyExceededError(true);
-            setTimeout(() => setShowMaxQtyExceededError(false), 5000);
-            return;
-        }
-        setShowMaxQtyExceededError(false);
-        addProductForCheckout(
-            e,
-            selectedSize,
-            false,
-            selectedQuantity
-        );
-    };
+    if (inputValue < minCartQuantity) {
+      setSelectedQuantity(minCartQuantity);
+    } else {
+      setSelectedQuantity(inputValue);
+    }
+  };
 
+  // Handle add to cart with max quantity check
+  const handleAddToCart = (e) => {
+    if (isAddingToCart || isCartUpdating) return; // Prevent multiple clicks
 
-    return (
-        <div className={styles.productDescContainer}>
-            <div className={styles.left}>
-                <VerticalThumbnailSlider
-                    images={productImages}
-                    currentIndex={currentImageIndex}
-                    onImageSelect={handleImageSelect}
-                    globalConfig={globalConfig}
-                />
-                <div className={styles.imgWrap}>
-                    <ImageGallery
-                        key={slug}
-                        images={productImages}
-                        product={product}
-                        globalConfig={globalConfig}
-                        hiddenDots={true}
-                        slideTabCentreNone={true}
-                        hideImagePreview={true}
-                        isArrowsVisible={false}
-                        controlledImageIndex={currentImageIndex}
-                        onImageIndexChange={setCurrentImageIndex}
-                    />
-                </div>
+    if (wouldExceedMaxQty) {
+      // Set quantity to remaining allowed quantity (maxQty - currentCartQuantity)
+      const allowedQuantity = Math.max(minCartQuantity || 1, remainingMaxQty);
+      setSelectedQuantity(allowedQuantity);
+      setShowMaxQtyExceededError(true);
+      setTimeout(() => setShowMaxQtyExceededError(false), 5000);
+      return;
+    }
+    setShowMaxQtyExceededError(false);
+    addProductForCheckout(e, selectedSize, false, selectedQuantity);
+  };
+
+  return (
+    <div className={styles.productDescContainer}>
+      <div className={styles.left}>
+        <VerticalThumbnailSlider
+          images={productImages}
+          currentIndex={currentImageIndex}
+          onImageSelect={handleImageSelect}
+          globalConfig={globalConfig}
+        />
+        <div className={styles.imgWrap}>
+          <ImageGallery
+            key={slug}
+            images={productImages}
+            product={product}
+            globalConfig={globalConfig}
+            hiddenDots={true}
+            slideTabCentreNone={true}
+            hideImagePreview={true}
+            isArrowsVisible={false}
+            controlledImageIndex={currentImageIndex}
+            onImageIndexChange={setCurrentImageIndex}
+          />
+        </div>
+      </div>
+      <div className={styles.right}>
+        <div className={styles.productInfo}>
+          <div className={styles.product}>
+            <div className={styles.crossIcon} onClick={handleClose}>
+              <SvgWrapper svgSrc="cross-black" />
             </div>
-            <div className={styles.right}>
-                <div className={styles.productInfo}>
-                    <div className={styles.product}>
-                        <div className={styles.crossIcon} onClick={handleClose}>
-                            <SvgWrapper svgSrc="cross-black" />
-                        </div>
 
-                        {/* ---------- Product Name ----------  */}
-                        <h1 className={styles.product__title}>{slug && name}</h1>
-                        <div className={styles.product__brand}>{brand?.name}</div>
+            {/* ---------- Product Name ----------  */}
+            <h1 className={styles.product__title}>{slug && name}</h1>
+            <div className={styles.product__brand}>{brand?.name}</div>
 
-                        {/* ---------- Product Price ---------- */}
-                        {show_price && sizes?.sellable && (
-                            <div className={styles.product__price}>
-                                <h4
-                                    className={`${styles["product__price--effective"]} ${sizes?.discount ? styles["product__price--effective--discount"] : ""}`}
-                                >
-                                    {getProductPrice("effective")}
-                                </h4>
-                                <div className={styles.mrpStrike}>
-                                    {getProductPrice("effective") !==
-                                        getProductPrice("marked") && (
-                                            <span
-                                                className={
-                                                    styles["product__price--marked"]
-                                                }
-                                            >
-                                                {getProductPrice("marked")}
-                                            </span>
-                                        )}
-                                </div>
-                                {sizes?.discount && (
-                                    <span
-                                        className={
-                                            styles["product__price--discount"]
-                                        }
-                                    >
-                                        {sizes?.discount}
-                                    </span>
-                                )}
-                            </div>
-                        )}
-                        {/* ---------- Product Tax Label ---------- */}
-                        {/* {pageConfig?.tax_label && show_price && sizes?.sellable && (
+            {/* ---------- Product Price ---------- */}
+            {show_price && sizes?.sellable && (
+              <div className={styles.product__price}>
+                <h4
+                  className={`${styles["product__price--effective"]} ${sizes?.discount ? styles["product__price--effective--discount"] : ""}`}
+                >
+                  {getProductPrice("effective")}
+                </h4>
+                <div className={styles.mrpStrike}>
+                  {getProductPrice("effective") !==
+                    getProductPrice("marked") && (
+                    <span className={styles["product__price--marked"]}>
+                      {getProductPrice("marked")}
+                    </span>
+                  )}
+                </div>
+                {sizes?.discount && (
+                  <span className={styles["product__price--discount"]}>
+                    {sizes?.discount}
+                  </span>
+                )}
+              </div>
+            )}
+            {/* ---------- Product Tax Label ---------- */}
+            {/* {pageConfig?.tax_label && show_price && sizes?.sellable && (
                             <div className={styles.taxLabel}>({pageConfig?.tax_label})</div>
                         )} */}
 
-                        {/* ---------- Short Description ----------  */}
-                        {/* {short_description?.length > 0 && (
+            {/* ---------- Short Description ----------  */}
+            {/* {short_description?.length > 0 && (
                             <p
                                 className={`${styles.b2} ${styles.fontBody} ${styles.shortDescription}`}
                             >
@@ -360,66 +368,82 @@ const AddToCart = ({
                             </p>
                         )} */}
 
+            {/* ---------- Size Container ---------- */}
+            {!isSingleSize && (
+              <div
+                className={`${styles.sizeSelection} mt-[20px] flex flex-col gap-[8px]`}
+              >
+                <div
+                  className={`${styles.sizeHeaderContainer} flex justify-between items-center`}
+                >
+                  <p>
+                    <span className="font-poppins font-normal text-[14.5px] leading-[20.71px] tracking-[0%] text-[#222222]">
+                      {t("resource.common.size")}
+                    </span>
+                  </p>
+                  {!isSingleSize &&
+                    pageConfig?.show_size_guide &&
+                    sizes?.sellable && (
+                      <FyButton
+                        variant="text"
+                        onClick={handleShowSizeGuide}
+                        className={styles["product__size--guide"]}
+                        endIcon={
+                          <SvgWrapper
+                            svgSrc="scale"
+                            className={styles.scaleIcon}
+                          />
+                        }
+                      >
+                        {t("resource.common.size_guide")}
+                      </FyButton>
+                    )}
+                </div>
 
-                        {/* ---------- Size Container ---------- */}
-                        {isSizeSelectionBlock && !isSizeCollapsed && (
-                            <div className={`${styles.sizeSelection} mt-[20px] flex flex-col gap-[8px]`}>
-                                <div className={`${styles.sizeHeaderContainer} flex justify-between items-center`}>
-                                    <p>
-                                        <span className="font-poppins font-normal text-[14.5px] leading-[20.71px] tracking-[0%] text-[#222222]">
-                                            {t("resource.common.size")}
-                                            {/* {Boolean(selectedSize) &&
-                                                `${t("resource.common.size")} (${selectedSize})`} */}
-                                        </span>
-                                    </p>
-                                    {pageConfig?.show_size_guide &&
-                                        // isSizeGuideAvailable() &&
-                                        sizes?.sellable && (
-                                            <FyButton
-                                                variant="text"
-                                                onClick={handleShowSizeGuide}
-                                                className={styles["product__size--guide"]}
-                                                endIcon={
-                                                    <SvgWrapper
-                                                        svgSrc="scale"
-                                                        className={styles.scaleIcon}
-                                                    />
-                                                }
-                                            >
-                                                {t("resource.common.size_guide")}
-                                            </FyButton>
-                                        )}
-                                </div>
-
-                                <div className={styles.sizeSelection__wrapper}>
-                                    {sizes?.sizes?.map((size) => (
-                                        <button
-                                            type="button"
-                                            key={`${size?.display}`}
-                                            className={`${styles.b2} ${styles.sizeSelection__block} ${size.quantity === 0 &&
-                                                !isMto &&
-                                                styles["sizeSelection__block--disable"]
-                                                } ${(size?.quantity !== 0 || isMto) &&
-                                                styles["sizeSelection__block--selectable"]
-                                                } ${selectedSize === size?.value &&
-                                                styles["sizeSelection__block--selected"]
-                                                } `}
-                                            title={size?.value}
-                                            onClick={() => onSizeSelection(size?.value)}
-                                        >
-                                            {size?.display}
-                                            {size?.quantity === 0 && !isMto && (
-                                                <svg>
-                                                    <line x1="0" y1="100%" x2="100%" y2="0" />
-                                                </svg>
-                                            )}
-                                        </button>
-                                    ))}
-                                </div>
-                            </div>
+                {!isSingleSize ? (
+                  <div className={styles.sizeSelection__wrapper}>
+                    <button
+                      type="button"
+                      className={`${styles.b2} ${styles.sizeSelection__block} ${styles["sizeSelection__block--selected"]}`}
+                      disabled
+                    >
+                      {displaySizes[0]?.display}
+                    </button>
+                  </div>
+                ) : (
+                  <div className={styles.sizeSelection__wrapper}>
+                    {displaySizes.map((size) => (
+                      <button
+                        type="button"
+                        key={`${size?.display}`}
+                        className={`${styles.b2} ${styles.sizeSelection__block} ${
+                          size.quantity === 0 &&
+                          !isMto &&
+                          styles["sizeSelection__block--disable"]
+                        } ${
+                          (size?.quantity !== 0 || isMto) &&
+                          styles["sizeSelection__block--selectable"]
+                        } ${
+                          selectedSize === size?.value &&
+                          styles["sizeSelection__block--selected"]
+                        } `}
+                        title={size?.value}
+                        onClick={() => onSizeSelection(size?.value)}
+                      >
+                        {size?.display}
+                        {size?.quantity === 0 && !isMto && (
+                          <svg>
+                            <line x1="0" y1="100%" x2="100%" y2="0" />
+                          </svg>
                         )}
-                        {/* ---------- Size Dropdown And Action Buttons ---------- */}
-                        {/* {!isSizeSelectionBlock && !isSizeCollapsed && (
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+            {/* ---------- Size Dropdown And Action Buttons ---------- */}
+            {/* {!isSizeSelectionBlock && !isSizeCollapsed && (
                             <div className={styles.sizeCartContainer}>
                                 <FyDropdown
                                     options={sizes?.sizes || []}
@@ -454,32 +478,28 @@ const AddToCart = ({
                                     )}
                             </div>
                         )} */}
-                        {sizeError && (
-                            <div className={styles.sizeError}>
-                                {t("resource.product.please_select_size")}
-                            </div>
-                        )}
-                        {/* {sizes?.sellable && selectedSize && (
+            {sizeError && (
+              <div className={styles.sizeError}>
+                {t("resource.product.please_select_size")}
+              </div>
+            )}
+            {/* {sizes?.sellable && selectedSize && (
                             <DeliveryInfo {...deliverInfoProps} />
                         )} */}
 
+            {/* ---------- Product Variants ----------  */}
+            {slug && variantsToRender?.length > 0 && (
+              <ProductVariants
+                product={product}
+                variants={variantsToRender}
+                currentSlug={slug}
+                globalConfig={globalConfig}
+                preventRedirect
+                setSlug={handleSlugChange}
+              />
+            )}
 
-
-
-                        {/* ---------- Product Variants ----------  */}
-                        {slug && variantsToRender?.length > 0 && (
-                            <ProductVariants
-                                product={product}
-                                variants={variantsToRender}
-                                currentSlug={slug}
-                                globalConfig={globalConfig}
-                                preventRedirect
-                                setSlug={handleSlugChange}
-                            />
-                        )}
-
-
-                        {/* {selectedSize &&
+            {/* {selectedSize &&
                             !!fulfillmentOptions.length &&
                             availableFOCount > 1 && (
                                 <div className={styles.fulfillmentWrapper}>
@@ -497,60 +517,65 @@ const AddToCart = ({
                                     </div>
                                 </div>
                             )} */}
-
-
+          </div>
+          {/* ---------- Buy Now and Add To Cart ---------- */}
+          <div
+            className={`${styles.actionButtons} flex flex-col justify-between items-start gap-[33px]`}
+          >
+            {true && sizes?.sellable && (
+              <>
+                {true && (
+                  <>
+                    <div className="flex flex-col items-start gap-[10px]">
+                      <div className="flex items-center">
+                        <span className="text-[14.5px] leading-[21.75px] !font-normal font-poppins tracking-[0%] text-[#222222]">
+                          Quantity:
+                        </span>
+                      </div>
+                      <QuantityControl
+                        isCartUpdating={isCartUpdating}
+                        count={selectedQuantity}
+                        onDecrementClick={handleDecrementQuantity}
+                        onIncrementClick={handleIncrementQuantity}
+                        onQtyChange={handleInputQuantityChange}
+                        maxCartQuantity={maxCartQuantity}
+                        minCartQuantity={minCartQuantity}
+                        containerClassName={styles.qtyContainer}
+                        inputClassName={styles.inputContainer}
+                      />
                     </div>
-                    {/* ---------- Buy Now and Add To Cart ---------- */}
-                    <div className={`${styles.actionButtons} flex flex-col justify-between items-start gap-[33px]`}>
-                        {true && sizes?.sellable && (
-                            <>
-                                {true && (
-                                    <>
-                                        <div className="flex flex-col items-start gap-[10px]">
-                                            <div className="flex items-center">
-                                                <span className="text-[14.5px] leading-[21.75px] !font-normal font-poppins tracking-[0%] text-[#222222]">Quantity:</span>
-                                            </div>
-                                            <QuantityControl
-                                                isCartUpdating={isCartUpdating}
-                                                count={selectedQuantity}
-                                                onDecrementClick={handleDecrementQuantity}
-                                                onIncrementClick={handleIncrementQuantity}
-                                                onQtyChange={handleInputQuantityChange}
-                                                maxCartQuantity={maxCartQuantity}
-                                                minCartQuantity={minCartQuantity}
-                                                containerClassName={styles.qtyContainer}
-                                                inputClassName={styles.inputContainer}
-                                            />
-                                        </div>
 
-                                        {/* Max quantity error message */}
-                                        {(showMaxQtyExceededError || isErrorExiting) && (
-                                            <div className={`${styles.maxQtyErrorContainer} ${isErrorExiting ? styles.maxQtyErrorContainerExiting : ''}`}>
-                                                <span className={styles.maxQtyErrorText}>
-                                                    {getMaxQtyMessage(t)}
-                                                </span>
-                                            </div>
-                                        )}
+                    {/* Max quantity error message */}
+                    {(showMaxQtyExceededError || isErrorExiting) && (
+                      <div
+                        className={`${styles.maxQtyErrorContainer} ${isErrorExiting ? styles.maxQtyErrorContainerExiting : ""}`}
+                      >
+                        <span className={styles.maxQtyErrorText}>
+                          {getMaxQtyMessage(t)}
+                        </span>
+                      </div>
+                    )}
 
-                                        <button
-                                            type="button"
-                                            className={`${styles.addToCartButton} text-[14.5px] leading-[21.75px] !font-normal font-poppins tracking-[0%] text-[#222222]`}
-                                            onClick={handleAddToCart}
-                                            disabled={isAddingToCart || isCartUpdating}
-                                        >
-                                            {isAddingToCart ? "Adding..." : "Add to Cart"}
-                                        </button>
-                                        <div className="text-[14.5px] leading-[19.2px] !font-norma tracking-normal 
-                                        font-poppins text-[#0f0f0f] underline flex justify-center items-center gap-[5px] cursor-pointer">
-                                            <span onClick={handleViewMore}>
-                                                {t("resource.product.view_full_details")}
-                                            </span>
-                                            <RightBlackIcon
-                                            />
-                                        </div>
-                                    </>
-                                )}
-                                {/* {button_options?.includes("buynow") && (
+                    <button
+                      type="button"
+                      className={`${styles.addToCartButton} text-[14.5px] leading-[21.75px] !font-normal font-poppins tracking-[0%] text-[#222222]`}
+                      onClick={handleAddToCart}
+                      disabled={isAddingToCart || isCartUpdating}
+                    >
+                      {isAddingToCart ? "Adding..." : "Add to Cart"}
+                    </button>
+                    <div
+                      className="text-[14.5px] leading-[19.2px] !font-norma tracking-normal 
+                                        font-poppins text-[#0f0f0f] underline flex justify-center items-center gap-[5px] cursor-pointer"
+                    >
+                      <span onClick={handleViewMore}>
+                        {t("resource.product.view_full_details")}
+                      </span>
+                      <RightBlackIcon />
+                    </div>
+                  </>
+                )}
+                {/* {button_options?.includes("buynow") && (
                                     <FyButton
                                         className={styles.buyNow}
                                         variant="contained"
@@ -563,49 +588,49 @@ const AddToCart = ({
                                         {t("resource.common.buy_now_caps")}
                                     </FyButton>
                                 )} */}
-                            </>
-                        )}
-                        {!sizes?.sellable && (
-                            <FyButton variant="outlined" disabled size="medium">
-                                {t("resource.common.product_not_available")}
-                            </FyButton>
-                        )}
-                    </div>
-                </div>
-            </div >
-        </div >
-    );
+              </>
+            )}
+            {!sizes?.sellable && (
+              <FyButton variant="outlined" disabled size="medium">
+                {t("resource.common.product_not_available")}
+              </FyButton>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
 };
 
 const FullfillmentOption = ({
-    foItem,
-    fulfillmentOptions,
-    currentFO,
-    setCurrentFO,
-    getDeliveryPromise,
+  foItem,
+  fulfillmentOptions,
+  currentFO,
+  setCurrentFO,
+  getDeliveryPromise,
 }) => {
-    const formattedPromise = getDeliveryPromise(foItem?.delivery_promise);
-    return (
-        <div
-            className={styles.fulfillmentOption}
-            onClick={() => setCurrentFO(foItem?.fulfillment_option || {})}
-        >
-            {fulfillmentOptions.length === 1 ? (
-                <TruckIcon className={styles.fulfillmentOption} />
-            ) : (
-                <RadioIcon
-                    checked={foItem?.fulfillment_option?.slug === currentFO?.slug}
-                />
-            )}
+  const formattedPromise = getDeliveryPromise(foItem?.delivery_promise);
+  return (
+    <div
+      className={styles.fulfillmentOption}
+      onClick={() => setCurrentFO(foItem?.fulfillment_option || {})}
+    >
+      {fulfillmentOptions.length === 1 ? (
+        <TruckIcon className={styles.fulfillmentOption} />
+      ) : (
+        <RadioIcon
+          checked={foItem?.fulfillment_option?.slug === currentFO?.slug}
+        />
+      )}
 
-            <div className={styles.foDetails}>
-                {!!formattedPromise && (
-                    <p className={styles.promiseLabel}>{formattedPromise}</p>
-                )}
-                <p className={styles.foLabel}>{foItem?.fulfillment_option?.name}</p>
-            </div>
-        </div>
-    );
+      <div className={styles.foDetails}>
+        {!!formattedPromise && (
+          <p className={styles.promiseLabel}>{formattedPromise}</p>
+        )}
+        <p className={styles.foLabel}>{foItem?.fulfillment_option?.name}</p>
+      </div>
+    </div>
+  );
 };
 
 export default AddToCart;
