@@ -75,8 +75,6 @@ const ApplePayButton = ({ data, paymentOption }) => {
       const sdkResponse = data?.sdk_initiate?.[0]?.sdk_params;
 
       const MERCHANT_REF_ID = sdkResponse?.metadata?.applePayMerchantId;
-      console.log("MERCHANT_REF_ID", MERCHANT_REF_ID);
-      console.log("ApplePaySession", window.ApplePaySession);
 
       if (
         !(
@@ -106,7 +104,6 @@ const ApplePayButton = ({ data, paymentOption }) => {
 
       applePaySession.onpaymentauthorized = async (event) => {
         try {
-          console.log(JSON.stringify(event.payment));
           applePaySession.completePayment(ApplePaySession.STATUS_SUCCESS);
           await fetchApplePayToken(event.payment);
           setError(null);
@@ -191,7 +188,7 @@ const ApplePayButton = ({ data, paymentOption }) => {
             gap: "8px",
             width: "250px",
             height: "40px",
-            backgroundColor: "black",
+            backgroundColor: "#b0974a",
             color: "white",
             borderRadius: "5px",
             border: "none",

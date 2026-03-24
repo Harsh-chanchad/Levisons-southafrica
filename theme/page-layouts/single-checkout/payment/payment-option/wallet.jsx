@@ -106,13 +106,13 @@ function WalletPaymentOption({
           >
             <div className={`${styles.walletCard} ${getWalletBorder(wlt)}`}>
               <div className={styles.walletRadioIcon}>
-                <SvgWrapper
+                {/* <SvgWrapper
                   svgSrc={
                     selectedWallet?.code === wlt.code
                       ? "radio-selected"
                       : "radio"
                   }
-                />
+                /> */}
               </div>
               <div className={styles.walletLogoWrap}>
                 <img
