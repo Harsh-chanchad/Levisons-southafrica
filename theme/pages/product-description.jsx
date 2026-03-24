@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { useGlobalStore } from "fdk-core/utils";
 import { useThemeConfig } from "../helper/hooks";
 import { SectionRenderer } from "fdk-core/components";
@@ -13,6 +13,13 @@ function ProductDescription({ fpi }) {
   const seo = PRODUCT?.product_details?.seo || {};
   const productDescription = PRODUCT?.product_meta?.short_description;
   const productName = PRODUCT?.product_details?.name || "";
+
+  useEffect(() => {
+  fpi.setI18nDetails({
+      currency: { code: "ZAR" },
+      countryCode: "ZA",
+    });
+  }, []);
 
   const image = PRODUCT?.product_details?.media?.[0].url;
   const mergedSeo = {

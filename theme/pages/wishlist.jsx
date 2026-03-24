@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import useWishlist from "../page-layouts/wishlist/useWishlist";
 import { wishlistAuthGuard } from "../helper/auth-guard";
 import WishlistShimmer from "../components/shimmer/wishlist-shimmer";
@@ -22,6 +22,13 @@ function WishlistPage({ fpi }) {
   );
 
   const mergedSeo = { ...seoData, title, description };
+
+  useEffect(() => {
+    fpi.setI18nDetails({
+      currency: { code: "ZAR" },
+      countryCode: "ZA",
+    });
+  }, []);
 
   if (loading) {
     return <WishlistShimmer />;
