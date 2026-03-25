@@ -732,24 +732,31 @@ function PdpImageGallery({
       {renderByMode()}
 
       <div className={styles.mobile}>
-        <MobileSlider
-          images={images}
-          onImageClick={() => openGallery()}
-          isCustomOrder={isCustomOrder}
-          resumeVideo={resumeVideo}
-          globalConfig={globalConfig}
-          followed={followed}
-          sources={imgSources}
-          removeFromWishlist={removeFromWishlist}
-          addToWishList={addToWishList}
-          setCurrentImageIndex={setCurrentImageIndex}
-          slideTabCentreNone={slideTabCentreNone}
-          handleShare={handleShare}
-          showShareIcon={showShareIcon}
-          showSaleTag={showSaleTag}
-          renderTag={renderTag}
-          isDataLoad={isDataLoad}
-        />
+        {isLoading ? (
+          <Skeleton
+            width={"100%"}
+            aspectRatio={getProductImgAspectRatio(globalConfig)}
+          />
+        ) : (
+          <MobileSlider
+            images={images}
+            onImageClick={() => openGallery()}
+            isCustomOrder={isCustomOrder}
+            resumeVideo={resumeVideo}
+            globalConfig={globalConfig}
+            followed={followed}
+            sources={imgSources}
+            removeFromWishlist={removeFromWishlist}
+            addToWishList={addToWishList}
+            setCurrentImageIndex={setCurrentImageIndex}
+            slideTabCentreNone={slideTabCentreNone}
+            handleShare={handleShare}
+            showShareIcon={showShareIcon}
+            showSaleTag={showSaleTag}
+            renderTag={renderTag}
+            isDataLoad={isDataLoad}
+          />
+        )}
       </div>
 
       {enableLightBox && (
