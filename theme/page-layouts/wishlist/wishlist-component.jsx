@@ -116,7 +116,7 @@ const Wishlist = ({
           <div
             className={styles.productGrid}
             style={{
-              "--desktop-col": 3,
+              "--desktop-col": 4,
               "--tablet-col": 3,
               "--mobile-col": 2,
             }}
