@@ -333,7 +333,7 @@ const MobileSearchModal = ({
           <div className="px-2 h-full">
             {recentSearches.length > 0 && (
               <>
-                <h2 className="font-poppins font-semibold text-[13px] leading-[17.33px] text-[#595959] py-[10px] text-center">
+                <h2 className="font-poppins font-semibold text-[13px] leading-[17.33px] text-[#595959] !py-[10px] text-center">
                   Recent searches
                 </h2>
                 <div className="flex flex-col">
@@ -358,7 +358,7 @@ const MobileSearchModal = ({
           // Search Results View
           <div className="flex flex-col h-full relative">
             <div className="px-2 bg-[#f8f8f8] h-[calc(100%-53px)] overflow-y-auto pb-[10px]">
-              <h2 className="font-poppins font-semibold text-[13px] leading-[17.33px] text-[#595959] py-[10px] text-center">
+              <h2 className="font-poppins font-semibold text-[13px] leading-[17.33px] text-[#595959] !py-[10px] text-center">
                 Products
               </h2>
               <div className="grid grid-cols-2 bg-[#FFFFFF] rounded-[4px]">
@@ -422,7 +422,7 @@ const MobileSearchModal = ({
               {
                 collectionsData.length > 0 && (
                   <>
-                    <h2 className="font-poppins font-semibold text-[13px] leading-[17.33px] text-[#595959] py-[10px] text-center">
+                    <h2 className="font-poppins font-semibold text-[13px] leading-[17.33px] text-[#595959] !py-[10px] text-center">
                       Collections
                     </h2>
                     <div className="flex flex-col items-start bg-[#FFFFFF] rounded-[4px] w-full">
