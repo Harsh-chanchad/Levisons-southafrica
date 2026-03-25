@@ -87,7 +87,7 @@ const useCollectionListing = ({ fpi, slug, props }) => {
     _custom_json: customJson,
   } = customCollection || {};
 
-  const { landscape } = banners;
+  const { landscape } = banners || {};
   // Extract banner images from _custom_json (e.g. { "am-bentton": [{ url, target }] })
   const collectionBannerImages = landscape;
   const {
@@ -176,7 +176,7 @@ const useCollectionListing = ({ fpi, slug, props }) => {
         ) ?? [];
       setIsResetFilterDisable(!resetableFilterKeys?.length);
     }
-  }, [location?.search, locationDetails, slug]);
+  }, [location?.search, locationDetails, slug, isCollectionsSsrFetched]);
 
   const convertQueryParamsForAlgolia = () => {
     if (typeof window === "undefined") return "";
