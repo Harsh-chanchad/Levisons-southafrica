@@ -10,6 +10,8 @@
   background-color: @HeaderBackground;
   box-sizing: border-box;
   height: 100vh;
+  height: -webkit-fill-available;
+  height: ~"100dvh";
   inset-inline-start: 0px;
   position: fixed;
   top: 0px;
@@ -76,6 +78,8 @@
 
   @media @tablet {
     height: 100vh;
+    height: -webkit-fill-available;
+    height: ~"100dvh";
     display: flex;
     align-items: center;
   }
