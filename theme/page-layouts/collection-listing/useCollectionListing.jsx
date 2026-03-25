@@ -83,14 +83,13 @@ const useCollectionListing = ({ fpi, slug, props }) => {
     name: collectionName,
     description: collectionDesc,
     seo,
+    banners,
     _custom_json: customJson,
   } = customCollection || {};
 
+  const { landscape } = banners;
   // Extract banner images from _custom_json (e.g. { "am-bentton": [{ url, target }] })
-  const collectionBannerImages = useMemo(() => {
-    if (!customJson || typeof customJson !== "object") return [];
-    return Object.values(customJson).flat().filter((item) => item?.url);
-  }, [customJson]);
+  const collectionBannerImages = landscape;
   const {
     filters = [],
     sort_on: sortOn,
@@ -135,7 +134,7 @@ const useCollectionListing = ({ fpi, slug, props }) => {
       },
       { label: collectionName },
     ],
-    [collectionName]
+    [collectionName],
   );
 
   const isClient = useMemo(() => isRunningOnClient(), []);
@@ -146,11 +145,9 @@ const useCollectionListing = ({ fpi, slug, props }) => {
 
   useEffect(() => {
     if (!isCollectionsSsrFetched && isAlgoliaEnabled) {
-      fpi
-        .executeGQL(COLLECTION_DETAILS, { slug })
-        .then((res) => {
-          fpi.custom.setValue("customCollection", res?.data?.collection);
-        });
+      fpi.executeGQL(COLLECTION_DETAILS, { slug }).then((res) => {
+        fpi.custom.setValue("customCollection", res?.data?.collection);
+      });
     }
   }, [isAlgoliaEnabled]);
 
@@ -175,7 +172,7 @@ const useCollectionListing = ({ fpi, slug, props }) => {
 
       const resetableFilterKeys =
         Array.from(searchParams?.keys?.() ?? [])?.filter?.(
-          (i) => !["q", "sort_on", "page_no"].includes(i)
+          (i) => !["q", "sort_on", "page_no"].includes(i),
         ) ?? [];
       setIsResetFilterDisable(!resetableFilterKeys?.length);
     }
@@ -195,7 +192,7 @@ const useCollectionListing = ({ fpi, slug, props }) => {
 
       // Check if the key already exists in the filterParams
       const existingParam = filterParams.find((param) =>
-        param.startsWith(`${key}:`)
+        param.startsWith(`${key}:`),
       );
 
       if (existingParam) {
@@ -221,7 +218,7 @@ const useCollectionListing = ({ fpi, slug, props }) => {
       const url = new URL(BASE_URL);
       url.searchParams.append(
         "page_id",
-        payload?.pageNo === 1 || !payload?.pageNo ? "*" : payload?.pageNo - 1
+        payload?.pageNo === 1 || !payload?.pageNo ? "*" : payload?.pageNo - 1,
       );
       url.searchParams.append("page_size", payload?.first);
 
@@ -288,7 +285,7 @@ const useCollectionListing = ({ fpi, slug, props }) => {
           }
           fpi.custom.setValue(
             "customCollectionList",
-            res?.data?.collectionItems
+            res?.data?.collectionItems,
           );
           fpi.custom.setValue("customCollection", res?.data?.collection);
           if (append) {
@@ -359,7 +356,7 @@ const useCollectionListing = ({ fpi, slug, props }) => {
     searchParams?.delete("page_no");
     navigate?.(
       location?.pathname +
-      (searchParams?.toString() ? `?${searchParams.toString()}` : "")
+        (searchParams?.toString() ? `?${searchParams.toString()}` : ""),
     );
   };
 
@@ -375,7 +372,7 @@ const useCollectionListing = ({ fpi, slug, props }) => {
     searchParams?.delete("page_no");
     navigate?.(
       location?.pathname +
-      (searchParams?.toString() ? `?${searchParams.toString()}` : "")
+        (searchParams?.toString() ? `?${searchParams.toString()}` : ""),
     );
   };
 
@@ -389,7 +386,7 @@ const useCollectionListing = ({ fpi, slug, props }) => {
     searchParams?.delete("page_no");
     navigate?.(
       location?.pathname +
-      (searchParams?.toString() ? `?${searchParams.toString()}` : "")
+        (searchParams?.toString() ? `?${searchParams.toString()}` : ""),
     );
   }
 
@@ -431,7 +428,7 @@ const useCollectionListing = ({ fpi, slug, props }) => {
     const startingPage = currentPage;
     const displayPageCount = Math.min(
       PAGES_TO_SHOW,
-      totalPageCount - currentPage + 1
+      totalPageCount - currentPage + 1,
     );
 
     const pages = [];
@@ -480,7 +477,7 @@ const useCollectionListing = ({ fpi, slug, props }) => {
 
   const currentSearchParams = useMemo(
     () => (isClient ? new URLSearchParams(location?.search) : null),
-    [isClient, location?.search]
+    [isClient, location?.search],
   );
 
   const hasSearchQuery = currentSearchParams?.has("q") || false;
@@ -537,7 +534,7 @@ const useCollectionListing = ({ fpi, slug, props }) => {
       const selectedValues = curr?.values?.filter(
         (filter) =>
           searchParams?.getAll(curr?.key?.name).includes(filter?.value) ||
-          filter?.is_selected
+          filter?.is_selected,
       );
 
       if (selectedValues.length > 0) {

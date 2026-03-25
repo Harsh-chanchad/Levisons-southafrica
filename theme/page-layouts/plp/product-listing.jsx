@@ -174,47 +174,41 @@ const ProductListing = ({
           <section className={styles.collectionHeroSection}>
             {/* Hero image - full bleed, aspect ratio ~2.28:1 */}
             {(() => {
-              const rawCollectionImages = banner?.collectionBannerImages || [];
-              const collectionImages =
-                rawCollectionImages.length > 0 ? [rawCollectionImages[0]] : [];
+              const collectionImages = banner?.collectionBannerImages;
               const desktopBanner = banner?.desktopBanner;
               const mobileBanner = banner?.mobileBanner;
               const redirectLink = banner?.redirectLink;
-              const hasCollectionImages = collectionImages?.length > 0;
-              const hasConfigBanners = desktopBanner || mobileBanner;
 
-              if (hasCollectionImages || hasConfigBanners) {
+              if (collectionImages) {
                 return (
                   <div className={styles.collectionHero}>
                     {collectionImages && (
-                      <div
-                        className={styles.collectionHeroGrid}
-                        style={{ "--hero-col-count": collectionImages.length }}
-                      >
-                        {collectionImages.map((item, idx) => {
-                          const content = (
-                            <div className={styles.imageHeroFrame}>
-                              <div className={styles.imageHeroPane}>
-                                <img
-                                  src={item.url}
-                                  alt={title || "Collection"}
-                                  className={styles.collectionHeroImage}
-                                  loading="eager"
-                                  fetchPriority="high"
-                                  sizes="100vw"
-                                />
-                              </div>
+                      <div className={styles.collectionHeroGrid}>
+                        <div className={styles.collectionHeroLink}>
+                          <div className={styles.imageHeroFrame}>
+                            <div className={styles.imageHeroPane}>
+                              <FyImage
+                                src={collectionImages.url}
+                                alt={title || "Collection"}
+                                isImageCoverCenter={false}
+                                isLazyLoaded={false}
+                                isFixedAspectRatio={false}
+                                wrapperStyle={{
+                                  position: "absolute",
+                                  inset: 0,
+                                  width: "100%",
+                                  height: "100%",
+                                }}
+                                sources={[
+                                  { breakpoint: { min: 900 }, width: 1200 },
+                                  { breakpoint: { min: 720 }, width: 900 },
+                                  { breakpoint: { min: 780 }, width: 600 },
+                                  { breakpoint: { max: 600 }, width: 580 },
+                                ]}
+                              />
                             </div>
-                          );
-                          return (
-                            <div
-                              key={idx}
-                              className={styles.collectionHeroLink}
-                            >
-                              {content}
-                            </div>
-                          );
-                        })}
+                          </div>
+                        </div>
                       </div>
                     )}
                   </div>

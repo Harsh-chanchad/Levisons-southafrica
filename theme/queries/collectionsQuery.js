@@ -253,6 +253,18 @@ export const COLLECTION_WITH_ITEMS = `query collectionWithItems(
       description
       canonical_url
     }
+    banners {
+      landscape {
+        alt
+        type
+        url
+      }
+      portrait {
+        alt
+        type
+        url
+      }
+    }
   }
   collectionItems(
     slug: $slug
