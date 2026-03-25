@@ -105,10 +105,11 @@ const useProductDescription = ({
     [isPageLoading, cachedProductData]
   );
 
-  const product_details =
-    isPageLoading && !isEmptyOrNull(cachedProductData)
-      ? cachedProductData
-      : PRODUCT?.product_details || {};
+  const product_details = isPageLoading
+    ? isEmptyOrNull(cachedProductData)
+      ? {}
+      : cachedProductData
+    : PRODUCT?.product_details || {};
 
   // Initialize productVariants after product_details is defined
   const [productVariants, setProductVariants] = useState(

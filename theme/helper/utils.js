@@ -741,30 +741,20 @@ export const getVariantIdsObject = (variants) => {
 
 // Track nested body scroll locks to avoid double lock/unlock
 
-let bodyScrollPrevTop = "0px";
+let bodyScrollSavedY = 0;
 
 export const lockBodyScroll = () => {
-  if (!isRunningOnClient() || document.body.style.position === "fixed") return;
-  const { scrollY } = window;
-  bodyScrollPrevTop = `-${scrollY}px`;
-  document.body.style.position = "fixed";
-  document.body.style.top = bodyScrollPrevTop;
-  document.body.style.left = "0";
-  document.body.style.right = "0";
-  document.body.style.overflow = "hidden";
+  if (!isRunningOnClient() || document.body.style.overflowY === "hidden") return;
+  bodyScrollSavedY = window.scrollY;
+  document.documentElement.style.overflowY = "hidden";
+  document.body.style.overflowY = "hidden";
 };
 
 export const unlockBodyScroll = () => {
-  if (!isRunningOnClient() || document.body.style.position !== "fixed") return;
-  const scrollYTop = document.body.style.top || bodyScrollPrevTop || "0px";
-  document.body.style.position = "";
-  document.body.style.top = "";
-  document.body.style.left = "";
-  document.body.style.right = "";
-  document.body.style.overflow = "";
-  const y = parseInt(scrollYTop || "0", 10) * -1;
-  window.scrollTo(0, y);
-  bodyScrollPrevTop = "0px";
+  if (!isRunningOnClient() || document.body.style.overflowY !== "hidden") return;
+  document.documentElement.style.overflowY = "";
+  document.body.style.overflowY = "";
+  window.scrollTo(0, bodyScrollSavedY);
 };
 
 export function priceFormatCurrencySymbol(symbol, price = 0) {

@@ -3,7 +3,9 @@ import styles from '../styles/sections/brandAssurances.less'
 import FyImage from '../components/core/fy-image/fy-image'
 
 
-const Component = ({ blocks = [], globalConfig }) => {
+const Component = ({ blocks = [], globalConfig, props = {} }) => {
+    const centerDesktop = props?.center_items_desktop?.value ?? false;
+    const centerMobile = props?.center_items_mobile?.value ?? false;
 
     // Extract brand assurance items from blocks
     const brandAssuranceItems = useMemo(() => {
@@ -44,7 +46,11 @@ const Component = ({ blocks = [], globalConfig }) => {
         <section className={styles.brandPromiseSection}>
             <div className={styles.brandPromiseContainer}>
 
-                <div className={styles.brandPromiseItemsWrapper}>
+                <div className={[
+                    styles.brandPromiseItemsWrapper,
+                    centerDesktop && styles.brandPromiseItemsWrapperDesktopCenter,
+                    centerMobile && styles.brandPromiseItemsWrapperMobileCenter,
+                ].filter(Boolean).join(' ')}>
                     {brandAssuranceItems.map((item, index) => (
                         <div className={styles.brandPromiseItem} key={index}>
                             {item.image && (
@@ -80,6 +86,20 @@ export const settings = {
             id: "title",
             label: "Title",
             default: "OUR BRANDS",
+        },
+        {
+            type: "checkbox",
+            id: "center_items_desktop",
+            label: "Center Items (Desktop)",
+            default: false,
+            info: "Center items on desktop (justify-content: center)",
+        },
+        {
+            type: "checkbox",
+            id: "center_items_mobile",
+            label: "Center Items (Mobile/Tablet)",
+            default: false,
+            info: "Center items on mobile and tablet (justify-content: center)",
         },
     ],
     blocks: [

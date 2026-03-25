@@ -5,8 +5,9 @@
   inset: 0;
   height: 100dvh;
   z-index: @header;
-  overflow-y: auto;
+  overflow-y: hidden;
   overflow-x: hidden;
+  overscroll-behavior: contain;
   .flex-center();
   @media @tablet {
     align-items: flex-end;
