@@ -352,6 +352,8 @@ export function Component({ props = {}, globalConfig = {} }) {
 
   const skeletonCount = 4;
 
+  if (isLoading && !recommendedProducts.length) return null;
+
   if (isLoading) {
     return (
       <section
